@@ -8,6 +8,8 @@ import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:image_picker/image_picker.dart';
+
+import 'package:aasyou/utils/image_crop_screen.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import '../../../config/helper.dart';
 import '../../../model/user_data_model/user_data_model.dart';
@@ -61,11 +63,25 @@ class _UserProfilePageState extends State<UserProfilePage> {
       maxHeight: 1024,
       imageQuality: 85,
     );
-    if (image != null) {
-      setState(() {
-        _selectedImage = File(image.path);
-      });
-    }
+    if (image == null) return;
+
+    // The avatar is a circle on every surface it appears on, so the photo is
+    // framed here rather than centre-cropped at display time.
+    if (!mounted) return;
+    final cropped = await ImageCropScreen.push(
+      context,
+      imagePath: image.path,
+      aspectRatio: 1,
+      circleGuide: true,
+      title: 'Adjust profile photo',
+    );
+    // Backing out of the cropper cancels the pick: they chose a photo and then
+    // declined to frame it.
+    if (cropped == null || !mounted) return;
+
+    setState(() {
+      _selectedImage = File(cropped);
+    });
   }
 
   void _showSnack(String message, {Color? background}) {
