@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -88,6 +89,7 @@ class ImageCropScreen extends StatefulWidget {
     required this.aspectRatio,
     this.circleGuide = false,
     this.title,
+    this.maxBytes,
   });
 
   final String imagePath;
@@ -102,12 +104,19 @@ class ImageCropScreen extends StatefulWidget {
 
   final String? title;
 
+  /// Refuse to hand back a file larger than this. The crop is re-encoded at a
+  /// smaller size until it fits, because the server caps uploads (1 MB for a
+  /// store logo or banner, 2 MB for a profile photo) and a rejected upload
+  /// loses the crop the user just made.
+  final int? maxBytes;
+
   static Future<String?> push(
     BuildContext context, {
     required String imagePath,
     required double aspectRatio,
     bool circleGuide = false,
     String? title,
+    int? maxBytes,
   }) {
     return Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -117,6 +126,7 @@ class ImageCropScreen extends StatefulWidget {
           aspectRatio: aspectRatio,
           circleGuide: circleGuide,
           title: title,
+          maxBytes: maxBytes,
         ),
       ),
     );
@@ -237,10 +247,29 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     );
 
     final picture = recorder.endRecording();
-    final cropped = await picture.toImage(outW.round(), outH.round());
-    final data = await cropped.toByteData(format: ui.ImageByteFormat.png);
+
+    // A canvas can only be encoded to PNG here, and PNG is lossless — a cropped
+    // photograph lands at several megabytes and the server rejects it (1 MB for
+    // a store logo or banner, 2 MB for a profile photo). Shrink and re-encode
+    // until it fits rather than handing back an upload that is certain to fail.
+    var targetW = outW.round();
+    var targetH = outH.round();
+    ByteData? data;
+
+    for (var attempt = 0; attempt < 4; attempt++) {
+      final image = await picture.toImage(targetW, targetH);
+      data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+
+      if (data == null) break;
+      if (widget.maxBytes == null || data.lengthInBytes <= widget.maxBytes!) break;
+      if (targetW <= 256) break; // small enough that shrinking further is worse than the risk
+
+      targetW = (targetW * 0.72).round();
+      targetH = (targetH * 0.72).round();
+    }
+
     picture.dispose();
-    cropped.dispose();
 
     if (data == null) throw StateError('encode failed');
 

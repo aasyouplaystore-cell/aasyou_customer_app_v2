@@ -74,6 +74,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
       aspectRatio: 1,
       circleGuide: true,
       title: 'Adjust profile photo',
+      // profile_image caps at 2 MB server-side; stay under it with margin so a
+      // rejected upload never loses the crop the customer just made.
+      maxBytes: 1700 * 1024,
     );
     // Backing out of the cropper cancels the pick: they chose a photo and then
     // declined to frame it.
