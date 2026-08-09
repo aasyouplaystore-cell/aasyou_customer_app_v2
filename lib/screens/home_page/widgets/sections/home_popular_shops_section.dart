@@ -103,18 +103,43 @@ class _LoadedSection extends StatelessWidget {
         const _SectionHeading(),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: visible.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
-              childAspectRatio: 0.68,
-            ),
-            itemBuilder: (context, index) {
-              return PopularShopCard(store: visible[index]);
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final spacing = 12.w;
+              final tileWidth =
+                  (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+                      crossAxisCount;
+              // One measurement for the whole grid: every tile reserves the
+              // same name height, so they all fill their cell exactly.
+              final nameLines = popularShopNameLines(
+                context,
+                names: visible.map((s) => s.name),
+                tileWidth: tileWidth,
+              );
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visible.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: spacing,
+                  mainAxisSpacing: 12.h,
+                  // Measured, not guessed. The old `childAspectRatio: 0.68`
+                  // was a fixed ratio the card's real content never matched,
+                  // so every tile carried a blank strip under the rating row.
+                  mainAxisExtent: popularShopTileExtent(
+                    context,
+                    tileWidth: tileWidth,
+                    nameLines: nameLines,
+                  ),
+                ),
+                itemBuilder: (context, index) {
+                  return PopularShopCard(
+                    store: visible[index],
+                    nameLines: nameLines,
+                  );
+                },
+              );
             },
           ),
         ),
@@ -122,6 +147,18 @@ class _LoadedSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Exact height one popular-shop tile needs: the 2:1 banner plus the card's
+/// own body. Shared by the loaded grid and the shimmer so the skeleton and
+/// the real content occupy identical space and the page never jumps.
+double popularShopTileExtent(
+  BuildContext context, {
+  required double tileWidth,
+  int nameLines = kPopularShopMaxNameLines,
+}) {
+  return (tileWidth / kStoreBannerAspect) +
+      popularShopCardBodyHeight(context, nameLines: nameLines);
 }
 
 class _LoadingSection extends StatelessWidget {
@@ -167,22 +204,34 @@ class _LoadingSection extends StatelessWidget {
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: skeletonCount,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
-              childAspectRatio: 0.68,
-            ),
-            itemBuilder: (context, index) {
-              return ShimmerWidget.rectangular(
-                isBorder: true,
-                height: double.infinity,
-                width: double.infinity,
-                borderRadius: 12,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final spacing = 12.w;
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: skeletonCount,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: spacing,
+                  mainAxisSpacing: 12.h,
+                  // Same extent as the loaded grid, so nothing shifts when
+                  // the real cards land.
+                  mainAxisExtent: popularShopTileExtent(
+                    context,
+                    tileWidth: (constraints.maxWidth -
+                            (spacing * (crossAxisCount - 1))) /
+                        crossAxisCount,
+                  ),
+                ),
+                itemBuilder: (context, index) {
+                  return ShimmerWidget.rectangular(
+                    isBorder: true,
+                    height: double.infinity,
+                    width: double.infinity,
+                    borderRadius: 12,
+                  );
+                },
               );
             },
           ),

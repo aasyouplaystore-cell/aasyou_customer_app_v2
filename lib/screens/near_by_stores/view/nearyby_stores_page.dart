@@ -17,6 +17,7 @@ import 'package:aasyou/utils/widgets/recommend_badge.dart';
 import 'package:aasyou/utils/widgets/store_follow_heart.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../config/helper.dart';
+import '../../../config/image_aspects.dart';
 import '../../../config/theme.dart';
 import '../../../screens/store_follow/bloc/store_follow_bloc.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
@@ -310,21 +311,30 @@ class StoreCardBanner extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                // Banner
+                // Banner. The frame is the CANONICAL 2:1 banner shape, not a
+                // fixed pixel height: at 120px tall and full card width the
+                // box was ~2.8:1, so a correctly-cropped 2:1 banner shrank to
+                // an island with grey bars down both sides — about a quarter
+                // of the strip. Sized off the ratio it fits exactly, and
+                // `cover` means a legacy off-ratio upload fills the frame
+                // instead of letterboxing.
                 ClipRRect(
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: Container(
-                    height: 120,
-                    width: double.infinity,
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: store.banner?.isNotEmpty == true
-                        ? CustomImageContainer(
-                            imagePath: store.banner!,
-                            fit: BoxFit.contain,
-                            memCacheWidth: 900,
-                          )
-                        : _gradientPlaceholder(),
+                  child: AspectRatio(
+                    aspectRatio: ImageAspects.storeBanner,
+                    child: Container(
+                      width: double.infinity,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: store.banner?.isNotEmpty == true
+                          ? CustomImageContainer(
+                              imagePath: store.banner!,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 900,
+                            )
+                          : _gradientPlaceholder(),
+                    ),
                   ),
                 ),
 

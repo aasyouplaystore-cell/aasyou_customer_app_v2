@@ -39,7 +39,9 @@ import 'package:remixicon/remixicon.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_event.dart';
 import '../../../bloc/user_cart_bloc/user_cart_state.dart';
+import 'dart:math' as math;
 import '../../../config/helper.dart';
+import '../../../config/image_aspects.dart';
 import '../../../model/user_cart_model/cart_sync_action.dart';
 import '../../../model/user_cart_model/user_cart.dart';
 import '../../../utils/widgets/custom_filter_bottom_sheet.dart';
@@ -401,7 +403,14 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     int totalStoreFeedback,
   ) {
     final bool isOpen = store.status?.isOpen == true;
-    final double bannerHeight = isTablet(context) ? 260 : 180;
+    // Track WIDTH at the canonical 2:1 banner shape instead of pinning a
+    // pixel height. The old fixed 180 only happened to be 2:1 on a 360-wide
+    // phone; every wider device drifted off-ratio and grew grey bars down
+    // both sides of the hero. Tablets cap the height so the hero doesn't eat
+    // the fold — `cover` crops there rather than letterboxing.
+    final double bannerHeight = isTablet(context)
+        ? math.min(MediaQuery.sizeOf(context).width / ImageAspects.storeBanner, 300)
+        : MediaQuery.sizeOf(context).width / ImageAspects.storeBanner;
     final double doubleRating = double.tryParse(rating) ?? 0;
 
     return Stack(
@@ -420,7 +429,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
             child: store.banner?.isNotEmpty == true
                 ? CustomImageContainer(
                     imagePath: store.banner!,
-                    fit: BoxFit.contain,
+                    fit: BoxFit.cover,
                     memCacheWidth: 1200,
                   )
                 : Container(

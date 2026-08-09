@@ -3,6 +3,7 @@ import 'package:aasyou/l10n/app_localizations.dart';
 
 import '../../config/theme.dart';
 import '../../screens/near_by_stores/model/near_by_store_model.dart';
+import '../../config/image_aspects.dart';
 import '../../screens/store_follow/bloc/store_follow_bloc.dart';
 import 'custom_image_container.dart';
 import 'store_follow_heart.dart';
@@ -56,21 +57,24 @@ class StoreCardInMap extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                // Banner
+                // Banner, framed at the canonical 2:1 store-banner shape.
+                // A fixed 100px height made the box ~2.5:1 in this popup, so
+                // the banner sat as an island with grey bars either side.
                 ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: Container(
-                    height: 100,
-                    width: double.infinity,
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: store.banner?.isNotEmpty == true
-                        ? CustomImageContainer(
-                      imagePath: store.banner!,
-                      fit: BoxFit.contain,
-                      memCacheWidth: 800,
-
-                    )
-                        : _gradientPlaceholder(),
+                  child: AspectRatio(
+                    aspectRatio: ImageAspects.storeBanner,
+                    child: Container(
+                      width: double.infinity,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: store.banner?.isNotEmpty == true
+                          ? CustomImageContainer(
+                              imagePath: store.banner!,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 800,
+                            )
+                          : _gradientPlaceholder(),
+                    ),
                   ),
                 ),
 
