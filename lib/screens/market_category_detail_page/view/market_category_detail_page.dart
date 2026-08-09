@@ -223,21 +223,27 @@ class _HeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cat = mainCategory;
-    final banner = cat?.banner;
+    // The hero takes the WIDE banner only. `banner` is the 4:5 portrait the
+    // home cover tiles use; painting it here (as this did) left the artwork a
+    // narrow sliver floating in an empty 3:1 strip. A market with no wide
+    // banner yet falls through to the compact title strip below, which is a
+    // deliberate layout rather than a broken hero.
+    final wideBanner = cat?.wideBanner;
     final image = cat?.image;
 
-    if (banner != null && banner.isNotEmpty) {
+    if (wideBanner != null && wideBanner.isNotEmpty) {
       return AspectRatio(
         aspectRatio: 3 / 1,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Backdrop so contain-letterbox gaps read as a deliberate surface
-            // (the legibility gradient below tints the whole hero).
             Container(color: AppTheme.primaryColor.withValues(alpha: 0.08)),
             CachedNetworkImage(
-              imageUrl: banner,
-              fit: BoxFit.contain,
+              imageUrl: wideBanner,
+              // 3:1 is the shape the admin crops to, so this fills the hero
+              // exactly; an off-ratio legacy upload fills it too rather than
+              // showing bars.
+              fit: BoxFit.cover,
               memCacheWidth: 1200,
               placeholder: (_, __) => Container(
                 color: AppTheme.primaryColor.withValues(alpha: 0.08),
@@ -289,9 +295,12 @@ class _HeroHeader extends StatelessWidget {
               child: SizedBox(
                 width: 80.w,
                 height: 80.w,
+                // Fills the square. `image` arrives in whatever shape the
+                // admin uploaded, and containing it left gaps down the sides
+                // of the thumb.
                 child: CustomImageContainer(
                   imagePath: image,
-                  fit: BoxFit.contain,
+                  fit: BoxFit.cover,
                   memCacheWidth: 240,
                 ),
               ),

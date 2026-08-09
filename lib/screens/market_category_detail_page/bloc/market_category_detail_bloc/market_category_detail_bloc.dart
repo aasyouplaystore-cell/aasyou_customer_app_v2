@@ -37,6 +37,9 @@ class MarketCategoryDetailBloc
 
       // Pre-cache imagery so the hero + grid don't pop in.
       final urls = <String?>[
+        // The hero paints wideBanner, so warm that first; `banner` stays in
+        // the list because the sub-category tiles still fall back to it.
+        main?.wideBanner,
         main?.banner,
         main?.image,
         main?.icon,

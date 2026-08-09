@@ -99,6 +99,11 @@ class MarketCategoryData {
   final String? slug;
   final String? image;
   final String? banner;
+
+  /// Wide 3:1 artwork for this market's own detail hero. Distinct from
+  /// [banner], which is the 4:5 portrait the home cover tiles use — one
+  /// image cannot serve both shapes.
+  final String? wideBanner;
   final String? icon;
   final String? activeIcon;
   final String? backgroundType;
@@ -122,6 +127,7 @@ class MarketCategoryData {
     this.slug,
     this.image,
     this.banner,
+    this.wideBanner,
     this.icon,
     this.activeIcon,
     this.backgroundType,
@@ -147,6 +153,7 @@ class MarketCategoryData {
       slug: parseString(json['slug']),
       image: parseString(json['image']),
       banner: parseString(json['banner']),
+      wideBanner: parseString(json['wide_banner']),
       icon: parseString(json['icon']),
       activeIcon: parseString(json['active_icon']),
       backgroundType: parseString(json['background_type']),
@@ -172,6 +179,7 @@ class MarketCategoryData {
         'slug': slug,
         'image': image,
         'banner': banner,
+        'wide_banner': wideBanner,
         'icon': icon,
         'active_icon': activeIcon,
         'background_type': backgroundType,
@@ -196,6 +204,7 @@ class MarketCategoryData {
     String? slug,
     String? image,
     String? banner,
+    String? wideBanner,
     String? icon,
     String? activeIcon,
     String? backgroundType,
@@ -219,6 +228,7 @@ class MarketCategoryData {
       slug: slug ?? this.slug,
       image: image ?? this.image,
       banner: banner ?? this.banner,
+      wideBanner: wideBanner ?? this.wideBanner,
       icon: icon ?? this.icon,
       activeIcon: activeIcon ?? this.activeIcon,
       backgroundType: backgroundType ?? this.backgroundType,
