@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/product_detail_page/widgets/gallery_images.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/image_slider_page.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/product_video_player.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
@@ -500,41 +501,12 @@ class _AppBarWidgetState extends State<AppBarWidget> {
   }
 
   List<String> getDisplayedImages() {
-    final product = widget.loadedProduct;
-    if (product == null) {
-      final init = widget.initialData;
-      return ([
-        if (init?.mainImage != null && init!.mainImage.isNotEmpty)
-          init.mainImage,
-        ...?init?.additionalImages,
-      ]).toSet().toList();
-    }
-
-    // Owner decision (client complaint, 2026-08-10): the gallery shows the
-    // SELECTED variant's image only — other variants' photos must not be in
-    // it. The old list carried every variant's image, so a customer swiping
-    // the gallery saw the other colours "merged" into this one, and selecting
-    // a variant that had no image of its own silently kept showing whichever
-    // variant's photo the carousel was already on.
-    final List<String> images = [];
-
-    final selected = widget.selectedVariant;
-    if (selected != null && selected.image.isNotEmpty) {
-      // The variant's own photo leads, so picking a colour shows it at once.
-      images.add(selected.image);
-    }
-
-    if (product.mainImage.isNotEmpty) {
-      images.add(product.mainImage);
-    }
-
-    // The product's own gallery. A variant with no image of its own falls
-    // back to exactly these — never to a sibling variant's photo.
-    images.addAll(product.additionalImages);
-
-    // Deduplicate while preserving order (the variant image may BE the main
-    // image; toSet keeps the first occurrence's position).
-    return images.toSet().toList();
+    // Rule + tests live in gallery_images.dart.
+    return buildGalleryImages(
+      product: widget.loadedProduct,
+      initialData: widget.initialData,
+      selectedVariant: widget.selectedVariant,
+    );
   }
 
   void _openFullScreenSlider(

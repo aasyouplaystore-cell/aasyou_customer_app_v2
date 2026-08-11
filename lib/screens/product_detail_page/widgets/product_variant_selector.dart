@@ -40,9 +40,28 @@ class ProductVariantSelector extends StatelessWidget {
     }
   }
 
+  /// Whether an option can show art on its card: the matched variant's own
+  /// photo, or an image-URL swatch.
+  bool _hasArt(SwatchValues sw) =>
+      (_findVariantForSwatch(sw)?.image.isNotEmpty ?? false) ||
+      sw.swatch.startsWith('http');
+
   @override
   Widget build(BuildContext context) {
-    final isColor = variantType == 'color';
+    // Photo cards when the attribute is colour-typed, OR when it is merely
+    // NAMED colour and at least one option has art. Sellers routinely create
+    // "Colour" as a plain text attribute (the type dropdown means nothing to
+    // them), and with the old strict check their uploaded variant photos never
+    // reached the selector — the exact complaint behind this redesign. The
+    // name guard keeps Size/RAM chips as chips on colour+size products.
+    final looksLikeColour = variantType == 'color' ||
+        label.toLowerCase().contains('color') ||
+        label.toLowerCase().contains('colour') ||
+        attributeSlug.toLowerCase().contains('color') ||
+        attributeSlug.toLowerCase().contains('colour') ||
+        label.contains('रंग');
+    final isColor =
+        looksLikeColour && (variantType == 'color' || productAttributes.any(_hasArt));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
