@@ -5,6 +5,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/price_utils.dart';
+import '../../../utils/widgets/custom_image_container.dart';
 import '../../../utils/widgets/dominant_colors.dart';
 
 class ProductVariantSelector extends StatelessWidget {
@@ -61,54 +62,157 @@ class ProductVariantSelector extends StatelessWidget {
     );
   }
 
+  /// Colour options as photo cards (owner ask, 2026-08-10, from the client's
+  /// Amazon screenshots): each colour shows ITS VARIANT'S photo with the
+  /// colour name and price under it, instead of a bare 35px colour circle.
+  ///
+  /// The card art, in order: the matched variant's own image, else the
+  /// attribute's swatch when it is an image URL (master-catalog swatches are),
+  /// else a block of the swatch colour — so products whose sellers never
+  /// uploaded variant photos still get a sensible card.
   Widget _buildColorSwatches(BuildContext context) {
-    return SizedBox(
-      height: 35.h,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: productAttributes.length,
-        itemBuilder: (BuildContext context, int index) {
-          final currentValue = productAttributes[index];
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final double cardW = isTablet(context) ? 120 : 92.w;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: productAttributes.map((currentValue) {
           final isSelected = selectedValue == currentValue;
           final color = getColorFromHex(currentValue.swatch);
           final matchedVariant = _findVariantForSwatch(currentValue);
-          final isOutOfStock = matchedVariant != null && matchedVariant.stock <= 0;
+          final isOutOfStock =
+              matchedVariant != null && matchedVariant.stock <= 0;
+
+          final String art = (matchedVariant?.image.isNotEmpty ?? false)
+              ? matchedVariant!.image
+              : (currentValue.swatch.startsWith('http')
+                  ? currentValue.swatch
+                  : '');
+
+          final double? price = matchedVariant?.price.toDouble();
+          final double? salePrice = matchedVariant?.specialPrice.toDouble();
+          final bool hasDiscount = price != null &&
+              salePrice != null &&
+              PriceUtils.hasDiscount(price, salePrice);
+          final String displayPrice = salePrice != null && salePrice > 0
+              ? PriceUtils.formatPrice(salePrice)
+              : (price != null && price > 0
+                  ? PriceUtils.formatPrice(price)
+                  : '');
 
           return GestureDetector(
             onTap: isOutOfStock ? null : () => onSelected(currentValue),
-            child: Padding(
-              padding: EdgeInsets.only(right: 12.w),
+            child: Container(
+              width: cardW,
+              margin: EdgeInsets.only(right: 10.w),
+              padding: EdgeInsets.all(6.w),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppTheme.primaryColor.withValues(alpha: 0.06)
+                    : theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: isSelected
+                      ? AppTheme.primaryColor
+                      : theme.colorScheme.outline.withValues(alpha: 0.5),
+                  width: isSelected ? 2 : 1,
+                ),
+              ),
               child: Opacity(
-                opacity: isOutOfStock ? 0.4 : 1.0,
-                child: Container(
-                  width: 35.w,
-                  height: 35.h,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTheme.primaryColor
-                          : Theme.of(context).colorScheme.outline,
-                      width: isSelected ? 2 : 1,
+                opacity: isOutOfStock ? 0.45 : 1.0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: SizedBox(
+                        width: cardW,
+                        height: cardW,
+                        child: art.isNotEmpty
+                            ? CustomImageContainer(
+                                imagePath: art,
+                                fit: BoxFit.contain,
+                                memCacheWidth: 300,
+                              )
+                            : Container(
+                                color: color ??
+                                    theme.colorScheme.surfaceContainerHighest,
+                                child: color == null
+                                    ? Icon(
+                                        Icons.image_outlined,
+                                        size: 24.sp,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.4),
+                                      )
+                                    : null,
+                              ),
+                      ),
                     ),
-                  ),
-                  child: isSelected
-                      ? Center(
-                          child: Icon(
-                            Icons.check,
-                            size: 16.sp,
-                            color: (color?.computeLuminance() ?? 1.0) < 0.5
-                                ? Colors.white
-                                : Colors.black87,
+                    SizedBox(height: 6.h),
+                    Text(
+                      currentValue.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: isTablet(context) ? 14 : 12.sp,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? AppTheme.primaryColor
+                            : theme.colorScheme.tertiary,
+                      ),
+                    ),
+                    if (displayPrice.isNotEmpty) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        displayPrice,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isTablet(context) ? 13 : 11.sp,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? AppTheme.primaryColor
+                              : theme.colorScheme.tertiary,
+                        ),
+                      ),
+                      if (hasDiscount)
+                        Text(
+                          PriceUtils.formatPrice(price),
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: isTablet(context) ? 11 : 9.sp,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor:
+                                theme.colorScheme.onSurfaceVariant,
                           ),
-                        )
-                      : null,
+                        ),
+                    ],
+                    if (isOutOfStock) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        l10n.outOfStock,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w500,
+                          color:
+                              theme.colorScheme.error.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }
