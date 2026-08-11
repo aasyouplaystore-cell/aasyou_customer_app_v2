@@ -57,14 +57,26 @@ class _AppBarWidgetState extends State<AppBarWidget> {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedVariant != oldWidget.selectedVariant &&
         widget.selectedVariant != null) {
+      // Selecting a variant REBUILDS the gallery (its image leads it; other
+      // variants' images are not in it at all), so the right move is simply
+      // "go to the front". That also covers a variant with no image of its
+      // own: the front is then the product's main image, instead of the old
+      // behaviour of silently staying on whichever sibling's photo the
+      // carousel happened to be showing.
       final images = getDisplayedImages();
-      final index = images.indexOf(widget.selectedVariant!.image);
-      if (index != -1) {
-        final videoUrl = widget.loadedProduct?.videoLink ??
-            widget.initialData?.videoUrl ??
-            '';
-        final targetIndex = videoUrl.isNotEmpty ? index + 1 : index;
-        _controller.animateToPage(targetIndex,
+      final videoUrl = widget.loadedProduct?.videoLink ??
+          widget.initialData?.videoUrl ??
+          '';
+      final int firstImagePage = videoUrl.isNotEmpty ? 1 : 0;
+      final int total = images.length + (videoUrl.isNotEmpty ? 1 : 0);
+
+      // The new list can be shorter than where the user had scrolled to;
+      // an out-of-range page index would throw once the carousel rebuilds.
+      if (_currentPage >= total) {
+        setState(() => _currentPage = total > 0 ? total - 1 : 0);
+      }
+      if (images.isNotEmpty) {
+        _controller.animateToPage(firstImagePage,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut);
       }
@@ -498,24 +510,30 @@ class _AppBarWidgetState extends State<AppBarWidget> {
       ]).toSet().toList();
     }
 
+    // Owner decision (client complaint, 2026-08-10): the gallery shows the
+    // SELECTED variant's image only — other variants' photos must not be in
+    // it. The old list carried every variant's image, so a customer swiping
+    // the gallery saw the other colours "merged" into this one, and selecting
+    // a variant that had no image of its own silently kept showing whichever
+    // variant's photo the carousel was already on.
     final List<String> images = [];
 
-    // Always keep main image at start
+    final selected = widget.selectedVariant;
+    if (selected != null && selected.image.isNotEmpty) {
+      // The variant's own photo leads, so picking a colour shows it at once.
+      images.add(selected.image);
+    }
+
     if (product.mainImage.isNotEmpty) {
       images.add(product.mainImage);
     }
 
-    // Add ALL unique variant images so we can scroll to them
-    for (var v in product.variants) {
-      if (v.image.isNotEmpty) {
-        images.add(v.image);
-      }
-    }
-
-    // Add remaining gallery images
+    // The product's own gallery. A variant with no image of its own falls
+    // back to exactly these — never to a sibling variant's photo.
     images.addAll(product.additionalImages);
 
-    // Deduplicate while preserving order
+    // Deduplicate while preserving order (the variant image may BE the main
+    // image; toSet keeps the first occurrence's position).
     return images.toSet().toList();
   }
 
