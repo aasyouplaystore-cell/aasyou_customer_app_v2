@@ -4,11 +4,17 @@ import '../../../config/helper.dart'; // parseInt, parseString, parseBool, parse
 class CartModel {
   final bool? success;
   final String? message;
+
+  /// Server says the cart has no rows AT ALL — as opposed to the other
+  /// success=false answers (zone block, rush unavailable), where the cart
+  /// still exists and must not be wiped locally.
+  final bool cartEmpty;
   final CartData? data;
 
   CartModel({
     this.success,
     this.message,
+    this.cartEmpty = false,
     this.data,
   });
 
@@ -16,6 +22,7 @@ class CartModel {
     return CartModel(
       success: parseBool(json['success']),
       message: parseString(json['message']),
+      cartEmpty: parseBool(json['cart_empty']) ?? false,
       data: json['data'] != null && json['data'] is Map<String, dynamic>
           ? CartData.fromJson(json['data'] as Map<String, dynamic>)
           : null,
@@ -25,6 +32,7 @@ class CartModel {
   Map<String, dynamic> toJson() => {
     'success': success,
     'message': message,
+    'cart_empty': cartEmpty,
     if (data != null) 'data': data?.toJson(),
   };
 }

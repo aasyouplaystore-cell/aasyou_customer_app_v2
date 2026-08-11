@@ -160,6 +160,15 @@ class GetUserCartBloc extends Bloc<GetUserCartEvent, GetUserCartState> {
 
         localCartBloc.add(LoadCart());
       } else {
+        // Server truth: the cart has no rows at all. The local Hive copy is
+        // what feeds the cart badge, so leaving it stale showed "2 items" on
+        // the icon while the cart screen said empty. Only the explicit
+        // cart_empty flag clears it — the other success=false answers (zone
+        // block, rush unavailable) still have a real cart server-side.
+        if (getCartData.first.cartEmpty) {
+          localRepo.clearLocalCart();
+          cartBloc.add(LoadCart());
+        }
         emit(GetUserCartLoaded(
           cartData: cartData,
           message: getCartData.first.message ?? ''

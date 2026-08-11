@@ -795,16 +795,18 @@ class _CartPageState extends State<CartPage> {
                 ),
                 bottomNavigationBar: BlocBuilder<GetUserCartBloc, GetUserCartState>(
                   builder: (context, state) {
-                    bool hasItems = true;
                     // Update total amount from cart data
                     if (state is GetUserCartLoaded) {
                       stateData = state.cartData;
-                      if (stateData.isNotEmpty) {
-                        hasItems = stateData.first.data?.items != null;
-                      } else {
-                        hasItems = false;
-                      }
                     }
+                    // The checkout bar exists only when there is something to
+                    // check out. This used to DEFAULT to true and only test
+                    // `items != null`, so an empty cart still showed "Choose
+                    // address for delivery" under "Your cart is empty".
+                    final cartItems =
+                        stateData.isNotEmpty ? stateData.first.data?.items : null;
+                    final bool hasItems =
+                        cartItems != null && cartItems.isNotEmpty;
 
                     if(hasItems){
                       if (stateData.isNotEmpty) {
