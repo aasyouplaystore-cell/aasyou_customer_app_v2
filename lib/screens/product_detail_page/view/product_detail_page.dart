@@ -321,6 +321,16 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                                       productAttributes:
                                           attribute.swatchValues,
                                       variants: product.variants,
+                                      // Every axis' current pick, so each
+                                      // option prices the real combination
+                                      // instead of the first colour's row.
+                                      selectedBySlug: {
+                                        for (final a in product.attributes)
+                                          if (selectedVariants[a.name] != null)
+                                            a.slug: selectedVariants[a.name]!
+                                                .value
+                                                .toString(),
+                                      },
                                     );
                                   },
                                 ),

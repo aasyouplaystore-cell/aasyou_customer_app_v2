@@ -26,24 +26,50 @@ class ProductVariantSelector extends StatelessWidget {
     required this.onSelected,
     required this.productAttributes,
     required this.variants,
+    this.selectedBySlug = const {},
   });
 
-  ProductVariants? _findVariantForSwatch(SwatchValues swatch) {
-    try {
-      return variants.firstWhere((v) {
-        final attrValue = v.attributes[attributeSlug];
-        return attrValue?.toString().toLowerCase().trim() ==
-            swatch.value.toString().toLowerCase().trim();
-      });
-    } catch (_) {
-      return null;
+  /// What the customer has picked on EVERY axis, keyed by attribute slug.
+  /// Needed because a price belongs to a full combination, not to one value.
+  final Map<String, String> selectedBySlug;
+
+  /// The variant this option's price and photo should come from.
+  /// Public so the cross-axis pricing rule can be pinned in a unit test.
+  ///
+  /// Matching on this axis alone returns whichever variant happens to be first
+  /// in the list, so on a colour+storage product every Storage chip showed the
+  /// FIRST colour's price — the customer read one number and was charged
+  /// another. Honour the other axes' current selections first, and only fall
+  /// back to a same-axis match when the customer has not chosen there yet (or
+  /// that combination does not exist).
+  ProductVariants? variantForSwatch(SwatchValues swatch) {
+    final String wanted = swatch.value.toString().toLowerCase().trim();
+
+    bool matchesThisAxis(ProductVariants v) =>
+        v.attributes[attributeSlug]?.toString().toLowerCase().trim() == wanted;
+
+    bool matchesOtherAxes(ProductVariants v) {
+      for (final entry in selectedBySlug.entries) {
+        if (entry.key == attributeSlug) continue;
+        final actual = v.attributes[entry.key]?.toString().toLowerCase().trim();
+        if (actual != entry.value.toLowerCase().trim()) return false;
+      }
+      return true;
     }
+
+    for (final v in variants) {
+      if (matchesThisAxis(v) && matchesOtherAxes(v)) return v;
+    }
+    for (final v in variants) {
+      if (matchesThisAxis(v)) return v;
+    }
+    return null;
   }
 
   /// Whether an option can show art on its card: the matched variant's own
   /// photo, or an image-URL swatch.
   bool _hasArt(SwatchValues sw) =>
-      (_findVariantForSwatch(sw)?.image.isNotEmpty ?? false) ||
+      (variantForSwatch(sw)?.image.isNotEmpty ?? false) ||
       sw.swatch.startsWith('http');
 
   @override
@@ -101,7 +127,7 @@ class ProductVariantSelector extends StatelessWidget {
         children: productAttributes.map((currentValue) {
           final isSelected = selectedValue == currentValue;
           final color = getColorFromHex(currentValue.swatch);
-          final matchedVariant = _findVariantForSwatch(currentValue);
+          final matchedVariant = variantForSwatch(currentValue);
           final isOutOfStock =
               matchedVariant != null && matchedVariant.stock <= 0;
 
@@ -245,7 +271,7 @@ class ProductVariantSelector extends StatelessWidget {
       runSpacing: 10.h,
       children: productAttributes.map((currentValue) {
         final isSelected = selectedValue == currentValue;
-        final matchedVariant = _findVariantForSwatch(currentValue);
+        final matchedVariant = variantForSwatch(currentValue);
         final isOutOfStock =
             matchedVariant != null && matchedVariant.stock <= 0;
 
