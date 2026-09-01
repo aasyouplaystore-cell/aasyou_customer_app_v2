@@ -510,14 +510,18 @@ class Status {
 }
 
 class PaymentSummary {
-  final int? itemsTotal;
-  final int? perStoreDropOffFee;
+  // Money fields are doubles. They were ints parsed with parseInt, which
+  // returns null for anything fractional — so a cart of 999 x 1.18 = 1178.82
+  // rendered "Items total Rs 0.00", and the promo page was handed a cart
+  // amount of 0 and refused every coupon.
+  final double? itemsTotal;
+  final double? perStoreDropOffFee;
   final bool? isRushDelivery;
   final bool? isRushDeliveryAvailable;
-  final int? deliveryCharges;
+  final double? deliveryCharges;
   final double? regularDeliveryCharge;
   final double? rushDeliveryCharge;
-  final int? handlingCharges;
+  final double? handlingCharges;
   final dynamic deliveryDistanceCharges;
   final dynamic deliveryDistanceKm;
   final int? totalStores;
@@ -558,14 +562,14 @@ class PaymentSummary {
 
   factory PaymentSummary.fromJson(Map<String, dynamic> json) {
     return PaymentSummary(
-      itemsTotal: parseInt(json['items_total']),
-      perStoreDropOffFee: parseInt(json['per_store_drop_off_fee']),
+      itemsTotal: parseDouble(json['items_total']),
+      perStoreDropOffFee: parseDouble(json['per_store_drop_off_fee']),
       isRushDelivery: parseBool(json['is_rush_delivery']),
       isRushDeliveryAvailable: parseBool(json['is_rush_delivery_available']),
-      deliveryCharges: parseInt(json['delivery_charges']),
+      deliveryCharges: parseDouble(json['delivery_charges']),
       regularDeliveryCharge: parseDouble(json['regular_delivery_charge']),
       rushDeliveryCharge: parseDouble(json['rush_delivery_charge']),
-      handlingCharges: parseInt(json['handling_charges']),
+      handlingCharges: parseDouble(json['handling_charges']),
       deliveryDistanceCharges: json['delivery_distance_charges'],
       deliveryDistanceKm: json['delivery_distance_km'],
       totalStores: parseInt(json['total_stores']),

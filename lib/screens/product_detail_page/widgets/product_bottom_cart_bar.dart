@@ -195,7 +195,12 @@ class ProductBottomCartBar extends StatelessWidget {
                           originalPriceColor: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      if (product.isInclusiveTax)
+                      // The price shown is tax-inclusive whenever the product
+                      // carries a tax class — the server grosses exclusive rows
+                      // up — so say so in both cases. Gating on the flag alone
+                      // hid the label exactly where GST had been added (1050 ->
+                      // 1239 with no explanation).
+                      if (product.isInclusiveTax || product.gstRate > 0)
                         Text(
                           l10n.inclusiveOfAllTax,
                           style: TextStyle(

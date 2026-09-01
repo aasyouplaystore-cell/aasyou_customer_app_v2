@@ -69,6 +69,9 @@ class ProductData {
   final String guaranteePeriod;
   final String madeIn;
   final bool isInclusiveTax;
+  /// GST rate (%) baked into the displayed price; 0 when the product has no
+  /// tax class. Additive server field — old servers omit it.
+  final double gstRate;
   final String videoType;
   final String videoLink;
   final String status;
@@ -123,6 +126,7 @@ class ProductData {
     String? guaranteePeriod,
     String? madeIn,
     bool? isInclusiveTax,
+    double? gstRate,
     String? videoType,
     String? videoLink,
     String? status,
@@ -172,6 +176,7 @@ class ProductData {
         guaranteePeriod = guaranteePeriod ?? '',
         madeIn = madeIn ?? '',
         isInclusiveTax = isInclusiveTax ?? false,
+        gstRate = gstRate ?? 0,
         videoType = videoType ?? '',
         videoLink = videoLink ?? '',
         status = status ?? '',
@@ -223,6 +228,7 @@ class ProductData {
         guaranteePeriod: parseString(json['guarantee_period']) ?? '',
         madeIn: parseString(json['made_in']) ?? '',
         isInclusiveTax: parseBool(json['is_inclusive_tax']) ?? false,
+        gstRate: parseDouble(json['gst_rate']) ?? 0,
         videoType: parseString(json['video_type']) ?? '',
         videoLink: parseString(json['video_link']) ?? '',
         status: parseString(json['status']) ?? '',
@@ -282,6 +288,7 @@ class ProductData {
     'guarantee_period': guaranteePeriod,
     'made_in': madeIn,
     'is_inclusive_tax': isInclusiveTax,
+    'gst_rate': gstRate,
     'video_type': videoType,
     'video_link': videoLink,
     'status': status,
