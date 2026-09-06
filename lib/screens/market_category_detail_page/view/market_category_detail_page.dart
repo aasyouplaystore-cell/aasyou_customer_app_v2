@@ -187,13 +187,19 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
                 ),
               ),
             ],
-            SliverToBoxAdapter(
-              child: _SectionHeader(
-                title: AppLocalizations.of(context)?.storesInThisMarket ??
-                    'Stores in this market',
+            // A category that still has markets under it lists ONLY those
+            // markets — its stores are reachable inside each market, and
+            // listing them here too showed the same store at two levels.
+            // Stores render only on a leaf market (no subcategories).
+            if (detailState.subcategories.isEmpty) ...[
+              SliverToBoxAdapter(
+                child: _SectionHeader(
+                  title: AppLocalizations.of(context)?.storesInThisMarket ??
+                      'Stores in this market',
+                ),
               ),
-            ),
-            _StoresSliverSection(marketCategorySlug: widget.slug),
+              _StoresSliverSection(marketCategorySlug: widget.slug),
+            ],
             const SliverToBoxAdapter(child: SizedBox(height: 70)),
           ],
         ),
