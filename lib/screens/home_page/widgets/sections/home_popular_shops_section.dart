@@ -6,30 +6,34 @@ import 'package:go_router/go_router.dart';
 import '../../../../config/helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../router/app_routes.dart';
-import '../../../../utils/widgets/custom_shimmer.dart';
 import '../../../../utils/widgets/popular_shop_card.dart';
 import '../../../near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import '../../../near_by_stores/model/near_by_store_model.dart';
+import '../../../store_follow/bloc/store_follow_bloc.dart';
 
-/// Home tab section: "Popular Shops".
+/// Home tab section: "Followed Shops".
 ///
-/// Replaces the legacy [HomeBrowseStoresSection] strip. Reuses the same
-/// globally-registered [NearByStoreBloc] (see `global_bloc_providers.dart`)
-/// so no new DI is added, but renders the items via the Phase B
-/// [PopularShopCard] primitive instead of the bespoke inline card, matching
-/// the web "Popular Shops" swiper.
+/// Owner decision 2026-09-08: the old "Popular Shops" strip (which was really
+/// just every nearby store) is gone — this section lists ONLY the shops the
+/// signed-in user follows. Reuses the same globally-registered
+/// [NearByStoreBloc] for the store payloads and filters them by follow state,
+/// so no new API call is added.
 ///
-/// Visibility rules (mirror the legacy section):
+/// Follow state is read live from [StoreFollowController], so unfollowing a
+/// shop (here or on any other screen) removes its card immediately, and
+/// following one elsewhere adds it. The server snapshot on [StoreData] is the
+/// fallback for stores the controller hasn't seen yet.
+///
+/// Visibility rules:
 ///   * Hidden entirely for single-vendor builds (no nearby-stores concept).
-///   * Hidden entirely when the bloc reports zero stores (no empty strip).
-///   * Silently hidden on failure so a network blip on this section cannot
-///     break the rest of the home tab or interfere with the
-///     `FeatureSectionProductFailed -> NoDeliveryLocationPage` cascade.
-///   * Shows a shimmer skeleton row while loading.
+///   * Hidden entirely while loading, on failure, and when the user follows
+///     nothing (guests always fall here — `is_followed` is per-user). Most
+///     users follow zero or few shops, so a shimmer that usually collapses
+///     to nothing would just make the home page jump.
 class HomePopularShopsSection extends StatelessWidget {
   const HomePopularShopsSection({super.key});
 
-  /// Number of columns in the popular-shops grid. Mobile = 2 (per designer
+  /// Number of columns in the shops grid. Mobile = 2 (per designer
   /// mockup), tablet = 3, large tablet = 4.
   int _crossAxisCount(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -39,7 +43,7 @@ class HomePopularShopsSection extends StatelessWidget {
   }
 
   /// Max grid rows to keep the section compact - the "See All" link routes
-  /// to the full list page when there are more.
+  /// to the full store list when the user follows more than fit.
   int _maxVisible(BuildContext context) {
     final cols = _crossAxisCount(context);
     return cols * 2; // 2 rows
@@ -51,31 +55,39 @@ class HomePopularShopsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return BlocBuilder<NearByStoreBloc, NearByStoreState>(
-      builder: (context, state) {
-        final crossAxisCount = _crossAxisCount(context);
-        final maxVisible = _maxVisible(context);
-        if (state is NearByStoreLoaded) {
-          final stores = state.stores.stores;
-          if (stores.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          return _LoadedSection(
-            stores: stores,
-            crossAxisCount: crossAxisCount,
-            maxVisible: maxVisible,
-          );
-        }
+    // Global subscription so any follow/unfollow toggle re-filters the grid.
+    // Safe against seed-during-build: StoreFollowController defers
+    // notifications raised inside the build phase to after the frame.
+    return ListenableBuilder(
+      listenable: StoreFollowController.instance,
+      builder: (context, _) {
+        return BlocBuilder<NearByStoreBloc, NearByStoreState>(
+          builder: (context, state) {
+            if (state is! NearByStoreLoaded) {
+              // Loading / failed / initial -> nothing. See class doc.
+              return const SizedBox.shrink();
+            }
 
-        if (state is NearByStoreLoading || state is NearByStoreInitial) {
-          return _LoadingSection(
-            crossAxisCount: crossAxisCount,
-            skeletonCount: maxVisible,
-          );
-        }
+            final controller = StoreFollowController.instance;
+            final followed = state.stores.stores.where((s) {
+              final id = s.id;
+              if (id == null) return false;
+              // Live controller state wins (reflects taps this session);
+              // the server snapshot covers stores not seen by it yet.
+              return controller.stateOf(id)?.isFollowed ??
+                  (s.isFollowed ?? false);
+            }).toList();
 
-        // NearByStoreFailed (or anything else) -> silently hide.
-        return const SizedBox.shrink();
+            if (followed.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return _LoadedSection(
+              stores: followed,
+              crossAxisCount: _crossAxisCount(context),
+              maxVisible: _maxVisible(context),
+            );
+          },
+        );
       },
     );
   }
@@ -149,9 +161,8 @@ class _LoadedSection extends StatelessWidget {
   }
 }
 
-/// Exact height one popular-shop tile needs: the 2:1 banner plus the card's
-/// own body. Shared by the loaded grid and the shimmer so the skeleton and
-/// the real content occupy identical space and the page never jumps.
+/// Exact height one shop tile needs: the 2:1 banner plus the card's
+/// own body. Kept public because the tile extent is shared with the card.
 double popularShopTileExtent(
   BuildContext context, {
   required double tileWidth,
@@ -159,87 +170,6 @@ double popularShopTileExtent(
 }) {
   return (tileWidth / kStoreBannerAspect) +
       popularShopCardBodyHeight(context, nameLines: nameLines);
-}
-
-class _LoadingSection extends StatelessWidget {
-  final int crossAxisCount;
-  final int skeletonCount;
-
-  const _LoadingSection({
-    required this.crossAxisCount,
-    required this.skeletonCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Heading shimmer (same shape/size as the real heading) so the layout
-        // doesn't jump when data lands.
-        Padding(
-          padding: EdgeInsets.only(
-            left: 10.w,
-            right: 10.w,
-            top: 10.h,
-            bottom: 10.h,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 18,
-                width: 160,
-                borderRadius: 8,
-              ),
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 14,
-                width: 50,
-                borderRadius: 6,
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final spacing = 12.w;
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: skeletonCount,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: spacing,
-                  mainAxisSpacing: 12.h,
-                  // Same extent as the loaded grid, so nothing shifts when
-                  // the real cards land.
-                  mainAxisExtent: popularShopTileExtent(
-                    context,
-                    tileWidth: (constraints.maxWidth -
-                            (spacing * (crossAxisCount - 1))) /
-                        crossAxisCount,
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  return ShimmerWidget.rectangular(
-                    isBorder: true,
-                    height: double.infinity,
-                    width: double.infinity,
-                    borderRadius: 12,
-                  );
-                },
-              );
-            },
-          ),
-        ),
-        SizedBox(height: 8.h),
-      ],
-    );
-  }
 }
 
 class _SectionHeading extends StatelessWidget {
@@ -261,7 +191,7 @@ class _SectionHeading extends StatelessWidget {
         children: [
           const Expanded(
             child: Text(
-              'Popular Shops',
+              'Followed Shops',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,

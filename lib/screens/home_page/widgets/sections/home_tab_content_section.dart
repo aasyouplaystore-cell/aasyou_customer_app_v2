@@ -107,11 +107,10 @@ class HomeTabContentSection extends StatelessWidget {
                           child: HomeMarketsNearYouSection(),
                         ),
                         sectionGap,
-                        // 4. Popular Shops - replaces the legacy
-                        //    HomeBrowseStoresSection. Uses the new
-                        //    PopularShopCard (lib/utils/widgets/
-                        //    popular_shop_card.dart) inside a horizontal
-                        //    ListView with a "See All" link.
+                        // 4. Followed Shops - only stores the signed-in user
+                        //    follows (owner decision 2026-09-08; the old
+                        //    "Popular Shops" strip showed every nearby store).
+                        //    Hidden entirely when nothing is followed.
                         const SliverToBoxAdapter(
                           child: HomePopularShopsSection(),
                         ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../repo/store_follow_repo.dart';
 
@@ -164,9 +165,23 @@ class StoreFollowController extends ChangeNotifier {
   }
 
   void _notify(int storeId) {
+    // seedFromStore() runs from card build() methods. Now that whole sections
+    // (home "Followed Shops") subscribe to this controller, a synchronous
+    // notify from inside a build would mark an ancestor dirty mid-build and
+    // crash — so anything raised during the build phase is delivered after
+    // the frame instead.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _doNotify(storeId));
+      return;
+    }
+    _doNotify(storeId);
+  }
+
+  void _doNotify(int storeId) {
     _notifiers[storeId]?.bump();
-    // Also notify global listeners (e.g. a dedicated "followed shops" page
-    // that wants to react to any toggle).
+    // Also notify global listeners (e.g. the home "Followed Shops" section,
+    // which reacts to any toggle).
     notifyListeners();
   }
 
