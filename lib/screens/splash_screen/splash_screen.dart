@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/bloc/device_sync_bloc/device_sync_bloc.dart';
 import 'package:aasyou/bloc/settings_bloc/settings_bloc.dart';
@@ -12,7 +11,6 @@ import 'package:aasyou/screens/home_page/bloc/brands/brands_bloc.dart';
 import 'package:aasyou/screens/user_profile/bloc/user_profile_bloc/user_profile_bloc.dart';
 // custom_image_container removed — splash now renders a single asset image.
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../bloc/user_details_bloc/user_details_bloc.dart';
 import '../../bloc/user_details_bloc/user_details_state.dart';
 import '../../config/global.dart';
@@ -34,7 +32,6 @@ import '../home_page/bloc/feature_section_product/feature_section_product_event.
 import '../home_page/bloc/sub_category/sub_category_bloc.dart';
 import '../home_page/bloc/sub_category/sub_category_event.dart';
 import '../../deep_link.dart';
-import 'package:aasyou/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -148,39 +145,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── Location helpers ──────────────────────────────────────────────────────
-
-  Future<bool?> _showLocationAccessDialog() async {
-    return await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(dialogContext)!.locationAccessNeeded),
-        content: Text(
-          AppLocalizations.of(dialogContext)!.locationAccessDescription,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(AppLocalizations.of(dialogContext)!.later),
-          ),
-          TextButton(
-            onPressed: () async {
-              await Geolocator.openLocationSettings();
-              if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-            },
-            child: Text(AppLocalizations.of(dialogContext)!.openSettings),
-          ),
-          TextButton(
-            onPressed: () async {
-              await openAppSettings();
-              if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-            },
-            child: Text(AppLocalizations.of(dialogContext)!.appPermissions),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _checkAndSetLocation() async {
     // Already have a stored location → reuse it (Hive persists across runs).

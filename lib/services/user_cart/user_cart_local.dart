@@ -67,9 +67,6 @@ class CartLocalRepository {
     );
 
     box.put(cartKey, updatedItem);
-
-    // Verify the save
-    final verify = box.get(cartKey);
   }
 
   void addItemGuest(UserCart item) {
@@ -162,7 +159,6 @@ class CartLocalRepository {
   }
 
   void markForUpdate(String cartKey) {
-    printAllHiveData();
     final item = box.get(cartKey);
     if (item == null) {
       return;
@@ -245,7 +241,6 @@ class CartLocalRepository {
     );
 
     box.put(cartKey, updatedItem);
-    final verify = box.get(cartKey);
   }
 
   void removeLocal(String cartKey) {
@@ -279,16 +274,6 @@ class CartLocalRepository {
     return box.get(cartKey);
   }
 
-  void printAllHiveData() {
-    if (box.isEmpty) {
-    } else {
-      for (final key in box.keys) {
-        final item = box.get(key);
-      }
-    }
-  }
-
-
   /// Syncs server cart items to local storage.
   void syncServerCartToLocal(List<dynamic> serverCartItems) {
     try {
@@ -314,12 +299,6 @@ class CartLocalRepository {
 
       // Get all local items
       final localItems = box.values.toList();
-
-      // Track changes
-      int updated = 0;
-      int added = 0;
-      int removed = 0;
-      int skipped = 0;
 
       // Update or add items from server
       for (final entry in serverItemsMap.entries) {
@@ -351,16 +330,12 @@ class CartLocalRepository {
                 syncAction: CartSyncAction.none,
               ),
             );
-            updated++;
-          } else {
           }
         } else {
           // Item doesn't exist locally - add it from server
           final newItem = _createUserCartFromServer(serverItem);
           if (newItem != null) {
             box.put(cartKey, newItem);
-            added++;
-          } else {
           }
         }
       }
@@ -386,10 +361,6 @@ class CartLocalRepository {
           }
         }
       }
-
-
-      // Print all items for debugging
-      printAllHiveData();
 
     } catch (e, stackTrace) {
       debugPrint('❌ CRITICAL ERROR in syncServerCartToLocal: $e');
