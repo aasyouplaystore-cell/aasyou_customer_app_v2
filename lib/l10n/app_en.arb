@@ -919,6 +919,8 @@
   "statusFailed": "FAILED",
   "statusReadyForPickup": "READY FOR PICKUP",
   "statusAssigned": "ASSIGNED",
+  "statusPacked": "PACKED",
+  "statusPickedUp": "PICKED UP",
 
   "heroAwaitingConfirmation": "Awaiting confirmation",
   "heroReadyForPickup": "Your order is ready for pickup",
@@ -932,6 +934,9 @@
   },
   "heroOnTheWay": "On the way",
   "secondaryReadyForPickup": "Head to the store to collect your order",
+  "heroPackedReady": "Packed and ready",
+  "secondaryWaitingForRider": "Waiting for a delivery partner to pick it up",
+  "heroPickedUp": "Picked up from the store",
   "heroDeliveredOnTime": "Delivered on time",
   "heroDelivered": "Delivered",
   "heroOrderCancelled": "Order cancelled",

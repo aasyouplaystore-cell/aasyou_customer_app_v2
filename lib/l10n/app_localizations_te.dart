@@ -2216,6 +2216,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get statusAssigned => 'కేటాయించబడింది';
 
   @override
+  String get statusPacked => 'PACKED';
+
+  @override
+  String get statusPickedUp => 'PICKED UP';
+
+  @override
   String get heroAwaitingConfirmation => 'నిర్ధారణ కోసం వేచి ఉన్నాము';
 
   @override
@@ -2245,6 +2251,16 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get secondaryReadyForPickup =>
       'మీ ఆర్డర్ తీసుకోవడానికి స్టోర్‌కు వెళ్లండి';
+
+  @override
+  String get heroPackedReady => 'Packed and ready';
+
+  @override
+  String get secondaryWaitingForRider =>
+      'Waiting for a delivery partner to pick it up';
+
+  @override
+  String get heroPickedUp => 'Picked up from the store';
 
   @override
   String get heroDeliveredOnTime => 'సమయానికి డెలివరీ చేయబడింది';

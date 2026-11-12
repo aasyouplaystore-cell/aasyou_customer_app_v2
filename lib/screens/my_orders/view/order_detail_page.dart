@@ -12,6 +12,8 @@ import 'package:aasyou/screens/my_orders/bloc/re_order/re_order_bloc.dart';
 import 'package:aasyou/screens/my_orders/bloc/return_order_item/return_order_item_bloc.dart';
 import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
+import 'package:aasyou/screens/my_orders/bloc/pickup_otp/pickup_otp_bloc.dart';
+import 'package:aasyou/screens/my_orders/widgets/pickup_otp_card.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_action_bar.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_address_card.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_below_hero_section.dart';
@@ -230,6 +232,17 @@ class _LoadedBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final children = <Widget>[
       OrderStatusHeroCard(order: order, status: status),
+      // Self-pickup handover: the store asks for this OTP at the counter. The
+      // endpoint only answers while the order is ready_for_customer_pickup, so
+      // the card is mounted for exactly that status.
+      if (status == OrderStatus.readyForCustomerPickup &&
+          (order.slug ?? '').isNotEmpty)
+        BlocProvider<PickupOtpBloc>(
+          key: ValueKey('pickup-otp-${order.slug}'),
+          create: (_) =>
+              PickupOtpBloc()..add(FetchPickupOtp(orderSlug: order.slug!)),
+          child: PickupOtpCard(orderSlug: order.slug!),
+        ),
       OrderBelowHeroSection(
         order: order,
         status: status,

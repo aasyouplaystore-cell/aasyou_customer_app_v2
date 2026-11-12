@@ -2226,6 +2226,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusAssigned => 'ASSIGNÉ';
 
   @override
+  String get statusPacked => 'PACKED';
+
+  @override
+  String get statusPickedUp => 'PICKED UP';
+
+  @override
   String get heroAwaitingConfirmation => 'En attente de confirmation';
 
   @override
@@ -2255,6 +2261,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get secondaryReadyForPickup =>
       'Rendez-vous au magasin pour récupérer votre commande';
+
+  @override
+  String get heroPackedReady => 'Packed and ready';
+
+  @override
+  String get secondaryWaitingForRider =>
+      'Waiting for a delivery partner to pick it up';
+
+  @override
+  String get heroPickedUp => 'Picked up from the store';
 
   @override
   String get heroDeliveredOnTime => 'Livré à l\'heure';

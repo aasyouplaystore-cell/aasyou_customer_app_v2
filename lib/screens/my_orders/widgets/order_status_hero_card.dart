@@ -97,6 +97,8 @@ class OrderStatusHeroCard extends StatelessWidget {
       case OrderStatus.preparing:
         return l10n.statusPreparing;
       case OrderStatus.readyForPickup:
+        return l10n.statusPacked;
+      case OrderStatus.readyForCustomerPickup:
         return l10n.statusReadyForPickup;
       case OrderStatus.assigned:
         return l10n.statusAssigned;
@@ -106,6 +108,8 @@ class OrderStatusHeroCard extends StatelessWidget {
         return l10n.statusOutForDelivery;
       case OrderStatus.delivered:
         return l10n.statusDelivered;
+      case OrderStatus.pickedUpByCustomer:
+        return l10n.statusPickedUp;
       case OrderStatus.cancelled:
         return l10n.statusCancelled;
       case OrderStatus.returned:
@@ -139,9 +143,14 @@ class OrderStatusHeroCard extends StatelessWidget {
         }
         return l10n?.heroOnTheWay ?? 'On the way';
       case OrderStatus.readyForPickup:
+        // ready_for_pickup = packed, waiting for the rider (delivery orders).
+        return l10n?.heroPackedReady ?? 'Packed and ready';
+      case OrderStatus.readyForCustomerPickup:
         return l10n?.heroReadyForPickup ?? 'Your order is ready for pickup';
       case OrderStatus.assigned:
         return l10n?.heroAssigned ?? 'Delivery partner assigned';
+      case OrderStatus.pickedUpByCustomer:
+        return l10n?.heroPickedUp ?? 'Picked up from the store';
       case OrderStatus.delivered:
         return _wasDeliveredOnTime()
             ? (l10n?.heroDeliveredOnTime ?? 'Delivered on time')
@@ -200,6 +209,9 @@ class OrderStatusHeroCard extends StatelessWidget {
       case OrderStatus.preparing:
         return l10n?.heroStorePreparing ?? 'Store is preparing your order';
       case OrderStatus.readyForPickup:
+        return l10n?.secondaryWaitingForRider ??
+            'Waiting for a delivery partner to pick it up';
+      case OrderStatus.readyForCustomerPickup:
         return l10n?.secondaryReadyForPickup ?? 'Head to the store to collect your order';
       case OrderStatus.assigned:
         return l10n?.secondaryAssigned ?? 'A delivery partner is heading to pick up your order';
@@ -207,6 +219,7 @@ class OrderStatusHeroCard extends StatelessWidget {
       case OrderStatus.outForDelivery:
         return l10n?.heroOnTheWay ?? 'On the way';
       case OrderStatus.delivered:
+      case OrderStatus.pickedUpByCustomer:
         final date = _formattedDate(order.updatedAt ?? order.createdAt);
         final time = _formattedTime(order.updatedAt ?? order.createdAt);
         if (date != null && time != null) {

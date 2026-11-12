@@ -8,10 +8,12 @@ enum OrderStatus {
   partiallyAccepted,
   preparing,
   readyForPickup,
+  readyForCustomerPickup,
   assigned,
   shipped,
   outForDelivery,
   delivered,
+  pickedUpByCustomer,
   cancelled,
   returned,
   failed,
@@ -40,6 +42,13 @@ extension OrderStatusX on OrderStatus {
       case 'readyforpickup':
       case 'ready-for-pickup':
         return OrderStatus.readyForPickup;
+      // Self-pickup orders (delivery_mode = self_pickup) use their own two
+      // statuses; ready_for_pickup above is the DELIVERY status that means
+      // packed and waiting for the rider.
+      case 'ready_for_customer_pickup':
+        return OrderStatus.readyForCustomerPickup;
+      case 'picked_up_by_customer':
+        return OrderStatus.pickedUpByCustomer;
       case 'assigned':
       case 'driver_assigned':
       case 'delivery_assigned':
@@ -74,6 +83,7 @@ extension OrderStatusX on OrderStatus {
 
   bool get isTerminal =>
       this == OrderStatus.delivered ||
+      this == OrderStatus.pickedUpByCustomer ||
       this == OrderStatus.cancelled ||
       this == OrderStatus.returned ||
       this == OrderStatus.failed;
@@ -94,6 +104,7 @@ extension OrderStatusX on OrderStatus {
 
   bool get allowsReorder =>
       this == OrderStatus.delivered ||
+      this == OrderStatus.pickedUpByCustomer ||
       this == OrderStatus.cancelled ||
       this == OrderStatus.returned;
 
@@ -116,6 +127,8 @@ extension OrderStatusX on OrderStatus {
       case OrderStatus.preparing:
         return TablerIcons.package;
       case OrderStatus.readyForPickup:
+        return TablerIcons.package;
+      case OrderStatus.readyForCustomerPickup:
         return TablerIcons.building_store;
       case OrderStatus.assigned:
         return TablerIcons.user_check;
@@ -123,6 +136,7 @@ extension OrderStatusX on OrderStatus {
       case OrderStatus.outForDelivery:
         return TablerIcons.truck_delivery;
       case OrderStatus.delivered:
+      case OrderStatus.pickedUpByCustomer:
         return TablerIcons.circle_check;
       case OrderStatus.cancelled:
         return TablerIcons.circle_x;
@@ -152,6 +166,7 @@ extension OrderStatusX on OrderStatus {
             ? const HeroPalette(bg: Color(0xFF134E4A), fg: Color(0xFF99F6E4), accent: Color(0xFF2DD4BF))
             : const HeroPalette(bg: Color(0xFFCCFBF1), fg: Color(0xFF134E4A), accent: Color(0xFF0F766E));
       case OrderStatus.readyForPickup:
+      case OrderStatus.readyForCustomerPickup:
         return dark
             ? const HeroPalette(bg: Color(0xFF065F46), fg: Color(0xFF6EE7B7), accent: Color(0xFF10B981))
             : const HeroPalette(bg: Color(0xFFD1FAE5), fg: Color(0xFF065F46), accent: Color(0xFF059669));
@@ -165,6 +180,7 @@ extension OrderStatusX on OrderStatus {
             ? const HeroPalette(bg: Color(0xFF78350F), fg: Color(0xFFFCD34D), accent: Color(0xFFF59E0B))
             : const HeroPalette(bg: Color(0xFFFEF3C7), fg: Color(0xFF78350F), accent: Color(0xFF92400E));
       case OrderStatus.delivered:
+      case OrderStatus.pickedUpByCustomer:
         return dark
             ? const HeroPalette(bg: Color(0xFF14532D), fg: Color(0xFF86EFAC), accent: Color(0xFF22C55E))
             : const HeroPalette(bg: Color(0xFFDCFCE7), fg: Color(0xFF14532D), accent: Color(0xFF166534));

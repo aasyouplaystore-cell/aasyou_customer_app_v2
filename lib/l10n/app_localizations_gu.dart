@@ -2205,6 +2205,12 @@ class AppLocalizationsGu extends AppLocalizations {
   String get statusAssigned => 'સોંપાયેલ';
 
   @override
+  String get statusPacked => 'PACKED';
+
+  @override
+  String get statusPickedUp => 'PICKED UP';
+
+  @override
   String get heroAwaitingConfirmation => 'પુષ્ટિની રાહ જોવાઈ રહી છે';
 
   @override
@@ -2233,6 +2239,16 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get secondaryReadyForPickup => 'તમારો ઓર્ડર લેવા સ્ટોર પર જાઓ';
+
+  @override
+  String get heroPackedReady => 'Packed and ready';
+
+  @override
+  String get secondaryWaitingForRider =>
+      'Waiting for a delivery partner to pick it up';
+
+  @override
+  String get heroPickedUp => 'Picked up from the store';
 
   @override
   String get heroDeliveredOnTime => 'સમયસર ડિલિવર થયો';

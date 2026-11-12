@@ -2183,6 +2183,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusAssigned => 'تم التعيين';
 
   @override
+  String get statusPacked => 'PACKED';
+
+  @override
+  String get statusPickedUp => 'PICKED UP';
+
+  @override
   String get heroAwaitingConfirmation => 'في انتظار التأكيد';
 
   @override
@@ -2210,6 +2216,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get secondaryReadyForPickup => 'توجه إلى المتجر لاستلام طلبك';
+
+  @override
+  String get heroPackedReady => 'Packed and ready';
+
+  @override
+  String get secondaryWaitingForRider =>
+      'Waiting for a delivery partner to pick it up';
+
+  @override
+  String get heroPickedUp => 'Picked up from the store';
 
   @override
   String get heroDeliveredOnTime => 'تم التوصيل في الوقت المحدد';

@@ -4180,6 +4180,18 @@ abstract class AppLocalizations {
   /// **'ASSIGNED'**
   String get statusAssigned;
 
+  /// No description provided for @statusPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'PACKED'**
+  String get statusPacked;
+
+  /// No description provided for @statusPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'PICKED UP'**
+  String get statusPickedUp;
+
   /// No description provided for @heroAwaitingConfirmation.
   ///
   /// In en, this message translates to:
@@ -4233,6 +4245,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Head to the store to collect your order'**
   String get secondaryReadyForPickup;
+
+  /// No description provided for @heroPackedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed and ready'**
+  String get heroPackedReady;
+
+  /// No description provided for @secondaryWaitingForRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a delivery partner to pick it up'**
+  String get secondaryWaitingForRider;
+
+  /// No description provided for @heroPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up from the store'**
+  String get heroPickedUp;
 
   /// No description provided for @heroDeliveredOnTime.
   ///
