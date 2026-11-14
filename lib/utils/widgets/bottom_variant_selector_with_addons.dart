@@ -19,7 +19,6 @@ import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
-import 'package:aasyou/utils/widgets/product_indicator.dart';
 import 'package:aasyou/utils/widgets/quantity_stepper_inner.dart';
 import 'package:spring_bottom_sheet/spring_bottom_sheet.dart';
 import 'custom_addon_section.dart';
@@ -82,6 +81,47 @@ void showVariantBottomSheetWithAddons({
       );
     },
   );
+}
+
+/// Photo for a row of the variant list: the variant's own picture, else the
+/// product's main image (client report 2026-11-14, "photo nahi aa rahi").
+String variantThumbPath(ProductVariants variant, String mainImage) =>
+    variant.image.trim().isNotEmpty ? variant.image : mainImage;
+
+/// 44x44 thumbnail in front of each variant. This slot used to hold a
+/// hard-coded green "veg" mark, shown on phones and every other product.
+class VariantThumb extends StatelessWidget {
+  final String imagePath;
+
+  const VariantThumb({super.key, required this.imagePath});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      key: const ValueKey('variant-thumb'),
+      width: 44.w,
+      height: 44.w,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8.r),
+        color: theme.colorScheme.onPrimary,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: imagePath.trim().isNotEmpty
+          ? CustomImageContainer(
+              imagePath: imagePath,
+              width: 44.w,
+              height: 44.w,
+              fit: BoxFit.contain,
+              memCacheWidth: 132,
+              placeholder:
+                  const Center(child: CustomCircularProgressIndicator()),
+            )
+          : Icon(Icons.image_outlined,
+              color: theme.colorScheme.tertiary.withValues(alpha: 0.5),
+              size: 22.sp),
+    );
+  }
 }
 
 class VariantSelectionBottomSheet extends StatefulWidget {
@@ -665,7 +705,10 @@ class _VariantSelectionBottomSheetState
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
           child: Row(
             children: [
-              productIndicator('veg'),
+              // The variant's own photo, else the product's (client report
+              // 2026-11-14 "photo nahi aa rahi"). This slot used to hold a
+              // hard-coded green "veg" mark, shown on every product.
+              VariantThumb(imagePath: variantThumbPath(variant, mainImage)),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
