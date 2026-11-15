@@ -36,7 +36,22 @@
     "pickupAddressCopied",
     "pickupOpenMaps",
     "store",
-    "pickup"
+    "pickup",
+    "meraKhata",
+    "khataTotalDue",
+    "khataAdvanceTotal",
+    "khataEmpty",
+    "khataVerifyMobile",
+    "khataYouOwe",
+    "khataAdvance",
+    "khataSettled",
+    "khataUdhaar",
+    "khataPayment",
+    "khataAdjustment",
+    "khataOpeningBalance",
+    "khataNoEntries",
+    "khataLoadFailed",
+    "khataBalanceAfter"
   ],
 
   "fr": [
@@ -76,7 +91,22 @@
     "pickupAddressCopied",
     "pickupOpenMaps",
     "store",
-    "pickup"
+    "pickup",
+    "meraKhata",
+    "khataTotalDue",
+    "khataAdvanceTotal",
+    "khataEmpty",
+    "khataVerifyMobile",
+    "khataYouOwe",
+    "khataAdvance",
+    "khataSettled",
+    "khataUdhaar",
+    "khataPayment",
+    "khataAdjustment",
+    "khataOpeningBalance",
+    "khataNoEntries",
+    "khataLoadFailed",
+    "khataBalanceAfter"
   ],
 
   "gu": [
@@ -116,7 +146,22 @@
     "pickupAddressCopied",
     "pickupOpenMaps",
     "store",
-    "pickup"
+    "pickup",
+    "meraKhata",
+    "khataTotalDue",
+    "khataAdvanceTotal",
+    "khataEmpty",
+    "khataVerifyMobile",
+    "khataYouOwe",
+    "khataAdvance",
+    "khataSettled",
+    "khataUdhaar",
+    "khataPayment",
+    "khataAdjustment",
+    "khataOpeningBalance",
+    "khataNoEntries",
+    "khataLoadFailed",
+    "khataBalanceAfter"
   ],
 
   "hi": [
@@ -191,6 +236,21 @@
     "pickupAddressCopied",
     "pickupOpenMaps",
     "store",
-    "pickup"
+    "pickup",
+    "meraKhata",
+    "khataTotalDue",
+    "khataAdvanceTotal",
+    "khataEmpty",
+    "khataVerifyMobile",
+    "khataYouOwe",
+    "khataAdvance",
+    "khataSettled",
+    "khataUdhaar",
+    "khataPayment",
+    "khataAdjustment",
+    "khataOpeningBalance",
+    "khataNoEntries",
+    "khataLoadFailed",
+    "khataBalanceAfter"
   ]
 }

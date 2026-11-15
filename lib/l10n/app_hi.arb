@@ -1002,5 +1002,23 @@
   "storeCountOther": "{count} स्टोर",
   "@storeCountOther": {
     "placeholders": { "count": { "type": "int" } }
+  },
+  "meraKhata": "मेरा खाता",
+  "khataTotalDue": "कुल उधार",
+  "khataAdvanceTotal": "दुकानों के पास एडवांस",
+  "khataEmpty": "अभी किसी दुकान पर आपका खाता नहीं है।",
+  "khataVerifyMobile": "अपना खाता देखने के लिए मोबाइल नंबर वेरिफाई करें।",
+  "khataYouOwe": "आपको देना है",
+  "khataAdvance": "एडवांस",
+  "khataSettled": "हिसाब बराबर",
+  "khataUdhaar": "उधार",
+  "khataPayment": "भुगतान",
+  "khataAdjustment": "समायोजन",
+  "khataOpeningBalance": "शुरुआती बकाया",
+  "khataNoEntries": "अभी कोई एंट्री नहीं।",
+  "khataLoadFailed": "खाता लोड नहीं हुआ। फिर से कोशिश करने के लिए नीचे खींचें।",
+  "khataBalanceAfter": "बकाया {amount}",
+  "@khataBalanceAfter": {
+    "placeholders": { "amount": { "type": "String" } }
   }
 }

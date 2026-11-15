@@ -128,6 +128,8 @@ class ApiRoutes {
   static String verifyCustomOtpApi = '${AppConstant.baseUrl}auth/verify-otp';
   static String versionCheckApi = '${AppConstant.baseUrl}settings/check-version';
   static String getReferInfoApi = '${AppConstant.baseUrl}user/referral';
+  // Mera Khata: user/khata (list) and user/khata/{id} (passbook)
+  static String khataApi = '${AppConstant.baseUrl}user/khata';
   static String orderTransactionsApi =
       '${AppConstant.baseUrl}user/order-transactions';
   static String sendEmailVerificationLinkApi =

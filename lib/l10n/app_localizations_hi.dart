@@ -2611,4 +2611,53 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pickup => 'Pickup';
+
+  @override
+  String get meraKhata => 'मेरा खाता';
+
+  @override
+  String get khataTotalDue => 'कुल उधार';
+
+  @override
+  String get khataAdvanceTotal => 'दुकानों के पास एडवांस';
+
+  @override
+  String get khataEmpty => 'अभी किसी दुकान पर आपका खाता नहीं है।';
+
+  @override
+  String get khataVerifyMobile =>
+      'अपना खाता देखने के लिए मोबाइल नंबर वेरिफाई करें।';
+
+  @override
+  String get khataYouOwe => 'आपको देना है';
+
+  @override
+  String get khataAdvance => 'एडवांस';
+
+  @override
+  String get khataSettled => 'हिसाब बराबर';
+
+  @override
+  String get khataUdhaar => 'उधार';
+
+  @override
+  String get khataPayment => 'भुगतान';
+
+  @override
+  String get khataAdjustment => 'समायोजन';
+
+  @override
+  String get khataOpeningBalance => 'शुरुआती बकाया';
+
+  @override
+  String get khataNoEntries => 'अभी कोई एंट्री नहीं।';
+
+  @override
+  String get khataLoadFailed =>
+      'खाता लोड नहीं हुआ। फिर से कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String khataBalanceAfter(String amount) {
+    return 'बकाया $amount';
+  }
 }

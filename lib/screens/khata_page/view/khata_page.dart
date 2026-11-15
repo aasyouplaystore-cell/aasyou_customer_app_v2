@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
+import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
+
+import '../model/khata_models.dart';
+import '../repo/khata_repository.dart';
+import '../widgets/khata_widgets.dart';
+
+/// Mera Khata: the udhaar every store keeps for this customer (client ask,
+/// WhatsApp 2026-11-16).
+class KhataPage extends StatefulWidget {
+  const KhataPage({super.key, this.repository});
+
+  final KhataRepository? repository;
+
+  @override
+  State<KhataPage> createState() => _KhataPageState();
+}
+
+class _KhataPageState extends State<KhataPage> {
+  late final KhataRepository _repository =
+      widget.repository ?? KhataRepository();
+  late Future<KhataSummary> _summary = _repository.fetchSummary();
+
+  Future<void> _reload() async {
+    final next = _repository.fetchSummary();
+    setState(() => _summary = next);
+    try {
+      await next;
+    } catch (_) {
+      // Shown by the FutureBuilder.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return CustomScaffold(
+      showViewCart: false,
+      showAppBar: true,
+      title: l10n.meraKhata,
+      body: RefreshIndicator(
+        onRefresh: _reload,
+        child: FutureBuilder<KhataSummary>(
+          future: _summary,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const CustomCircularProgressIndicator();
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(32),
+                children: [
+                  const SizedBox(height: 80),
+                  Text(l10n.khataLoadFailed, textAlign: TextAlign.center)
+                ],
+              );
+            }
+            return KhataSummaryView(
+              summary: snapshot.data!,
+              onOpenAccount: (account) async {
+                await GoRouter.of(context).push(
+                  AppRoutes.khataPassbook,
+                  extra: {'id': account.id, 'storeName': account.storeName},
+                );
+                // A payment may have been recorded meanwhile.
+                if (mounted) _reload();
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

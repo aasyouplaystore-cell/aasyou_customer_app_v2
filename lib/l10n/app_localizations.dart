@@ -4887,6 +4887,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pickup'**
   String get pickup;
+
+  /// No description provided for @meraKhata.
+  ///
+  /// In en, this message translates to:
+  /// **'Mera Khata'**
+  String get meraKhata;
+
+  /// No description provided for @khataTotalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total udhaar'**
+  String get khataTotalDue;
+
+  /// No description provided for @khataAdvanceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance with stores'**
+  String get khataAdvanceTotal;
+
+  /// No description provided for @khataEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No store keeps a khata for you yet.'**
+  String get khataEmpty;
+
+  /// No description provided for @khataVerifyMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your mobile number to see your khata.'**
+  String get khataVerifyMobile;
+
+  /// No description provided for @khataYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get khataYouOwe;
+
+  /// No description provided for @khataAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get khataAdvance;
+
+  /// No description provided for @khataSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get khataSettled;
+
+  /// No description provided for @khataUdhaar.
+  ///
+  /// In en, this message translates to:
+  /// **'Udhaar'**
+  String get khataUdhaar;
+
+  /// No description provided for @khataPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get khataPayment;
+
+  /// No description provided for @khataAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get khataAdjustment;
+
+  /// No description provided for @khataOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get khataOpeningBalance;
+
+  /// No description provided for @khataNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get khataNoEntries;
+
+  /// No description provided for @khataLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your khata. Pull down to try again.'**
+  String get khataLoadFailed;
+
+  /// No description provided for @khataBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String khataBalanceAfter(String amount);
 }
 
 class _AppLocalizationsDelegate

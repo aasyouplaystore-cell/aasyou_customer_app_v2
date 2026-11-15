@@ -1135,5 +1135,23 @@
   "pickupAddressCopied": "Address copied",
   "pickupOpenMaps": "Get Directions",
   "store": "Store",
-  "pickup": "Pickup"
+  "pickup": "Pickup",
+  "meraKhata": "Mera Khata",
+  "khataTotalDue": "Total udhaar",
+  "khataAdvanceTotal": "Advance with stores",
+  "khataEmpty": "No store keeps a khata for you yet.",
+  "khataVerifyMobile": "Verify your mobile number to see your khata.",
+  "khataYouOwe": "You owe",
+  "khataAdvance": "Advance",
+  "khataSettled": "Settled",
+  "khataUdhaar": "Udhaar",
+  "khataPayment": "Payment",
+  "khataAdjustment": "Adjustment",
+  "khataOpeningBalance": "Opening balance",
+  "khataNoEntries": "No entries yet.",
+  "khataLoadFailed": "Couldn't load your khata. Pull down to try again.",
+  "khataBalanceAfter": "Balance {amount}",
+  "@khataBalanceAfter": {
+    "placeholders": { "amount": { "type": "String" } }
+  }
 }

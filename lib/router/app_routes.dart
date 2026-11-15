@@ -27,6 +27,8 @@ import 'package:aasyou/screens/my_orders/widgets/order_delivered_page.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearby_store_details.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
 import 'package:aasyou/screens/order__transaction/view/order_transaction_page.dart';
+import 'package:aasyou/screens/khata_page/view/khata_page.dart';
+import 'package:aasyou/screens/khata_page/view/khata_passbook_page.dart';
 import 'package:aasyou/screens/product_detail_page/view/faq_list_page/faq_list_page.dart';
 import 'package:aasyou/screens/product_detail_page/view/review_rating_list_page/review_rating_list_page.dart';
 import 'package:aasyou/screens/shopping_list_page/view/shopping_list_result_page.dart';
@@ -138,6 +140,8 @@ class AppRoutes {
   static const String marketCategoryListPage = '/market-categories';
   static const String marketCategoryDetailPage = '/market-category-detail';
   static const String orderTransactionsPage = '/order-transaction-page';
+  static const String meraKhata = '/mera-khata';
+  static const String khataPassbook = '/mera-khata/passbook';
   static const String emailVerification = '/email-verification';
   static const String mobileVerification = '/mobile-verification';
   static const String referralCodeEntry = '/referral-code-entry';
@@ -925,6 +929,28 @@ class MyAppRoute {
                 const OrderTransactionPage(),
                 context: context,
                 state: state
+            );
+          },
+        ),
+        GoRoute(
+          name: 'mera-khata',
+          path: AppRoutes.meraKhata,
+          pageBuilder: (context, state) {
+            return platformPage(const KhataPage(), context: context, state: state);
+          },
+        ),
+        GoRoute(
+          name: 'khata-passbook',
+          path: AppRoutes.khataPassbook,
+          pageBuilder: (context, state) {
+            final extra = state.extra is Map ? state.extra as Map : const {};
+            return platformPage(
+              KhataPassbookPage(
+                accountId: extra['id'] is int ? extra['id'] as int : 0,
+                storeName: extra['storeName']?.toString() ?? '',
+              ),
+              context: context,
+              state: state,
             );
           },
         ),

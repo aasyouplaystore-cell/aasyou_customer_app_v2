@@ -2591,4 +2591,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickup => 'Pickup';
+
+  @override
+  String get meraKhata => 'Mera Khata';
+
+  @override
+  String get khataTotalDue => 'Total udhaar';
+
+  @override
+  String get khataAdvanceTotal => 'Advance with stores';
+
+  @override
+  String get khataEmpty => 'No store keeps a khata for you yet.';
+
+  @override
+  String get khataVerifyMobile =>
+      'Verify your mobile number to see your khata.';
+
+  @override
+  String get khataYouOwe => 'You owe';
+
+  @override
+  String get khataAdvance => 'Advance';
+
+  @override
+  String get khataSettled => 'Settled';
+
+  @override
+  String get khataUdhaar => 'Udhaar';
+
+  @override
+  String get khataPayment => 'Payment';
+
+  @override
+  String get khataAdjustment => 'Adjustment';
+
+  @override
+  String get khataOpeningBalance => 'Opening balance';
+
+  @override
+  String get khataNoEntries => 'No entries yet.';
+
+  @override
+  String get khataLoadFailed =>
+      'Couldn\'t load your khata. Pull down to try again.';
+
+  @override
+  String khataBalanceAfter(String amount) {
+    return 'Balance $amount';
+  }
 }

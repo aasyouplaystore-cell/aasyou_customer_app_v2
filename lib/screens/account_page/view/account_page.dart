@@ -376,6 +376,12 @@ class _AccountPageState extends State<AccountPage> {
                                         customDivider(),
                                       ],
                                       SettingsTile(
+                                        title: l10n?.meraKhata ?? 'Mera Khata',
+                                        icon: TablerIcons.notebook,
+                                        onTap: () => GoRouter.of(context).push(AppRoutes.meraKhata),
+                                      ),
+                                      customDivider(),
+                                      SettingsTile(
                                         title: 'Order Transaction',
                                         icon: TablerIcons.transfer_in,
                                         onTap: () => GoRouter.of(context).push(AppRoutes.orderTransactionsPage),
