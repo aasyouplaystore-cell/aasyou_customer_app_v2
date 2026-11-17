@@ -61,14 +61,27 @@ class StoreFollowState {
 ///   );
 ///   await c.toggle(storeId); // optimistic + persisted
 class StoreFollowController extends ChangeNotifier {
-  StoreFollowController._();
+  StoreFollowController._() : _repo = StoreFollowRepository();
+
+  /// For tests: a controller backed by a fake repository.
+  @visibleForTesting
+  StoreFollowController.withRepository(this._repo);
 
   /// Process-wide singleton. Registered as `StoreFollowController.instance`
   /// rather than via `getIt` to keep this feature self-contained and avoid
   /// touching the dependency_injection_container wiring.
   static final StoreFollowController instance = StoreFollowController._();
 
-  final StoreFollowRepository _repo = StoreFollowRepository();
+  final StoreFollowRepository _repo;
+
+  /// Stores the user followed/unfollowed in this session. Cards seed from the
+  /// snapshot they were loaded with, and that snapshot can predate the tap:
+  /// a confirmed toggle notifies everyone, the home "Popular shops" strip
+  /// (loaded before the tap, still mounted under the store page) rebuilds and
+  /// re-seeded `is_followed: false`, flipping "Following" straight back to
+  /// "Follow" — every further tap then sent another follow (client,
+  /// 2026-11-18). The server confirmed the toggle, so it wins over any seed.
+  final Set<int> _userChanged = <int>{};
 
   /// Backing store keyed by store-id. A `null` entry means "unknown" — the
   /// caller should seed from the StoreData payload they already have.
@@ -102,7 +115,10 @@ class StoreFollowController extends ChangeNotifier {
     int? followersCount,
   }) {
     final existing = _byStoreId[storeId];
-    if (existing != null && existing.isPending) return;
+    if (existing != null &&
+        (existing.isPending || _userChanged.contains(storeId))) {
+      return;
+    }
 
     final next = StoreFollowState(
       isFollowed: isFollowed ?? existing?.isFollowed ?? false,
@@ -155,6 +171,7 @@ class StoreFollowController extends ChangeNotifier {
             : optimistic.followersCount,
       );
       _byStoreId[storeId] = confirmed;
+      _userChanged.add(storeId);
       _notify(storeId);
     } catch (e) {
       // Revert optimistic update.
