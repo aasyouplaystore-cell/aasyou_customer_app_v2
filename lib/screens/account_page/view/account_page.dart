@@ -174,26 +174,8 @@ class _AccountPageState extends State<AccountPage> {
                                     color:
                                         Theme.of(context).colorScheme.outline),
                               ),
-                              Expanded(
-                                child: AnimatedButton(
-                                  animationType: TapAnimationType.scale,
-                                  onTap: () {
-                                    GoRouter.of(context)
-                                        .push(AppRoutes.supportPage);
-                                  },
-                                  child: QuickAction(
-                                      label: l10n?.support ?? "Support",
-                                      icon: TablerIcons.headphones_filled),
-                                ),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 18),
-                                child: VerticalDivider(
-                                    width: 0.8,
-                                    color:
-                                        Theme.of(context).colorScheme.outline),
-                              ),
+                              // Support moved down into the list, near the
+                              // bottom (client 2026-11-18).
                               Expanded(
                                 child: AnimatedButton(
                                     animationType: TapAnimationType.scale,
@@ -368,12 +350,6 @@ class _AccountPageState extends State<AccountPage> {
                                         customDivider(),
                                       ],
                                       SettingsTile(
-                                        title: l10n?.meraKhata ?? 'Mera Khata',
-                                        icon: TablerIcons.notebook,
-                                        onTap: () => GoRouter.of(context).push(AppRoutes.meraKhata),
-                                      ),
-                                      customDivider(),
-                                      SettingsTile(
                                         title: 'Order Transaction',
                                         icon: TablerIcons.transfer_in,
                                         onTap: () => GoRouter.of(context).push(AppRoutes.orderTransactionsPage),
@@ -419,6 +395,24 @@ class _AccountPageState extends State<AccountPage> {
                                       icon: TablerIcons.info_circle,
                                       onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
                                           extra: {'policy-type': PolicyType.aboutUs}),
+                                    ),
+                                    customDivider(),
+
+                                    // Mera Khata and Support sit near the bottom
+                                    // (client 2026-11-18: "Mera khata or support ko
+                                    // nich kardo").
+                                    if (token != null) ...[
+                                      SettingsTile(
+                                        title: l10n?.meraKhata ?? 'Mera Khata',
+                                        icon: TablerIcons.notebook,
+                                        onTap: () => GoRouter.of(context).push(AppRoutes.meraKhata),
+                                      ),
+                                      customDivider(),
+                                    ],
+                                    SettingsTile(
+                                      title: l10n?.support ?? "Support",
+                                      icon: TablerIcons.headphones,
+                                      onTap: () => GoRouter.of(context).push(AppRoutes.supportPage),
                                     ),
                                     customDivider(),
 
