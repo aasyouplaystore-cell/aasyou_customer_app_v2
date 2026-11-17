@@ -40,6 +40,28 @@ void main() {
     expect(images, isNot(contains(blue.image)),
         reason: "A sibling variant's photo merged into the gallery — the "
             'exact complaint this change exists to fix.');
+  });
+
+  test(
+      'a colour-wise product shows only the chosen colour, not the product '
+      'images that hold the other colours (client 2026-11-18)', () {
+    final images = buildGalleryImages(
+      product: product([red, blue]),
+      selectedVariant: red,
+    );
+
+    expect(images, [red.image],
+        reason: 'Catalog phones keep the other colours in the product main '
+            'image / gallery; showing them put every colour in one gallery.');
+  });
+
+  test('a single imaged variant keeps the product gallery (extra angles)', () {
+    final images = buildGalleryImages(
+      product: product([red, noImage]),
+      selectedVariant: red,
+    );
+
+    expect(images.first, red.image);
     expect(
         images,
         containsAll([

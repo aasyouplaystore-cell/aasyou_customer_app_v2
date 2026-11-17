@@ -28,6 +28,17 @@ List<String> buildGalleryImages({
   if (selectedVariant != null && selectedVariant.image.isNotEmpty) {
     // The variant's own photo leads, so picking a colour shows it at once.
     images.add(selectedVariant.image);
+
+    // Two or more variants with their own photos = a colour-wise product. Its
+    // product images are then the other colours' photos (catalog phones: the
+    // main image is one colour, the gallery the rest), so showing them next to
+    // the chosen colour put every variant's photo in one gallery (client,
+    // 2026-11-18: "All veriyant ki photo ek sath aa rhi hai"). Only the chosen
+    // variant's photo is shown. A product with a single imaged variant keeps
+    // its gallery below, since those are extra angles of the same item.
+    final imagedVariants =
+        product.variants.where((v) => v.image.isNotEmpty).length;
+    if (imagedVariants > 1) return images;
   }
 
   if (product.mainImage.isNotEmpty) {
