@@ -60,6 +60,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage>
     with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  /// Category chips under the search box (client 2026-11-18: not wanted).
+  static const bool _showCategoryTabs = false;
+
   final AppLinksDeepLink _appLinksDeepLink = AppLinksDeepLink.instance;
   late TabController _tabController;
   final ScrollController nestedScrollController = ScrollController();
@@ -782,7 +785,12 @@ class _HomePageState extends State<HomePage>
                       (BuildContext context, bool innerBoxIsScrolled) {
                     return [
                       HomeAppBarSection(
-                        canUseTabController: _canUseTabController,
+                        // The category chips row (All / Mobile / Printer …) is
+                        // hidden (client 2026-11-18: "In ka koi kam nhi hai").
+                        // The page stays on the "All" tab (TabBarView does not
+                        // swipe), so the app bar uses its search-only layout.
+                        canUseTabController:
+                            _canUseTabController && _showCategoryTabs,
                         appBarOpacity: _appBarOpacity,
                         textColor: textColor,
                         title: HomeTopAddressSection(
