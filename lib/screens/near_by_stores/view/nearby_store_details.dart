@@ -10,6 +10,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/model/sorting_model/sorting_model.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/store_detail/store_detail_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_open_status.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter/filter_bloc.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter/filter_event.dart';
@@ -99,6 +100,11 @@ class _NearbyStoreDetailsView extends StatefulWidget {
 }
 
 class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
+  /// How far the store info card hangs below the banner; the action row below
+  /// it is padded by the same amount. 56 before the open/closed line moved
+  /// into the card, +18 for that line.
+  static const double _infoCardDrop = 74;
+
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool isSearchInStore = false;
@@ -441,48 +447,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           ),
         ),
 
-        // "Open Now" / "Closed" pill — top-left overlay.
-        PositionedDirectional(
-          top: 12,
-          start: 16,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: isOpen ? Colors.green : Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  isOpen ? 'Open Now' : 'Closed',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F1F1F),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
+        // Open/closed status lives in the info card below (StoreOpenStatus):
+        // a pill on the banner covered the shop's own photo and name.
         if (store.isRecommended ?? false)
           const PositionedDirectional(
             top: 12,
@@ -490,15 +456,19 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
             child: RecommendBadge(),
           ),
 
-        // Floating info card overlapping the bottom of the banner.
+        // Floating info card overlapping the bottom of the banner. It hangs
+        // _infoCardDrop below the banner (the open/closed line made it taller;
+        // the extra height goes downward so the card covers no more of the
+        // photo than before). The action row below pads by the same amount.
         Positioned(
           left: 12,
           right: 12,
-          bottom: -56,
+          bottom: -_infoCardDrop,
           child: _buildStoreInfoCard(
             store,
             doubleRating,
             totalStoreFeedback,
+            isOpen: isOpen,
           ),
         ),
       ],
@@ -508,8 +478,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   Widget _buildStoreInfoCard(
     StoreData store,
     double rating,
-    int totalStoreFeedback,
-  ) {
+    int totalStoreFeedback, {
+    required bool isOpen,
+  }) {
     final int? storeId = store.id;
     final int productCount = store.productCount ?? 0;
     final String productCountLabel =
@@ -648,6 +619,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 5),
+                StoreOpenStatus(isOpen: isOpen),
               ],
             ),
           ),
@@ -674,7 +647,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final String storeName = store.name ?? 'Store';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 56, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, _infoCardDrop, 12, 0),
       child: Row(
         children: [
           Expanded(
