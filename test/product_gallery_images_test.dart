@@ -111,4 +111,41 @@ void main() {
 
     expect(images.where((i) => i == 'https://cdn.test/main.jpg').length, 1);
   });
+
+  test(
+      'a variant with several photos shows all of them, main first (2026-11-18)',
+      () {
+    final multi = ProductVariants(
+      id: 5,
+      title: 'Orange',
+      image: 'https://cdn.test/o1.jpg',
+      images: const [
+        'https://cdn.test/o1.jpg',
+        'https://cdn.test/o2.jpg',
+        'https://cdn.test/o3.jpg',
+      ],
+      stock: 5,
+    );
+    final images = buildGalleryImages(
+      product: product([multi, blue]),
+      selectedVariant: multi,
+    );
+
+    expect(images, [
+      'https://cdn.test/o1.jpg',
+      'https://cdn.test/o2.jpg',
+      'https://cdn.test/o3.jpg',
+    ]);
+    expect(images, isNot(contains(blue.image)));
+  });
+
+  test('variant model reads images and keeps older responses working', () {
+    final v = ProductVariants.fromJson({
+      'id': 1,
+      'image': 'https://cdn.test/m.jpg',
+      'images': ['https://cdn.test/m.jpg', 'https://cdn.test/x.jpg', ''],
+    });
+    expect(v.images, ['https://cdn.test/m.jpg', 'https://cdn.test/x.jpg']);
+    expect(ProductVariants.fromJson({'id': 2, 'image': 'a'}).images, isEmpty);
+  });
 }

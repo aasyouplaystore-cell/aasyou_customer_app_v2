@@ -428,6 +428,9 @@ class ProductVariants {
   final String title;
   final String slug;
   final String image;
+  /// Every photo of the variant, main first (server `images`, 2026-11-18).
+  /// Empty from older servers; [image] stays the main photo.
+  final List<String> images;
   final int weight;
   final int height;
   final int breadth;
@@ -450,6 +453,7 @@ class ProductVariants {
     String? title,
     String? slug,
     String? image,
+    List<String>? images,
     int? weight,
     int? height,
     int? breadth,
@@ -470,6 +474,7 @@ class ProductVariants {
         title = title ?? '',
         slug = slug ?? '',
         image = image ?? '',
+        images = images ?? const [],
         weight = weight ?? 0,
         height = height ?? 0,
         breadth = breadth ?? 0,
@@ -493,6 +498,12 @@ class ProductVariants {
       title: parseString(json['title']),
       slug: parseString(json['slug']),
       image: parseString(json['image']),
+      images: json['images'] is List
+          ? (json['images'] as List)
+              .map((e) => e?.toString() ?? '')
+              .where((u) => u.isNotEmpty)
+              .toList(growable: false)
+          : const [],
       weight: parseInt(json['weight']) ?? 0,
       height: parseInt(json['height']) ?? 0,
       breadth: parseInt(json['breadth']) ?? 0,
@@ -519,6 +530,7 @@ class ProductVariants {
     'title': title,
     'slug': slug,
     'image': image,
+    'images': images,
     'weight': weight,
     'height': height,
     'breadth': breadth,

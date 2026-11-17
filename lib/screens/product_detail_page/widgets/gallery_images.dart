@@ -25,9 +25,19 @@ List<String> buildGalleryImages({
 
   final List<String> images = [];
 
-  if (selectedVariant != null && selectedVariant.image.isNotEmpty) {
-    // The variant's own photo leads, so picking a colour shows it at once.
-    images.add(selectedVariant.image);
+  // The variant's own photos: all of them (several per variant since
+  // 2026-11-18), else its single main photo.
+  final variantPhotos = selectedVariant == null
+      ? const <String>[]
+      : (selectedVariant.images.isNotEmpty
+          ? selectedVariant.images
+          : (selectedVariant.image.isNotEmpty
+              ? [selectedVariant.image]
+              : const <String>[]));
+
+  if (selectedVariant != null && variantPhotos.isNotEmpty) {
+    // The variant's own photos lead, so picking a colour shows them at once.
+    images.addAll(variantPhotos);
 
     // Two or more variants with their own photos = a colour-wise product. Its
     // product images are then the other colours' photos (catalog phones: the
@@ -36,9 +46,10 @@ List<String> buildGalleryImages({
     // 2026-11-18: "All veriyant ki photo ek sath aa rhi hai"). Only the chosen
     // variant's photo is shown. A product with a single imaged variant keeps
     // its gallery below, since those are extra angles of the same item.
-    final imagedVariants =
-        product.variants.where((v) => v.image.isNotEmpty).length;
-    if (imagedVariants > 1) return images;
+    final imagedVariants = product.variants
+        .where((v) => v.image.isNotEmpty || v.images.isNotEmpty)
+        .length;
+    if (imagedVariants > 1) return images.toSet().toList();
   }
 
   if (product.mainImage.isNotEmpty) {
