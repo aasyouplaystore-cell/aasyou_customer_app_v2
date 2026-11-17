@@ -174,8 +174,9 @@ class _AccountPageState extends State<AccountPage> {
                                     color:
                                         Theme.of(context).colorScheme.outline),
                               ),
-                              // Support moved down into the list, near the
-                              // bottom (client 2026-11-18).
+                              // Top row = My Orders, Mera Khata, Wishlist
+                              // (client 2026-11-18: "My order,mera khata,
+                              // wishlist"). Wallet and Support are list items.
                               Expanded(
                                 child: AnimatedButton(
                                     animationType: TapAnimationType.scale,
@@ -185,12 +186,37 @@ class _AccountPageState extends State<AccountPage> {
                                             .push(AppRoutes.login);
                                       } else {
                                         GoRouter.of(context)
-                                            .push(AppRoutes.wallet);
+                                            .push(AppRoutes.meraKhata);
                                       }
                                     },
                                     child: QuickAction(
-                                        label: l10n?.wallet ?? "Wallet",
-                                        icon: HeroiconsSolid.wallet)),
+                                        label:
+                                            l10n?.meraKhata ?? 'Mera Khata',
+                                        icon: TablerIcons.notebook)),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 18),
+                                child: VerticalDivider(
+                                    width: 0.8,
+                                    color:
+                                        Theme.of(context).colorScheme.outline),
+                              ),
+                              Expanded(
+                                child: AnimatedButton(
+                                    animationType: TapAnimationType.scale,
+                                    onTap: () {
+                                      if (Global.userData == null) {
+                                        GoRouter.of(context)
+                                            .push(AppRoutes.login);
+                                      } else {
+                                        GoRouter.of(context)
+                                            .push(AppRoutes.wishlistPage);
+                                      }
+                                    },
+                                    child: QuickAction(
+                                        label: l10n?.wishlist ?? "Wishlist",
+                                        icon: AppHelpers.wishListedIcon)),
                               ),
                             ],
                           ),
@@ -280,15 +306,16 @@ class _AccountPageState extends State<AccountPage> {
                             ),
                             customDivider(),
 
+                            // Wallet moved here from the top row (Wishlist
+                            // took its place up there).
                             SettingsTile(
-                              title: l10n?.wishlist ?? "Wishlist",
-                              icon: AppHelpers.notWishListedIcon,
+                              title: l10n?.wallet ?? "Wallet",
+                              icon: TablerIcons.wallet,
                               onTap: () {
                                 if (Global.userData == null) {
                                   GoRouter.of(context).push(AppRoutes.login);
                                 } else {
-                                  GoRouter.of(context)
-                                      .push(AppRoutes.wishlistPage);
+                                  GoRouter.of(context).push(AppRoutes.wallet);
                                 }
                               },
                             ),
@@ -398,17 +425,8 @@ class _AccountPageState extends State<AccountPage> {
                                     ),
                                     customDivider(),
 
-                                    // Mera Khata and Support sit near the bottom
-                                    // (client 2026-11-18: "Mera khata or support ko
-                                    // nich kardo").
-                                    if (token != null) ...[
-                                      SettingsTile(
-                                        title: l10n?.meraKhata ?? 'Mera Khata',
-                                        icon: TablerIcons.notebook,
-                                        onTap: () => GoRouter.of(context).push(AppRoutes.meraKhata),
-                                      ),
-                                      customDivider(),
-                                    ],
+                                    // Support sits near the bottom (client
+                                    // 2026-11-18); Mera Khata is in the top row.
                                     SettingsTile(
                                       title: l10n?.support ?? "Support",
                                       icon: TablerIcons.headphones,
