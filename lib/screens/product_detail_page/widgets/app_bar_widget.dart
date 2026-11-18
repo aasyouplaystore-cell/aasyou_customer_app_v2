@@ -88,6 +88,163 @@ class _AppBarWidgetState extends State<AppBarWidget> {
     _drawerKey.currentState?.toggleDrawer();
   }
 
+  /// Wishlist toggle, shown under the photo (moved from the app bar, #57).
+  Widget _wishlistButton(BuildContext context) {
+    return BlocBuilder<ProductDetailBloc, ProductDetailState>(
+      builder: (context, state) {
+        if (state is! ProductDetailLoaded) {
+          return AnimatedButton(
+            onTap: () {},
+            child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                child: Icon(AppHelpers.notWishListedIcon,
+                    color: Theme.of(context).colorScheme.tertiary)),
+          );
+        }
+
+        final product = state.productData[0];
+        final bool isWishlisted =
+            product.favorite.isNotEmpty;
+        final wishlistItemId =
+            isWishlisted ? product.favorite.first.id : 0;
+
+        return BlocBuilder<UserWishlistBloc, UserWishlistState>(
+          builder: (context, wishlistState) {
+            final bloc = context.read<UserWishlistBloc>();
+            final productId = product.id;
+            final productVariantId = product.variants
+                .firstWhere((variant) => variant.isDefault)
+                .id;
+            final storeId = product.variants
+                .firstWhere((variant) => variant.isDefault)
+                .storeId;
+
+            final isWishListedFromBloc = bloc.isProductWishlisted(
+                product.id,
+                product.variants
+                    .firstWhere((variant) => variant.isDefault)
+                    .id,
+                product.variants
+                    .firstWhere((variant) => variant.isDefault)
+                    .storeId);
+            final currentWishlistItemId = bloc.getWishlistItemId(
+                productId, productVariantId, storeId);
+
+            final hasBlocData =
+                bloc.hasProductData(productId, productVariantId, storeId);
+            final finalIsWishListed =
+                hasBlocData ? isWishListedFromBloc : isWishlisted;
+            final finalWishlistItemId =
+                currentWishlistItemId ?? wishlistItemId;
+
+            return AnimatedButton(
+              onTap: () async {
+                if (Global.userData != null) {
+                  context
+                      .read<UserWishlistBloc>()
+                      .add(GetUserWishlistRequest());
+                  await showModalBottomSheet<String>(
+                    context: context,
+                    useSafeArea: true,
+                    isScrollControlled: true,
+                    useRootNavigator: true,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    constraints: BoxConstraints(maxHeight: 500.h),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(16)),
+                    ),
+                    builder: (_) => AddToWishlistSheetBody(
+                        productId: productId,
+                        productVariantId: productVariantId,
+                        storeId: storeId,
+                        wishlistItemId: finalWishlistItemId!),
+                  );
+                } else {
+                  await AuthGuard.ensureLoggedIn(context);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                child: Icon(
+                  finalIsWishListed
+                      ? AppHelpers.wishListedIcon
+                      : AppHelpers.notWishListedIcon,
+                  color: finalIsWishListed ? AppTheme.primaryColor : null,
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// Share button, shown under the photo (moved from the app bar, #57).
+  Widget _shareButton(BuildContext context) {
+    return AnimatedButton(
+      onTap: () async {
+        final location = LocationService.getStoredLocation();
+        final lat = location?.latitude ?? SettingsData.instance.web?.defaultLatitude ?? '23.2420';
+        final lng = location?.longitude ?? SettingsData.instance.web?.defaultLongitude ?? '69.6669';
+        final web = SettingsData.instance.web;
+        final url = web?.customerWebUrl ?? '';
+
+        if (url.isNotEmpty) {
+          // Path template + domain BOTH dynamic. Backend can change
+          // {slug}/{lat}/{lng} URL pattern without an app release.
+          final base = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+          final tpl = web?.productSharePath ?? '/share/products/{slug}?lat={lat}&lng={lng}';
+          final filled = tpl
+              .replaceAll('{slug}', widget.loadedProduct!.slug)
+              .replaceAll('{lat}', '$lat')
+              .replaceAll('{lng}', '$lng');
+          final productLink = '$base$filled';
+
+          final l10n = AppLocalizations.of(context)!;
+          final shareText = '${l10n.checkOutThisProduct}\n$productLink';
+          try {
+            await SharePlus.instance.share(
+              ShareParams(
+                text: shareText,
+                title: 'Share Product',
+              ),
+            );
+          } catch (e) {
+            debugPrint('Error sharing link: $e');
+          }
+        } else {
+          debugPrint('No URL to share');
+        }
+      },
+      child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: Theme.of(context)
+                .colorScheme
+                .surface
+                .withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(100.r),
+          ),
+        child: const Icon(TablerIcons.share_2)
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
@@ -146,111 +303,8 @@ class _AppBarWidgetState extends State<AppBarWidget> {
       elevation: widget.showTitle ? 1 : 0,
       shadowColor: Colors.grey.withValues(alpha: 0.3),
       actions: [
-        BlocBuilder<ProductDetailBloc, ProductDetailState>(
-          builder: (context, state) {
-            if (state is! ProductDetailLoaded) {
-              return AnimatedButton(
-                onTap: () {},
-                child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surface
-                          .withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(100.r),
-                    ),
-                    child: Icon(AppHelpers.notWishListedIcon,
-                        color: Theme.of(context).colorScheme.tertiary)),
-              );
-            }
-
-            final product = state.productData[0];
-            final bool isWishlisted =
-                product.favorite.isNotEmpty;
-            final wishlistItemId =
-                isWishlisted ? product.favorite.first.id : 0;
-
-            return BlocBuilder<UserWishlistBloc, UserWishlistState>(
-              builder: (context, wishlistState) {
-                final bloc = context.read<UserWishlistBloc>();
-                final productId = product.id;
-                final productVariantId = product.variants
-                    .firstWhere((variant) => variant.isDefault)
-                    .id;
-                final storeId = product.variants
-                    .firstWhere((variant) => variant.isDefault)
-                    .storeId;
-
-                final isWishListedFromBloc = bloc.isProductWishlisted(
-                    product.id,
-                    product.variants
-                        .firstWhere((variant) => variant.isDefault)
-                        .id,
-                    product.variants
-                        .firstWhere((variant) => variant.isDefault)
-                        .storeId);
-                final currentWishlistItemId = bloc.getWishlistItemId(
-                    productId, productVariantId, storeId);
-
-                final hasBlocData =
-                    bloc.hasProductData(productId, productVariantId, storeId);
-                final finalIsWishListed =
-                    hasBlocData ? isWishListedFromBloc : isWishlisted;
-                final finalWishlistItemId =
-                    currentWishlistItemId ?? wishlistItemId;
-
-                return AnimatedButton(
-                  onTap: () async {
-                    if (Global.userData != null) {
-                      context
-                          .read<UserWishlistBloc>()
-                          .add(GetUserWishlistRequest());
-                      await showModalBottomSheet<String>(
-                        context: context,
-                        useSafeArea: true,
-                        isScrollControlled: true,
-                        useRootNavigator: true,
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        constraints: BoxConstraints(maxHeight: 500.h),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(16)),
-                        ),
-                        builder: (_) => AddToWishlistSheetBody(
-                            productId: productId,
-                            productVariantId: productVariantId,
-                            storeId: storeId,
-                            wishlistItemId: finalWishlistItemId!),
-                      );
-                    } else {
-                      await AuthGuard.ensureLoggedIn(context);
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surface
-                          .withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(100.r),
-                    ),
-                    child: Icon(
-                      finalIsWishListed
-                          ? AppHelpers.wishListedIcon
-                          : AppHelpers.notWishListedIcon,
-                      color: finalIsWishListed ? AppTheme.primaryColor : null,
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-        const SizedBox(
-          width: 10,
-        ),
+        // Wishlist and share sit under the photo now, like Amazon (client
+        // 2026-11-18, #57: "Amzon ka achha lag rha tha"); search stays here.
         AnimatedButton(
           onTap: () {
             GoRouter.of(context).push(AppRoutes.search);
@@ -263,56 +317,6 @@ class _AppBarWidgetState extends State<AppBarWidget> {
               borderRadius: BorderRadius.circular(100.r),
             ),
             child: const Icon(TablerIcons.zoom),
-          ),
-        ),
-        const SizedBox(
-          width: 10,
-        ),
-        AnimatedButton(
-          onTap: () async {
-            final location = LocationService.getStoredLocation();
-            final lat = location?.latitude ?? SettingsData.instance.web?.defaultLatitude ?? '23.2420';
-            final lng = location?.longitude ?? SettingsData.instance.web?.defaultLongitude ?? '69.6669';
-            final web = SettingsData.instance.web;
-            final url = web?.customerWebUrl ?? '';
-
-            if (url.isNotEmpty) {
-              // Path template + domain BOTH dynamic. Backend can change
-              // {slug}/{lat}/{lng} URL pattern without an app release.
-              final base = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
-              final tpl = web?.productSharePath ?? '/share/products/{slug}?lat={lat}&lng={lng}';
-              final filled = tpl
-                  .replaceAll('{slug}', widget.loadedProduct!.slug)
-                  .replaceAll('{lat}', '$lat')
-                  .replaceAll('{lng}', '$lng');
-              final productLink = '$base$filled';
-
-              final l10n = AppLocalizations.of(context)!;
-              final shareText = '${l10n.checkOutThisProduct}\n$productLink';
-              try {
-                await SharePlus.instance.share(
-                  ShareParams(
-                    text: shareText,
-                    title: 'Share Product',
-                  ),
-                );
-              } catch (e) {
-                debugPrint('Error sharing link: $e');
-              }
-            } else {
-              debugPrint('No URL to share');
-            }
-          },
-          child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .surface
-                    .withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-            child: const Icon(TablerIcons.share_2)
           ),
         ),
         const SizedBox(
@@ -491,6 +495,23 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                         removeUnderscores(product.indicator)),
                     sellerName: capitalizeFirstLetter(
                         removeUnderscores(product.seller)),
+                  ),
+                // Wishlist + share under the photo, right side, like Amazon
+                // (client 2026-11-18, #57). Only once the product is loaded:
+                // both need its ids / slug.
+                if (widget.loadedProduct != null)
+                  Positioned(
+                    right: 12,
+                    bottom: 12,
+                    child: Row(
+                      key: const Key('product-photo-actions'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _wishlistButton(context),
+                        const SizedBox(width: 10),
+                        _shareButton(context),
+                      ],
+                    ),
                   ),
               ],
             );
