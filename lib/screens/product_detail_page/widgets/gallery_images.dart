@@ -39,18 +39,32 @@ List<String> buildGalleryImages({
     // The variant's own photos lead, so picking a colour shows them at once.
     images.addAll(variantPhotos);
 
-    // Two or more variants with their own photos = a colour-wise product. Its
-    // product images are then the other colours' photos (catalog phones: the
-    // main image is one colour, the gallery the rest), so showing them next to
-    // the chosen colour put every variant's photo in one gallery (client,
-    // 2026-11-18: "All veriyant ki photo ek sath aa rhi hai"). Only the chosen
-    // variant's photo is shown. A product with a single imaged variant keeps
-    // its gallery below, since those are extra angles of the same item.
+    // A colour that has its OWN set of photos (2 or more, uploaded per
+    // variant) shows only those, like Amazon (client 2026-11-18, #56) — the
+    // product photos would mix in the other colours. A colour with just one
+    // photo still shows the product's photos after it: those are the
+    // "multiple images" the vendor uploaded (client 2026-11-19: "Multiple
+    // image hai lekin aa nhi rhi hai"); hiding them left one photo in all.
     final imagedVariants = product.variants
         .where((v) => v.image.isNotEmpty || v.images.isNotEmpty)
         .length;
-    if (imagedVariants > 1) return images.toSet().toList();
+    if (imagedVariants > 1 && variantPhotos.length > 1) {
+      return images.toSet().toList();
+    }
   }
+
+  // Never a sibling variant's own photo (owner decision 2026-08-10, "merge ho
+  // jaye"): a product photo that IS another variant's photo is left out.
+  // Only with a selection: without one there is no "sibling", and filtering
+  // every variant's photo could empty the gallery.
+  final siblingPhotos = <String>{
+    if (selectedVariant != null)
+      for (final v in product.variants)
+        if (v.id != selectedVariant.id) ...[
+          if (v.image.isNotEmpty) v.image,
+          ...v.images,
+        ],
+  }..removeAll(variantPhotos);
 
   if (product.mainImage.isNotEmpty) {
     images.add(product.mainImage);
@@ -61,5 +75,8 @@ List<String> buildGalleryImages({
   images.addAll(product.additionalImages);
 
   // Deduplicate while preserving order.
-  return images.toSet().toList();
+  return images
+      .where((i) => variantPhotos.contains(i) || !siblingPhotos.contains(i))
+      .toSet()
+      .toList();
 }

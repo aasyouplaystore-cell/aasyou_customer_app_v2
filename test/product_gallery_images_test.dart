@@ -43,16 +43,32 @@ void main() {
   });
 
   test(
-      'a colour-wise product shows only the chosen colour, not the product '
-      'images that hold the other colours (client 2026-11-18)', () {
+      'a colour with a single photo shows it first, then the product photos '
+      '(client 2026-11-19: "Multiple image hai lekin aa nhi rhi hai")', () {
     final images = buildGalleryImages(
       product: product([red, blue]),
       selectedVariant: red,
     );
 
-    expect(images, [red.image],
-        reason: 'Catalog phones keep the other colours in the product main '
-            'image / gallery; showing them put every colour in one gallery.');
+    expect(images, [
+      red.image,
+      'https://cdn.test/main.jpg',
+      'https://cdn.test/g1.jpg',
+      'https://cdn.test/g2.jpg',
+    ], reason: 'Hiding the uploaded product photos left one photo in all.');
+  });
+
+  test("a product photo that IS a sibling variant's photo stays out", () {
+    final p = ProductData(
+      id: 9,
+      title: 'Catalog phone',
+      mainImage: blue.image, // the main photo is the blue variant's photo
+      additionalImages: const ['https://cdn.test/g1.jpg', 'https://cdn.test/red.jpg'],
+      variants: [red, blue],
+    );
+    final images = buildGalleryImages(product: p, selectedVariant: red);
+
+    expect(images, [red.image, 'https://cdn.test/g1.jpg']);
   });
 
   test('a single imaged variant keeps the product gallery (extra angles)', () {
