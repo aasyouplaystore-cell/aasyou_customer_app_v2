@@ -68,7 +68,9 @@ class _AppBarWidgetState extends State<AppBarWidget> {
       final videoUrl = widget.loadedProduct?.videoLink ??
           widget.initialData?.videoUrl ??
           '';
-      final int firstImagePage = videoUrl.isNotEmpty ? 1 : 0;
+      // Photos lead the gallery (the video is the last slide), so the front
+      // is always page 0.
+      const int firstImagePage = 0;
       final int total = images.length + (videoUrl.isNotEmpty ? 1 : 0);
 
       // The new list can be shorter than where the user had scrolled to;
@@ -372,11 +374,16 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                     },
                   ),
                   items: List.generate(totalItems, (index) {
-                    // Video first if exists
-                    if (index == 0 && videoUrl.isNotEmpty && hasVideo) {
+                    // Photos first; the video, if any, is the LAST slide
+                    // (client 2026-11-19: "Pahale Image dikhani chahiye ...
+                    // last me video aana chahiye"). It used to lead and
+                    // autoplay before any photo was seen.
+                    if (videoUrl.isNotEmpty &&
+                        hasVideo &&
+                        index == displayedImages.length) {
                       return GestureDetector(
-                        onTap: () => _openFullScreenSlider(
-                            context, displayedImages, videoUrl, 0),
+                        onTap: () => _openFullScreenSlider(context,
+                            displayedImages, videoUrl, displayedImages.length),
                         child: Container(
                           color: Colors.black,
                           child: ProductVideoPlayer(
@@ -387,8 +394,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                       );
                     }
 
-                    final int imageIndex =
-                        videoUrl.isNotEmpty ? index - 1 : index;
+                    final int imageIndex = index;
                     final imageUrl = displayedImages[imageIndex];
 
                     return GestureDetector(
@@ -396,7 +402,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                         context,
                         displayedImages,
                         videoUrl,
-                        videoUrl.isNotEmpty ? index : index,
+                        index,
                       ),
                       child: SizedBox(
                         width: MediaQuery.of(context).size.width,

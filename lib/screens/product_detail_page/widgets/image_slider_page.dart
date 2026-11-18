@@ -27,6 +27,10 @@ class _ImageSliderPageState extends State<ImageSliderPage> {
   late int totalItems;
   late bool hasVideo;
 
+  /// The video is the LAST page, after every photo (client 2026-11-19: "Pahale
+  /// Image dikhani chahiye ... last me video aana chahiye").
+  int get _videoPage => widget.images.length;
+
   @override
   void initState() {
     super.initState();
@@ -71,21 +75,20 @@ class _ImageSliderPageState extends State<ImageSliderPage> {
             onPageChanged: _onPageChanged,
             itemCount: totalItems,
             itemBuilder: (context, index) {
-              // First item is video if available
-              if (index == 0 && hasVideo) {
+              // Photos first; the video, if any, is the last page.
+              if (hasVideo && index == _videoPage) {
                 return Container(
                   color: Theme.of(context).colorScheme.surface,
                   child: Center(
                     child: ProductVideoPlayer(
                       videoUrl: widget.videoUrl!,
-                      isActive: currentIndex == 0,
+                      isActive: currentIndex == _videoPage,
                     ),
                   ),
                 );
               }
 
-              // Images start after video
-              final imageIndex = hasVideo ? index - 1 : index;
+              final imageIndex = index;
 
               return PhotoView(
                 imageProvider: CachedNetworkImageProvider(widget.images[imageIndex]),
@@ -173,8 +176,8 @@ class _ImageSliderPageState extends State<ImageSliderPage> {
   }
 
   Widget _buildThumbnail(int index) {
-    // First thumbnail is video indicator if available
-    if (index == 0 && hasVideo) {
+    // The last thumbnail is the video indicator, if there is a video.
+    if (hasVideo && index == _videoPage) {
       return Container(
         color: Colors.black87,
         child: Stack(
@@ -210,8 +213,8 @@ class _ImageSliderPageState extends State<ImageSliderPage> {
       );
     }
 
-    // Image thumbnails
-    final imageIndex = hasVideo ? index - 1 : index;
+    // Image thumbnails (photos come first, so the page index is the photo index)
+    final imageIndex = index;
 
     return CachedNetworkImage(
       imageUrl: widget.images[imageIndex],
