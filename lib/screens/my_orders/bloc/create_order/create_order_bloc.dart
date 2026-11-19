@@ -8,10 +8,12 @@ part 'create_order_event.dart';
 part 'create_order_state.dart';
 
 class CreateOrderBloc extends Bloc<CreateOrderEvent, CreateOrderState> {
-  CreateOrderBloc() : super(CreateOrderInitial()) {
+  CreateOrderBloc({OrderRepository? repository})
+      : repository = repository ?? OrderRepository(),
+        super(CreateOrderInitial()) {
     on<CreateOrderRequest>(_onCreateOrderRequest);
   }
-  final OrderRepository repository = OrderRepository();
+  final OrderRepository repository;
 
   bool isLoading = false;
 
@@ -27,6 +29,9 @@ class CreateOrderBloc extends Bloc<CreateOrderEvent, CreateOrderState> {
         rushDelivery: event.rushDelivery ?? false,
         useWallet: event.useWallet ?? false,
         orderNote: event.orderNote ?? '',
+        // Self pickup must reach the server, or the order is placed as a
+        // delivery and goes to the riders (client, 20 Nov 12:14 am).
+        deliveryMode: event.deliveryMode ?? 'delivery',
         customerGstin: event.customerGstin,
         customerLegalName: event.customerLegalName,
         paymentDetails: event.paymentDetails,
