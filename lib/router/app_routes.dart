@@ -24,6 +24,7 @@ import 'package:aasyou/screens/my_orders/view/order_detail_page.dart';
 import 'package:aasyou/screens/my_orders/view/rate_your_exp_comments.dart';
 import 'package:aasyou/screens/my_orders/view/rate_your_exp_page.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_delivered_page.dart';
+import 'package:aasyou/screens/bill_page/bill_page.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearby_store_details.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
 import 'package:aasyou/screens/order__transaction/view/order_transaction_page.dart';
@@ -145,6 +146,9 @@ class AppRoutes {
   static const String emailVerification = '/email-verification';
   static const String mobileVerification = '/mobile-verification';
   static const String referralCodeEntry = '/referral-code-entry';
+  // A shop's counter bill opened from its WhatsApp link (extra: {'uuid': ...}).
+  // Not '/bill/...' on purpose: https links reach the app only via deep_link.dart.
+  static const String posBill = '/pos-bill';
 }
 
 class MyAppRoute {
@@ -949,6 +953,18 @@ class MyAppRoute {
                 accountId: extra['id'] is int ? extra['id'] as int : 0,
                 storeName: extra['storeName']?.toString() ?? '',
               ),
+              context: context,
+              state: state,
+            );
+          },
+        ),
+        GoRoute(
+          name: 'pos-bill',
+          path: AppRoutes.posBill,
+          pageBuilder: (context, state) {
+            final extra = state.extra is Map ? state.extra as Map : const {};
+            return platformPage(
+              PosBillPage(uuid: extra['uuid']?.toString() ?? ''),
               context: context,
               state: state,
             );

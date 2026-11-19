@@ -1023,5 +1023,8 @@
   },
   "deliveryOtpTitle": "डिलीवरी कोड",
   "deliveryOtpHint": "यह कोड दरवाज़े पर डिलीवरी पार्टनर को बताएं",
-  "searchShopsHint": "दुकान का नाम या टाइप खोजें"
+  "searchShopsHint": "दुकान का नाम या टाइप खोजें",
+  "billTitle": "बिल",
+  "billLoadFailed": "यह बिल नहीं खुल सका",
+  "billOrderOnline": "इस दुकान से ऑनलाइन ऑर्डर करें"
 }

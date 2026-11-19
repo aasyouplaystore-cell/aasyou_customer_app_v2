@@ -2669,4 +2669,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchShopsHint => 'दुकान का नाम या टाइप खोजें';
+
+  @override
+  String get billTitle => 'बिल';
+
+  @override
+  String get billLoadFailed => 'यह बिल नहीं खुल सका';
+
+  @override
+  String get billOrderOnline => 'इस दुकान से ऑनलाइन ऑर्डर करें';
 }

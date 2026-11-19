@@ -66,17 +66,21 @@
                  (must list BOTH the upload-key and Play App Signing SHA-256
                  fingerprints, or verification fails on production installs).
                  pathPrefix list mirrors the web's shareable URLs only — never
-                 add "/" here or the app would claim the whole site. -->
+                 add "/" here or the app would claim the whole site.
+                 Only the apex host: www.aasyou.com 301-redirects its
+                 assetlinks.json, which fails verification, and on Android 11
+                 and older one failing host disables App Links for every host.
+                 All shared links are generated on https://aasyou.com. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
                 <data android:host="aasyou.com"/>
-                <data android:host="www.aasyou.com"/>
                 <data android:pathPrefix="/products/"/>
                 <data android:pathPrefix="/stores/"/>
                 <data android:pathPrefix="/share/products/"/>
+                <data android:pathPrefix="/bill/"/>
             </intent-filter>
 
             <intent-filter>

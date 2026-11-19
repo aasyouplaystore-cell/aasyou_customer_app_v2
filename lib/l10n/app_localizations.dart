@@ -4995,6 +4995,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search shops by name or type'**
   String get searchShopsHint;
+
+  /// No description provided for @billTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get billTitle;
+
+  /// No description provided for @billLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this bill'**
+  String get billLoadFailed;
+
+  /// No description provided for @billOrderOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Order online from this shop'**
+  String get billOrderOnline;
 }
 
 class _AppLocalizationsDelegate

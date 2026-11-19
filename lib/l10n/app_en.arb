@@ -1156,5 +1156,8 @@
   },
   "deliveryOtpTitle": "Delivery code",
   "deliveryOtpHint": "Tell this code to the delivery partner at your door",
-  "searchShopsHint": "Search shops by name or type"
+  "searchShopsHint": "Search shops by name or type",
+  "billTitle": "Bill",
+  "billLoadFailed": "Could not open this bill",
+  "billOrderOnline": "Order online from this shop"
 }

@@ -2649,4 +2649,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchShopsHint => 'Search shops by name or type';
+
+  @override
+  String get billTitle => 'Bill';
+
+  @override
+  String get billLoadFailed => 'Could not open this bill';
+
+  @override
+  String get billOrderOnline => 'Order online from this shop';
 }

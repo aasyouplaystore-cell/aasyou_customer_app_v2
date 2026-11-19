@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/bill_page/bill_page.dart';
 import 'package:aasyou/services/referral_attribution_service.dart';
 import 'config/global_keys.dart';
 
@@ -110,6 +111,8 @@ class AppLinksDeepLink {
     }
 
     try {
+      // A shop's counter bill (aasyou.com/bill/{uuid}/, shared on WhatsApp).
+      final String? billUuid = PosBill.uuidFromLink(uri);
       // Store is resolved BEFORE product: a /stores/{slug} link must never be
       // mistaken for a product (the old last-segment fallback did exactly that).
       final String? storeSlug = _extractStoreSlug(uri);
@@ -123,7 +126,10 @@ class AppLinksDeepLink {
       // somewhere sane.
       router.go(AppRoutes.home);
 
-      if (storeSlug != null && storeSlug.isNotEmpty) {
+      if (billUuid != null) {
+        log('Deep link -> shop bill');
+        router.push(AppRoutes.posBill, extra: {'uuid': billUuid});
+      } else if (storeSlug != null && storeSlug.isNotEmpty) {
         log('Deep link -> store detail: $storeSlug');
         router.push(
           AppRoutes.nearbyStoreDetails,

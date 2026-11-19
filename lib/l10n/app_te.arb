@@ -1000,5 +1000,8 @@
   },
   "deliveryOtpTitle": "డెలివరీ కోడ్",
   "deliveryOtpHint": "ఈ కోడ్‌ను మీ ఇంటి వద్ద డెలివరీ భాగస్వామికి చెప్పండి",
-  "searchShopsHint": "Search shops by name or type"
+  "searchShopsHint": "Search shops by name or type",
+  "billTitle": "Bill",
+  "billLoadFailed": "Could not open this bill",
+  "billOrderOnline": "Order online from this shop"
 }
