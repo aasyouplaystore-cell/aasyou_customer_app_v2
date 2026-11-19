@@ -43,32 +43,31 @@ void main() {
   });
 
   test(
-      'a colour with a single photo shows it first, then the product photos '
-      '(client 2026-11-19: "Multiple image hai lekin aa nhi rhi hai")', () {
+      'a colour-wise product shows only the chosen colour, not the product '
+      'photos that mix the other colours (client 2026-11-18, 2026-11-19 11:55)',
+      () {
     final images = buildGalleryImages(
       product: product([red, blue]),
       selectedVariant: red,
     );
 
-    expect(images, [
-      red.image,
-      'https://cdn.test/main.jpg',
-      'https://cdn.test/g1.jpg',
-      'https://cdn.test/g2.jpg',
-    ], reason: 'Hiding the uploaded product photos left one photo in all.');
+    expect(images, [red.image],
+        reason: '"Sabhi image ek sath aa rhi hai": the product photos hold '
+            'the other colours; more photos of a colour go on that colour.');
   });
 
-  test("a product photo that IS a sibling variant's photo stays out", () {
+  test("on a one-colour product, a product photo that IS a sibling's photo stays out", () {
     final p = ProductData(
       id: 9,
       title: 'Catalog phone',
-      mainImage: blue.image, // the main photo is the blue variant's photo
+      mainImage: 'https://cdn.test/main.jpg',
       additionalImages: const ['https://cdn.test/g1.jpg', 'https://cdn.test/red.jpg'],
-      variants: [red, blue],
+      variants: [red, noImage],
     );
-    final images = buildGalleryImages(product: p, selectedVariant: red);
+    final images = buildGalleryImages(product: p, selectedVariant: noImage);
 
-    expect(images, [red.image, 'https://cdn.test/g1.jpg']);
+    expect(images, ['https://cdn.test/main.jpg', 'https://cdn.test/g1.jpg'],
+        reason: "the photo-less variant never borrows red's photo");
   });
 
   test('a single imaged variant keeps the product gallery (extra angles)', () {

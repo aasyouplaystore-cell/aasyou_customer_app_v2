@@ -39,16 +39,16 @@ List<String> buildGalleryImages({
     // The variant's own photos lead, so picking a colour shows them at once.
     images.addAll(variantPhotos);
 
-    // A colour that has its OWN set of photos (2 or more, uploaded per
-    // variant) shows only those, like Amazon (client 2026-11-18, #56) — the
-    // product photos would mix in the other colours. A colour with just one
-    // photo still shows the product's photos after it: those are the
-    // "multiple images" the vendor uploaded (client 2026-11-19: "Multiple
-    // image hai lekin aa nhi rhi hai"); hiding them left one photo in all.
+    // A colour-wise product (2+ variants with their own photos) shows only
+    // the chosen colour's photos, like Amazon: the product photos mix in the
+    // other colours (client 2026-11-18, and again 2026-11-19 11:55 "Sabhi
+    // image ek sath aa rhi hai" after they were shown). A colour gets more
+    // photos by adding them to that colour (vendor app 2.0.20 / admin master
+    // product, up to 6), which is live since 2026-11-19.
     final imagedVariants = product.variants
         .where((v) => v.image.isNotEmpty || v.images.isNotEmpty)
         .length;
-    if (imagedVariants > 1 && variantPhotos.length > 1) {
+    if (imagedVariants > 1) {
       return images.toSet().toList();
     }
   }
