@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -641,6 +642,7 @@ class _CartPageState extends State<CartPage> {
                                         final bool isSelfPickupAvailable = _computeIsSelfPickupAvailable(stateData);
                                         final bool isSelfPickup =
                                             uiState.selectedFulfillmentMode == FulfillmentMode.selfPickup;
+                                        _fallBackToDeliveryIfPickupGone(isSelfPickupAvailable, isSelfPickup);
                                         return Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
@@ -657,8 +659,9 @@ class _CartPageState extends State<CartPage> {
                                                     });
                                                     // Keep CartUIBloc.selectedDeliveryType in sync (single source of truth fix).
                                                     context.read<CartUIBloc>().add(SetDeliveryType(DeliveryType.regular));
-                                                    _updateCartWithDeliveryType(DeliveryType.regular);
                                                   }
+                                                  // Re-price for the chosen mode: self pickup has no delivery charge.
+                                                  _updateCartWithDeliveryType(selectedDeliveryType, mode: mode);
                                                 },
                                               ),
                                             if (!isSelfPickup) ...[
@@ -912,13 +915,17 @@ class _CartPageState extends State<CartPage> {
     return result ?? false;
   }
 
-  void _updateCartWithDeliveryType(DeliveryType type) {
-    // Update your cart with the selected delivery type
+  void _updateCartWithDeliveryType(DeliveryType type, {FulfillmentMode? mode}) {
+    // Update your cart with the selected delivery type (and, when given, the
+    // delivery / self pickup mode the cart is priced with).
     context.read<GetUserCartBloc>().add(FetchUserCart(
         addressId: selectedAddress?.id,
         rushDelivery: type == DeliveryType.rush,
         useWallet: _userWantsWallet,
-        promoCode: promoCode ?? ''
+        promoCode: promoCode ?? '',
+        deliveryMode: mode == null
+            ? null
+            : (mode == FulfillmentMode.selfPickup ? 'self_pickup' : 'delivery'),
     ));
   }
 
@@ -1037,9 +1044,8 @@ class _CartPageState extends State<CartPage> {
 
   void _navigateToPaymentOptions() async {
     final l10n = AppLocalizations.of(context);
-    final bool isSelfPickup =
-        context.read<CartUIBloc>().state.selectedFulfillmentMode == FulfillmentMode.selfPickup;
-    if (!isSelfPickup && selectedAddress == null) {
+    // Both modes need the address: self pickup bills to it.
+    if (selectedAddress == null) {
       ToastManager.show(
           context: context,
           message: l10n?.pleaseSelectADeliveryAddressFirst ?? 'Please select a delivery address first',
@@ -1175,7 +1181,9 @@ class _CartPageState extends State<CartPage> {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.only(top: 16, left: 16, right: 16, bottom: 20),
-      child: (isSelfPickup || selectedAddress != null)
+      // Self pickup still needs the customer's address: it goes on the bill and
+      // the server requires it, so both modes ask for one first.
+      child: (selectedAddress != null)
           ? Row(
         children: [
           if(totalAmount > 0.0)
@@ -1406,15 +1414,30 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  /// Returns whether the cart is eligible for self-pickup.
-  /// TODO(master-catalog): default is false until the backend exposes
-  /// `allow_self_pickup` per Store (and/or a SettingsBloc feature flag).
-  /// When the API contract lands, iterate `cartData.first.data?.items` and
-  /// AND the store-level flags; fall back to a SettingsBloc flag for global rollout.
+  /// Self pickup (#18) is offered when every item comes from one store and
+  /// that store lets customers collect; the server refuses anything else.
   bool _computeIsSelfPickupAvailable(List<CartModel> cartData) {
-    // Feature flag OFF in production. Keeping the toggle hidden prevents
-    // backend rejections / bad orders until the contract is ready.
-    return false;
+    if (cartData.isEmpty) return false;
+    return cartAllowsSelfPickup(cartData.first.data?.items ?? const <CartItem>[]);
+  }
+
+  /// The cart changed under a chosen self pickup (second store added, or the
+  /// store switched pickup off): go back to delivery and re-price once.
+  bool _pickupFallbackScheduled = false;
+  void _fallBackToDeliveryIfPickupGone(bool isSelfPickupAvailable, bool isSelfPickup) {
+    final items = stateData.isNotEmpty
+        ? (stateData.first.data?.items ?? const <CartItem>[])
+        : const <CartItem>[];
+    if (!isSelfPickup || isSelfPickupAvailable || items.isEmpty || _pickupFallbackScheduled) {
+      return;
+    }
+    _pickupFallbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pickupFallbackScheduled = false;
+      if (!mounted) return;
+      context.read<CartUIBloc>().add(SetFulfillmentMode(FulfillmentMode.delivery));
+      _updateCartWithDeliveryType(selectedDeliveryType, mode: FulfillmentMode.delivery);
+    });
   }
 
   Widget _buildPickupCard() {
@@ -1427,11 +1450,10 @@ class _CartPageState extends State<CartPage> {
       }
     }
     final String storeName = store?.name ?? (l10n?.store ?? 'Store');
-    // TODO(master-catalog): replace with store.address / store.lat / store.lng
-    // once the Store model exposes them via the cart API contract.
-    // TODO(master-catalog): replace literal with l10n + real Store address once
-    // the Store model exposes address / lat / lng via the cart API contract.
-    const String pickupAddress = 'Pickup address not available';
+    final String pickupAddress = store?.pickupAddress ??
+        (l10n?.pickupAddressNotAvailable ?? 'Pickup address not available');
+    final double? storeLat = store?.latitude;
+    final double? storeLng = store?.longitude;
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -1480,13 +1502,32 @@ class _CartPageState extends State<CartPage> {
               color: Colors.grey.shade700,
             ),
           ),
-          // TODO(master-catalog): restore Get-directions + Copy-address actions
-          // (with `hasMapsLink`, `_openMapsForPickup`, Clipboard.setData, and
-          // l10n keys getDirections / addressCopied / copyAddress /
-          // pickupAddressNotAvailable) once the Store model exposes
-          // address / lat / lng via the cart API contract.
+          if (storeLat != null && storeLng != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _openMapsForPickup(storeLat, storeLng),
+                icon: Icon(TablerIcons.map_pin, size: 16.r),
+                label: Text(
+                  l10n?.getDirections ?? 'Get Directions',
+                  style: TextStyle(fontSize: 12.sp),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.primaryColor,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ),
         ],
       ),
     );
+  }
+
+  Future<void> _openMapsForPickup(double lat, double lng) async {
+    final uri = Uri.parse('https://maps.google.com/?q=$lat,$lng');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 }

@@ -14,6 +14,7 @@ import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
 import 'package:aasyou/screens/my_orders/bloc/pickup_otp/pickup_otp_bloc.dart';
 import 'package:aasyou/screens/my_orders/widgets/pickup_otp_card.dart';
+import 'package:aasyou/screens/my_orders/widgets/delivery_otp_card.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_action_bar.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_address_card.dart';
 import 'package:aasyou/screens/my_orders/widgets/order_below_hero_section.dart';
@@ -212,6 +213,18 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 }
 
+/// Delivery orders on their way (packed for the rider, rider assigned, picked
+/// up, out for delivery) may need the delivery code; self pickup never does.
+@visibleForTesting
+bool showsDeliveryCode(OrderDetailData order, OrderStatus status) {
+  if ((order.slug ?? '').isEmpty) return false;
+  if ((order.deliveryMode ?? 'delivery') == 'self_pickup') return false;
+  return status == OrderStatus.readyForPickup ||
+      status == OrderStatus.assigned ||
+      status.isInTransit ||
+      (order.status ?? '').toLowerCase() == 'collected';
+}
+
 class _LoadedBody extends StatelessWidget {
   final OrderDetailData order;
   final OrderStatus status;
@@ -242,6 +255,13 @@ class _LoadedBody extends StatelessWidget {
           create: (_) =>
               PickupOtpBloc()..add(FetchPickupOtp(orderSlug: order.slug!)),
           child: PickupOtpCard(orderSlug: order.slug!),
+        ),
+      // Delivery code (#6): the rider marks the order Delivered only with it.
+      // The card asks the server and stays hidden unless riders are asked for it.
+      if (showsDeliveryCode(order, status))
+        DeliveryOtpCard(
+          key: ValueKey('delivery-otp-${order.slug}'),
+          orderSlug: order.slug!,
         ),
       OrderBelowHeroSection(
         order: order,

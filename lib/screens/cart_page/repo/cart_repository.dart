@@ -48,7 +48,8 @@ class CartRepository {
     required int? addressId,
     String? promoCode,
     bool? rushDelivery,
-    bool? useWallet
+    bool? useWallet,
+    String deliveryMode = 'delivery',
 }) async {
     try{
       final location = LocationService.getStoredLocation();
@@ -57,6 +58,8 @@ class CartRepository {
       if (promoCode != null && promoCode.isNotEmpty) queryParams['promo_code'] = promoCode;
       if (rushDelivery != null) queryParams['rush_delivery'] = rushDelivery.toString();
       if (useWallet != null) queryParams['use_wallet'] = useWallet.toString();
+      // Self pickup: the server drops the delivery charge from the summary.
+      if (deliveryMode == 'self_pickup') queryParams['delivery_mode'] = 'self_pickup';
       queryParams['latitude'] = location!.latitude.toString();
       queryParams['longitude'] = location.longitude.toString();
 

@@ -2682,4 +2682,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String khataBalanceAfter(String amount) {
     return 'Balance $amount';
   }
+
+  @override
+  String get deliveryOtpTitle => 'డెలివరీ కోడ్';
+
+  @override
+  String get deliveryOtpHint =>
+      'ఈ కోడ్‌ను మీ ఇంటి వద్ద డెలివరీ భాగస్వామికి చెప్పండి';
+
+  @override
+  String get searchShopsHint => 'Search shops by name or type';
 }

@@ -2640,4 +2640,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String khataBalanceAfter(String amount) {
     return 'Balance $amount';
   }
+
+  @override
+  String get deliveryOtpTitle => 'رمز التسليم';
+
+  @override
+  String get deliveryOtpHint => 'أخبر مندوب التوصيل بهذا الرمز عند الباب';
+
+  @override
+  String get searchShopsHint => 'Search shops by name or type';
 }

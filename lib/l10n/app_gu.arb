@@ -997,5 +997,8 @@
   "storeCountOther": "{count} દુકાનો",
   "@storeCountOther": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+  "deliveryOtpTitle": "ડિલિવરી કોડ",
+  "deliveryOtpHint": "આ કોડ દરવાજા પર ડિલિવરી પાર્ટનરને જણાવો",
+  "searchShopsHint": "Search shops by name or type"
 }

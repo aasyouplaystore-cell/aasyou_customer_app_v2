@@ -758,7 +758,7 @@
   "youWillBeResponsible": "आप जिम्मेदार होंगे",
   "deleteWishlistConfirmation": "क्या आप वाकई इस विशलिस्ट को हटाना चाहते हैं?",
   "noReviewsAvailable": "कोई समीक्षा उपलब्ध नहीं है",
-  "searchForStore": "स्टोर खोजें",
+  "searchForStore": "दुकान का नाम या टाइप खोजें (मोबाइल, किराना...)",
   "getStarted": "शुरू करें",
   "next": "अगला",
   "introPage1Title": "विश्वास के साथ खरीदारी करें",
@@ -1020,5 +1020,8 @@
   "khataBalanceAfter": "बकाया {amount}",
   "@khataBalanceAfter": {
     "placeholders": { "amount": { "type": "String" } }
-  }
+  },
+  "deliveryOtpTitle": "डिलीवरी कोड",
+  "deliveryOtpHint": "यह कोड दरवाज़े पर डिलीवरी पार्टनर को बताएं",
+  "searchShopsHint": "दुकान का नाम या टाइप खोजें"
 }

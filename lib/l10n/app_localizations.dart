@@ -3397,7 +3397,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchForStore.
   ///
   /// In en, this message translates to:
-  /// **'Search for store'**
+  /// **'Search shop name or type (mobile, kirana...)'**
   String get searchForStore;
 
   /// No description provided for @getStarted.
@@ -4977,6 +4977,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance {amount}'**
   String khataBalanceAfter(String amount);
+
+  /// No description provided for @deliveryOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code'**
+  String get deliveryOtpTitle;
+
+  /// No description provided for @deliveryOtpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell this code to the delivery partner at your door'**
+  String get deliveryOtpHint;
+
+  /// No description provided for @searchShopsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search shops by name or type'**
+  String get searchShopsHint;
 }
 
 class _AppLocalizationsDelegate

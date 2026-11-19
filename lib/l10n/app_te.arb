@@ -997,5 +997,8 @@
   "storeCountOther": "{count} స్టోర్‌లు",
   "@storeCountOther": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+  "deliveryOtpTitle": "డెలివరీ కోడ్",
+  "deliveryOtpHint": "ఈ కోడ్‌ను మీ ఇంటి వద్ద డెలివరీ భాగస్వామికి చెప్పండి",
+  "searchShopsHint": "Search shops by name or type"
 }

@@ -2692,4 +2692,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String khataBalanceAfter(String amount) {
     return 'Balance $amount';
   }
+
+  @override
+  String get deliveryOtpTitle => 'Code de livraison';
+
+  @override
+  String get deliveryOtpHint => 'Donnez ce code au livreur à votre porte';
+
+  @override
+  String get searchShopsHint => 'Search shops by name or type';
 }

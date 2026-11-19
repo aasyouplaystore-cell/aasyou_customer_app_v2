@@ -343,4 +343,24 @@ class OrderRepository {
       throw ApiException(e.toString());
     }
   }
+
+  /// GET /api/user/orders/{slug}/delivery-otp (#6): the code the customer
+  /// tells the rider at the door. Empty map when there is none (old orders,
+  /// self pickup, network trouble); the card then simply stays hidden.
+  Future<Map<String, dynamic>> fetchDeliveryOtp(String orderSlug) async {
+    try {
+      final response = await AppHelpers.apiBaseHelper.getAPICall(
+        '${ApiRoutes.orderDetailApi}$orderSlug/delivery-otp',
+        {},
+      );
+      final data = response.data;
+      if (response.statusCode == 200 && data is Map<String, dynamic>) {
+        final inner = data['data'];
+        return inner is Map<String, dynamic> ? inner : <String, dynamic>{};
+      }
+      return <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
 }

@@ -2667,4 +2667,13 @@ class AppLocalizationsGu extends AppLocalizations {
   String khataBalanceAfter(String amount) {
     return 'Balance $amount';
   }
+
+  @override
+  String get deliveryOtpTitle => 'ડિલિવરી કોડ';
+
+  @override
+  String get deliveryOtpHint => 'આ કોડ દરવાજા પર ડિલિવરી પાર્ટનરને જણાવો';
+
+  @override
+  String get searchShopsHint => 'Search shops by name or type';
 }

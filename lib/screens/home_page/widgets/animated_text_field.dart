@@ -3,17 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:aasyou/config/helper.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
 
+/// Home search box. It finds shops, by name or by type, not products (client 2026-11-19: "Home page par
+/// product nhi store search"); products are searched inside a store. Opens the Stores tab with its search box
+/// focused.
 class CustomAnimatedTextField extends StatelessWidget {
+  /// Admin "search labels" (home settings); when empty the shop-type examples below are shown.
   final List<String>? searchHintTextList;
   const CustomAnimatedTextField({
     super.key,
     this.searchHintTextList
   });
 
+  void _openStoreSearch(BuildContext context) {
+    NearbyStoresPage.searchRequests.value++;
+    GoRouter.of(context).push(AppRoutes.nearbyStores);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final String hint = l10n?.searchShopsHint ?? 'Search shops by name or type';
+    final List<String> labels = (searchHintTextList ?? const <String>[]).isNotEmpty
+        ? searchHintTextList!
+        : [hint, 'Search "mobile"', 'Search "kirana"', 'Search "medical"', 'Search "electronics"'];
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 12.0,
@@ -21,9 +37,7 @@ class CustomAnimatedTextField extends StatelessWidget {
       child: SizedBox(
         height: 50,
         child: GestureDetector(
-          onTap: () {
-            GoRouter.of(context).push(AppRoutes.search);
-          },
+          onTap: () => _openStoreSearch(context),
           child: Stack(
             children: [
               Directionality(
@@ -41,14 +55,7 @@ class CustomAnimatedTextField extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.75),
                   ),
-                  hintTexts: removeUnderscoresFromStringList(searchHintTextList ?? [
-                    'Search for stores or products...',
-                    'Search "ice cream"',
-                    'Search "milk"',
-                    'Search "rice"',
-                    'Search "shampoo"',
-                    'Search "namkeen"',
-                  ]),
+                  hintTexts: removeUnderscoresFromStringList(labels),
                   minLines: 1,
                   decoration: InputDecoration(
                     isDense: true,
@@ -56,7 +63,7 @@ class CustomAnimatedTextField extends StatelessWidget {
                       horizontal: 12,
                       vertical: 14,
                     ),
-                    hintText: 'Search for stores or products...',
+                    hintText: hint,
                     hintStyle: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -83,29 +90,6 @@ class CustomAnimatedTextField extends StatelessWidget {
                       HeroiconsOutline.magnifyingGlass,
                       color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.75),
                       size: 22,
-                    ),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                end: 8,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      GoRouter.of(context).push(
-                        AppRoutes.search,
-                        extra: {'startVoice': true},
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Icon(
-                        HeroiconsOutline.microphone,
-                        color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-                        size: 22,
-                      ),
                     ),
                   ),
                 ),

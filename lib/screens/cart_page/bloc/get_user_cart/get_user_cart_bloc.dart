@@ -45,16 +45,24 @@ class GetUserCartBloc extends Bloc<GetUserCartEvent, GetUserCartState> {
   int totalCartItems = 0;
   StreamSubscription<CartState>? _cartBlocSubscription;
 
+  /// Delivery mode the cart is priced with (#18): self pickup has no delivery
+  /// charge. Set by the cart page's Delivery / Self pickup toggle.
+  String _deliveryMode = 'delivery';
+
   Future<void> _onFetchUserCart(FetchUserCart event, Emitter<GetUserCartState> emit) async {
     if (!event.silent) {
       emit(GetUserCartLoading());
+    }
+    if (event.deliveryMode != null) {
+      _deliveryMode = event.deliveryMode!;
     }
     try{
       final getCartData = await repository.getCartItems(
         addressId: event.addressId,
         promoCode: event.promoCode,
         rushDelivery: event.rushDelivery,
-        useWallet: event.useWallet
+        useWallet: event.useWallet,
+        deliveryMode: _deliveryMode,
       );
 
       cartData = getCartData;

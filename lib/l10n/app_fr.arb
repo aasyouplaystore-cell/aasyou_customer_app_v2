@@ -997,5 +997,8 @@
   "storeCountOther": "{count} magasins",
   "@storeCountOther": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+  "deliveryOtpTitle": "Code de livraison",
+  "deliveryOtpHint": "Donnez ce code au livreur à votre porte",
+  "searchShopsHint": "Search shops by name or type"
 }

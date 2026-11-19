@@ -26,6 +26,13 @@ import '../../../utils/widgets/custom_textfield.dart';
 class NearbyStoresPage extends StatefulWidget {
   const NearbyStoresPage({super.key});
 
+  /// The home search box finds shops (client 2026-11-19): it bumps this and opens this tab, which then
+  /// focuses its search box. A plain tab switch leaves the box alone.
+  static final ValueNotifier<int> searchRequests = ValueNotifier<int>(0);
+
+  /// The last request this tab answered; static because the tab page can be rebuilt.
+  static int _answeredRequest = 0;
+
   @override
   State<NearbyStoresPage> createState() => _NearbyStoresPageState();
 }
@@ -37,6 +44,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
   String? _lastLocationIdentifier;
   Timer? _debounceTimer;
   String _currentSearchQuery = '';
+  final FocusNode _searchFocus = FocusNode();
 
   @override
   void initState() {
@@ -45,6 +53,17 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     // _bloc = NearByStoreBloc()..add(const FetchNearByStores(perPage: 15, searchQuery: ''));
     _scrollController.addListener(_onScroll);
     _searchController.addListener(_onSearchChanged);
+    NearbyStoresPage.searchRequests.addListener(_answerSearchRequest);
+    _answerSearchRequest();
+  }
+
+  void _answerSearchRequest() {
+    final request = NearbyStoresPage.searchRequests.value;
+    if (request <= NearbyStoresPage._answeredRequest) return;
+    NearbyStoresPage._answeredRequest = request;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
   }
 
   void _onSearchChanged() {
@@ -100,6 +119,8 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
 
   @override
   void dispose() {
+    NearbyStoresPage.searchRequests.removeListener(_answerSearchRequest);
+    _searchFocus.dispose();
     _debounceTimer?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
@@ -230,6 +251,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
         builder: (context, TextEditingValue value, __) {
           return CustomTextFormField(
             controller: _searchController,
+            focusNode: _searchFocus,
             hintText: AppLocalizations.of(context)!.searchForStore,
             prefixIcon: Icons.search,
             suffixIcon: value.text.isNotEmpty ? Icons.close : null,

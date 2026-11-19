@@ -771,7 +771,7 @@
   "youWillBeResponsible": "you will be responsible",
   "deleteWishlistConfirmation": "Are you sure you want to delete this wishlist?",
   "noReviewsAvailable": "No reviews available",
-  "searchForStore": "Search for store",
+  "searchForStore": "Search shop name or type (mobile, kirana...)",
   "getStarted": "Get Started",
   "next": "Next",
   "introPage1Title": "Shop with Confidence",
@@ -1153,5 +1153,8 @@
   "khataBalanceAfter": "Balance {amount}",
   "@khataBalanceAfter": {
     "placeholders": { "amount": { "type": "String" } }
-  }
+  },
+  "deliveryOtpTitle": "Delivery code",
+  "deliveryOtpHint": "Tell this code to the delivery partner at your door",
+  "searchShopsHint": "Search shops by name or type"
 }

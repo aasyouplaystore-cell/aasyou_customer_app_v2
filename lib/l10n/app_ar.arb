@@ -997,5 +997,8 @@
   "storeCountOther": "{count} متاجر",
   "@storeCountOther": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+  "deliveryOtpTitle": "رمز التسليم",
+  "deliveryOtpHint": "أخبر مندوب التوصيل بهذا الرمز عند الباب",
+  "searchShopsHint": "Search shops by name or type"
 }

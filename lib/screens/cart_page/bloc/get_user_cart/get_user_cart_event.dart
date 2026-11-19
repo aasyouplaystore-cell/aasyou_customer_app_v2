@@ -14,17 +14,21 @@ class FetchUserCart extends GetUserCartEvent {
   final bool? isRefresh;
   /// When true, skip emitting [GetUserCartLoading] so the UI does not.
   final bool silent;
+  /// 'delivery' or 'self_pickup' (#18). Null keeps the mode of the last fetch,
+  /// so the many existing fetches keep pricing the cart the way the user chose.
+  final String? deliveryMode;
 
   FetchUserCart(
       {this.addressId,
         this.promoCode, this.rushDelivery, this.useWallet,
         this.isRefresh = false,
         this.silent = false,
+        this.deliveryMode,
       });
 
   @override
   List<Object?> get props => [addressId,
-    promoCode, rushDelivery, useWallet, isRefresh, silent,
+    promoCode, rushDelivery, useWallet, isRefresh, silent, deliveryMode,
   ];
 }
 

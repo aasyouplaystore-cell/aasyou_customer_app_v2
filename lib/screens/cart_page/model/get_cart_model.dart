@@ -453,12 +453,27 @@ class StoreStatus {
   };
 }
 
+/// Self pickup (#18) needs every item from one store, and that store must let
+/// customers collect; the server refuses anything else.
+bool cartAllowsSelfPickup(List<CartItem> items) {
+  if (items.isEmpty) return false;
+  final storeIds = items.map((item) => item.store?.id).toSet();
+  if (storeIds.length != 1 || storeIds.first == null) return false;
+  return items.every((item) => item.store?.allowSelfPickup == true);
+}
+
 class Store {
   final int? id;
   final String? name;
   final String? slug;
   final int? totalProducts;
   final Status? status;
+  /// Customer may collect the order at this store (#18).
+  final bool allowSelfPickup;
+  final String? address;
+  final String? city;
+  final double? latitude;
+  final double? longitude;
 
   Store({
     this.id,
@@ -466,6 +481,11 @@ class Store {
     this.slug,
     this.totalProducts,
     this.status,
+    this.allowSelfPickup = false,
+    this.address,
+    this.city,
+    this.latitude,
+    this.longitude,
   });
 
   factory Store.fromJson(Map<String, dynamic> json) {
@@ -475,7 +495,21 @@ class Store {
       slug: parseString(json['slug']),
       totalProducts: parseInt(json['total_products']),
       status: json['status'] != null ? Status.fromJson(json['status']) : null,
+      allowSelfPickup: parseBool(json['allow_self_pickup']) ?? false,
+      address: parseString(json['address']),
+      city: parseString(json['city']),
+      latitude: parseDouble(json['latitude']),
+      longitude: parseDouble(json['longitude']),
     );
+  }
+
+  /// "Address, City" for the pickup card; null when the store sent neither.
+  String? get pickupAddress {
+    final parts = [address, city]
+        .where((p) => p != null && p.trim().isNotEmpty)
+        .map((p) => p!.trim())
+        .toList();
+    return parts.isEmpty ? null : parts.join(', ');
   }
 
   Map<String, dynamic> toJson() => {
@@ -484,6 +518,11 @@ class Store {
     'slug': slug,
     'total_products': totalProducts,
     if (status != null) 'status': status?.toJson(),
+    'allow_self_pickup': allowSelfPickup,
+    'address': address,
+    'city': city,
+    'latitude': latitude,
+    'longitude': longitude,
   };
 }
 

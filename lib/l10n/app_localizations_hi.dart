@@ -1786,7 +1786,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noReviewsAvailable => 'कोई समीक्षा उपलब्ध नहीं है';
 
   @override
-  String get searchForStore => 'स्टोर खोजें';
+  String get searchForStore => 'दुकान का नाम या टाइप खोजें (मोबाइल, किराना...)';
 
   @override
   String get getStarted => 'शुरू करें';
@@ -2660,4 +2660,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String khataBalanceAfter(String amount) {
     return 'बकाया $amount';
   }
+
+  @override
+  String get deliveryOtpTitle => 'डिलीवरी कोड';
+
+  @override
+  String get deliveryOtpHint => 'यह कोड दरवाज़े पर डिलीवरी पार्टनर को बताएं';
+
+  @override
+  String get searchShopsHint => 'दुकान का नाम या टाइप खोजें';
 }
