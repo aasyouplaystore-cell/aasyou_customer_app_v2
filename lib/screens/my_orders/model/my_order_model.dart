@@ -82,6 +82,8 @@ class MyOrderData {
   final String? status;
   final String? invoice;
   final String? fulfillmentType;
+  /// 'self_pickup' or 'delivery' (#18).
+  final String? deliveryMode;
   final int? estimatedDeliveryTime;
   final dynamic deliveryTimeSlotId;
   final int? deliveryBoyId;
@@ -131,6 +133,7 @@ class MyOrderData {
     this.status,
     this.invoice,
     this.fulfillmentType,
+    this.deliveryMode,
     this.estimatedDeliveryTime,
     this.deliveryTimeSlotId,
     this.deliveryBoyId,
@@ -182,6 +185,7 @@ class MyOrderData {
       status: parseString(json['status']),
       invoice: parseString(json['invoice']),
       fulfillmentType: parseString(json['fulfillment_type']),
+      deliveryMode: parseString(json['delivery_mode']),
       estimatedDeliveryTime: parseInt(json['estimated_delivery_time']),
       deliveryTimeSlotId: json['delivery_time_slot_id'],
       deliveryBoyId: parseInt(json['delivery_boy_id']),
@@ -233,6 +237,7 @@ class MyOrderData {
     'status': status,
     'invoice': invoice,
     'fulfillment_type': fulfillmentType,
+    'delivery_mode': deliveryMode,
     'estimated_delivery_time': estimatedDeliveryTime,
     'delivery_time_slot_id': deliveryTimeSlotId,
     'delivery_boy_id': deliveryBoyId,

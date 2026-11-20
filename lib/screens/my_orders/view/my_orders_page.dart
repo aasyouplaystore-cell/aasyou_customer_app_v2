@@ -165,7 +165,9 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                     final order = state.myOrderData[index];
                     return GestureDetector(
                       onTap: () {
-                        if (order.status == 'delivered') {
+                        // Self pickup has nothing to track on a map (#92).
+                        if (order.status == 'delivered' ||
+                            (order.deliveryMode ?? '') == 'self_pickup') {
                           GoRouter.of(context).push(AppRoutes.orderDetail,
                               extra: {'order-slug': order.slug});
                         } else {

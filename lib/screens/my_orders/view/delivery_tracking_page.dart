@@ -8,6 +8,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/my_orders/bloc/delivery_tracking/delivery_tracking_bloc.dart';
 import 'package:aasyou/screens/my_orders/model/delivery_tracking_model.dart';
 import 'package:aasyou/utils/widgets/custom_button.dart';
@@ -21,6 +22,10 @@ import '../widgets/order_details_section.dart';
 import '../widgets/order_summary_widget.dart';
 import '../widgets/tracking_map_widget.dart';
 
+/// Whether a tracked order is collected at the store (no delivery to track).
+bool isSelfPickupOrder(TrackedOrder? order) =>
+    (order?.deliveryMode ?? '').trim().toLowerCase() == 'self_pickup';
+
 class DeliveryTrackingPage extends StatefulWidget {
   final String orderSlug;
   const DeliveryTrackingPage({super.key, required this.orderSlug});
@@ -30,6 +35,24 @@ class DeliveryTrackingPage extends StatefulWidget {
 }
 
 class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
+  bool _sentToPickupDetail = false;
+
+  /// A self-pickup order has no rider, route or ETA: "Arriving in" and "We'll
+  /// assign a delivery partner" were wrong for it (client, 20 Nov). Show the
+  /// order detail instead — it has the pickup code and the store's address.
+  void _openPickupDetail() {
+    if (_sentToPickupDetail) return;
+    _sentToPickupDetail = true;
+    _refreshTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      GoRouter.of(context).pushReplacement(
+        AppRoutes.orderDetail,
+        extra: {'order-slug': widget.orderSlug},
+      );
+    });
+  }
+
   Timer? _refreshTimer;
   final TrackingRouteManager _routeManager = TrackingRouteManager();
   final GlobalKey<TrackingMapWidgetState> _mapKey = GlobalKey();
@@ -170,6 +193,10 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
             BlocConsumer<DeliveryTrackingBloc, DeliveryTrackingState>(
               listener: (context, state) {
                 if (state is DeliveryTrackingLoaded) {
+                  if (isSelfPickupOrder(state.tracking.data?.order)) {
+                    _openPickupDetail();
+                    return;
+                  }
                   if (state.tracking.data?.order?.status == 'delivered') {
                     if (!_isDelivered) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
