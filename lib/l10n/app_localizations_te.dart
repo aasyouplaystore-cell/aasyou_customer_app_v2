@@ -2722,4 +2722,8 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get clearCartAndAdd => 'Clear cart & add';
+
+  @override
+  String get promoCodesComeLater =>
+      'New offers will show here when the shops add them.';
 }

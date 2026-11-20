@@ -2699,4 +2699,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get clearCartAndAdd => 'कार्ट खाली करके जोड़ें';
+
+  @override
+  String get promoCodesComeLater => 'दुकानें ऑफ़र जोड़ेंगी तो वे यहाँ दिखेंगे।';
 }

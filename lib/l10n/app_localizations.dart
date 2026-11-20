@@ -5049,6 +5049,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear cart & add'**
   String get clearCartAndAdd;
+
+  /// No description provided for @promoCodesComeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'New offers will show here when the shops add them.'**
+  String get promoCodesComeLater;
 }
 
 class _AppLocalizationsDelegate

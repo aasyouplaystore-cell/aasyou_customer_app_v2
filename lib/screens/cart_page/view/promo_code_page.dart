@@ -53,6 +53,16 @@ class _PromoCodePageState extends State<PromoCodePage> {
         },
         child: BlocBuilder<PromoCodeBloc, PromoCodeState>(
           builder: (BuildContext context, PromoCodeState state) {
+            if(state is PromoCodeLoaded && state.promoCodeData.isEmpty) {
+              // #96: no coupons was a blank white page; say so (pull down to check again).
+              return _PromoMessage(
+                icon: Icons.local_offer_outlined,
+                title: l10n?.noPromoCodesAvailable ?? 'No Promo Codes Available',
+                subtitle: l10n?.promoCodesComeLater ?? 'New offers will show here when the shops add them.',
+                onRetry: () => context.read<PromoCodeBloc>().add(FetchPromoCode()),
+                retryLabel: l10n?.retry ?? 'Retry',
+              );
+            }
             if(state is PromoCodeLoaded) {
               return Stack(
                 children: [
@@ -99,12 +109,65 @@ class _PromoCodePageState extends State<PromoCodePage> {
                 ],
               );
             } else if(state is PromoCodeFailed) {
-              return const SizedBox.shrink();
+              return _PromoMessage(
+                icon: Icons.wifi_off_rounded,
+                title: l10n?.somethingWentWrong ?? 'Something went wrong',
+                subtitle: l10n?.tryAgain ?? 'Please try again',
+                onRetry: () => context.read<PromoCodeBloc>().add(FetchPromoCode()),
+                retryLabel: l10n?.retry ?? 'Retry',
+              );
             }
             return const CustomCircularProgressIndicator();
           },
         ),
       )
+    );
+  }
+}
+
+/// Empty or failed coupon list: an icon, a line of text and a retry button
+/// instead of a blank page (#96).
+class _PromoMessage extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  const _PromoMessage({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: Colors.grey.shade400),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: onRetry, child: Text(retryLabel)),
+          ],
+        ),
+      ),
     );
   }
 }
