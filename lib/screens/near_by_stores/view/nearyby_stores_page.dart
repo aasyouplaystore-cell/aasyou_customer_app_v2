@@ -9,6 +9,7 @@ import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/pickup_only_tag.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
@@ -468,6 +469,10 @@ class StoreCardBanner extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (store.isPickupOnly) ...[
+                    const SizedBox(height: 4),
+                    const PickupOnlyTag(),
+                  ],
                   const SizedBox(height: 6),
                   Row(
                     children: [

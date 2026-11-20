@@ -1,18 +1,6 @@
-// TODO(fulfillment-mode): DO NOT wire this widget into cart_page.dart until the
-// following companion patches land in the same merge:
-//   1. CartUIState gets `final FulfillmentMode selectedFulfillmentMode` threaded
-//      through copyWith + props, plus a SetFulfillmentMode event + handler in
-//      CartUIBloc. cart_page.dart must drive this widget from a
-//      BlocBuilder<CartUIBloc, CartUIState>, NOT a local setState field —
-//      otherwise BillSummaryWidget / DeliveryTypeWidget / DeliveryAddressWidget
-//      will read stale fulfillment state.
-//   2. CreateOrderRequest (customer-app/lib/screens/my_orders/bloc/create_order/
-//      create_order_event.dart) gets a `fulfillmentMode` field, and the repo
-//      serialization in order_repo.dart emits it in the HTTP body
-//      (e.g. {'fulfillment_mode': 'self_pickup' | 'delivery'}). Without this,
-//      the user's self-pickup selection is silently dropped at the network
-//      boundary and the backend always treats the order as delivery.
-// Until BOTH of the above land, this widget should not be mounted.
+// Delivery / Self pickup choice on the cart page, driven by CartUIBloc. The
+// page shows it only when self pickup is possible (#18); a pickup-only shop
+// (#94) hides the Delivery tile and shows [note] instead.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -29,12 +17,20 @@ class FulfillmentToggleWidget extends StatelessWidget {
   final bool isSelfPickupAvailable;
   final String? unavailableReason;
 
+  /// False for a pickup-only shop (#94): the Delivery tile is not shown.
+  final bool isDeliveryAvailable;
+
+  /// Short line under the title, e.g. "This shop only offers self pickup".
+  final String? note;
+
   const FulfillmentToggleWidget({
     super.key,
     this.selectedMode,
     required this.onModeChanged,
     this.isSelfPickupAvailable = true,
     this.unavailableReason,
+    this.isDeliveryAvailable = true,
+    this.note,
   });
 
   @override
@@ -80,17 +76,41 @@ class FulfillmentToggleWidget extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (note != null && note!.isNotEmpty) ...[
+            SizedBox(height: 4.h),
+            Row(
+              children: [
+                Icon(
+                  TablerIcons.info_circle,
+                  size: isTablet(context) ? 18 : 14.sp,
+                  color: AppTheme.primaryColor,
+                ),
+                SizedBox(width: 4.w),
+                Expanded(
+                  child: Text(
+                    note!,
+                    style: TextStyle(
+                      fontSize: isTablet(context) ? 14 : 11.sp,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           SizedBox(height: 12.h),
-          _buildFulfillmentOption(
-            context: context,
-            mode: FulfillmentMode.delivery,
-            icon: TablerIcons.truck_delivery,
-            title: l10n?.fulfillmentDelivery ?? 'Delivery',
-            subtitle: l10n?.fulfillmentDeliverySubtitle ??
-                'Standard delivery to your address',
-            disabledReason: null,
-          ),
-          SizedBox(height: 8.h),
+          if (isDeliveryAvailable) ...[
+            _buildFulfillmentOption(
+              context: context,
+              mode: FulfillmentMode.delivery,
+              icon: TablerIcons.truck_delivery,
+              title: l10n?.fulfillmentDelivery ?? 'Delivery',
+              subtitle: l10n?.fulfillmentDeliverySubtitle ??
+                  'Standard delivery to your address',
+              disabledReason: null,
+            ),
+            SizedBox(height: 8.h),
+          ],
           _buildFulfillmentOption(
             context: context,
             mode: FulfillmentMode.selfPickup,
@@ -113,8 +133,9 @@ class FulfillmentToggleWidget extends StatelessWidget {
     required String subtitle,
     required String? disabledReason,
   }) {
-    final bool isEnabled =
-        mode == FulfillmentMode.delivery || isSelfPickupAvailable;
+    final bool isEnabled = mode == FulfillmentMode.delivery
+        ? isDeliveryAvailable
+        : isSelfPickupAvailable;
     final bool isSelected = selectedMode == mode;
 
     return Opacity(

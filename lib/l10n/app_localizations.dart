@@ -5013,6 +5013,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order online from this shop'**
   String get billOrderOnline;
+
+  /// No description provided for @fulfilmentPickupOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop only offers self pickup'**
+  String get fulfilmentPickupOnlyNote;
+
+  /// No description provided for @selfPickupOnlyTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Self pickup only'**
+  String get selfPickupOnlyTag;
+
+  /// No description provided for @cartPickupOnlyMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} only offers self pickup, and self pickup needs every item from one shop. Remove the other shops\' items to place this order.'**
+  String cartPickupOnlyMixed(String store);
+
+  /// No description provided for @startNewCartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new cart?'**
+  String get startNewCartTitle;
+
+  /// No description provided for @pickupOnlyCartConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A shop that only offers self pickup can\'t share your cart with another shop. Clear your cart to add this item.'**
+  String get pickupOnlyCartConflict;
+
+  /// No description provided for @clearCartAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart & add'**
+  String get clearCartAndAdd;
 }
 
 class _AppLocalizationsDelegate

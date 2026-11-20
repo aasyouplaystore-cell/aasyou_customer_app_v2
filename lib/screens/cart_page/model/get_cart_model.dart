@@ -1,5 +1,6 @@
 import 'package:aasyou/screens/cart_page/model/promo_code_model.dart';
 import '../../../config/helper.dart'; // parseInt, parseString, parseBool, parseDouble
+import '../../../model/store_fulfilment.dart';
 
 class CartModel {
   final bool? success;
@@ -470,6 +471,10 @@ class Store {
   final Status? status;
   /// Customer may collect the order at this store (#18).
   final bool allowSelfPickup;
+  /// The store delivers (#94). False = pickup only. Missing (older server) = true.
+  final bool allowHomeDelivery;
+  /// 'delivery' | 'pickup' | 'both' (#94).
+  final String fulfilmentMode;
   final String? address;
   final String? city;
   final double? latitude;
@@ -482,6 +487,8 @@ class Store {
     this.totalProducts,
     this.status,
     this.allowSelfPickup = false,
+    this.allowHomeDelivery = true,
+    this.fulfilmentMode = 'delivery',
     this.address,
     this.city,
     this.latitude,
@@ -489,19 +496,25 @@ class Store {
   });
 
   factory Store.fromJson(Map<String, dynamic> json) {
+    final fulfilment = StoreFulfilment.fromJson(json);
     return Store(
       id: parseInt(json['id']),
       name: parseString(json['name']),
       slug: parseString(json['slug']),
       totalProducts: parseInt(json['total_products']),
       status: json['status'] != null ? Status.fromJson(json['status']) : null,
-      allowSelfPickup: parseBool(json['allow_self_pickup']) ?? false,
+      allowSelfPickup: fulfilment.allowSelfPickup,
+      allowHomeDelivery: fulfilment.allowHomeDelivery,
+      fulfilmentMode: fulfilment.mode,
       address: parseString(json['address']),
       city: parseString(json['city']),
       latitude: parseDouble(json['latitude']),
       longitude: parseDouble(json['longitude']),
     );
   }
+
+  /// The store never delivers (#94): its items must be the only ones in the cart.
+  bool get isPickupOnly => !allowHomeDelivery;
 
   /// "Address, City" for the pickup card; null when the store sent neither.
   String? get pickupAddress {
@@ -519,6 +532,8 @@ class Store {
     'total_products': totalProducts,
     if (status != null) 'status': status?.toJson(),
     'allow_self_pickup': allowSelfPickup,
+    'allow_home_delivery': allowHomeDelivery,
+    'fulfilment_mode': fulfilmentMode,
     'address': address,
     'city': city,
     'latitude': latitude,

@@ -2701,4 +2701,25 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get billOrderOnline => 'Order online from this shop';
+
+  @override
+  String get fulfilmentPickupOnlyNote => 'This shop only offers self pickup';
+
+  @override
+  String get selfPickupOnlyTag => 'Self pickup only';
+
+  @override
+  String cartPickupOnlyMixed(String store) {
+    return '$store only offers self pickup, and self pickup needs every item from one shop. Remove the other shops\' items to place this order.';
+  }
+
+  @override
+  String get startNewCartTitle => 'Start a new cart?';
+
+  @override
+  String get pickupOnlyCartConflict =>
+      'A shop that only offers self pickup can\'t share your cart with another shop. Clear your cart to add this item.';
+
+  @override
+  String get clearCartAndAdd => 'Clear cart & add';
 }

@@ -2678,4 +2678,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billOrderOnline => 'इस दुकान से ऑनलाइन ऑर्डर करें';
+
+  @override
+  String get fulfilmentPickupOnlyNote => 'यह दुकान केवल सेल्फ पिकअप देती है';
+
+  @override
+  String get selfPickupOnlyTag => 'केवल सेल्फ पिकअप';
+
+  @override
+  String cartPickupOnlyMixed(String store) {
+    return '$store केवल सेल्फ पिकअप देती है, और सेल्फ पिकअप के लिए सारे आइटम एक ही दुकान के होने चाहिए। ऑर्डर करने के लिए दूसरी दुकानों के आइटम हटा दें।';
+  }
+
+  @override
+  String get startNewCartTitle => 'नया कार्ट शुरू करें?';
+
+  @override
+  String get pickupOnlyCartConflict =>
+      'केवल सेल्फ पिकअप वाली दुकान का सामान दूसरी दुकान के सामान के साथ एक कार्ट में नहीं रह सकता। यह आइटम जोड़ने के लिए कार्ट खाली करें।';
+
+  @override
+  String get clearCartAndAdd => 'कार्ट खाली करके जोड़ें';
 }

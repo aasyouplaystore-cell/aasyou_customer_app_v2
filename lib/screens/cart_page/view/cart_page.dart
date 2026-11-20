@@ -56,6 +56,7 @@ import '../bloc/promo_code/promo_code_bloc.dart';
 import '../bloc/promo_code/promo_code_event.dart';
 import '../bloc/promo_code/promo_code_state.dart';
 import '../bloc/clear_cart/clear_cart_state.dart';
+import '../model/cart_fulfilment_options.dart';
 import '../model/get_cart_model.dart';
 import '../widgets/cart_product_item.dart';
 import '../widgets/delivery_type_widget.dart';
@@ -639,32 +640,27 @@ class _CartPageState extends State<CartPage> {
                                     SizedBox(height: 9.h,),
                                     BlocBuilder<CartUIBloc, CartUIState>(
                                       builder: (context, uiState) {
-                                        final bool isSelfPickupAvailable = _computeIsSelfPickupAvailable(stateData);
-                                        final bool isSelfPickup =
-                                            uiState.selectedFulfillmentMode == FulfillmentMode.selfPickup;
-                                        _fallBackToDeliveryIfPickupGone(isSelfPickupAvailable, isSelfPickup);
+                                        final options = _fulfilmentOptions();
+                                        final FulfillmentMode? mode =
+                                            options.resolve(uiState.selectedFulfillmentMode);
+                                        _reconcileFulfilmentMode(mode, uiState.selectedFulfillmentMode);
                                         return Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            if (isSelfPickupAvailable)
+                                            if (options.none)
+                                              _buildNoFulfilmentCard(options)
+                                            else if (options.selfPickup)
                                               FulfillmentToggleWidget(
-                                                selectedMode: uiState.selectedFulfillmentMode,
-                                                isSelfPickupAvailable: isSelfPickupAvailable,
-                                                onModeChanged: (FulfillmentMode mode) {
-                                                  context.read<CartUIBloc>().add(SetFulfillmentMode(mode));
-                                                  if (mode == FulfillmentMode.selfPickup &&
-                                                      selectedDeliveryType != DeliveryType.regular) {
-                                                    setState(() {
-                                                      selectedDeliveryType = DeliveryType.regular;
-                                                    });
-                                                    // Keep CartUIBloc.selectedDeliveryType in sync (single source of truth fix).
-                                                    context.read<CartUIBloc>().add(SetDeliveryType(DeliveryType.regular));
-                                                  }
-                                                  // Re-price for the chosen mode: self pickup has no delivery charge.
-                                                  _updateCartWithDeliveryType(selectedDeliveryType, mode: mode);
-                                                },
+                                                selectedMode: mode,
+                                                isSelfPickupAvailable: true,
+                                                isDeliveryAvailable: options.delivery,
+                                                note: options.pickupOnly
+                                                    ? (l10n?.fulfilmentPickupOnlyNote ??
+                                                        'This shop only offers self pickup')
+                                                    : null,
+                                                onModeChanged: _chooseFulfilmentMode,
                                               ),
-                                            if (!isSelfPickup) ...[
+                                            if (mode == FulfillmentMode.delivery) ...[
                                               SizedBox(height: 9.h,),
                                               DeliveryTypeWidget(
                                                 selectedDeliveryType: selectedDeliveryType,
@@ -820,7 +816,8 @@ class _CartPageState extends State<CartPage> {
                       return BlocBuilder<CartUIBloc, CartUIState>(
                         builder: (context, uiState) {
                           final bool isSelfPickup =
-                              uiState.selectedFulfillmentMode == FulfillmentMode.selfPickup;
+                              _effectiveFulfilmentMode(uiState.selectedFulfillmentMode) ==
+                                  FulfillmentMode.selfPickup;
                           return Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -923,9 +920,7 @@ class _CartPageState extends State<CartPage> {
         rushDelivery: type == DeliveryType.rush,
         useWallet: _userWantsWallet,
         promoCode: promoCode ?? '',
-        deliveryMode: mode == null
-            ? null
-            : (mode == FulfillmentMode.selfPickup ? 'self_pickup' : 'delivery'),
+        deliveryMode: mode?.apiValue,
     ));
   }
 
@@ -1120,9 +1115,12 @@ class _CartPageState extends State<CartPage> {
         : <int, List<CartItemAttachment>>{};
 
     final l10n = AppLocalizations.of(context);
-    final bool isSelfPickup =
-        context.read<CartUIBloc>().state.selectedFulfillmentMode == FulfillmentMode.selfPickup;
-    final String deliveryMode = isSelfPickup ? 'self_pickup' : 'delivery';
+    // The mode the cart offers, not just the stored choice: a pickup-only
+    // shop's cart is always ordered as self pickup (#94).
+    final FulfillmentMode? mode =
+        _effectiveFulfilmentMode(context.read<CartUIBloc>().state.selectedFulfillmentMode);
+    final bool isSelfPickup = mode == FulfillmentMode.selfPickup;
+    final String deliveryMode = (mode ?? FulfillmentMode.delivery).apiValue;
     if(totalAmount <= 0) {
       context.read<CreateOrderBloc>().add(CreateOrderRequest(
         paymentType: 'wallet',
@@ -1240,7 +1238,19 @@ class _CartPageState extends State<CartPage> {
                 onPressed: isCartLoading
                     ? () {}
                     : () {
-
+                  // A pickup-only shop mixed with another shop can be neither
+                  // delivered nor collected (#94): say why instead of letting
+                  // the order fail.
+                  final options = _fulfilmentOptions();
+                  if (options.none) {
+                    ToastManager.show(
+                      context: context,
+                      message: _noFulfilmentMessage(options),
+                      type: ToastType.error,
+                      duration: const Duration(seconds: 5),
+                    );
+                    return;
+                  }
 
                   final bool isPlacingOrderNow =
                       totalAmount <= 0 || selectedPaymentMethod != null;
@@ -1414,30 +1424,95 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  /// Self pickup (#18) is offered when every item comes from one store and
-  /// that store lets customers collect; the server refuses anything else.
-  bool _computeIsSelfPickupAvailable(List<CartModel> cartData) {
-    if (cartData.isEmpty) return false;
-    return cartAllowsSelfPickup(cartData.first.data?.items ?? const <CartItem>[]);
-  }
-
-  /// The cart changed under a chosen self pickup (second store added, or the
-  /// store switched pickup off): go back to delivery and re-price once.
-  bool _pickupFallbackScheduled = false;
-  void _fallBackToDeliveryIfPickupGone(bool isSelfPickupAvailable, bool isSelfPickup) {
+  /// Delivery and/or self pickup for the current cart (#18, #94): delivery
+  /// needs every shop to deliver, self pickup needs one shop that allows it.
+  CartFulfilmentOptions _fulfilmentOptions() {
     final items = stateData.isNotEmpty
         ? (stateData.first.data?.items ?? const <CartItem>[])
         : const <CartItem>[];
-    if (!isSelfPickup || isSelfPickupAvailable || items.isEmpty || _pickupFallbackScheduled) {
+    return CartFulfilmentOptions.forItems(items);
+  }
+
+  /// The mode the cart is actually priced and ordered with; null when the cart
+  /// offers neither (see [_buildNoFulfilmentCard]).
+  FulfillmentMode? _effectiveFulfilmentMode(FulfillmentMode chosen) =>
+      _fulfilmentOptions().resolve(chosen);
+
+  /// The customer picked Delivery or Self pickup: store it and re-price (self
+  /// pickup has no delivery charge and no rush delivery).
+  void _chooseFulfilmentMode(FulfillmentMode mode) {
+    context.read<CartUIBloc>().add(SetFulfillmentMode(mode));
+    if (mode == FulfillmentMode.selfPickup &&
+        selectedDeliveryType != DeliveryType.regular) {
+      setState(() {
+        selectedDeliveryType = DeliveryType.regular;
+      });
+      // Keep CartUIBloc.selectedDeliveryType in sync (single source of truth fix).
+      context.read<CartUIBloc>().add(SetDeliveryType(DeliveryType.regular));
+    }
+    _updateCartWithDeliveryType(selectedDeliveryType, mode: mode);
+  }
+
+  /// The stored choice is not offered any more (a second shop was added, the
+  /// shop switched pickup off, or the cart is from a pickup-only shop): switch
+  /// to the mode the cart offers and re-price once.
+  bool _fulfilmentReconcileScheduled = false;
+  void _reconcileFulfilmentMode(FulfillmentMode? offered, FulfillmentMode chosen) {
+    if (offered == null || offered == chosen || _fulfilmentReconcileScheduled) {
       return;
     }
-    _pickupFallbackScheduled = true;
+    _fulfilmentReconcileScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _pickupFallbackScheduled = false;
+      _fulfilmentReconcileScheduled = false;
       if (!mounted) return;
-      context.read<CartUIBloc>().add(SetFulfillmentMode(FulfillmentMode.delivery));
-      _updateCartWithDeliveryType(selectedDeliveryType, mode: FulfillmentMode.delivery);
+      final FulfillmentMode? stillOffered = _effectiveFulfilmentMode(
+          context.read<CartUIBloc>().state.selectedFulfillmentMode);
+      if (stillOffered == null ||
+          stillOffered == context.read<CartUIBloc>().state.selectedFulfillmentMode) {
+        return;
+      }
+      _chooseFulfilmentMode(stillOffered);
     });
+  }
+
+  String _noFulfilmentMessage(CartFulfilmentOptions options) {
+    final l10n = AppLocalizations.of(context);
+    final String store = options.pickupOnlyStoreName ?? (l10n?.store ?? 'Store');
+    return l10n?.cartPickupOnlyMixed(store) ??
+        '$store only offers self pickup, and self pickup needs every item '
+            'from one shop. Remove the other shops\' items to place this order.';
+  }
+
+  /// Shown instead of the Delivery / Self pickup choice when the cart mixes a
+  /// pickup-only shop with another shop (#94).
+  Widget _buildNoFulfilmentCard(CartFulfilmentOptions options) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: Colors.orange.shade200),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(TablerIcons.alert_triangle,
+              color: Colors.orange.shade800, size: isTablet(context) ? 24 : 20.sp),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              _noFulfilmentMessage(options),
+              style: TextStyle(
+                fontSize: isTablet(context) ? 16 : 12.sp,
+                color: Colors.orange.shade900,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildPickupCard() {

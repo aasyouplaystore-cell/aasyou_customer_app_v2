@@ -6,8 +6,10 @@ import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_state.dart';
 
 import '../../config/global.dart';
+import '../../config/helper.dart';
 import '../../model/user_cart_model/cart_sync_action.dart';
 import '../../screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
+import '../../services/user_cart/cart_conflict.dart';
 import '../../services/user_cart/user_cart_local.dart';
 import '../../services/user_cart/user_cart_remote.dart';
 
@@ -25,6 +27,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<RemoveFromCart>(_onRemoveItem);
     on<RemoveLocally>(_onRemoveLocally);
     on<ClearCart>(_onClearCart);
+    on<ClearCartAndAdd>(_onClearCartAndAdd);
+    on<ShowCartNotice>(_onShowCartNotice);
     on<SyncLocalCart>(_onSyncLocalCart);
     on<AddMultipleToCart>(_onAddMultipleToCart);
   }
@@ -183,6 +187,50 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     _debouncedSync(context: event.context);
   }
 
+  /// "Clear cart & add" (#94): empty the server cart first, then the local
+  /// one, then add the refused items and sync them straight away.
+  Future<void> _onClearCartAndAdd(
+    ClearCartAndAdd event,
+    Emitter<CartState> emit,
+  ) async {
+    final BuildContext context = event.context;
+    _debounce?.cancel();
+    try {
+      final res = await remoteRepo.clearCart();
+      if (res['success'] != true) {
+        emit(CartLoaded(localRepo.getAllItems(),
+            errorMessage: parseString(res['message']) ?? 'Could not clear the cart'));
+        return;
+      }
+    } catch (e) {
+      emit(CartLoaded(localRepo.getAllItems(), errorMessage: e.toString()));
+      return;
+    }
+
+    localRepo.clearLocalCart();
+    for (final item in event.conflict.items) {
+      localRepo.addItem(item.copyWith(serverCartItemId: null, isSynced: false));
+    }
+    emit(CartLoaded(localRepo.getAllItems()));
+
+    // Gone (should not happen: it is the root navigator) = the items stay
+    // queued and go up with the next cart change.
+    if (!context.mounted) return;
+    final conflict = event.conflict;
+    add(SyncLocalCart(
+      context: context,
+      addressId: conflict.addressId,
+      promoCode: conflict.promoCode,
+      rushDelivery: conflict.rushDelivery,
+      useWallet: conflict.useWallet,
+      isFromCartPage: conflict.isFromCartPage,
+    ));
+  }
+
+  void _onShowCartNotice(ShowCartNotice event, Emitter<CartState> emit) {
+    emit(CartLoaded(localRepo.getAllItems(), errorMessage: event.message));
+  }
+
   void _debouncedSync({
     required BuildContext context,
     int? addressId,
@@ -258,6 +306,37 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             } else {
               final errorMessage =
                   res['message'] as String? ?? 'Failed to add item to cart';
+
+              if (isPickupOnlyCartRefusal(res['data'])) {
+                // #94: a pickup-only shop cannot share the cart. Take this
+                // shop's not-yet-synced items out (they would be refused
+                // too) and let the app offer "Clear cart & add".
+                final refused = localRepo
+                    .getAllItems()
+                    .where((i) =>
+                        i.cartKey == item.cartKey ||
+                        (i.vendorId == item.vendorId &&
+                            i.serverCartItemId == null &&
+                            i.syncAction == CartSyncAction.add))
+                    .toList();
+                for (final r in refused) {
+                  localRepo.deleteLocally(r.cartKey);
+                }
+                emit(CartLoaded(
+                  localRepo.getAllItems(),
+                  conflict: PickupOnlyCartConflict(
+                    items: refused,
+                    message: errorMessage,
+                    storeId: parseInt(res['data']['store_id']),
+                    addressId: event.addressId,
+                    promoCode: event.promoCode,
+                    rushDelivery: event.rushDelivery,
+                    useWallet: event.useWallet,
+                    isFromCartPage: event.isFromCartPage,
+                  ),
+                ));
+                return;
+              }
 
               localRepo.deleteLocally(item.cartKey);
               // ← THIS LINE MUST BE EXACTLY LIKE THIS

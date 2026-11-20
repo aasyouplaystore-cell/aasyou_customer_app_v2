@@ -1026,5 +1026,14 @@
   "searchShopsHint": "दुकान का नाम या टाइप खोजें",
   "billTitle": "बिल",
   "billLoadFailed": "यह बिल नहीं खुल सका",
-  "billOrderOnline": "इस दुकान से ऑनलाइन ऑर्डर करें"
+  "billOrderOnline": "इस दुकान से ऑनलाइन ऑर्डर करें",
+  "fulfilmentPickupOnlyNote": "यह दुकान केवल सेल्फ पिकअप देती है",
+  "selfPickupOnlyTag": "केवल सेल्फ पिकअप",
+  "cartPickupOnlyMixed": "{store} केवल सेल्फ पिकअप देती है, और सेल्फ पिकअप के लिए सारे आइटम एक ही दुकान के होने चाहिए। ऑर्डर करने के लिए दूसरी दुकानों के आइटम हटा दें।",
+  "@cartPickupOnlyMixed": {
+    "placeholders": { "store": { "type": "String" } }
+  },
+  "startNewCartTitle": "नया कार्ट शुरू करें?",
+  "pickupOnlyCartConflict": "केवल सेल्फ पिकअप वाली दुकान का सामान दूसरी दुकान के सामान के साथ एक कार्ट में नहीं रह सकता। यह आइटम जोड़ने के लिए कार्ट खाली करें।",
+  "clearCartAndAdd": "कार्ट खाली करके जोड़ें"
 }

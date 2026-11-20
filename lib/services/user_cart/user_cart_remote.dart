@@ -48,6 +48,16 @@ class CartRemoteRepository {
     );
   }
 
+  /// Empties the server cart (items saved for later stay).
+  Future<Map<String, dynamic>> clearCart() async {
+    final response = await AppHelpers.apiBaseHelper.getAPICall(
+      ApiRoutes.clearCartApi,
+      {},
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
   Future<void> removeItemFromCart({
     required int cartItemId,
   }) async {

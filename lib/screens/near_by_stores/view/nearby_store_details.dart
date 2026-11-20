@@ -10,6 +10,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/model/sorting_model/sorting_model.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/store_detail/store_detail_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/pickup_only_tag.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/store_open_status.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter/filter_bloc.dart';
@@ -620,7 +621,15 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                   ],
                 ),
                 const SizedBox(height: 5),
-                StoreOpenStatus(isOpen: isOpen),
+                Row(
+                  children: [
+                    StoreOpenStatus(isOpen: isOpen),
+                    if (store.isPickupOnly) ...[
+                      const SizedBox(width: 8),
+                      const Flexible(child: PickupOnlyTag()),
+                    ],
+                  ],
+                ),
               ],
             ),
           ),

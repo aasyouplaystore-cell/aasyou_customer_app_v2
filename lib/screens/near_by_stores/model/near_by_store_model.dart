@@ -1,5 +1,6 @@
 
 import '../../../config/helper.dart';
+import '../../../model/store_fulfilment.dart';
 
 class NearbyStoresModel {
   final bool? success;
@@ -139,6 +140,12 @@ class StoreData {
   // upstream still deserialize cleanly without crashing.
   final bool? isFollowed;
   final int? followersCount;
+  /// How the shop hands over orders (#94); a missing flag (older server) means
+  /// it delivers.
+  final bool allowSelfPickup;
+  final bool allowHomeDelivery;
+  /// 'delivery' | 'pickup' | 'both'.
+  final String fulfilmentMode;
 
   StoreData({
     this.id,
@@ -167,9 +174,16 @@ class StoreData {
     this.isRecommended,
     this.isFollowed,
     this.followersCount,
+    this.allowSelfPickup = false,
+    this.allowHomeDelivery = true,
+    this.fulfilmentMode = 'delivery',
   });
 
+  /// The shop never delivers: customers collect the order there.
+  bool get isPickupOnly => !allowHomeDelivery;
+
   factory StoreData.fromJson(Map<String, dynamic> json) {
+    final fulfilment = StoreFulfilment.fromJson(json);
     return StoreData(
       id: parseInt(json['id']),
       name: parseString(json['name']),
@@ -197,6 +211,9 @@ class StoreData {
       isRecommended: parseBool(json['is_recommended']),
       isFollowed: parseBool(json['is_followed']),
       followersCount: parseInt(json['followers_count']),
+      allowSelfPickup: fulfilment.allowSelfPickup,
+      allowHomeDelivery: fulfilment.allowHomeDelivery,
+      fulfilmentMode: fulfilment.mode,
     );
   }
 
@@ -234,6 +251,9 @@ class StoreData {
       isRecommended: isRecommended,
       isFollowed: isFollowed ?? this.isFollowed,
       followersCount: followersCount ?? this.followersCount,
+      allowSelfPickup: allowSelfPickup,
+      allowHomeDelivery: allowHomeDelivery,
+      fulfilmentMode: fulfilmentMode,
     );
   }
 
@@ -264,6 +284,9 @@ class StoreData {
     'is_recommended': isRecommended,
     'is_followed': isFollowed,
     'followers_count': followersCount,
+    'allow_self_pickup': allowSelfPickup,
+    'allow_home_delivery': allowHomeDelivery,
+    'fulfilment_mode': fulfilmentMode,
   };
 }
 

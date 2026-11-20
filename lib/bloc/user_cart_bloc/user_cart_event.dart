@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../model/user_cart_model/cart_addon.dart';
 import '../../model/user_cart_model/user_cart.dart';
+import '../../services/user_cart/cart_conflict.dart';
 
 abstract class CartEvent extends Equatable {
   @override
@@ -213,6 +214,27 @@ class RemoveLocally extends CartEvent {
 class ClearCart extends CartEvent {
   final BuildContext context;
   ClearCart({required this.context});
+}
+
+/// "Clear cart & add" on the pickup-only conflict (#94): empty the cart on the
+/// server and locally, then add the refused items again.
+class ClearCartAndAdd extends CartEvent {
+  final PickupOnlyCartConflict conflict;
+  final BuildContext context;
+  ClearCartAndAdd({required this.conflict, required this.context});
+
+  @override
+  List<Object?> get props => [conflict, context];
+}
+
+/// A message for the user about the cart (shown as a toast by the screens that
+/// listen for [CartLoaded.errorMessage]).
+class ShowCartNotice extends CartEvent {
+  final String message;
+  ShowCartNotice(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }
 
 class SyncLocalCart extends CartEvent {

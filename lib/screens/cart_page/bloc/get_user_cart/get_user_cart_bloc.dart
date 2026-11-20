@@ -11,6 +11,7 @@ import '../../../../bloc/user_cart_bloc/user_cart_event.dart';
 import '../../../../bloc/user_cart_bloc/user_cart_state.dart';
 import '../../../../model/user_cart_model/cart_addon.dart';
 import '../../../../model/user_cart_model/user_cart.dart';
+import '../../../../services/user_cart/cart_conflict.dart';
 import '../../../../services/user_cart/user_cart_local.dart';
 import '../../../../services/user_cart/user_cart_remote.dart';
 import '../../widgets/cart_product_item.dart';
@@ -210,6 +211,15 @@ class GetUserCartBloc extends Bloc<GetUserCartEvent, GetUserCartState> {
       final response = await repository.syncCart(items: localRepo.createSyncPayload());
 
       if(response['success'] == true){
+        // #94: items from a second shop next to a pickup-only shop were not
+        // added; they drop out of the local cart on the next fetch, so say why.
+        final pickupRefusal = pickupOnlySyncRefusal(response);
+        if (pickupRefusal != null) {
+          cartBloc.add(ShowCartNotice(pickupRefusal.isNotEmpty
+              ? pickupRefusal
+              : 'Some items were not added: a shop that only offers self pickup '
+                  'cannot share the cart with another shop.'));
+        }
         add(FetchUserCart());
       } else {
         emit(GetUserCartFailed(error: response['message'].toString()));

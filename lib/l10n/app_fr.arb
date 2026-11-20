@@ -1003,5 +1003,14 @@
   "searchShopsHint": "Search shops by name or type",
   "billTitle": "Bill",
   "billLoadFailed": "Could not open this bill",
-  "billOrderOnline": "Order online from this shop"
+  "billOrderOnline": "Order online from this shop",
+  "fulfilmentPickupOnlyNote": "This shop only offers self pickup",
+  "selfPickupOnlyTag": "Self pickup only",
+  "cartPickupOnlyMixed": "{store} only offers self pickup, and self pickup needs every item from one shop. Remove the other shops' items to place this order.",
+  "@cartPickupOnlyMixed": {
+    "placeholders": { "store": { "type": "String" } }
+  },
+  "startNewCartTitle": "Start a new cart?",
+  "pickupOnlyCartConflict": "A shop that only offers self pickup can't share your cart with another shop. Clear your cart to add this item.",
+  "clearCartAndAdd": "Clear cart & add"
 }
