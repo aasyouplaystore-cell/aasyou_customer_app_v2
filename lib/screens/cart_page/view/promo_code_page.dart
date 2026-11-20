@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/cart_page/bloc/promo_code/promo_code_event.dart';
 import 'package:aasyou/screens/cart_page/bloc/promo_code/promo_code_state.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
@@ -164,7 +165,16 @@ class _PromoMessage extends StatelessWidget {
               style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: onRetry, child: Text(retryLabel)),
+            // Explicit colours: the theme's outlined button drew near-white text here (#98).
+            OutlinedButton(
+              onPressed: onRetry,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.primaryColor,
+                side: const BorderSide(color: AppTheme.primaryColor),
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+              ),
+              child: Text(retryLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
           ],
         ),
       ),
