@@ -614,30 +614,8 @@ class _CartPageState extends State<CartPage> {
                                       useWallet: _userWantsWallet,
                                       promoCode: promoCode
                                     ),
-                                    offerAndCouponButton(),
-                                    SizedBox(height: 9.h,),
-                                    BlocBuilder<SimilarProductBloc, SimilarProductState>(
-                                        builder: (context, state) {
-                                          if(state is SimilarProductLoaded) {
-                                            if(state.similarProduct.isNotEmpty) {
-                                              return YouMightAlsoLikeProductWidget(
-                                                  productData: state.similarProduct,
-                                                  addressId: selectedAddress?.id,
-                                                  rushDelivery: selectedDeliveryType == DeliveryType.rush,
-                                                  useWallet: _userWantsWallet,
-                                                  promoCode: promoCode,
-                                                  isFromCartPage: true
-                                              );
-                                            } else {
-                                              return const SizedBox.shrink();
-                                            }
-                                          } else if(state is SimilarProductLoading) {
-                                            return productListShimmer(3);
-                                          }
-                                          return const SizedBox.shrink();
-                                        }
-                                    ),
-                                    SizedBox(height: 9.h,),
+                                    // Delivery / Self pickup right under the items (#95): further down, after
+                                    // "You might also like", customers missed it and ordered as delivery.
                                     BlocBuilder<CartUIBloc, CartUIState>(
                                       builder: (context, uiState) {
                                         final options = _fulfilmentOptions();
@@ -680,6 +658,31 @@ class _CartPageState extends State<CartPage> {
                                         );
                                       },
                                     ),
+                                    SizedBox(height: 9.h,),
+                                    offerAndCouponButton(),
+                                    SizedBox(height: 9.h,),
+                                    BlocBuilder<SimilarProductBloc, SimilarProductState>(
+                                        builder: (context, state) {
+                                          if(state is SimilarProductLoaded) {
+                                            if(state.similarProduct.isNotEmpty) {
+                                              return YouMightAlsoLikeProductWidget(
+                                                  productData: state.similarProduct,
+                                                  addressId: selectedAddress?.id,
+                                                  rushDelivery: selectedDeliveryType == DeliveryType.rush,
+                                                  useWallet: _userWantsWallet,
+                                                  promoCode: promoCode,
+                                                  isFromCartPage: true
+                                              );
+                                            } else {
+                                              return const SizedBox.shrink();
+                                            }
+                                          } else if(state is SimilarProductLoading) {
+                                            return productListShimmer(3);
+                                          }
+                                          return const SizedBox.shrink();
+                                        }
+                                    ),
+                                    SizedBox(height: 9.h,),
                                     BlocBuilder<CartUIBloc, CartUIState>(
                                       builder: (context, uiState) {
                                         return BlocBuilder<SettingsBloc, SettingsState>(
