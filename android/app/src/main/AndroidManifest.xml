@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- CALL_PHONE implies telephony as REQUIRED; calling is optional, so tablets / no-SIM phones can install (Play pre-launch check, 21 Nov) -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
         android:label="AasYou"
