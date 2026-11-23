@@ -72,6 +72,16 @@ class ProductVariantSelector extends StatelessWidget {
       (variantForSwatch(sw)?.image.isNotEmpty ?? false) ||
       sw.swatch.startsWith('http');
 
+  /// True when this attribute is the product's only option (every variant is
+  /// keyed on it alone), e.g. a "Type" with Type_1 / Type_2. Each option is then
+  /// exactly one variant, so its photo is the right card art whatever the
+  /// attribute is called (client, 23 Nov: "Type" chips showed no photos).
+  bool get isOnlyAxis =>
+      variants.isNotEmpty &&
+      variants.every((v) =>
+          v.attributes.isNotEmpty &&
+          v.attributes.keys.every((k) => k == attributeSlug));
+
   @override
   Widget build(BuildContext context) {
     // Photo cards when the attribute is colour-typed, OR when it is merely
@@ -86,8 +96,11 @@ class ProductVariantSelector extends StatelessWidget {
         attributeSlug.toLowerCase().contains('color') ||
         attributeSlug.toLowerCase().contains('colour') ||
         label.contains('रंग');
-    final isColor =
-        looksLikeColour && (variantType == 'color' || productAttributes.any(_hasArt));
+    final isColor = (looksLikeColour &&
+            (variantType == 'color' || productAttributes.any(_hasArt))) ||
+        (isOnlyAxis &&
+            productAttributes
+                .any((sw) => variantForSwatch(sw)?.image.isNotEmpty ?? false));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
