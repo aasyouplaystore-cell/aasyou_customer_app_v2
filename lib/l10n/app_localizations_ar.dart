@@ -2683,4 +2683,86 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get promoCodesComeLater =>
       'New offers will show here when the shops add them.';
+
+  @override
+  String get wishlistAddAllToCart => 'Add all to cart';
+
+  @override
+  String get wishlistShareList => 'Share list';
+
+  @override
+  String get wishlistStopSharing => 'Stop sharing';
+
+  @override
+  String get wishlistSharingStopped =>
+      'Sharing stopped. The old link no longer works.';
+
+  @override
+  String wishlistShareText(String title) {
+    return 'Have a look at my list \"$title\" on AasYou:';
+  }
+
+  @override
+  String wishlistItemsCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String wishlistAddedCount(int count) {
+    return '$count item(s) added to your cart';
+  }
+
+  @override
+  String wishlistAlreadyInCartCount(int count) {
+    return '$count already in your cart';
+  }
+
+  @override
+  String get wishlistNothingAdded => 'No item could be added to the cart.';
+
+  @override
+  String get wishlistCouldNotAdd => 'Could not add';
+
+  @override
+  String get wishlistGoToCart => 'Go to cart';
+
+  @override
+  String get wishlistReasonOutOfStock => 'Out of stock';
+
+  @override
+  String get wishlistReasonStoreClosed =>
+      'The shop is not taking orders right now';
+
+  @override
+  String get wishlistReasonNotDeliverable =>
+      'The shop does not deliver to your location';
+
+  @override
+  String get wishlistReasonCartConflict =>
+      'Can\'t go in the same cart as your current items';
+
+  @override
+  String get wishlistReasonCartFull => 'Your cart is full';
+
+  @override
+  String get wishlistReasonChooseVariant =>
+      'Open the product to choose an option';
+
+  @override
+  String get wishlistReasonUnavailable => 'Not available right now';
+
+  @override
+  String get sharedWishlistTitle => 'Shared list';
+
+  @override
+  String get sharedWishlistNote =>
+      'Shared with you. You can add these items to your own cart.';
+
+  @override
+  String get sharedWishlistNotFound =>
+      'This shared list is no longer available.';
+
+  @override
+  String get sharedWishlistLoginToAdd =>
+      'Log in to add these items to your cart';
 }

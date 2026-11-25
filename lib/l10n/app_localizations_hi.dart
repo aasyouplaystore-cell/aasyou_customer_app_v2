@@ -2702,4 +2702,84 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get promoCodesComeLater => 'दुकानें ऑफ़र जोड़ेंगी तो वे यहाँ दिखेंगे।';
+
+  @override
+  String get wishlistAddAllToCart => 'सब कार्ट में डालें';
+
+  @override
+  String get wishlistShareList => 'लिस्ट शेयर करें';
+
+  @override
+  String get wishlistStopSharing => 'शेयर करना बंद करें';
+
+  @override
+  String get wishlistSharingStopped =>
+      'शेयर करना बंद हो गया। पुराना लिंक अब नहीं खुलेगा।';
+
+  @override
+  String wishlistShareText(String title) {
+    return 'AasYou पर मेरी लिस्ट \"$title\" देखें:';
+  }
+
+  @override
+  String wishlistItemsCount(int count) {
+    return '$count आइटम';
+  }
+
+  @override
+  String wishlistAddedCount(int count) {
+    return '$count आइटम कार्ट में डाले गए';
+  }
+
+  @override
+  String wishlistAlreadyInCartCount(int count) {
+    return '$count पहले से कार्ट में हैं';
+  }
+
+  @override
+  String get wishlistNothingAdded => 'कोई भी आइटम कार्ट में नहीं डाला जा सका।';
+
+  @override
+  String get wishlistCouldNotAdd => 'ये नहीं डाले जा सके';
+
+  @override
+  String get wishlistGoToCart => 'कार्ट देखें';
+
+  @override
+  String get wishlistReasonOutOfStock => 'स्टॉक में नहीं है';
+
+  @override
+  String get wishlistReasonStoreClosed => 'दुकान अभी ऑर्डर नहीं ले रही';
+
+  @override
+  String get wishlistReasonNotDeliverable =>
+      'दुकान आपके पते पर डिलीवरी नहीं करती';
+
+  @override
+  String get wishlistReasonCartConflict =>
+      'आपके कार्ट के बाकी सामान के साथ नहीं जा सकता';
+
+  @override
+  String get wishlistReasonCartFull => 'आपका कार्ट भर गया है';
+
+  @override
+  String get wishlistReasonChooseVariant =>
+      'विकल्प चुनने के लिए प्रोडक्ट खोलें';
+
+  @override
+  String get wishlistReasonUnavailable => 'अभी उपलब्ध नहीं है';
+
+  @override
+  String get sharedWishlistTitle => 'शेयर की गई लिस्ट';
+
+  @override
+  String get sharedWishlistNote =>
+      'यह लिस्ट आपके साथ शेयर की गई है। आप ये आइटम अपने कार्ट में डाल सकते हैं।';
+
+  @override
+  String get sharedWishlistNotFound => 'यह शेयर की गई लिस्ट अब उपलब्ध नहीं है।';
+
+  @override
+  String get sharedWishlistLoginToAdd =>
+      'ये आइटम कार्ट में डालने के लिए लॉग इन करें';
 }

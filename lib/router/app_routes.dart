@@ -70,6 +70,7 @@ import '../screens/wallet_page/view/wallet_page.dart';
 import '../screens/notification_page/view/notification_page.dart';
 import '../screens/wishlist_page/view/wishlist_page.dart';
 import '../screens/wishlist_page/view/wishlist_product_listing_page.dart';
+import '../screens/wishlist_page/view/shared_wishlist_page.dart';
 import '../utils/widgets/page_animation.dart';
 
 Page platformPage(Widget child, {BuildContext? context, GoRouterState? state}) {
@@ -149,6 +150,8 @@ class AppRoutes {
   // A shop's counter bill opened from its WhatsApp link (extra: {'uuid': ...}).
   // Not '/bill/...' on purpose: https links reach the app only via deep_link.dart.
   static const String posBill = '/pos-bill';
+  // #133: a wishlist someone shared (aasyou.com/share/wishlist/<token>).
+  static const String sharedWishlist = '/shared-wishlist';
 }
 
 class MyAppRoute {
@@ -965,6 +968,17 @@ class MyAppRoute {
             final extra = state.extra is Map ? state.extra as Map : const {};
             return platformPage(
               PosBillPage(uuid: extra['uuid']?.toString() ?? ''),
+              context: context,
+              state: state,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.sharedWishlist,
+          pageBuilder: (context, state) {
+            final extra = state.extra is Map ? state.extra as Map : const {};
+            return platformPage(
+              SharedWishlistPage(token: extra['token']?.toString() ?? ''),
               context: context,
               state: state,
             );

@@ -3,6 +3,7 @@ import 'package:aasyou/config/api_routes.dart';
 
 import '../../../config/helper.dart';
 import '../../../services/location/location_service.dart';
+import '../model/wishlist_share_model.dart';
 
 class UserWishlistRepository {
   Future<Map<String, dynamic>> getUserWishlist({
@@ -135,6 +136,64 @@ class UserWishlistRepository {
     }catch(e) {
       throw ApiException(e.toString());
     }
+  }
+
+  /// #133: the list's share link (the same one every time; [regenerate] makes
+  /// a new one and kills the old). Returns the https link, or null.
+  Future<String?> shareWishlist({required int wishlistId, bool regenerate = false}) async {
+    final response = await AppHelpers.apiBaseHelper.postAPICall(
+      '${ApiRoutes.userWishlistsApi}$wishlistId/share',
+      {if (regenerate) 'regenerate': true},
+    );
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    final url = data is Map ? data['share_url']?.toString() : null;
+    return (url == null || url.isEmpty) ? null : url;
+  }
+
+  /// #133: stop sharing; the old link answers "no longer available".
+  Future<bool> stopSharingWishlist({required int wishlistId}) async {
+    final response = await AppHelpers.apiBaseHelper.deleteAPICall(
+      '${ApiRoutes.userWishlistsApi}$wishlistId/share',
+      {},
+    );
+    final body = response.data;
+    return body is Map && body['success'] == true;
+  }
+
+  /// #133 "Sab cart me daalo" on the user's own list. The server adds through
+  /// the cart's own rules and reports what it skipped.
+  Future<WishlistCartResult> addAllToCart({required int wishlistId}) async {
+    final response = await AppHelpers.apiBaseHelper.postAPICall(
+      '${ApiRoutes.userWishlistsApi}$wishlistId/add-to-cart',
+      _locationParams(),
+    );
+    return WishlistCartResult.fromResponse(response.data);
+  }
+
+  /// #133: a list someone shared, read-only (no login needed).
+  Future<SharedWishlist?> fetchSharedWishlist({required String token}) async {
+    final query = _locationParams().entries.map((e) => '${e.key}=${e.value}').join('&');
+    final response = await AppHelpers.apiBaseHelper.getAPICall(
+      '${ApiRoutes.sharedWishlistApi}$token${query.isEmpty ? '' : '?$query'}',
+      {},
+    );
+    return SharedWishlist.fromResponse(response?.data);
+  }
+
+  /// #133: add a shared list into the logged-in user's OWN cart.
+  Future<WishlistCartResult> addSharedToCart({required String token}) async {
+    final response = await AppHelpers.apiBaseHelper.postAPICall(
+      '${ApiRoutes.userWishlistsApi}shared/$token/add-to-cart',
+      _locationParams(),
+    );
+    return WishlistCartResult.fromResponse(response.data);
+  }
+
+  Map<String, dynamic> _locationParams() {
+    final location = LocationService.getStoredLocation();
+    if (location == null) return {};
+    return {'latitude': location.latitude, 'longitude': location.longitude};
   }
 
   Future<Map<String, dynamic>> fetchWishlistProduct({

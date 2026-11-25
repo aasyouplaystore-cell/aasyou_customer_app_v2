@@ -100,6 +100,10 @@ class ApiRoutes {
       '${AppConstant.baseUrl}user/wishlists/items/';
   static String searchApi = '${AppConstant.baseUrl}delivery-zone/products';
   static String wishlistProductApi = '${AppConstant.baseUrl}user/wishlists/';
+  // #133: share link + "add all to cart" ({id}/share, {id}/add-to-cart,
+  // shared/{token}/add-to-cart) and the public read-only shared list.
+  static String userWishlistsApi = '${AppConstant.baseUrl}user/wishlists/';
+  static String sharedWishlistApi = '${AppConstant.baseUrl}wishlists/shared/';
   static String saveForLaterApi =
       '${AppConstant.baseUrl}user/cart/item/save-for-later';
   static String saveProductApi =
