@@ -5055,6 +5055,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New offers will show here when the shops add them.'**
   String get promoCodesComeLater;
+
+  /// No description provided for @wishlistAddAllToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to cart'**
+  String get wishlistAddAllToCart;
+
+  /// No description provided for @wishlistShareList.
+  ///
+  /// In en, this message translates to:
+  /// **'Share list'**
+  String get wishlistShareList;
+
+  /// No description provided for @wishlistStopSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get wishlistStopSharing;
+
+  /// No description provided for @wishlistSharingStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing stopped. The old link no longer works.'**
+  String get wishlistSharingStopped;
+
+  /// No description provided for @wishlistShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a look at my list \"{title}\" on AasYou:'**
+  String wishlistShareText(String title);
+
+  /// No description provided for @wishlistItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String wishlistItemsCount(int count);
+
+  /// No description provided for @wishlistAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) added to your cart'**
+  String wishlistAddedCount(int count);
+
+  /// No description provided for @wishlistAlreadyInCartCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already in your cart'**
+  String wishlistAlreadyInCartCount(int count);
+
+  /// No description provided for @wishlistNothingAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'No item could be added to the cart.'**
+  String get wishlistNothingAdded;
+
+  /// No description provided for @wishlistCouldNotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add'**
+  String get wishlistCouldNotAdd;
+
+  /// No description provided for @wishlistGoToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to cart'**
+  String get wishlistGoToCart;
+
+  /// No description provided for @wishlistReasonOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get wishlistReasonOutOfStock;
+
+  /// No description provided for @wishlistReasonStoreClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop is not taking orders right now'**
+  String get wishlistReasonStoreClosed;
+
+  /// No description provided for @wishlistReasonNotDeliverable.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop does not deliver to your location'**
+  String get wishlistReasonNotDeliverable;
+
+  /// No description provided for @wishlistReasonCartConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t go in the same cart as your current items'**
+  String get wishlistReasonCartConflict;
+
+  /// No description provided for @wishlistReasonCartFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is full'**
+  String get wishlistReasonCartFull;
+
+  /// No description provided for @wishlistReasonChooseVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the product to choose an option'**
+  String get wishlistReasonChooseVariant;
+
+  /// No description provided for @wishlistReasonUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now'**
+  String get wishlistReasonUnavailable;
+
+  /// No description provided for @sharedWishlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared list'**
+  String get sharedWishlistTitle;
+
+  /// No description provided for @sharedWishlistNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with you. You can add these items to your own cart.'**
+  String get sharedWishlistNote;
+
+  /// No description provided for @sharedWishlistNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared list is no longer available.'**
+  String get sharedWishlistNotFound;
+
+  /// No description provided for @sharedWishlistLoginToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to add these items to your cart'**
+  String get sharedWishlistLoginToAdd;
 }
 
 class _AppLocalizationsDelegate

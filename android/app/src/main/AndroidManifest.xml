@@ -83,6 +83,7 @@
                 <data android:pathPrefix="/stores/"/>
                 <data android:pathPrefix="/share/products/"/>
                 <data android:pathPrefix="/bill/"/>
+                <data android:pathPrefix="/share/wishlist/"/>
             </intent-filter>
 
             <intent-filter>

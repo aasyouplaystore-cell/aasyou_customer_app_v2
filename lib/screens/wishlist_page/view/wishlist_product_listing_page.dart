@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_shimmer.dart';
@@ -15,6 +16,8 @@ import '../../../utils/widgets/custom_product_card.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../bloc/wishlist_product_bloc/wishlist_product_bloc.dart';
 import '../model/wishlist_product_model.dart';
+import '../repo/wishlist_repo.dart';
+import '../widgets/wishlist_cart_actions.dart';
 
 class WishlistProductListingPage extends StatefulWidget {
   final int wishlistId;
@@ -28,6 +31,19 @@ class WishlistProductListingPage extends StatefulWidget {
 }
 
 class _WishlistProductListingPageState extends State<WishlistProductListingPage> {
+  bool _addingAll = false;
+
+  /// #133 "Sab cart me daalo": every addable item in one tap, through the
+  /// server cart's rules; the sheet says what was skipped and why.
+  Future<void> _addAllToCart() async {
+    if (_addingAll) return;
+    setState(() => _addingAll = true);
+    await WishlistCartActions.addAll(
+      context,
+      () => UserWishlistRepository().addAllToCart(wishlistId: widget.wishlistId),
+    );
+    if (mounted) setState(() => _addingAll = false);
+  }
   @override
   void initState() {
     super.initState();
@@ -64,7 +80,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                          ),
                       ),
                       Text(
-                        '${state.totalProducts} items',
+                        AppLocalizations.of(context)!.wishlistItemsCount(state.totalProducts),
                         style: TextStyle(
                           fontSize: isTablet(context) ? 14 : 10.sp,
                           color: Colors.grey,
@@ -79,6 +95,38 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
             return const SizedBox.shrink();
           },
         ),
+        actions: [
+          BlocBuilder<WishlistProductBloc, WishlistProductState>(
+            builder: (context, state) {
+              if (state is! WishlistProductLoaded) return const SizedBox.shrink();
+              final l10n = AppLocalizations.of(context)!;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: l10n.wishlistShareList,
+                    icon: const Icon(Icons.share_outlined),
+                    onPressed: () => WishlistCartActions.share(
+                      context,
+                      wishlistId: widget.wishlistId,
+                      title: state.wishlistName,
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'stop') {
+                        WishlistCartActions.stopSharing(context, wishlistId: widget.wishlistId);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'stop', child: Text(l10n.wishlistStopSharing)),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
       body: CustomRefreshIndicator(
         onRefresh: () async {
@@ -109,6 +157,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                         color: Colors.grey.shade200,
                         width: double.infinity,
                       ),
+                      if (state.wishlistProductItems.isNotEmpty) _addAllButton(),
                       productList(
                         productData: state.wishlistProductItems,
                         hasReachedMax: state.hasReachedMax,
@@ -131,6 +180,26 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
               },
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _addAllButton() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: _addingAll ? null : _addAllToCart,
+          icon: _addingAll
+              ? SizedBox(
+                  width: 16.w,
+                  height: 16.w,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.add_shopping_cart),
+          label: Text(AppLocalizations.of(context)!.wishlistAddAllToCart),
         ),
       ),
     );
