@@ -49,6 +49,7 @@ import '../../../model/user_cart_model/user_cart.dart';
 import '../../../utils/widgets/custom_filter_bottom_sheet.dart';
 import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../ad_campaign/widgets/ad_visibility_observer.dart';
+import '../widgets/store_reviews_sheet.dart';
 
 class NearbyStoreDetails extends StatelessWidget {
   final String storeSlug;
@@ -585,12 +586,25 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                       color: AppTheme.ratingStarColor,
                     ),
                     const SizedBox(width: 3),
-                    Text(
-                      '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F1F1F),
+                    // Tap opens the store's reviews (client 27 Nov: it opened nothing).
+                    GestureDetector(
+                      onTap: (storeId == null || totalStoreFeedback == 0)
+                          ? null
+                          : () => showStoreReviewsSheet(
+                                context,
+                                storeId: storeId,
+                                storeName: store.name ?? '',
+                                rating: rating,
+                                total: totalStoreFeedback,
+                              ),
+                      child: Text(
+                        '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1F1F1F),
+                          decoration: totalStoreFeedback > 0 ? TextDecoration.underline : null,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),

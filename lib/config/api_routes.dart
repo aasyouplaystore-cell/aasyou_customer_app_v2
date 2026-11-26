@@ -82,6 +82,8 @@ class ApiRoutes {
   static String updateProductFeedbackApi = '${AppConstant.baseUrl}reviews/';
   static String deleteProductFeedbackApi = '${AppConstant.baseUrl}reviews/';
   static String addSellerFeedbackApi = '${AppConstant.baseUrl}seller-feedback';
+  // GET ?store_id= : the store page review list
+  static String storeReviewsApi = '${AppConstant.baseUrl}seller-feedback';
   static String updateSellerFeedbackApi =
       '${AppConstant.baseUrl}seller-feedback/';
   static String deleteSellerFeedbackApi =
