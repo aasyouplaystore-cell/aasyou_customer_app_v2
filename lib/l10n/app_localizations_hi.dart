@@ -2782,4 +2782,56 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sharedWishlistLoginToAdd =>
       'ये आइटम कार्ट में डालने के लिए लॉग इन करें';
+
+  @override
+  String get parcelTrackTitle => 'पार्सल ट्रैकिंग';
+
+  @override
+  String parcelSentBy(String store) {
+    return '$store ने आपके लिए पार्सल भेजा है';
+  }
+
+  @override
+  String parcelForStore(String store) {
+    return '$store के लिए पार्सल';
+  }
+
+  @override
+  String get parcelStatusPending => 'राइडर ढूँढ रहे हैं';
+
+  @override
+  String get parcelStatusAssigned => 'राइडर पिकअप के लिए जा रहा है';
+
+  @override
+  String get parcelStatusPickedUp => 'रास्ते में';
+
+  @override
+  String get parcelStatusDelivered => 'डिलीवर हो गया';
+
+  @override
+  String get parcelStatusCancelled => 'कैंसल हो गया';
+
+  @override
+  String parcelRider(String name) {
+    return 'राइडर: $name';
+  }
+
+  @override
+  String parcelEta(int minutes) {
+    return 'लगभग $minutes मिनट में पहुँचेगा';
+  }
+
+  @override
+  String parcelCodDue(String amount) {
+    return 'डिलीवरी पर $amount देना है';
+  }
+
+  @override
+  String parcelCodPaid(String amount) {
+    return '$amount का पेमेंट हो गया';
+  }
+
+  @override
+  String get parcelLoadFailed =>
+      'पार्सल नहीं मिला या अभी लोड नहीं हुआ। लिंक चेक करके दोबारा कोशिश कीजिए।';
 }

@@ -2808,4 +2808,56 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get sharedWishlistLoginToAdd =>
       'Log in to add these items to your cart';
+
+  @override
+  String get parcelTrackTitle => 'Parcel tracking';
+
+  @override
+  String parcelSentBy(String store) {
+    return '$store ne aapke liye parcel bheja hai';
+  }
+
+  @override
+  String parcelForStore(String store) {
+    return '$store ke liye parcel';
+  }
+
+  @override
+  String get parcelStatusPending => 'Rider dhoondh rahe hain';
+
+  @override
+  String get parcelStatusAssigned => 'Rider pickup ke liye ja raha hai';
+
+  @override
+  String get parcelStatusPickedUp => 'Raste mein';
+
+  @override
+  String get parcelStatusDelivered => 'Deliver ho gaya';
+
+  @override
+  String get parcelStatusCancelled => 'Cancel ho gaya';
+
+  @override
+  String parcelRider(String name) {
+    return 'Rider: $name';
+  }
+
+  @override
+  String parcelEta(int minutes) {
+    return 'Lagbhag $minutes min mein pahunchega';
+  }
+
+  @override
+  String parcelCodDue(String amount) {
+    return 'Delivery par $amount dena hai';
+  }
+
+  @override
+  String parcelCodPaid(String amount) {
+    return '$amount ka payment ho gaya';
+  }
+
+  @override
+  String get parcelLoadFailed =>
+      'Parcel nahi mila ya abhi load nahi hua. Link check karke dobara try kijiye.';
 }

@@ -5187,6 +5187,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log in to add these items to your cart'**
   String get sharedWishlistLoginToAdd;
+
+  /// No description provided for @parcelTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel tracking'**
+  String get parcelTrackTitle;
+
+  /// No description provided for @parcelSentBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} ne aapke liye parcel bheja hai'**
+  String parcelSentBy(String store);
+
+  /// No description provided for @parcelForStore.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} ke liye parcel'**
+  String parcelForStore(String store);
+
+  /// No description provided for @parcelStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider dhoondh rahe hain'**
+  String get parcelStatusPending;
+
+  /// No description provided for @parcelStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider pickup ke liye ja raha hai'**
+  String get parcelStatusAssigned;
+
+  /// No description provided for @parcelStatusPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Raste mein'**
+  String get parcelStatusPickedUp;
+
+  /// No description provided for @parcelStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver ho gaya'**
+  String get parcelStatusDelivered;
+
+  /// No description provided for @parcelStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ho gaya'**
+  String get parcelStatusCancelled;
+
+  /// No description provided for @parcelRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider: {name}'**
+  String parcelRider(String name);
+
+  /// No description provided for @parcelEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Lagbhag {minutes} min mein pahunchega'**
+  String parcelEta(int minutes);
+
+  /// No description provided for @parcelCodDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery par {amount} dena hai'**
+  String parcelCodDue(String amount);
+
+  /// No description provided for @parcelCodPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ka payment ho gaya'**
+  String parcelCodPaid(String amount);
+
+  /// No description provided for @parcelLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel nahi mila ya abhi load nahi hua. Link check karke dobara try kijiye.'**
+  String get parcelLoadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/bill_page/bill_page.dart';
+import 'package:aasyou/screens/parcel_track/parcel_tracking.dart';
 import 'package:aasyou/screens/wishlist_page/model/wishlist_share_model.dart';
 import 'package:aasyou/services/referral_attribution_service.dart';
 import 'config/global_keys.dart';
@@ -116,6 +117,8 @@ class AppLinksDeepLink {
       final String? billUuid = PosBill.uuidFromLink(uri);
       // A wishlist someone shared (aasyou.com/share/wishlist/<token>, #133).
       final String? wishlistToken = WishlistShareLink.tokenFromLink(uri);
+      // A parcel a shop sent with an AasYou rider (aasyou.com/parcel/<token>/, #123).
+      final String? parcelToken = ParcelTracking.tokenFromLink(uri);
       // Store is resolved BEFORE product: a /stores/{slug} link must never be
       // mistaken for a product (the old last-segment fallback did exactly that).
       final String? storeSlug = _extractStoreSlug(uri);
@@ -135,6 +138,9 @@ class AppLinksDeepLink {
       } else if (wishlistToken != null) {
         log('Deep link -> shared wishlist');
         router.push(AppRoutes.sharedWishlist, extra: {'token': wishlistToken});
+      } else if (parcelToken != null) {
+        log('Deep link -> parcel tracking');
+        router.push(AppRoutes.parcelTrack, extra: {'token': parcelToken});
       } else if (storeSlug != null && storeSlug.isNotEmpty) {
         log('Deep link -> store detail: $storeSlug');
         router.push(
