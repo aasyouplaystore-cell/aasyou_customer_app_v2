@@ -71,6 +71,7 @@ import '../screens/notification_page/view/notification_page.dart';
 import '../screens/wishlist_page/view/wishlist_page.dart';
 import '../screens/wishlist_page/view/wishlist_product_listing_page.dart';
 import '../screens/wishlist_page/view/shared_wishlist_page.dart';
+import '../screens/parcel_track/parcel_track_page.dart';
 import '../utils/widgets/page_animation.dart';
 
 Page platformPage(Widget child, {BuildContext? context, GoRouterState? state}) {
@@ -152,6 +153,8 @@ class AppRoutes {
   static const String posBill = '/pos-bill';
   // #133: a wishlist someone shared (aasyou.com/share/wishlist/<token>).
   static const String sharedWishlist = '/shared-wishlist';
+  // #123: a parcel a shop sent, tracked from aasyou.com/parcel/<token>/ (extra: {'token': ...}).
+  static const String parcelTrack = '/parcel-track';
 }
 
 class MyAppRoute {
@@ -979,6 +982,17 @@ class MyAppRoute {
             final extra = state.extra is Map ? state.extra as Map : const {};
             return platformPage(
               SharedWishlistPage(token: extra['token']?.toString() ?? ''),
+              context: context,
+              state: state,
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.parcelTrack,
+          pageBuilder: (context, state) {
+            final extra = state.extra is Map ? state.extra as Map : const {};
+            return platformPage(
+              ParcelTrackPage(token: extra['token']?.toString() ?? ''),
               context: context,
               state: state,
             );
