@@ -189,10 +189,10 @@ class _SectionHeading extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
-              'Followed Shops',
-              style: TextStyle(
+              l10n?.shopFollowedShops ?? 'Followed Shops',
+              style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),

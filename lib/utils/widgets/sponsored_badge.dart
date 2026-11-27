@@ -74,7 +74,7 @@ class SponsoredBadge extends StatelessWidget {
             // SizedBox(width: 3.w),
             Flexible(
               child: Text(
-                'Ad',
+                AppLocalizations.of(context)?.cmnAdBadge ?? 'Ad',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

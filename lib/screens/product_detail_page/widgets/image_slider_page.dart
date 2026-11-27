@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/product_video_player.dart';
 import 'package:photo_view/photo_view.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class ImageSliderPage extends StatefulWidget {
   final List<String> images;
@@ -198,9 +199,9 @@ class _ImageSliderPageState extends State<ImageSliderPage> {
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text(
-                  'VIDEO',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context)?.shopVideo ?? 'VIDEO',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 8,
                     fontWeight: FontWeight.bold,

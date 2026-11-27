@@ -82,7 +82,7 @@ class ProductDescriptionSection extends StatelessWidget {
     }
     specs.add(MapEntry(
       l10n.packOf,
-      '${product.quantityStepSize} ${product.quantityStepSize > 1 ? 'Units' : 'Unit'}',
+      l10n.shopUnitCount(product.quantityStepSize),
     ));
 
     if (product.madeIn.isNotEmpty) {

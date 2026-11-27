@@ -6,6 +6,7 @@ import '../screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import '../services/cart_service.dart';
 import '../utils/widgets/custom_toast.dart';
 import '../utils/widgets/pickup_only_cart_dialog.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class CartStateListener extends StatelessWidget {
   final Widget child;
@@ -31,7 +32,7 @@ class CartStateListener extends StatelessWidget {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             ToastManager.show(
               context: context,
-              message: 'Failed',
+              message: AppLocalizations.of(context)?.failed ?? 'Failed',
               type: ToastType.error,
             );
           });

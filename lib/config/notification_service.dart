@@ -18,6 +18,7 @@ import 'dependency_injection_container.dart';
 import 'global.dart';
 import 'global_keys.dart';
 import 'helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -47,15 +48,15 @@ class NotificationService {
   /// Creates notification channel with custom sound (required for background & terminated state)
   Future<void> _createCustomNotificationChannel() async {
     const String channelId = 'custom_sound_channel';
-    const String channelName = 'Custom Sound Notifications';
-    const String channelDescription = 'Notifications with custom sound for orders and updates';
+    final String channelName = AppLocales.current.cmnNotifChannelName;
+    final String channelDescription = AppLocales.current.cmnNotifChannelDescription;
 
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+    final AndroidNotificationChannel channel = AndroidNotificationChannel(
       channelId,
       channelName,
       description: channelDescription,
       importance: Importance.high,
-      sound: RawResourceAndroidNotificationSound('notification_sound'),
+      sound: const RawResourceAndroidNotificationSound('notification_sound'),
       playSound: true,
       enableVibration: true,
       enableLights: true,
@@ -168,7 +169,7 @@ class NotificationService {
     }
     final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       'custom_sound_channel', // Must match the channel created above
-      'Custom Sound Notifications',
+      AppLocales.current.cmnNotifChannelName,
       importance: Importance.max,
       priority: Priority.high,
       icon: '@drawable/notification',
@@ -195,8 +196,8 @@ class NotificationService {
 
     await _flutterLocalNotificationsPlugin.show(
       convertIntFromType(message),
-      message.notification?.title ?? 'No Title',
-      message.notification?.body ?? 'No Body',
+      message.notification?.title ?? AppLocales.current.cmnNoTitle,
+      message.notification?.body ?? AppLocales.current.cmnNoBody,
       notificationDetails,
       payload: jsonEncode(message.data),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 
 /// AasYou 2.0 onboarding — three composable slides tuned to the actual
@@ -84,6 +85,7 @@ class _IntroductionPageState extends State<IntroductionPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final topPad = MediaQuery.of(context).padding.top;
     final isLast = _currentIndex == 2;
     return Scaffold(
@@ -109,25 +111,28 @@ class _IntroductionPageState extends State<IntroductionPage>
                     case 0:
                       return _Slide(
                         illustration: _OrbitIllustration(ambient: _ambient),
-                        title: 'Sab kuch ek hi app me',
-                        subtitle:
-                            'Electronics, fashion, mandi, malls, bakery aur building material — sab local shops ek place pe.',
+                        title: l10n?.introAllInOneTitle ??
+                            'Everything in one app',
+                        subtitle: l10n?.introAllInOneBody ??
+                            'Electronics, fashion, fresh produce, malls, bakery and building material — all local shops in one place.',
                       );
                     case 1:
                       return _Slide(
                         illustration:
                             _DeliveryIllustration(ambient: _ambient),
-                        title: 'Aapke zone tak, super fast',
-                        subtitle:
-                            'Sirf nearby shops dikhayenge — aapke address pe sabse jaldi delivery.',
+                        title: l10n?.introFastTitle ??
+                            'Super fast, right to your area',
+                        subtitle: l10n?.introFastBody ??
+                            'We only show nearby shops — the quickest delivery to your address.',
                       );
                     case 2:
                     default:
                       return _Slide(
                         illustration: _LoginIllustration(ambient: _ambient),
-                        title: '10 second me login',
-                        subtitle:
-                            'Phone number daalo, OTP daalo, ho gaya. Account nahi? Apne aap ban jayega.',
+                        title: l10n?.introLoginTitle ??
+                            'Log in within 10 seconds',
+                        subtitle: l10n?.introLoginBody ??
+                            "Enter your phone number and the OTP, and you're in. No account? One is made for you.",
                       );
                   }
                 },
@@ -185,7 +190,10 @@ class _IntroductionPageState extends State<IntroductionPage>
                   ),
                   child: Center(
                     child: Text(
-                      isLast ? 'Start Shopping' : 'Next',
+                      isLast
+                          ? (AppLocalizations.of(context)?.startShopping ??
+                              'Start Shopping')
+                          : (AppLocalizations.of(context)?.next ?? 'Next'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -231,9 +239,9 @@ class _IntroductionPageState extends State<IntroductionPage>
                   color: Colors.white.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'Skip',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context)?.skip ?? 'Skip',
+                  style: const TextStyle(
                     color: AppTheme.primaryColor,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

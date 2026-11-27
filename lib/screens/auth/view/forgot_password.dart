@@ -43,7 +43,8 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
       setState(() {
-        _errorMessage = "Please enter valid email.";
+        _errorMessage = AppLocalizations.of(context)?.pleaseEnterAValidEmail ??
+            'Please enter a valid email';
         _isDisabled = true;
       });
       return;
@@ -73,7 +74,8 @@ class _ForgotPasswordState extends State<ForgotPassword> {
             context: context,
             message: state.message.isNotEmpty
                 ? state.message
-                : 'Password reset link sent to your email',
+                : AppLocalizations.of(context)?.authResetLinkSent ??
+                    'Password reset link sent to your email',
             type: ToastType.success,
           );
           Future.delayed(const Duration(seconds: 2), () {
@@ -86,13 +88,15 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           setState(() {
             _errorMessage = state.message.isNotEmpty
                 ? state.message
-                : "We can't find a user with that email address.";
+                : AppLocalizations.of(context)?.authUserNotFoundEmail ??
+                    "We can't find a user with that email address.";
           });
           ToastManager.show(
             context: context,
             message: state.message.isNotEmpty
                 ? state.message
-                : 'Failed to send reset link',
+                : AppLocalizations.of(context)?.authResetLinkFailed ??
+                    'Failed to send reset link',
             type: ToastType.error,
           );
         }
@@ -156,7 +160,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
             // Title
             Text(
-              'Forgot Password?',
+              AppLocalizations.of(context)?.forgotPassword ?? 'Forgot Password?',
               style: TextStyle(
                 fontFamily: AppTheme.fontFamily,
                 fontSize: 28.sp,
@@ -171,7 +175,8 @@ class _ForgotPasswordState extends State<ForgotPassword> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 8.w),
               child: Text(
-                "Don't worry! Enter your email and we'll send you instructions to reset your password.",
+                AppLocalizations.of(context)?.authForgotPasswordDescription ??
+                    "Don't worry! Enter your email and we'll send you instructions to reset your password.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
@@ -247,7 +252,10 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
             // Send Button
             CustomButton(
-              text: isLoading ? 'Sending...' : 'Send Reset Link',
+              text: isLoading
+                  ? (AppLocalizations.of(context)?.authSending ?? 'Sending...')
+                  : (AppLocalizations.of(context)?.authSendResetLink ??
+                      'Send Reset Link'),
               onPressed: () => _handleSendResetLink(context),
               isDisabled: _isDisabled || isLoading,
             ),

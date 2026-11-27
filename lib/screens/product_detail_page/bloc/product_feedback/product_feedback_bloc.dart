@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../repo/product_feedback_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'product_feedback_event.dart';
 part 'product_feedback_state.dart';
@@ -32,7 +33,7 @@ class ProductFeedbackBloc extends Bloc<ProductFeedbackEvent, ProductFeedbackStat
       if (response['success'] == true) {
         emit(ProductFeedbackLoaded());
       } else {
-        emit(ProductFeedbackFailure(error: response['message'] ?? 'Failed to submit feedback'));
+        emit(ProductFeedbackFailure(error: response['message'] ?? AppLocales.current.shopFailedToSubmitFeedback));
       }
     } catch (e) {
       emit(ProductFeedbackFailure(error: e.toString()));
@@ -57,7 +58,7 @@ class ProductFeedbackBloc extends Bloc<ProductFeedbackEvent, ProductFeedbackStat
         emit(ProductFeedbackLoaded());
       } else {
         emit(ProductFeedbackFailure(
-          error: response['message'] ?? 'Failed to update feedback',
+          error: response['message'] ?? AppLocales.current.shopFailedToUpdateFeedback,
         ));
       }
     } catch (e) {
@@ -79,7 +80,7 @@ class ProductFeedbackBloc extends Bloc<ProductFeedbackEvent, ProductFeedbackStat
         emit(ProductFeedbackLoaded());
       } else {
         emit(ProductFeedbackFailure(
-          error: response['message'] ?? 'Failed to delete feedback',
+          error: response['message'] ?? AppLocales.current.shopFailedToDeleteFeedback,
         ));
       }
     } catch (e) {

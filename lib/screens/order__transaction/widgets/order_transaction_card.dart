@@ -6,6 +6,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:intl/intl.dart';
 import '../model/order_transaction_model.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class OrderTransactionCard extends StatelessWidget {
   final OrderTransactionsDetail transaction;
@@ -17,6 +18,7 @@ class OrderTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bool isCredit = _isCreditTransaction();
     final status = transaction.paymentStatus?.toLowerCase() ?? '';
 
@@ -62,7 +64,7 @@ class OrderTransactionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _getTransactionLabel(isCredit, status),
+                        _getTransactionLabel(l10n, isCredit, status),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
@@ -71,7 +73,7 @@ class OrderTransactionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _buildSubtitle(),
+                        _buildSubtitle(l10n),
                         style: TextStyle(
                           fontSize: 13,
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
@@ -102,7 +104,7 @@ class OrderTransactionCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          _formatStatus(transaction.paymentStatus),
+                          _formatStatus(l10n, transaction.paymentStatus),
                           style: TextStyle(
                             color: _getStatusTextColor(status),
                             fontSize: 11,
@@ -131,15 +133,18 @@ class OrderTransactionCard extends StatelessWidget {
                 Expanded(
                   child: _buildDetailItem(
                     context,
-                    label: 'Date & time',
-                    value: _formatDate(transaction.createdAt),
+                    label: l10n.ordDateAndTime,
+                    value: _formatDate(l10n, transaction.createdAt),
                   ),
                 ),
                 Expanded(
                   child: _buildDetailItem(
                     context,
-                    label: 'Payment method',
-                    value: _formatPaymentMethod(transaction.paymentMethod),
+                    label: l10n.paymentMethod,
+                    value: transaction.paymentMethod == null ||
+                            transaction.paymentMethod!.isEmpty
+                        ? l10n.ordUnknown
+                        : _formatPaymentMethod(l10n, transaction.paymentMethod!),
                   ),
                 ),
               ],
@@ -156,7 +161,7 @@ class OrderTransactionCard extends StatelessWidget {
                   if (transaction.transactionId != null && transaction.transactionId!.isNotEmpty)
                     _buildIdRow(
                       context,
-                      label: 'Payment ID',
+                      label: l10n.ordPaymentId,
                       value: transaction.transactionId!,
                     ),
                   if (transaction.transactionId != null &&
@@ -166,7 +171,7 @@ class OrderTransactionCard extends StatelessWidget {
                   if (transaction.orderId != null)
                     _buildIdRow(
                       context,
-                      label: 'Order ID',
+                      label: l10n.orderId,
                       value: transaction.orderId.toString(),
                     ),
                 ],
@@ -251,7 +256,7 @@ class OrderTransactionCard extends StatelessWidget {
               Clipboard.setData(ClipboardData(text: value));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('$label copied'),
+                  content: Text(AppLocalizations.of(context)!.copiedToClipboard(label)),
                   duration: const Duration(seconds: 2),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -268,7 +273,7 @@ class OrderTransactionCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                'Copy',
+                AppLocalizations.of(context)!.ordCopy,
                 style: TextStyle(
                   fontSize: 11,
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
@@ -292,18 +297,22 @@ class OrderTransactionCard extends StatelessWidget {
     return false;
   }
 
-  String _getTransactionLabel(bool isCredit, String status) {
-    if (status == 'pending') return 'Payment pending';
-    if (status == 'failed' || status == 'cancelled') return 'Payment failed';
-    if (isCredit) return 'Payment received';
-    return 'Payment attempted';
+  String _getTransactionLabel(AppLocalizations l10n, bool isCredit, String status) {
+    if (status == 'pending') return l10n.ordPaymentPending;
+    if (status == 'failed' || status == 'cancelled') return l10n.paymentFailed;
+    if (isCredit) return l10n.ordPaymentReceived;
+    return l10n.ordPaymentAttempted;
   }
 
-  String _buildSubtitle() {
+  String _buildSubtitle(AppLocalizations l10n) {
     final parts = <String>[];
-    if (transaction.orderId != null) parts.add('Order #${transaction.orderId}');
-    final method = _formatPaymentMethod(transaction.paymentMethod);
-    if (method != 'Unknown') parts.add(method);
+    if (transaction.orderId != null) {
+      parts.add(l10n.ordOrderNumber('${transaction.orderId}'));
+    }
+    final rawMethod = transaction.paymentMethod;
+    if (rawMethod != null && rawMethod.isNotEmpty) {
+      parts.add(_formatPaymentMethod(l10n, rawMethod));
+    }
     return parts.join(' · ');
   }
 
@@ -342,20 +351,20 @@ class OrderTransactionCard extends StatelessWidget {
     return '${AppHelpers.currency}${value.toStringAsFixed(2)}';
   }
 
-  String _formatDate(String? dateStr) {
-    if (dateStr == null) return 'N/A';
+  String _formatDate(AppLocalizations l10n, String? dateStr) {
+    if (dateStr == null) return l10n.na;
     try {
       final date = DateTime.parse(dateStr);
       final diff = DateTime.now().difference(date);
 
       if (diff.inDays == 0) {
         final time = DateFormat('h:mm a').format(date);
-        return 'Today, $time';
+        return l10n.ordTodayAt(time);
       } else if (diff.inDays == 1) {
         final time = DateFormat('h:mm a').format(date);
-        return 'Yesterday, $time';
+        return l10n.ordYesterdayAt(time);
       } else if (diff.inDays < 7) {
-        return '${diff.inDays} days ago';
+        return l10n.ordDaysAgo(diff.inDays);
       }
       return DateFormat('dd MMM yyyy').format(date);
     } catch (_) {
@@ -363,13 +372,12 @@ class OrderTransactionCard extends StatelessWidget {
     }
   }
 
-  String _formatPaymentMethod(String? method) {
-    if (method == null || method.isEmpty) return 'Unknown';
+  String _formatPaymentMethod(AppLocalizations l10n, String method) {
     final lower = method.toLowerCase();
     if (lower.contains('razorpay')) return 'Razorpay';
     if (lower.contains('upi')) return 'UPI';
-    if (lower.contains('card')) return 'Card';
-    if (lower.contains('wallet')) return 'Wallet';
+    if (lower.contains('card')) return l10n.ordPayMethodCard;
+    if (lower.contains('wallet')) return l10n.wallet;
     if (lower.contains('stripe')) return 'Stripe';
     return method
         .replaceAllMapped(RegExp(r'([A-Z])'), (m) => ' ${m.group(0)}')
@@ -411,10 +419,25 @@ class OrderTransactionCard extends StatelessWidget {
     }
   }
 
-  String _formatStatus(String? status) {
-    if (status == null) return 'N/A';
+  String _formatStatus(AppLocalizations l10n, String? status) {
+    if (status == null) return l10n.na;
     final s = status.toLowerCase();
-    if (s == 'captured') return 'Success';
+    if (s.isEmpty) return l10n.na;
+    switch (s) {
+      case 'captured':
+      case 'success':
+        return l10n.ordPayStatusSuccess;
+      case 'completed':
+        return l10n.ordPayStatusCompleted;
+      case 'pending':
+        return l10n.ordStatusPending;
+      case 'failed':
+        return l10n.failed;
+      case 'cancelled':
+        return l10n.ordStatusCancelled;
+      case 'refunded':
+        return l10n.ordStatusRefunded;
+    }
     return s[0].toUpperCase() + s.substring(1);
   }
 }

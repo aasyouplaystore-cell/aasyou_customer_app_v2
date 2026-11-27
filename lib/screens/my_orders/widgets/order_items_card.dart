@@ -13,55 +13,56 @@ import '../../../config/helper.dart';
 import '../../product_detail_page/view/product_detail_page.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import '../model/order_detail_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 ({String label, Color bg, Color fg})? _itemPillConfig(
-    String? status, bool dark) {
+    AppLocalizations l10n, String? status, bool dark) {
   if (status == null || status.trim().isEmpty) return null;
   switch (status.toLowerCase().trim()) {
     case 'pending':
       return dark
-          ? (label: 'Pending', bg: const Color(0xFF0C4A6E), fg: const Color(0xFFBAE6FD))
-          : (label: 'Pending', bg: const Color(0xFFE0F2FE), fg: const Color(0xFF075985));
+          ? (label: l10n.ordStatusPending, bg: const Color(0xFF0C4A6E), fg: const Color(0xFFBAE6FD))
+          : (label: l10n.ordStatusPending, bg: const Color(0xFFE0F2FE), fg: const Color(0xFF075985));
     case 'awaiting_store_response':
       return dark
-          ? (label: 'Awaiting Store Response', bg: const Color(0xFF78350F), fg: const Color(0xFFFCD34D))
-          : (label: 'Awaiting Store Response', bg: const Color(0xFFFEF3C7), fg: const Color(0xFF92400E));
+          ? (label: l10n.ordStatusAwaitingStoreResponse, bg: const Color(0xFF78350F), fg: const Color(0xFFFCD34D))
+          : (label: l10n.ordStatusAwaitingStoreResponse, bg: const Color(0xFFFEF3C7), fg: const Color(0xFF92400E));
     case 'accepted':
       return dark
-          ? (label: 'Accepted', bg: const Color(0xFF14532D), fg: const Color(0xFF86EFAC))
-          : (label: 'Accepted', bg: const Color(0xFFDCFCE7), fg: const Color(0xFF166534));
+          ? (label: l10n.ordStatusAccepted, bg: const Color(0xFF14532D), fg: const Color(0xFF86EFAC))
+          : (label: l10n.ordStatusAccepted, bg: const Color(0xFFDCFCE7), fg: const Color(0xFF166534));
     case 'rejected':
       return dark
-          ? (label: 'Rejected', bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
-          : (label: 'Rejected', bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
+          ? (label: l10n.ordStatusRejected, bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
+          : (label: l10n.ordStatusRejected, bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
     case 'preparing':
       return dark
-          ? (label: 'Preparing', bg: const Color(0xFF134E4A), fg: const Color(0xFF99F6E4))
-          : (label: 'Preparing', bg: const Color(0xFFCCFBF1), fg: const Color(0xFF0F766E));
+          ? (label: l10n.ordStatusPreparing, bg: const Color(0xFF134E4A), fg: const Color(0xFF99F6E4))
+          : (label: l10n.ordStatusPreparing, bg: const Color(0xFFCCFBF1), fg: const Color(0xFF0F766E));
     case 'collected':
       return dark
-          ? (label: 'Collected', bg: const Color(0xFF1E1B4B), fg: const Color(0xFFA5B4FC))
-          : (label: 'Collected', bg: const Color(0xFFE0E7FF), fg: const Color(0xFF4338CA));
+          ? (label: l10n.ordStatusCollected, bg: const Color(0xFF1E1B4B), fg: const Color(0xFFA5B4FC))
+          : (label: l10n.ordStatusCollected, bg: const Color(0xFFE0E7FF), fg: const Color(0xFF4338CA));
     case 'delivered':
       return dark
-          ? (label: 'Delivered', bg: const Color(0xFF14532D), fg: const Color(0xFF86EFAC))
-          : (label: 'Delivered', bg: const Color(0xFFDCFCE7), fg: const Color(0xFF166534));
+          ? (label: l10n.delivered, bg: const Color(0xFF14532D), fg: const Color(0xFF86EFAC))
+          : (label: l10n.delivered, bg: const Color(0xFFDCFCE7), fg: const Color(0xFF166534));
     case 'returned':
       return dark
-          ? (label: 'Returned', bg: const Color(0xFF4C1D95), fg: const Color(0xFFC4B5FD))
-          : (label: 'Returned', bg: const Color(0xFFEDE9FE), fg: const Color(0xFF5B21B6));
+          ? (label: l10n.ordStatusReturned, bg: const Color(0xFF4C1D95), fg: const Color(0xFFC4B5FD))
+          : (label: l10n.ordStatusReturned, bg: const Color(0xFFEDE9FE), fg: const Color(0xFF5B21B6));
     case 'refunded':
       return dark
-          ? (label: 'Refunded', bg: const Color(0xFF4C1D95), fg: const Color(0xFFC4B5FD))
-          : (label: 'Refunded', bg: const Color(0xFFEDE9FE), fg: const Color(0xFF5B21B6));
+          ? (label: l10n.ordStatusRefunded, bg: const Color(0xFF4C1D95), fg: const Color(0xFFC4B5FD))
+          : (label: l10n.ordStatusRefunded, bg: const Color(0xFFEDE9FE), fg: const Color(0xFF5B21B6));
     case 'cancelled':
       return dark
-          ? (label: 'Cancelled', bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
-          : (label: 'Cancelled', bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
+          ? (label: l10n.ordStatusCancelled, bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
+          : (label: l10n.ordStatusCancelled, bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
     case 'failed':
       return dark
-          ? (label: 'Failed', bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
-          : (label: 'Failed', bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
+          ? (label: l10n.failed, bg: const Color(0xFF881337), fg: const Color(0xFFFDA4AF))
+          : (label: l10n.failed, bg: const Color(0xFFFFE4E6), fg: const Color(0xFF9F1239));
     default:
       return null;
   }
@@ -74,7 +75,7 @@ Map<String, List<OrderItems>> groupCartItemsByStore(List<OrderItems> items) {
 
     /*if (!_isValidItem(item)) continue;*/
 
-    String storeKey = item.store?.name ?? 'Unknown Store';
+    String storeKey = item.store?.name ?? AppLocales.current.ordUnknownStore;
     if (!groupedItems.containsKey(storeKey)) {
       groupedItems[storeKey] = [];
     }
@@ -192,7 +193,7 @@ class StoreCartSection extends StatelessWidget {
             ],
           ),
           Text(
-            '${items.length} Product${items.length != 1 ? 's' : ''}',
+            AppLocalizations.of(context)!.ordProductCount(items.length),
             style: TextStyle(
               fontSize: isTablet(context) ? 18 : 12.sp,
               color: Colors.grey,
@@ -405,7 +406,7 @@ class StoreCartSection extends StatelessWidget {
             height: 5,
           ),
           Text(
-            'Qty: ${item.quantity}',
+            '${AppLocalizations.of(context)!.qty}: ${item.quantity}',
             style: TextStyle(
               fontSize: isTablet(context) ? 16 : 10.sp,
               color: Colors.grey[500],
@@ -415,6 +416,7 @@ class StoreCartSection extends StatelessWidget {
           ),
           () {
             final pill = _itemPillConfig(
+              AppLocalizations.of(context)!,
               item.status,
               Theme.of(context).brightness == Brightness.dark,
             );
@@ -455,7 +457,8 @@ class StoreCartSection extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Reason: ${item.rejectionReason!.trim()}',
+                        AppLocalizations.of(context)!
+                            .ordRejectionReason(item.rejectionReason!.trim()),
                         style: TextStyle(
                           fontSize: isTablet(context) ? 13 : 10.sp,
                           color: const Color(0xFF991B1B),
@@ -540,7 +543,8 @@ class StoreCartSection extends StatelessWidget {
               ),
               SizedBox(width: 6.w),
               Text(
-                'Attachments (${allUrls.length})',
+                AppLocalizations.of(context)!
+                    .ordAttachmentsCount(allUrls.length),
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
@@ -621,7 +625,9 @@ class StoreCartSection extends StatelessWidget {
                           ),
                           SizedBox(height: 2.h),
                           Text(
-                            isImage ? 'Image' : _getFileTypeFromUrl(url),
+                            isImage
+                                ? AppLocalizations.of(context)!.ordFileTypeImage
+                                : _getFileTypeFromUrl(url, context),
                             style: TextStyle(
                               fontSize: 11.sp,
                               color: Colors.grey.shade600,
@@ -706,9 +712,9 @@ class StoreCartSection extends StatelessWidget {
     }
   }
 
-  String _getFileTypeFromUrl(String url) {
+  String _getFileTypeFromUrl(String url, BuildContext context) {
     final ext = _getExtension(url).toUpperCase();
-    if (ext.isEmpty) return 'File';
+    if (ext.isEmpty) return AppLocalizations.of(context)!.ordFileTypeFile;
     return ext;
   }
 
@@ -770,7 +776,7 @@ class _OtpBadge extends StatelessWidget {
           ),
           SizedBox(width: 4.w),
           Text(
-            'OTP: ',
+            '${AppLocalizations.of(context)!.otpChip}: ',
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.w500,

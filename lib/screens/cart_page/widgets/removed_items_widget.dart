@@ -4,15 +4,16 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/utils/widgets/custom_dotted_divider.dart';
 import '../model/get_cart_model.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class RemovedItemsWidget extends StatelessWidget {
   final List<RemovedItem> removedItems;
-  final String title;
+  final String? title;
 
   const RemovedItemsWidget({
     super.key,
     required this.removedItems,
-    this.title = "Not deliverable to this location.",
+    this.title,
   });
 
   @override
@@ -50,7 +51,7 @@ class RemovedItemsWidget extends StatelessWidget {
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
-                    title,
+                    title ?? (AppLocalizations.of(context)?.shopNotDeliverableHere ?? 'Not deliverable to this location.'),
                     style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
@@ -60,7 +61,7 @@ class RemovedItemsWidget extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${removedItems.length} item${removedItems.length > 1 ? 's' : ''}',
+                  AppLocalizations.of(context)?.shopItemCount(removedItems.length) ?? '${removedItems.length} item${removedItems.length > 1 ? 's' : ''}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: Colors.grey[600],
@@ -114,7 +115,7 @@ class RemovedItemsWidget extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    item.productName ?? 'Unknown Product',
+                    item.productName ?? (AppLocalizations.of(context)?.shopUnknownProduct ?? 'Unknown Product'),
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w500,

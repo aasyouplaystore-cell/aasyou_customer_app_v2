@@ -5,6 +5,8 @@ import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
 import '../../../config/settings_data_instance.dart';
 import '../../../config/theme.dart';
+import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// Enum that represents every policy you need.
 enum PolicyType {
@@ -21,15 +23,15 @@ extension PolicyTitle on PolicyType {
   String get title {
     switch (this) {
       case PolicyType.aboutUs:
-        return 'About Us';
+        return AppLocales.current.aboutUs;
       case PolicyType.privacyPolicy:
-        return 'Privacy Policy';
+        return AppLocales.current.privacyPolicy;
       case PolicyType.termsAndConditions:
-        return 'Terms & Conditions';
+        return AppLocales.current.termsCondition;
       case PolicyType.refundPolicy:
-        return 'Refund Policy';
+        return AppLocales.current.refundPolicy;
       case PolicyType.shippingPolicy:
-        return 'Shipping Policy';
+        return AppLocales.current.shippingPolicy;
     }
   }
 
@@ -111,7 +113,8 @@ class _PolicyEmptyState extends StatelessWidget {
             ),
             SizedBox(height: 20.h),
             Text(
-              'Content coming soon',
+              AppLocalizations.of(context)?.cmnContentComingSoon ??
+                  'Content coming soon',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18.sp,
@@ -121,7 +124,8 @@ class _PolicyEmptyState extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Text(
-              "We're updating this page. Please check back later.",
+              AppLocalizations.of(context)?.cmnUpdatingThisPage ??
+                  "We're updating this page. Please check back later.",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14.sp,

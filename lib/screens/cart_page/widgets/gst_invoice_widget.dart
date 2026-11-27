@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import '../../../config/helper.dart';
 import '../../../config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// "GST invoice (business purchase)" section on the cart/checkout page.
 /// Collects the buyer GSTIN + registered legal name; the backend derives
@@ -71,7 +72,7 @@ class _GstInvoiceWidgetState extends State<GstInvoiceWidget> {
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    'GST invoice (business purchase)',
+                    AppLocalizations.of(context)?.shopGstInvoiceBusiness ?? 'GST invoice (business purchase)',
                     style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
@@ -101,7 +102,7 @@ class _GstInvoiceWidgetState extends State<GstInvoiceWidget> {
                   CustomTextFormField(
                     controller: _gstinCtrl,
                     enabled: widget.isEnabled,
-                    hintText: 'GSTIN (e.g. 22AAAAA0000A1Z5)',
+                    hintText: AppLocalizations.of(context)?.shopGstinHint ?? 'GSTIN (e.g. 22AAAAA0000A1Z5)',
                     onChanged: (v) {
                       setState(() {});
                       widget.onChanged(widget.enabled, v.trim().toUpperCase(),
@@ -112,14 +113,14 @@ class _GstInvoiceWidgetState extends State<GstInvoiceWidget> {
                   CustomTextFormField(
                     controller: _nameCtrl,
                     enabled: widget.isEnabled,
-                    hintText: 'Business / legal name (as per GSTIN)',
+                    hintText: AppLocalizations.of(context)?.shopBusinessNameHint ?? 'Business / legal name (as per GSTIN)',
                     onChanged: (v) => widget.onChanged(widget.enabled,
                         _gstinCtrl.text.trim().toUpperCase(), v.trim()),
                   ),
                   if (!_valid) ...[
                     SizedBox(height: 6.h),
                     Text(
-                      'Enter a valid 15-character GSTIN.',
+                      AppLocalizations.of(context)?.shopInvalidGstin ?? 'Enter a valid 15-character GSTIN.',
                       style: TextStyle(fontSize: 11.sp, color: Colors.red),
                     ),
                   ],

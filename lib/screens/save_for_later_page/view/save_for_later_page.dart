@@ -17,6 +17,7 @@ import '../../../utils/widgets/custom_product_card.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../bloc/save_for_later_bloc/save_for_later_state.dart';
 import '../model/save_for_later_model.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class SaveForLaterPage extends StatefulWidget {
   const SaveForLaterPage({
@@ -49,7 +50,7 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
       child: CustomScaffold(
         showViewCart: true,
         backgroundColor: Theme.of(context).colorScheme.primary,
-        title: 'Saved for later',
+        title: AppLocalizations.of(context)?.savedForLater ?? 'Saved for later',
         showAppBar: true,
         body: CustomRefreshIndicator(
           onRefresh: () async {

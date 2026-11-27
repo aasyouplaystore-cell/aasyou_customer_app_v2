@@ -1,6 +1,7 @@
 import 'package:aasyou/config/api_base_helper.dart';
 import 'package:aasyou/config/api_routes.dart';
 import '../../../config/helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class DeliveryBoyFeedbackRepo {
 
@@ -29,7 +30,7 @@ class DeliveryBoyFeedbackRepo {
         return {};
       }
     }catch(e) {
-      throw ApiException('Failed to add delivery boy feedback');
+      throw ApiException(AppLocales.current.ordFailedToAddFeedback);
     }
   }
 
@@ -55,7 +56,7 @@ class DeliveryBoyFeedbackRepo {
         return {};
       }
     }catch(e) {
-      throw ApiException('Failed to update delivery boy feedback');
+      throw ApiException(AppLocales.current.ordFailedToUpdateFeedback);
     }
   }
 
@@ -74,7 +75,7 @@ class DeliveryBoyFeedbackRepo {
         return {};
       }
     }catch(e) {
-      throw ApiException('Failed to delete delivery boy feedback');
+      throw ApiException(AppLocales.current.ordFailedToDeleteFeedback);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config/connectivity_service.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class ConnectivityWrapper extends StatefulWidget {
   final Widget child;
@@ -137,7 +138,8 @@ class _OfflineBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                'No internet connection',
+                AppLocalizations.of(context)?.noInternetConnection ??
+                    'No internet connection',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onError,
                   fontWeight: FontWeight.w600,

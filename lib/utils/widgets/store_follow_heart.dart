@@ -6,6 +6,7 @@ import '../../config/global.dart';
 import '../../router/app_routes.dart';
 import '../../screens/store_follow/bloc/store_follow_bloc.dart';
 import 'custom_toast.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// Shared "follow store" heart icon used by every store-card surface.
 ///
@@ -89,7 +90,9 @@ class StoreFollowHeart extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: iconSize,
             visualDensity: VisualDensity.compact,
-            tooltip: isFollowed ? 'Unfollow' : 'Follow',
+            tooltip: isFollowed
+                ? (AppLocalizations.of(context)?.cmnUnfollow ?? 'Unfollow')
+                : (AppLocalizations.of(context)?.cmnFollow ?? 'Follow'),
             onPressed: isPending
                 ? null
                 : (onTapOverride ?? () => _handleTap(context)),

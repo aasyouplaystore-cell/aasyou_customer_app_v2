@@ -5,6 +5,7 @@ import 'package:aasyou/utils/widgets/animated_button.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
 import '../../../config/helper.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class CouponCard extends StatelessWidget {
   final String title;
@@ -162,8 +163,8 @@ class CouponCard extends StatelessWidget {
                                           ] else ...[
                                             Text(
                                               isCollected
-                                                  ? 'Applied'
-                                                  : 'Apply',
+                                                  ? (AppLocalizations.of(context)?.shopApplied ?? 'Applied')
+                                                  : (AppLocalizations.of(context)?.apply ?? 'Apply'),
                                               style: TextStyle(
                                                 fontSize: isCollected
                                                     ? 14

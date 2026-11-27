@@ -4,6 +4,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/screens/email_verification/model/send_email_verification_model.dart';
 
 import '../../../config/global.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class EmailVerificationRepository {
 
@@ -25,10 +26,10 @@ class EmailVerificationRepository {
           return model;
         }
         throw ApiException(
-          model.message ?? 'Failed to send verification email',
+          model.message ?? AppLocales.current.cmnFailedToSendVerificationEmail,
         );
       }
-      throw ApiException('Failed to send verification email');
+      throw ApiException(AppLocales.current.cmnFailedToSendVerificationEmail);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException(e.toString());

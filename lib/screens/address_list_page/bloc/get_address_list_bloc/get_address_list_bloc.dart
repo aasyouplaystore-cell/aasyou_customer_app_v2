@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../services/address/selected_address_hive.dart';
 import '../../model/get_address_list_model.dart';
 import '../../repo/address_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'get_address_list_event.dart';
 part 'get_address_list_state.dart';
@@ -173,7 +174,7 @@ class GetAddressListBloc extends Bloc<GetAddressListEvent, GetAddressListState> 
             addressList: updatedList,
             isUpdating: false,
             isUpdated: true,
-            message: response['message'] ?? 'Address updated',
+            message: response['message'] ?? AppLocales.current.cmnAddressUpdated,
           ));
 
           await Future.delayed(const Duration(seconds: 1));
@@ -184,7 +185,7 @@ class GetAddressListBloc extends Bloc<GetAddressListEvent, GetAddressListState> 
         } else {
           emit(currentState.copyWith(isUpdating: false));
           emit(GetAddressListFailed(
-            error: response['message'] ?? 'Failed to update address',
+            error: response['message'] ?? AppLocales.current.cmnFailedToUpdateAddress,
           ));
         }
 
@@ -237,7 +238,7 @@ class GetAddressListBloc extends Bloc<GetAddressListEvent, GetAddressListState> 
             isRemoving: false,
             isRemoved: false,
           ));
-          emit(GetAddressListFailed(error: response['message'] ?? 'Failed to remove address'));
+          emit(GetAddressListFailed(error: response['message'] ?? AppLocales.current.cmnFailedToRemoveAddress));
         }
       } catch (e) {
         // Reset isRemoving on error

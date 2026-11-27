@@ -28,7 +28,7 @@ class _PaymentOptionsPageState extends State<PaymentOptionsPage> {
       showViewCart: false,
       appBar: AppBar(
         title: Text(
-          'Payment Options',
+          AppLocalizations.of(context)!.ordPaymentOptions,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.w600,

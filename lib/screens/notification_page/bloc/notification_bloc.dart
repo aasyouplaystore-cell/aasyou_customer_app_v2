@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/notification_page/model/notification_list_model.dart';
 import 'package:aasyou/screens/notification_page/repo/notification_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'notification_event.dart';
 part 'notification_state.dart';
@@ -59,7 +60,8 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       } else {
         emit(NotificationFailed(
           error:
-              notificationsResponse.message ?? 'Failed to fetch notifications',
+              notificationsResponse.message ??
+                  AppLocales.current.cmnFailedToFetchNotifications,
         ));
       }
     } catch (e) {

@@ -461,7 +461,7 @@ class StoreCardBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    store.name ?? "Unknown Store",
+                    store.name ?? (AppLocalizations.of(context)?.shopUnknownStore ?? "Unknown Store"),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -481,7 +481,7 @@ class StoreCardBanner extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          store.address ?? "No address",
+                          store.address ?? (AppLocalizations.of(context)?.shopNoAddress ?? "No address"),
                           style:
                               TextStyle(fontSize: 13, color: Colors.grey[600]),
                           maxLines: 1,

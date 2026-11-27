@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
 import '../../../../router/app_routes.dart';
 import '../../bloc/notification_bloc.dart';
+import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class NotificationCard extends StatelessWidget {
   final NotificationItem notification;
@@ -74,7 +76,9 @@ class NotificationCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.title ?? 'Notification',
+                            notification.title ??
+                                AppLocalizations.of(context)?.cmnNotification ??
+                                'Notification',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               fontSize: 13.5.sp,
@@ -188,16 +192,22 @@ class NotificationCard extends StatelessWidget {
 
   String? _getSubtitle(Map<String, dynamic>? meta, String type) {
     if (meta == null) return null;
+    final l10n = AppLocales.current;
     if (type.contains('OrderItemReturnUpdated')) {
-      return 'Item #${meta['order_item_id']} • Status: ${meta['return_status']}';
+      return l10n.cmnNotifItemReturn(
+          '${meta['order_item_id']}', '${meta['return_status']}');
     } else if (type.contains('SellerSettlementSettled')) {
-      return 'Reference: ${meta['settlement_reference']} • Settled at: ${meta['settled_at']}';
+      return l10n.cmnNotifSettlementSettled(
+          '${meta['settlement_reference']}', '${meta['settled_at']}');
     } else if (type.contains('WalletTransactionOccurred')) {
-      return 'Transaction #${meta['wallet_transaction_id']} • Type: ${meta['transaction_type']} • Status: ${meta['status']}';
+      return l10n.cmnNotifWalletTransaction('${meta['wallet_transaction_id']}',
+          '${meta['transaction_type']}', '${meta['status']}');
     } else if (type.contains('SellerSettlementCreated')) {
-      return 'Statement #${meta['seller_statement_id']} • Type: ${meta['entry_type']}';
+      return l10n.cmnNotifStatement(
+          '${meta['seller_statement_id']}', '${meta['entry_type']}');
     } else if (type.contains('SellerWithdrawalStatusUpdated')) {
-      return 'Request #${meta['withdrawal_request_id']} • Status: ${meta['new_status']}';
+      return l10n.cmnNotifWithdrawalRequest(
+          '${meta['withdrawal_request_id']}', '${meta['new_status']}');
     }
     return null;
   }
@@ -292,11 +302,12 @@ class NotificationCard extends StatelessWidget {
       final dt = DateTime.parse(isoDate).toLocal();
       final now = DateTime.now();
       final diff = now.difference(dt);
-      if (diff.inDays > 1) return '${diff.inDays} days ago';
-      if (diff.inDays == 1) return 'Yesterday';
-      if (diff.inHours > 0) return '${diff.inHours} hours ago';
-      if (diff.inMinutes > 0) return '${diff.inMinutes} min ago';
-      return 'Just now';
+      final l10n = AppLocales.current;
+      if (diff.inDays > 1) return l10n.cmnDaysAgo(diff.inDays);
+      if (diff.inDays == 1) return l10n.cmnYesterday;
+      if (diff.inHours > 0) return l10n.cmnHoursAgo(diff.inHours);
+      if (diff.inMinutes > 0) return l10n.cmnMinutesAgo(diff.inMinutes);
+      return l10n.cmnJustNow;
     } catch (_) {
       return isoDate;
     }

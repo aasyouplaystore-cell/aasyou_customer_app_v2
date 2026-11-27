@@ -66,19 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectLanguage => 'Select Language';
 
   @override
-  String get arabic => 'Arabic';
-
-  @override
-  String get french => 'French';
-
-  @override
   String get hindi => 'Hindi';
-
-  @override
-  String get gujarati => 'Gujarati';
-
-  @override
-  String get telugu => 'Telugu';
 
   @override
   String get location => 'Location';
@@ -402,7 +390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutUs => 'About us';
 
   @override
-  String get termsCondition => 'Terms & Condition';
+  String get termsCondition => 'Terms & Conditions';
 
   @override
   String get privacyPolicy => 'Privacy Policy';
@@ -793,10 +781,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appPermission => 'App Permission';
 
   @override
-  String get continueWithGoogle => 'Continue with google';
+  String get continueWithGoogle => 'Continue with Google';
 
   @override
-  String get continueWithApple => 'Continue with apple';
+  String get continueWithApple => 'Continue with Apple';
 
   @override
   String get continueWithMobile => 'Continue with mobile';
@@ -1580,7 +1568,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weCouldntFindAnyStoreInYourSelectLocation =>
-      'We couldn\'t find any store in your select location.';
+      'We couldn\'t find any store in your selected location.';
 
   @override
   String get phoneNumberCopied => 'Phone number copied to clipboard!';
@@ -1815,10 +1803,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not satisfied? Return your items hassle-free with our 30-day return policy.';
 
   @override
-  String get pleaseEnterAtleast2Letters => 'Please enter atleast 2 letters';
+  String get pleaseEnterAtleast2Letters => 'Please enter at least 2 letters';
 
   @override
-  String get atleast1ItemIsRequired => 'Atleast 1 item is required';
+  String get atleast1ItemIsRequired => 'At least 1 item is required';
 
   @override
   String get enterYourPhoneNumberToReceiveOtp =>
@@ -2616,10 +2604,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickup => 'Pickup';
 
   @override
-  String get meraKhata => 'Mera Khata';
+  String get meraKhata => 'My Khata';
 
   @override
-  String get khataTotalDue => 'Total udhaar';
+  String get khataTotalDue => 'Total due';
 
   @override
   String get khataAdvanceTotal => 'Advance with stores';
@@ -2641,7 +2629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get khataSettled => 'Settled';
 
   @override
-  String get khataUdhaar => 'Udhaar';
+  String get khataUdhaar => 'Credit';
 
   @override
   String get khataPayment => 'Payment';
@@ -2795,28 +2783,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String parcelSentBy(String store) {
-    return '$store ne aapke liye parcel bheja hai';
+    return '$store has sent you a parcel';
   }
 
   @override
   String parcelForStore(String store) {
-    return '$store ke liye parcel';
+    return 'Parcel for $store';
   }
 
   @override
-  String get parcelStatusPending => 'Rider dhoondh rahe hain';
+  String get parcelStatusPending => 'Finding a rider';
 
   @override
-  String get parcelStatusAssigned => 'Rider pickup ke liye ja raha hai';
+  String get parcelStatusAssigned => 'Rider is on the way to pick it up';
 
   @override
-  String get parcelStatusPickedUp => 'Raste mein';
+  String get parcelStatusPickedUp => 'On the way';
 
   @override
-  String get parcelStatusDelivered => 'Deliver ho gaya';
+  String get parcelStatusDelivered => 'Delivered';
 
   @override
-  String get parcelStatusCancelled => 'Cancel ho gaya';
+  String get parcelStatusCancelled => 'Cancelled';
 
   @override
   String parcelRider(String name) {
@@ -2825,20 +2813,1249 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String parcelEta(int minutes) {
-    return 'Lagbhag $minutes min mein pahunchega';
+    return 'Arriving in about $minutes min';
   }
 
   @override
   String parcelCodDue(String amount) {
-    return 'Delivery par $amount dena hai';
+    return 'Pay $amount on delivery';
   }
 
   @override
   String parcelCodPaid(String amount) {
-    return '$amount ka payment ho gaya';
+    return '$amount paid';
   }
 
   @override
   String get parcelLoadFailed =>
-      'Parcel nahi mila ya abhi load nahi hua. Link check karke dobara try kijiye.';
+      'Parcel not found, or it could not load. Check the link and try again.';
+
+  @override
+  String get cmnAdjustPhoto => 'Adjust photo';
+
+  @override
+  String get cmnAdjustProfilePhoto => 'Adjust profile photo';
+
+  @override
+  String get cmnDone => 'Done';
+
+  @override
+  String get cmnCouldntOpenPhoto =>
+      'Couldn\'t open this photo — try another one';
+
+  @override
+  String get cmnCropHint => 'Drag to move, pinch or use the slider to zoom.';
+
+  @override
+  String get cmnUpdateRequired => 'Update Required';
+
+  @override
+  String get cmnUpdateRequiredMessage =>
+      'Please update the app to continue using our services.';
+
+  @override
+  String get cmnUpdateAvailableMessage =>
+      'A new version is available. Would you like to update?';
+
+  @override
+  String get cmnUnknown => 'Unknown';
+
+  @override
+  String get cmnInvalidTab => 'Invalid tab';
+
+  @override
+  String get cmnNoValuesAvailable => 'No values available';
+
+  @override
+  String get cmnNoCategoriesAvailable => 'No categories available';
+
+  @override
+  String get cmnNoBrandsAvailable => 'No brands available';
+
+  @override
+  String get cmnFailedToLoadCategories => 'Failed to load categories';
+
+  @override
+  String get cmnFailedToLoadBrands => 'Failed to load brands';
+
+  @override
+  String get cmnBrands => 'Brands';
+
+  @override
+  String cmnPercentOff(int percent) {
+    return '$percent% OFF';
+  }
+
+  @override
+  String get cmnSortBy => 'Sort by';
+
+  @override
+  String get cmnSortTopRated => 'Top Rated';
+
+  @override
+  String get cmnSortBestSeller => 'Best Seller';
+
+  @override
+  String get cmnSortFeatured => 'Featured';
+
+  @override
+  String get cmnJustNow => 'Just now';
+
+  @override
+  String get cmnYesterday => 'Yesterday';
+
+  @override
+  String cmnDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String get cmnMaintenanceTitle => 'We\'ll be back soon!';
+
+  @override
+  String get cmnMaintenanceDescription =>
+      'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly';
+
+  @override
+  String get cmnOfflineDescription =>
+      'It seems you’re offline. Please check your network and try again.';
+
+  @override
+  String get cmnStillOffline =>
+      'Still offline. Please check your connection and try again.';
+
+  @override
+  String get cmnChecking => 'Checking…';
+
+  @override
+  String get cmnUnknownStore => 'Unknown Store';
+
+  @override
+  String get cmnFollow => 'Follow';
+
+  @override
+  String get cmnUnfollow => 'Unfollow';
+
+  @override
+  String get cmnAdBadge => 'Ad';
+
+  @override
+  String get cmnNoAddress => 'No address';
+
+  @override
+  String cmnCartItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ITEMS',
+      one: '1 ITEM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cmnDefaultLocation => 'Default Location';
+
+  @override
+  String get cmnCouldNotClearCart => 'Could not clear the cart';
+
+  @override
+  String get cmnFailedToAddItemToCart => 'Failed to add item to cart';
+
+  @override
+  String get cmnMarkets => 'Markets';
+
+  @override
+  String get cmnDemoModeNotAllowed =>
+      'This operation is not allowed in Demo Mode.';
+
+  @override
+  String get cmnDemoModeLocation =>
+      'Demo mode is enabled. Location will default automatically.';
+
+  @override
+  String get cmnMonthJan => 'Jan';
+
+  @override
+  String get cmnMonthFeb => 'Feb';
+
+  @override
+  String get cmnMonthMar => 'Mar';
+
+  @override
+  String get cmnMonthApr => 'Apr';
+
+  @override
+  String get cmnMonthMay => 'May';
+
+  @override
+  String get cmnMonthJun => 'Jun';
+
+  @override
+  String get cmnMonthJul => 'Jul';
+
+  @override
+  String get cmnMonthAug => 'Aug';
+
+  @override
+  String get cmnMonthSep => 'Sep';
+
+  @override
+  String get cmnMonthOct => 'Oct';
+
+  @override
+  String get cmnMonthNov => 'Nov';
+
+  @override
+  String get cmnMonthDec => 'Dec';
+
+  @override
+  String get cmnReturnRequested => 'Return request submitted successfully';
+
+  @override
+  String get cmnReturnPickupScheduled =>
+      'Pickup scheduled! Delivery partner will contact you soon';
+
+  @override
+  String get cmnReturnPartnerOnTheWay =>
+      'Delivery partner is on the way to collect your return';
+
+  @override
+  String get cmnReturnPickedUp => 'Return picked up successfully';
+
+  @override
+  String get cmnReturnPickupFailed => 'Pickup failed. Will be rescheduled soon';
+
+  @override
+  String get cmnReturnApprovedWaiting =>
+      'Return approved! Waiting for pickup to be scheduled';
+
+  @override
+  String get cmnReturnCollected => 'Return collected & on the way to warehouse';
+
+  @override
+  String get cmnReturnReceivedWarehouse =>
+      'Return received at warehouse. Processing your refund...';
+
+  @override
+  String cmnReturnRefunded(String amount) {
+    return '₹$amount refunded successfully!';
+  }
+
+  @override
+  String get cmnReturnRejected => 'Return request rejected by seller';
+
+  @override
+  String get cmnReturnCancelled => 'Return request has been cancelled.';
+
+  @override
+  String get cmnReturnReceivedBySeller => 'Received by seller';
+
+  @override
+  String get cmnCompleted => 'Completed';
+
+  @override
+  String get cmnReturnInProgress => 'Return in progress';
+
+  @override
+  String get cmnCouldNotLaunchDialer => 'Could not launch dialer';
+
+  @override
+  String get cmnServerNotResponding =>
+      'Something went wrong, Server not Responding';
+
+  @override
+  String get cmnServerError => 'Server error';
+
+  @override
+  String cmnServerErrorWithMessage(String message) {
+    return 'Server error: $message';
+  }
+
+  @override
+  String get cmnDownloadedFileEmpty =>
+      'Downloaded file is empty or does not exist';
+
+  @override
+  String get cmnServerReturnedHtml =>
+      'Server returned HTML instead of PDF. Check authentication or URL.';
+
+  @override
+  String get cmnNotifChannelName => 'Custom Sound Notifications';
+
+  @override
+  String get cmnNotifChannelDescription =>
+      'Notifications with custom sound for orders and updates';
+
+  @override
+  String get cmnNoTitle => 'No Title';
+
+  @override
+  String get cmnNoBody => 'No Body';
+
+  @override
+  String cmnSampleAddress(String lat, String lng) {
+    return 'Sample Address, $lat, $lng';
+  }
+
+  @override
+  String get cmnAddressUpdated => 'Address updated';
+
+  @override
+  String get cmnFailedToUpdateAddress => 'Failed to update address';
+
+  @override
+  String get cmnFailedToRemoveAddress => 'Failed to remove address';
+
+  @override
+  String get cmnFailedToAddAddress => 'Failed to add address';
+
+  @override
+  String get cmnFailedToGetAddressList => 'Failed to get address list';
+
+  @override
+  String get cmnFailedToRemoveItemFromCart => 'Failed to remove item from cart';
+
+  @override
+  String get cmnFailedToCheckDeliveryZone => 'Failed to check delivery zone';
+
+  @override
+  String get cmnNoNotifications => 'No Notifications';
+
+  @override
+  String get cmnAllCaughtUp =>
+      'You\'re all caught up! Check back later for updates.';
+
+  @override
+  String get cmnNotification => 'Notification';
+
+  @override
+  String get cmnFailedToFetchNotifications => 'Failed to fetch notifications';
+
+  @override
+  String get cmnFailedToMarkAsRead => 'Failed to mark as read';
+
+  @override
+  String get cmnFailedToMarkAllAsRead => 'Failed to mark all as read';
+
+  @override
+  String cmnNotifItemReturn(String id, String status) {
+    return 'Item #$id • Status: $status';
+  }
+
+  @override
+  String cmnNotifSettlementSettled(String reference, String settledAt) {
+    return 'Reference: $reference • Settled at: $settledAt';
+  }
+
+  @override
+  String cmnNotifWalletTransaction(String id, String type, String status) {
+    return 'Transaction #$id • Type: $type • Status: $status';
+  }
+
+  @override
+  String cmnNotifStatement(String id, String type) {
+    return 'Statement #$id • Type: $type';
+  }
+
+  @override
+  String cmnNotifWithdrawalRequest(String id, String status) {
+    return 'Request #$id • Status: $status';
+  }
+
+  @override
+  String get cmnWishlistAddFailed => 'Add failed';
+
+  @override
+  String get cmnWishlistUpdateFailed => 'Update failed';
+
+  @override
+  String get cmnWishlistDeleteFailed => 'Delete failed';
+
+  @override
+  String get cmnWishlistRemoveFailed => 'Remove failed';
+
+  @override
+  String get cmnProductRemovedFromWishlist => 'Product removed from wishlist';
+
+  @override
+  String get cmnUnnamedWishlist => 'Unnamed Wishlist';
+
+  @override
+  String get cmnUpdateWishlistName => 'Update your wishlist name';
+
+  @override
+  String get cmnWishlistDeleteWarning =>
+      'You will be responsible for fulfilling it.';
+
+  @override
+  String get cmnStatusActive => 'Active';
+
+  @override
+  String get cmnStatusInactive => 'Inactive';
+
+  @override
+  String get cmnZoneCenter => 'Zone Center';
+
+  @override
+  String get cmnZoneCenterPoint => 'Delivery Zone Center Point';
+
+  @override
+  String get cmnFailedToFetchZoneDetail => 'Failed to fetch zone detail';
+
+  @override
+  String cmnMinutesValue(String value) {
+    return '$value min';
+  }
+
+  @override
+  String get cmnNoReferralCode => 'NO CODE';
+
+  @override
+  String cmnReferralShareMessage(String code, String appName, String link) {
+    return 'Hey! Use my referral code *$code* to join $appName.\n\nDownload now: $link';
+  }
+
+  @override
+  String get cmnOurApp => 'our app';
+
+  @override
+  String get cmnShareReferralTitle => 'Share Referral Code';
+
+  @override
+  String get cmnContentComingSoon => 'Content coming soon';
+
+  @override
+  String get cmnUpdatingThisPage =>
+      'We\'re updating this page. Please check back later.';
+
+  @override
+  String get cmnSupportRequestSubject => 'Support Request';
+
+  @override
+  String get cmnNoName => 'No Name';
+
+  @override
+  String get cmnNoEmail => 'No Email';
+
+  @override
+  String get cmnFailedToGetUserProfile => 'Failed to get user profile';
+
+  @override
+  String get cmnFailedToSendVerificationEmail =>
+      'Failed to send verification email';
+
+  @override
+  String get authLoginSuccessful => 'Login successful';
+
+  @override
+  String get authLoginFailed => 'Login failed';
+
+  @override
+  String get authRegisterSuccessful => 'Registration successful';
+
+  @override
+  String get authRegisterFailed => 'Registration failed';
+
+  @override
+  String get authMobileAlreadyRegistered =>
+      'This mobile number is already registered. Please use a different number or login.';
+
+  @override
+  String get authVerificationFailed => 'Verification failed';
+
+  @override
+  String get authVerificationFailedTryAgain =>
+      'Verification failed. Please try again.';
+
+  @override
+  String get authOtpIncorrect =>
+      'The entered OTP is incorrect. Please try again.';
+
+  @override
+  String get authOtpExpired =>
+      'The OTP session has expired. Please request a new OTP.';
+
+  @override
+  String get authSessionInvalid =>
+      'The verification session is invalid. Please request a new OTP.';
+
+  @override
+  String get authNetworkError => 'Network error. Please check your connection.';
+
+  @override
+  String get authTooManyRequestsMinutes =>
+      'Too many requests. Please try again in a few minutes.';
+
+  @override
+  String get authTooManyRequestsLater =>
+      'Too many requests. Please try again later.';
+
+  @override
+  String get authPhoneFormatInvalid => 'Phone number format is invalid.';
+
+  @override
+  String get authPhoneFormatIncorrect =>
+      'The phone number format is incorrect. Please enter a valid number with country code.';
+
+  @override
+  String get authUnableToSendOtp =>
+      'Unable to send OTP right now. Please try again.';
+
+  @override
+  String get authPhoneAuthDisabled =>
+      'Phone authentication is not enabled for this project.';
+
+  @override
+  String get authSmsQuotaExceeded =>
+      'Daily SMS quota exceeded. Please try again tomorrow.';
+
+  @override
+  String get authSocialLoginFailed => 'Social login failed';
+
+  @override
+  String get authTruecallerFailedUseOtp =>
+      'Truecaller login could not complete. Please use OTP instead.';
+
+  @override
+  String get authOpeningTruecaller => 'Opening Truecaller…';
+
+  @override
+  String get authContinueWithTruecaller => 'Continue with Truecaller';
+
+  @override
+  String authContinueAsGuest(String guest) {
+    return 'Continue as $guest';
+  }
+
+  @override
+  String get authGuest => 'Guest';
+
+  @override
+  String get authBecomeSeller => 'Become a Seller';
+
+  @override
+  String get authTagline => 'Straight from the market to your home';
+
+  @override
+  String get authResetLinkSent => 'Password reset link sent to your email';
+
+  @override
+  String get authUserNotFoundEmail =>
+      'We can\'t find a user with that email address.';
+
+  @override
+  String get authResetLinkFailed => 'Failed to send reset link';
+
+  @override
+  String get authForgotPasswordDescription =>
+      'Don\'t worry! Enter your email and we\'ll send you instructions to reset your password.';
+
+  @override
+  String get authSending => 'Sending...';
+
+  @override
+  String get authSendResetLink => 'Send Reset Link';
+
+  @override
+  String get introAllInOneTitle => 'Everything in one app';
+
+  @override
+  String get introAllInOneBody =>
+      'Electronics, fashion, fresh produce, malls, bakery and building material — all local shops in one place.';
+
+  @override
+  String get introFastTitle => 'Super fast, right to your area';
+
+  @override
+  String get introFastBody =>
+      'We only show nearby shops — the quickest delivery to your address.';
+
+  @override
+  String get introLoginTitle => 'Log in within 10 seconds';
+
+  @override
+  String get introLoginBody =>
+      'Enter your phone number and the OTP, and you\'re in. No account? One is made for you.';
+
+  @override
+  String get langPickerTitle => 'Choose your language';
+
+  @override
+  String get langPickerSubtitle =>
+      'You can change it any time from Account > Language.';
+
+  @override
+  String get langContinue => 'Continue';
+
+  @override
+  String get ordStatusPending => 'Pending';
+
+  @override
+  String get ordStatusAwaitingStoreResponse => 'Awaiting Store Response';
+
+  @override
+  String get ordStatusAccepted => 'Accepted';
+
+  @override
+  String get ordStatusRejected => 'Rejected';
+
+  @override
+  String get ordStatusPreparing => 'Preparing';
+
+  @override
+  String get ordStatusCollected => 'Collected';
+
+  @override
+  String get ordStatusReturned => 'Returned';
+
+  @override
+  String get ordStatusRefunded => 'Refunded';
+
+  @override
+  String get ordStatusCancelled => 'Cancelled';
+
+  @override
+  String get ordStatusPlaced => 'Placed';
+
+  @override
+  String get ordStatusPartiallyAccepted => 'Partially accepted';
+
+  @override
+  String get ordStatusConfirmed => 'Confirmed';
+
+  @override
+  String get ordStatusPacked => 'Packed';
+
+  @override
+  String get ordStatusReadyForPickup => 'Ready for pickup';
+
+  @override
+  String get ordStatusPickedUp => 'Picked up';
+
+  @override
+  String get ordStatusAssigned => 'Assigned';
+
+  @override
+  String get ordStatusShipped => 'Shipped';
+
+  @override
+  String get ordStatusOutForDelivery => 'Out for delivery';
+
+  @override
+  String get ordStatusRejectedBySeller => 'Rejected by seller';
+
+  @override
+  String get ordStatusAcceptedBySeller => 'Accepted by seller';
+
+  @override
+  String get ordDateLast30Minutes => 'Last 30 minutes';
+
+  @override
+  String get ordDateLast1Hour => 'Last 1 hour';
+
+  @override
+  String get ordDateLast5Hours => 'Last 5 hours';
+
+  @override
+  String get ordDateLast1Day => 'Last 1 day';
+
+  @override
+  String get ordDateLast7Days => 'Last 7 days';
+
+  @override
+  String get ordDateLast30Days => 'Last 30 days';
+
+  @override
+  String get ordDateLast365Days => 'Last 365 days';
+
+  @override
+  String get ordBilling => 'Billing';
+
+  @override
+  String get ordBillingOnline => 'Online';
+
+  @override
+  String get ordBillingOffline => 'Offline';
+
+  @override
+  String get ordBillingKhata => 'Khata';
+
+  @override
+  String get ordClearAll => 'Clear all';
+
+  @override
+  String get ordDateRange => 'Date Range';
+
+  @override
+  String get ordSortBy => 'Sort by';
+
+  @override
+  String get ordPayKhataStore => 'Credit (Khata) · Store';
+
+  @override
+  String get ordPayCashStore => 'Cash · Store';
+
+  @override
+  String get ordPayUpiStore => 'UPI · Store';
+
+  @override
+  String get ordPayStoreBilling => 'Store billing';
+
+  @override
+  String get ordUnknownStore => 'Unknown Store';
+
+  @override
+  String get ordUnknownProduct => 'Unknown Product';
+
+  @override
+  String ordProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Products',
+      one: '1 Product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordRejectionReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String ordAttachmentsCount(int count) {
+    return 'Attachments ($count)';
+  }
+
+  @override
+  String get ordFileTypeImage => 'Image';
+
+  @override
+  String get ordFileTypeFile => 'File';
+
+  @override
+  String ordDeliveryToType(String type) {
+    return 'Delivery to $type';
+  }
+
+  @override
+  String get ordDeliveredThankYou =>
+      'Your package has been successfully delivered. Thank you for choosing us!';
+
+  @override
+  String get ordDeliveryPartnerWillBeAssigned =>
+      'We\'ll assign a delivery partner as soon as your order is packed';
+
+  @override
+  String get ordTrackYourOrder => 'Track your order';
+
+  @override
+  String get ordProductUnavailable =>
+      'This product is no longer available or has been removed.';
+
+  @override
+  String ordImageRulesNote(int max, String formats, String size) {
+    return '• Max $max images • $formats • $size per image';
+  }
+
+  @override
+  String get ordReturnDeadlinePassed =>
+      'Return deadline has passed for this item.';
+
+  @override
+  String ordReturnDeadlineCrossed(String date) {
+    return 'Return deadline crossed on $date.';
+  }
+
+  @override
+  String get ordCopyOrderId => 'Copy order ID';
+
+  @override
+  String get ordReviewImages => 'Review images';
+
+  @override
+  String get ordDeliveryHero => 'Delivery Hero';
+
+  @override
+  String get ordSearchTransactionsHint => 'Search by order ID, payment ID...';
+
+  @override
+  String get ordDateAndTime => 'Date & time';
+
+  @override
+  String get ordPaymentId => 'Payment ID';
+
+  @override
+  String get ordCopy => 'Copy';
+
+  @override
+  String get ordPaymentPending => 'Payment pending';
+
+  @override
+  String get ordPaymentReceived => 'Payment received';
+
+  @override
+  String get ordPaymentAttempted => 'Payment attempted';
+
+  @override
+  String ordOrderNumber(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String ordTodayAt(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String ordYesterdayAt(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get ordUnknown => 'Unknown';
+
+  @override
+  String get ordPayMethodCard => 'Card';
+
+  @override
+  String get ordPayStatusSuccess => 'Success';
+
+  @override
+  String get ordPayStatusCompleted => 'Completed';
+
+  @override
+  String get ordJustNow => 'Just now';
+
+  @override
+  String get ordYesterday => 'Yesterday';
+
+  @override
+  String ordMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordWalletTransaction => 'Wallet Transaction';
+
+  @override
+  String get ordPaymentOptions => 'Payment Options';
+
+  @override
+  String get ordPaymentCompletedSuccessfully =>
+      'Payment completed successfully';
+
+  @override
+  String get ordPaymentFailedTryAgain => 'Payment failed. Please try again.';
+
+  @override
+  String ordUnexpectedError(String error) {
+    return 'An unexpected error occurred: $error';
+  }
+
+  @override
+  String get ordPaymentMethodNotSupported => 'Payment method not supported';
+
+  @override
+  String ordPaymentFailedWithError(String error) {
+    return 'Payment failed: $error';
+  }
+
+  @override
+  String get ordRazorpayIntegrationPending => 'Razorpay integration pending';
+
+  @override
+  String ordRazorpayPaymentFailed(String error) {
+    return 'Razorpay payment failed: $error';
+  }
+
+  @override
+  String get ordPaymentCancelledExternalWallet =>
+      'Payment cancelled - External wallet selected';
+
+  @override
+  String get ordStripeNotConfigured => 'Stripe not configured';
+
+  @override
+  String get ordPaystackNotConfigured => 'Paystack not configured';
+
+  @override
+  String get ordInvalidPaymentResponse => 'Invalid payment response';
+
+  @override
+  String get ordPaymentCancelled => 'Payment cancelled';
+
+  @override
+  String get ordFailedToCreateOrder => 'Failed to create order';
+
+  @override
+  String get ordAccessCodeNotReceived => 'Access code not received from server';
+
+  @override
+  String ordPaystackPaymentFailed(String error) {
+    return 'Paystack payment failed: $error';
+  }
+
+  @override
+  String get ordFailedToAddFeedback => 'Failed to add feedback';
+
+  @override
+  String get ordFailedToUpdateFeedback => 'Failed to update feedback';
+
+  @override
+  String get ordFailedToDeleteFeedback => 'Failed to delete feedback';
+
+  @override
+  String get ordUnknownError => 'Unknown error';
+
+  @override
+  String get shopSyncingCart => 'Syncing your cart...';
+
+  @override
+  String get shopItem => 'Item';
+
+  @override
+  String shopAttachmentRequiredFor(String products) {
+    return 'Attachment required for:\n$products\nPlease add the required file(s).';
+  }
+
+  @override
+  String get shopSelectDeliveryAddress => 'Select Delivery Address';
+
+  @override
+  String get shopNoPhone => 'No phone';
+
+  @override
+  String get shopFailedToLoadAddresses => 'Failed to load addresses';
+
+  @override
+  String get shopNoAddressesFound => 'No addresses found';
+
+  @override
+  String get shopAddNewAddressToContinue => 'Add a new address to continue';
+
+  @override
+  String shopDiscountPercentOff(String amount) {
+    return '$amount% OFF';
+  }
+
+  @override
+  String shopDiscountCashback(String amount) {
+    return '$amount CASHBACK';
+  }
+
+  @override
+  String shopDiscountInstant(String amount) {
+    return '$amount INSTANT';
+  }
+
+  @override
+  String shopDiscountOff(String amount) {
+    return '$amount OFF';
+  }
+
+  @override
+  String get shopApplied => 'Applied';
+
+  @override
+  String get shopFastestOption => 'Fastest Option';
+
+  @override
+  String get shopCurrentlyClosed => 'Currently closed';
+
+  @override
+  String shopProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Products',
+      one: '1 Product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopAttachments => 'Attachments';
+
+  @override
+  String get shopAddMoreAttachments => 'Add more attachments';
+
+  @override
+  String get shopViewAttachment => 'View Attachment';
+
+  @override
+  String get shopAddAttachment => 'Add Attachment';
+
+  @override
+  String get shopChooseFileType => 'Choose file type to upload';
+
+  @override
+  String get shopCouldNotGetFilePath => 'Could not get file path';
+
+  @override
+  String get shopUnknownStore => 'Unknown Store';
+
+  @override
+  String get shopGstInvoiceBusiness => 'GST invoice (business purchase)';
+
+  @override
+  String get shopGstinHint => 'GSTIN (e.g. 22AAAAA0000A1Z5)';
+
+  @override
+  String get shopBusinessNameHint => 'Business / legal name (as per GSTIN)';
+
+  @override
+  String get shopInvalidGstin => 'Enter a valid 15-character GSTIN.';
+
+  @override
+  String get shopAddOrderNote => 'Add Order Note';
+
+  @override
+  String get shopOrderNoteHelp =>
+      'Any special instructions for the store (e.g., delivery time, fragile items, etc.)';
+
+  @override
+  String get shopNotDeliverableHere => 'Not deliverable to this location.';
+
+  @override
+  String shopItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopUnknownProduct => 'Unknown Product';
+
+  @override
+  String get shopUseWalletBalance => 'Use Wallet Balance';
+
+  @override
+  String get shopAvailableBalance => 'Available Balance';
+
+  @override
+  String get shopWalletAmountUsed => 'Wallet Amount Used';
+
+  @override
+  String get shopRemainingWalletBalance => 'Remaining Wallet Balance';
+
+  @override
+  String get shopInsufficientWalletBalance => 'Insufficient wallet balance';
+
+  @override
+  String get shopPickupOnlyNotAdded =>
+      'Some items were not added: a shop that only offers self pickup cannot share the cart with another shop.';
+
+  @override
+  String get shopFailedToGetCurrentLocation => 'Failed to get current location';
+
+  @override
+  String get shopNoResultFound => 'No result found';
+
+  @override
+  String get shopLocationDataNotAvailable => 'Location data not available';
+
+  @override
+  String shopFailedToFetchLocationDetails(int code) {
+    return 'Failed to fetch location details (HTTP $code)';
+  }
+
+  @override
+  String shopErrorFetchingDetails(String error) {
+    return 'Error fetching details: $error';
+  }
+
+  @override
+  String get shopQuickAccess => 'Quick access';
+
+  @override
+  String get shopOpen => 'Open';
+
+  @override
+  String get shopOpenNow => 'Open Now';
+
+  @override
+  String get shopMarketsNearYou => 'Markets Near You';
+
+  @override
+  String get shopDiscoverMarketsNearLocation =>
+      'Discover markets close to your location';
+
+  @override
+  String get shopFollowedShops => 'Followed Shops';
+
+  @override
+  String shopSearchTermHint(String term) {
+    return 'Search \"$term\"';
+  }
+
+  @override
+  String get shopFailedToSubmitFeedback => 'Failed to submit feedback';
+
+  @override
+  String get shopFailedToUpdateFeedback => 'Failed to update feedback';
+
+  @override
+  String get shopFailedToDeleteFeedback => 'Failed to delete feedback';
+
+  @override
+  String get shopCustomer => 'Customer';
+
+  @override
+  String get shopProductsPlus120 => '120+ Products';
+
+  @override
+  String shopRatingWithReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reviews',
+      one: '1 Review',
+    );
+    return '$rating ($_temp0)';
+  }
+
+  @override
+  String shopRatingDotReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reviews',
+      one: '1 Review',
+    );
+    return '$rating  •  $_temp0';
+  }
+
+  @override
+  String shopShareStoreText(String storeName, String url) {
+    return 'Check out $storeName on AasYou — $url';
+  }
+
+  @override
+  String get shopDirections => 'Directions';
+
+  @override
+  String get shopCall => 'Call';
+
+  @override
+  String get shopFilter => 'Filter';
+
+  @override
+  String get shopFollow => 'Follow';
+
+  @override
+  String get shopFollowing => 'Following';
+
+  @override
+  String get shopReviewsLoadFailed =>
+      'Could not load reviews. Please try again later.';
+
+  @override
+  String get shopNoAddress => 'No address';
+
+  @override
+  String get shopShareProduct => 'Share Product';
+
+  @override
+  String get shopKeyFeatures => 'Key features';
+
+  @override
+  String get shopSeller => 'Seller';
+
+  @override
+  String get shopFeature => 'Feature';
+
+  @override
+  String get shopVideo => 'VIDEO';
+
+  @override
+  String shopPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String shopUnitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Units',
+      one: '1 Unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopItemsText(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get shopRecentlyViewed => 'Recently Viewed';
 }

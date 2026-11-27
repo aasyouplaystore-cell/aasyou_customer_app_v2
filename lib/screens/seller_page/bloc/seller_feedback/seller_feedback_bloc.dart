@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repo/seller_feedback_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 part 'seller_feedback_event.dart';
 part 'seller_feedback_state.dart';
 
@@ -47,7 +48,7 @@ class SellerFeedbackBloc extends Bloc<SellerFeedbackEvent, SellerFeedbackState> 
       if(response['success'] == true){
         emit(SellerFeedbackLoaded());
       } else {
-        emit(SellerFeedbackFailure(error: response['message'] ?? 'Failed to update feedback'));
+        emit(SellerFeedbackFailure(error: response['message'] ?? AppLocales.current.shopFailedToUpdateFeedback));
       }
     }catch(e) {
       emit(SellerFeedbackFailure(error: e.toString()));
@@ -64,7 +65,7 @@ class SellerFeedbackBloc extends Bloc<SellerFeedbackEvent, SellerFeedbackState> 
       if(response['success'] == true){
         emit(SellerFeedbackLoaded());
       } else {
-        emit(SellerFeedbackFailure(error: response['message'] ?? 'Failed to delete feedback'));
+        emit(SellerFeedbackFailure(error: response['message'] ?? AppLocales.current.shopFailedToDeleteFeedback));
       }
     }catch(e) {
       emit(SellerFeedbackFailure(error: e.toString()));

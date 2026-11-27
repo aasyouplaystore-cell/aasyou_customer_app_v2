@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class CustomProductFeatureSectionWidget extends StatelessWidget {
   final List<CustomProductFeaturedSections> sections;
@@ -87,7 +88,7 @@ class CustomProductFeatureSectionWidget extends StatelessWidget {
                       image: field.image ?? '',
                       icon: _mapIcon(field.title ?? ''),
                       color: _mapColor(field.title ?? ''),
-                      title: field.title ?? 'Feature',
+                      title: field.title ?? (AppLocalizations.of(context)?.shopFeature ?? 'Feature'),
                       description: field.description ?? '',
                     ),
                   );

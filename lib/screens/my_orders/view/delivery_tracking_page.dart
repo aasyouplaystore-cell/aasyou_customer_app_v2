@@ -21,6 +21,7 @@ import '../widgets/delivery_success_card.dart';
 import '../widgets/order_details_section.dart';
 import '../widgets/order_summary_widget.dart';
 import '../widgets/tracking_map_widget.dart';
+import '../model/order_labels.dart';
 
 /// Whether a tracked order is collected at the store (no delivery to track).
 bool isSelfPickupOrder(TrackedOrder? order) =>
@@ -108,7 +109,8 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
     if (status == null || status.isEmpty) return l10n.trackingOrder;
     final result = status.replaceAll('_', ' ').replaceAll('-', ' ');
     if (result.isEmpty) return l10n.trackingOrder;
-    return result[0].toUpperCase() + result.substring(1).toLowerCase();
+    final label = orderStatusLabel(l10n, status.replaceAll('-', '_'));
+    return label.isEmpty ? l10n.trackingOrder : label;
   }
 
   String _getETAText() {

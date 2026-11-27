@@ -5,6 +5,7 @@ import 'package:aasyou/screens/product_detail_page/widgets/qa_card.dart';
 
 import '../../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../bloc/product_faq_bloc/product_faq_bloc.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class FaqListPage extends StatefulWidget {
   final String productSlug;
@@ -26,7 +27,7 @@ class _FaqListPageState extends State<FaqListPage> {
   @override
   Widget build(BuildContext context) {
     return CustomScaffold(
-      title: 'Frequently asked questions',
+      title: AppLocalizations.of(context)?.frequentlyAskedQuestions ?? 'Frequently asked questions',
       showAppBar: true,
       showViewCart: false,
       body: BlocBuilder<ProductFAQBloc, ProductFAQState>(

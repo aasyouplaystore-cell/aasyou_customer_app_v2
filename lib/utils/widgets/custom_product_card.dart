@@ -660,7 +660,8 @@ class CustomProductCard extends StatelessWidget {
           Padding(
             padding: EdgeInsetsGeometry.directional(end: 9.w),
             child: Text(
-              '$discountPct% OFF',
+              AppLocalizations.of(context)?.cmnPercentOff(discountPct) ??
+                  '$discountPct% OFF',
               style: TextStyle(
                 fontSize: isTablet(context) ? 14 : 11.sp,
                 color: AppTheme.discountCardColor,
@@ -1006,7 +1007,8 @@ class CustomProductCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        '$discountPct% OFF',
+        AppLocalizations.of(context)?.cmnPercentOff(discountPct) ??
+            '$discountPct% OFF',
         style: const TextStyle(
           fontSize: 9.5,
           color: Colors.white,
@@ -1225,18 +1227,18 @@ class CustomProductCard extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.shopping_cart_outlined,
                     size: 15,
                     color: AppTheme.primaryColor,
                   ),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Text(
-                    'Add',
-                    style: TextStyle(
+                    AppLocalizations.of(context)?.add ?? 'Add',
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.primaryColor,
@@ -1337,7 +1339,9 @@ class CustomProductCard extends StatelessWidget {
                               children: [
                                 if (hasDiscount)
                                   Text(
-                                    '$discountPct% OFF',
+                                    AppLocalizations.of(context)
+                                            ?.cmnPercentOff(discountPct) ??
+                                        '$discountPct% OFF',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,

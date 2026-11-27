@@ -41,7 +41,7 @@ class _SupportPageState extends State<SupportPage> {
     HapticFeedback.lightImpact();
     ToastManager.show(
       context: context,
-      message: AppLocalizations.of(context)!.emailCopied
+      message: label,
     );
   }
 
@@ -75,7 +75,8 @@ class _SupportPageState extends State<SupportPage> {
               icon: Icons.email,
               title: AppLocalizations.of(context)!.emailUs,
               subtitle: email,
-              onTap: () => _launchUrl('mailto:$email?subject=Support Request'),
+              onTap: () => _launchUrl(
+                  'mailto:$email?subject=${Uri.encodeComponent(AppLocalizations.of(context)!.cmnSupportRequestSubject)}'),
               onLongPress: () => _copyToClipboard(context, email, AppLocalizations.of(context)!.emailCopied),
             ),
           ],

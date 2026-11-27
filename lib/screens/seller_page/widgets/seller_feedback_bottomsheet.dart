@@ -296,7 +296,9 @@ class _RatingSection extends StatelessWidget {
             duration: const Duration(milliseconds: 300),
             child: Text(
               rating > 0
-                  ? '${rating.toInt()} Star${rating > 1 ? 's' : ''}'
+                  ? (rating > 1
+                      ? AppLocalizations.of(context)!.stars(rating.toInt())
+                      : AppLocalizations.of(context)!.star(rating.toInt()))
                   : AppLocalizations.of(context)!.tapToRate,
               key: ValueKey(rating),
               style: TextStyle(fontSize: isTablet(context) ? 18 : 12.sp, color: Colors.grey[700]),

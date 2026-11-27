@@ -72,7 +72,7 @@ class _BrandsListPageState extends State<BrandsListPage> {
                       );
                     },
                     child: CustomBrandsCard(
-                      brandName: brand.title ?? 'Brand',
+                      brandName: brand.title ?? (AppLocalizations.of(context)?.brand ?? 'Brand'),
                       brandImage: brand.logo ?? '',
                     ),
                   );

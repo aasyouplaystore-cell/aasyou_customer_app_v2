@@ -5,12 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
-import 'app_localizations_fr.dart';
-import 'app_localizations_gu.dart';
 import 'app_localizations_hi.dart';
-import 'app_localizations_te.dart';
 
 // ignore_for_file: type=lint
 
@@ -98,12 +94,9 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
     Locale('en'),
-    Locale('fr'),
-    Locale('gu'),
     Locale('hi'),
-    Locale('te')
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn')
   ];
 
   /// No description provided for @appTitle.
@@ -220,35 +213,11 @@ abstract class AppLocalizations {
   /// **'Select Language'**
   String get selectLanguage;
 
-  /// No description provided for @arabic.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic'**
-  String get arabic;
-
-  /// No description provided for @french.
-  ///
-  /// In en, this message translates to:
-  /// **'French'**
-  String get french;
-
   /// No description provided for @hindi.
   ///
   /// In en, this message translates to:
   /// **'Hindi'**
   String get hindi;
-
-  /// No description provided for @gujarati.
-  ///
-  /// In en, this message translates to:
-  /// **'Gujarati'**
-  String get gujarati;
-
-  /// No description provided for @telugu.
-  ///
-  /// In en, this message translates to:
-  /// **'Telugu'**
-  String get telugu;
 
   /// No description provided for @location.
   ///
@@ -871,7 +840,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsCondition.
   ///
   /// In en, this message translates to:
-  /// **'Terms & Condition'**
+  /// **'Terms & Conditions'**
   String get termsCondition;
 
   /// No description provided for @privacyPolicy.
@@ -1597,13 +1566,13 @@ abstract class AppLocalizations {
   /// No description provided for @continueWithGoogle.
   ///
   /// In en, this message translates to:
-  /// **'Continue with google'**
+  /// **'Continue with Google'**
   String get continueWithGoogle;
 
   /// No description provided for @continueWithApple.
   ///
   /// In en, this message translates to:
-  /// **'Continue with apple'**
+  /// **'Continue with Apple'**
   String get continueWithApple;
 
   /// No description provided for @continueWithMobile.
@@ -3055,7 +3024,7 @@ abstract class AppLocalizations {
   /// No description provided for @weCouldntFindAnyStoreInYourSelectLocation.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find any store in your select location.'**
+  /// **'We couldn\'t find any store in your selected location.'**
   String get weCouldntFindAnyStoreInYourSelectLocation;
 
   /// No description provided for @phoneNumberCopied.
@@ -3451,13 +3420,13 @@ abstract class AppLocalizations {
   /// No description provided for @pleaseEnterAtleast2Letters.
   ///
   /// In en, this message translates to:
-  /// **'Please enter atleast 2 letters'**
+  /// **'Please enter at least 2 letters'**
   String get pleaseEnterAtleast2Letters;
 
   /// No description provided for @atleast1ItemIsRequired.
   ///
   /// In en, this message translates to:
-  /// **'Atleast 1 item is required'**
+  /// **'At least 1 item is required'**
   String get atleast1ItemIsRequired;
 
   /// No description provided for @enterYourPhoneNumberToReceiveOtp.
@@ -4891,13 +4860,13 @@ abstract class AppLocalizations {
   /// No description provided for @meraKhata.
   ///
   /// In en, this message translates to:
-  /// **'Mera Khata'**
+  /// **'My Khata'**
   String get meraKhata;
 
   /// No description provided for @khataTotalDue.
   ///
   /// In en, this message translates to:
-  /// **'Total udhaar'**
+  /// **'Total due'**
   String get khataTotalDue;
 
   /// No description provided for @khataAdvanceTotal.
@@ -4939,7 +4908,7 @@ abstract class AppLocalizations {
   /// No description provided for @khataUdhaar.
   ///
   /// In en, this message translates to:
-  /// **'Udhaar'**
+  /// **'Credit'**
   String get khataUdhaar;
 
   /// No description provided for @khataPayment.
@@ -5197,43 +5166,43 @@ abstract class AppLocalizations {
   /// No description provided for @parcelSentBy.
   ///
   /// In en, this message translates to:
-  /// **'{store} ne aapke liye parcel bheja hai'**
+  /// **'{store} has sent you a parcel'**
   String parcelSentBy(String store);
 
   /// No description provided for @parcelForStore.
   ///
   /// In en, this message translates to:
-  /// **'{store} ke liye parcel'**
+  /// **'Parcel for {store}'**
   String parcelForStore(String store);
 
   /// No description provided for @parcelStatusPending.
   ///
   /// In en, this message translates to:
-  /// **'Rider dhoondh rahe hain'**
+  /// **'Finding a rider'**
   String get parcelStatusPending;
 
   /// No description provided for @parcelStatusAssigned.
   ///
   /// In en, this message translates to:
-  /// **'Rider pickup ke liye ja raha hai'**
+  /// **'Rider is on the way to pick it up'**
   String get parcelStatusAssigned;
 
   /// No description provided for @parcelStatusPickedUp.
   ///
   /// In en, this message translates to:
-  /// **'Raste mein'**
+  /// **'On the way'**
   String get parcelStatusPickedUp;
 
   /// No description provided for @parcelStatusDelivered.
   ///
   /// In en, this message translates to:
-  /// **'Deliver ho gaya'**
+  /// **'Delivered'**
   String get parcelStatusDelivered;
 
   /// No description provided for @parcelStatusCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Cancel ho gaya'**
+  /// **'Cancelled'**
   String get parcelStatusCancelled;
 
   /// No description provided for @parcelRider.
@@ -5245,26 +5214,2036 @@ abstract class AppLocalizations {
   /// No description provided for @parcelEta.
   ///
   /// In en, this message translates to:
-  /// **'Lagbhag {minutes} min mein pahunchega'**
+  /// **'Arriving in about {minutes} min'**
   String parcelEta(int minutes);
 
   /// No description provided for @parcelCodDue.
   ///
   /// In en, this message translates to:
-  /// **'Delivery par {amount} dena hai'**
+  /// **'Pay {amount} on delivery'**
   String parcelCodDue(String amount);
 
   /// No description provided for @parcelCodPaid.
   ///
   /// In en, this message translates to:
-  /// **'{amount} ka payment ho gaya'**
+  /// **'{amount} paid'**
   String parcelCodPaid(String amount);
 
   /// No description provided for @parcelLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Parcel nahi mila ya abhi load nahi hua. Link check karke dobara try kijiye.'**
+  /// **'Parcel not found, or it could not load. Check the link and try again.'**
   String get parcelLoadFailed;
+
+  /// No description provided for @cmnAdjustPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust photo'**
+  String get cmnAdjustPhoto;
+
+  /// No description provided for @cmnAdjustProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust profile photo'**
+  String get cmnAdjustProfilePhoto;
+
+  /// No description provided for @cmnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cmnDone;
+
+  /// No description provided for @cmnCouldntOpenPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this photo — try another one'**
+  String get cmnCouldntOpenPhoto;
+
+  /// No description provided for @cmnCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move, pinch or use the slider to zoom.'**
+  String get cmnCropHint;
+
+  /// No description provided for @cmnUpdateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get cmnUpdateRequired;
+
+  /// No description provided for @cmnUpdateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update the app to continue using our services.'**
+  String get cmnUpdateRequiredMessage;
+
+  /// No description provided for @cmnUpdateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available. Would you like to update?'**
+  String get cmnUpdateAvailableMessage;
+
+  /// No description provided for @cmnUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get cmnUnknown;
+
+  /// No description provided for @cmnInvalidTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid tab'**
+  String get cmnInvalidTab;
+
+  /// No description provided for @cmnNoValuesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No values available'**
+  String get cmnNoValuesAvailable;
+
+  /// No description provided for @cmnNoCategoriesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories available'**
+  String get cmnNoCategoriesAvailable;
+
+  /// No description provided for @cmnNoBrandsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No brands available'**
+  String get cmnNoBrandsAvailable;
+
+  /// No description provided for @cmnFailedToLoadCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load categories'**
+  String get cmnFailedToLoadCategories;
+
+  /// No description provided for @cmnFailedToLoadBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load brands'**
+  String get cmnFailedToLoadBrands;
+
+  /// No description provided for @cmnBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'Brands'**
+  String get cmnBrands;
+
+  /// No description provided for @cmnPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% OFF'**
+  String cmnPercentOff(int percent);
+
+  /// No description provided for @cmnSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get cmnSortBy;
+
+  /// No description provided for @cmnSortTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Rated'**
+  String get cmnSortTopRated;
+
+  /// No description provided for @cmnSortBestSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Seller'**
+  String get cmnSortBestSeller;
+
+  /// No description provided for @cmnSortFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get cmnSortFeatured;
+
+  /// No description provided for @cmnJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get cmnJustNow;
+
+  /// No description provided for @cmnYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get cmnYesterday;
+
+  /// No description provided for @cmnDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String cmnDaysAgo(int count);
+
+  /// No description provided for @cmnHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String cmnHoursAgo(int count);
+
+  /// No description provided for @cmnMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String cmnMinutesAgo(int count);
+
+  /// No description provided for @cmnMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll be back soon!'**
+  String get cmnMaintenanceTitle;
+
+  /// No description provided for @cmnMaintenanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly'**
+  String get cmnMaintenanceDescription;
+
+  /// No description provided for @cmnOfflineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'It seems you’re offline. Please check your network and try again.'**
+  String get cmnOfflineDescription;
+
+  /// No description provided for @cmnStillOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Still offline. Please check your connection and try again.'**
+  String get cmnStillOffline;
+
+  /// No description provided for @cmnChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get cmnChecking;
+
+  /// No description provided for @cmnUnknownStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Store'**
+  String get cmnUnknownStore;
+
+  /// No description provided for @cmnFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get cmnFollow;
+
+  /// No description provided for @cmnUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get cmnUnfollow;
+
+  /// No description provided for @cmnAdBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get cmnAdBadge;
+
+  /// No description provided for @cmnNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'No address'**
+  String get cmnNoAddress;
+
+  /// No description provided for @cmnCartItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ITEM} other{{count} ITEMS}}'**
+  String cmnCartItemCount(int count);
+
+  /// No description provided for @cmnDefaultLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Location'**
+  String get cmnDefaultLocation;
+
+  /// No description provided for @cmnCouldNotClearCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear the cart'**
+  String get cmnCouldNotClearCart;
+
+  /// No description provided for @cmnFailedToAddItemToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add item to cart'**
+  String get cmnFailedToAddItemToCart;
+
+  /// No description provided for @cmnMarkets.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets'**
+  String get cmnMarkets;
+
+  /// No description provided for @cmnDemoModeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation is not allowed in Demo Mode.'**
+  String get cmnDemoModeNotAllowed;
+
+  /// No description provided for @cmnDemoModeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode is enabled. Location will default automatically.'**
+  String get cmnDemoModeLocation;
+
+  /// No description provided for @cmnMonthJan.
+  ///
+  /// In en, this message translates to:
+  /// **'Jan'**
+  String get cmnMonthJan;
+
+  /// No description provided for @cmnMonthFeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Feb'**
+  String get cmnMonthFeb;
+
+  /// No description provided for @cmnMonthMar.
+  ///
+  /// In en, this message translates to:
+  /// **'Mar'**
+  String get cmnMonthMar;
+
+  /// No description provided for @cmnMonthApr.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr'**
+  String get cmnMonthApr;
+
+  /// No description provided for @cmnMonthMay.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get cmnMonthMay;
+
+  /// No description provided for @cmnMonthJun.
+  ///
+  /// In en, this message translates to:
+  /// **'Jun'**
+  String get cmnMonthJun;
+
+  /// No description provided for @cmnMonthJul.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul'**
+  String get cmnMonthJul;
+
+  /// No description provided for @cmnMonthAug.
+  ///
+  /// In en, this message translates to:
+  /// **'Aug'**
+  String get cmnMonthAug;
+
+  /// No description provided for @cmnMonthSep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sep'**
+  String get cmnMonthSep;
+
+  /// No description provided for @cmnMonthOct.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct'**
+  String get cmnMonthOct;
+
+  /// No description provided for @cmnMonthNov.
+  ///
+  /// In en, this message translates to:
+  /// **'Nov'**
+  String get cmnMonthNov;
+
+  /// No description provided for @cmnMonthDec.
+  ///
+  /// In en, this message translates to:
+  /// **'Dec'**
+  String get cmnMonthDec;
+
+  /// No description provided for @cmnReturnRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Return request submitted successfully'**
+  String get cmnReturnRequested;
+
+  /// No description provided for @cmnReturnPickupScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup scheduled! Delivery partner will contact you soon'**
+  String get cmnReturnPickupScheduled;
+
+  /// No description provided for @cmnReturnPartnerOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery partner is on the way to collect your return'**
+  String get cmnReturnPartnerOnTheWay;
+
+  /// No description provided for @cmnReturnPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Return picked up successfully'**
+  String get cmnReturnPickedUp;
+
+  /// No description provided for @cmnReturnPickupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup failed. Will be rescheduled soon'**
+  String get cmnReturnPickupFailed;
+
+  /// No description provided for @cmnReturnApprovedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Return approved! Waiting for pickup to be scheduled'**
+  String get cmnReturnApprovedWaiting;
+
+  /// No description provided for @cmnReturnCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Return collected & on the way to warehouse'**
+  String get cmnReturnCollected;
+
+  /// No description provided for @cmnReturnReceivedWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Return received at warehouse. Processing your refund...'**
+  String get cmnReturnReceivedWarehouse;
+
+  /// No description provided for @cmnReturnRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'₹{amount} refunded successfully!'**
+  String cmnReturnRefunded(String amount);
+
+  /// No description provided for @cmnReturnRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Return request rejected by seller'**
+  String get cmnReturnRejected;
+
+  /// No description provided for @cmnReturnCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Return request has been cancelled.'**
+  String get cmnReturnCancelled;
+
+  /// No description provided for @cmnReturnReceivedBySeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by seller'**
+  String get cmnReturnReceivedBySeller;
+
+  /// No description provided for @cmnCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get cmnCompleted;
+
+  /// No description provided for @cmnReturnInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Return in progress'**
+  String get cmnReturnInProgress;
+
+  /// No description provided for @cmnCouldNotLaunchDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not launch dialer'**
+  String get cmnCouldNotLaunchDialer;
+
+  /// No description provided for @cmnServerNotResponding.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, Server not Responding'**
+  String get cmnServerNotResponding;
+
+  /// No description provided for @cmnServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error'**
+  String get cmnServerError;
+
+  /// No description provided for @cmnServerErrorWithMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error: {message}'**
+  String cmnServerErrorWithMessage(String message);
+
+  /// No description provided for @cmnDownloadedFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded file is empty or does not exist'**
+  String get cmnDownloadedFileEmpty;
+
+  /// No description provided for @cmnServerReturnedHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned HTML instead of PDF. Check authentication or URL.'**
+  String get cmnServerReturnedHtml;
+
+  /// No description provided for @cmnNotifChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Sound Notifications'**
+  String get cmnNotifChannelName;
+
+  /// No description provided for @cmnNotifChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications with custom sound for orders and updates'**
+  String get cmnNotifChannelDescription;
+
+  /// No description provided for @cmnNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Title'**
+  String get cmnNoTitle;
+
+  /// No description provided for @cmnNoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No Body'**
+  String get cmnNoBody;
+
+  /// No description provided for @cmnSampleAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Address, {lat}, {lng}'**
+  String cmnSampleAddress(String lat, String lng);
+
+  /// No description provided for @cmnAddressUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Address updated'**
+  String get cmnAddressUpdated;
+
+  /// No description provided for @cmnFailedToUpdateAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update address'**
+  String get cmnFailedToUpdateAddress;
+
+  /// No description provided for @cmnFailedToRemoveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to remove address'**
+  String get cmnFailedToRemoveAddress;
+
+  /// No description provided for @cmnFailedToAddAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add address'**
+  String get cmnFailedToAddAddress;
+
+  /// No description provided for @cmnFailedToGetAddressList.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get address list'**
+  String get cmnFailedToGetAddressList;
+
+  /// No description provided for @cmnFailedToRemoveItemFromCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to remove item from cart'**
+  String get cmnFailedToRemoveItemFromCart;
+
+  /// No description provided for @cmnFailedToCheckDeliveryZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to check delivery zone'**
+  String get cmnFailedToCheckDeliveryZone;
+
+  /// No description provided for @cmnNoNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No Notifications'**
+  String get cmnNoNotifications;
+
+  /// No description provided for @cmnAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up! Check back later for updates.'**
+  String get cmnAllCaughtUp;
+
+  /// No description provided for @cmnNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get cmnNotification;
+
+  /// No description provided for @cmnFailedToFetchNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch notifications'**
+  String get cmnFailedToFetchNotifications;
+
+  /// No description provided for @cmnFailedToMarkAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to mark as read'**
+  String get cmnFailedToMarkAsRead;
+
+  /// No description provided for @cmnFailedToMarkAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to mark all as read'**
+  String get cmnFailedToMarkAllAsRead;
+
+  /// No description provided for @cmnNotifItemReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Item #{id} • Status: {status}'**
+  String cmnNotifItemReturn(String id, String status);
+
+  /// No description provided for @cmnNotifSettlementSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {reference} • Settled at: {settledAt}'**
+  String cmnNotifSettlementSettled(String reference, String settledAt);
+
+  /// No description provided for @cmnNotifWalletTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction #{id} • Type: {type} • Status: {status}'**
+  String cmnNotifWalletTransaction(String id, String type, String status);
+
+  /// No description provided for @cmnNotifStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement #{id} • Type: {type}'**
+  String cmnNotifStatement(String id, String type);
+
+  /// No description provided for @cmnNotifWithdrawalRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request #{id} • Status: {status}'**
+  String cmnNotifWithdrawalRequest(String id, String status);
+
+  /// No description provided for @cmnWishlistAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add failed'**
+  String get cmnWishlistAddFailed;
+
+  /// No description provided for @cmnWishlistUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed'**
+  String get cmnWishlistUpdateFailed;
+
+  /// No description provided for @cmnWishlistDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete failed'**
+  String get cmnWishlistDeleteFailed;
+
+  /// No description provided for @cmnWishlistRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove failed'**
+  String get cmnWishlistRemoveFailed;
+
+  /// No description provided for @cmnProductRemovedFromWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Product removed from wishlist'**
+  String get cmnProductRemovedFromWishlist;
+
+  /// No description provided for @cmnUnnamedWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed Wishlist'**
+  String get cmnUnnamedWishlist;
+
+  /// No description provided for @cmnUpdateWishlistName.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your wishlist name'**
+  String get cmnUpdateWishlistName;
+
+  /// No description provided for @cmnWishlistDeleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be responsible for fulfilling it.'**
+  String get cmnWishlistDeleteWarning;
+
+  /// No description provided for @cmnStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cmnStatusActive;
+
+  /// No description provided for @cmnStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get cmnStatusInactive;
+
+  /// No description provided for @cmnZoneCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone Center'**
+  String get cmnZoneCenter;
+
+  /// No description provided for @cmnZoneCenterPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Zone Center Point'**
+  String get cmnZoneCenterPoint;
+
+  /// No description provided for @cmnFailedToFetchZoneDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch zone detail'**
+  String get cmnFailedToFetchZoneDetail;
+
+  /// No description provided for @cmnMinutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String cmnMinutesValue(String value);
+
+  /// No description provided for @cmnNoReferralCode.
+  ///
+  /// In en, this message translates to:
+  /// **'NO CODE'**
+  String get cmnNoReferralCode;
+
+  /// No description provided for @cmnReferralShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey! Use my referral code *{code}* to join {appName}.\n\nDownload now: {link}'**
+  String cmnReferralShareMessage(String code, String appName, String link);
+
+  /// No description provided for @cmnOurApp.
+  ///
+  /// In en, this message translates to:
+  /// **'our app'**
+  String get cmnOurApp;
+
+  /// No description provided for @cmnShareReferralTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Referral Code'**
+  String get cmnShareReferralTitle;
+
+  /// No description provided for @cmnContentComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Content coming soon'**
+  String get cmnContentComingSoon;
+
+  /// No description provided for @cmnUpdatingThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re updating this page. Please check back later.'**
+  String get cmnUpdatingThisPage;
+
+  /// No description provided for @cmnSupportRequestSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Request'**
+  String get cmnSupportRequestSubject;
+
+  /// No description provided for @cmnNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'No Name'**
+  String get cmnNoName;
+
+  /// No description provided for @cmnNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No Email'**
+  String get cmnNoEmail;
+
+  /// No description provided for @cmnFailedToGetUserProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get user profile'**
+  String get cmnFailedToGetUserProfile;
+
+  /// No description provided for @cmnFailedToSendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send verification email'**
+  String get cmnFailedToSendVerificationEmail;
+
+  /// No description provided for @authLoginSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Login successful'**
+  String get authLoginSuccessful;
+
+  /// No description provided for @authLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed'**
+  String get authLoginFailed;
+
+  /// No description provided for @authRegisterSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration successful'**
+  String get authRegisterSuccessful;
+
+  /// No description provided for @authRegisterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration failed'**
+  String get authRegisterFailed;
+
+  /// No description provided for @authMobileAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This mobile number is already registered. Please use a different number or login.'**
+  String get authMobileAlreadyRegistered;
+
+  /// No description provided for @authVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed'**
+  String get authVerificationFailed;
+
+  /// No description provided for @authVerificationFailedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed. Please try again.'**
+  String get authVerificationFailedTryAgain;
+
+  /// No description provided for @authOtpIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'The entered OTP is incorrect. Please try again.'**
+  String get authOtpIncorrect;
+
+  /// No description provided for @authOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The OTP session has expired. Please request a new OTP.'**
+  String get authOtpExpired;
+
+  /// No description provided for @authSessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification session is invalid. Please request a new OTP.'**
+  String get authSessionInvalid;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Please check your connection.'**
+  String get authNetworkError;
+
+  /// No description provided for @authTooManyRequestsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again in a few minutes.'**
+  String get authTooManyRequestsMinutes;
+
+  /// No description provided for @authTooManyRequestsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get authTooManyRequestsLater;
+
+  /// No description provided for @authPhoneFormatInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number format is invalid.'**
+  String get authPhoneFormatInvalid;
+
+  /// No description provided for @authPhoneFormatIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone number format is incorrect. Please enter a valid number with country code.'**
+  String get authPhoneFormatIncorrect;
+
+  /// No description provided for @authUnableToSendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send OTP right now. Please try again.'**
+  String get authUnableToSendOtp;
+
+  /// No description provided for @authPhoneAuthDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone authentication is not enabled for this project.'**
+  String get authPhoneAuthDisabled;
+
+  /// No description provided for @authSmsQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily SMS quota exceeded. Please try again tomorrow.'**
+  String get authSmsQuotaExceeded;
+
+  /// No description provided for @authSocialLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Social login failed'**
+  String get authSocialLoginFailed;
+
+  /// No description provided for @authTruecallerFailedUseOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Truecaller login could not complete. Please use OTP instead.'**
+  String get authTruecallerFailedUseOtp;
+
+  /// No description provided for @authOpeningTruecaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Truecaller…'**
+  String get authOpeningTruecaller;
+
+  /// No description provided for @authContinueWithTruecaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Truecaller'**
+  String get authContinueWithTruecaller;
+
+  /// No description provided for @authContinueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as {guest}'**
+  String authContinueAsGuest(String guest);
+
+  /// No description provided for @authGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get authGuest;
+
+  /// No description provided for @authBecomeSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a Seller'**
+  String get authBecomeSeller;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight from the market to your home'**
+  String get authTagline;
+
+  /// No description provided for @authResetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset link sent to your email'**
+  String get authResetLinkSent;
+
+  /// No description provided for @authUserNotFoundEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t find a user with that email address.'**
+  String get authUserNotFoundEmail;
+
+  /// No description provided for @authResetLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send reset link'**
+  String get authResetLinkFailed;
+
+  /// No description provided for @authForgotPasswordDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t worry! Enter your email and we\'ll send you instructions to reset your password.'**
+  String get authForgotPasswordDescription;
+
+  /// No description provided for @authSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get authSending;
+
+  /// No description provided for @authSendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get authSendResetLink;
+
+  /// No description provided for @introAllInOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in one app'**
+  String get introAllInOneTitle;
+
+  /// No description provided for @introAllInOneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics, fashion, fresh produce, malls, bakery and building material — all local shops in one place.'**
+  String get introAllInOneBody;
+
+  /// No description provided for @introFastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Super fast, right to your area'**
+  String get introFastTitle;
+
+  /// No description provided for @introFastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We only show nearby shops — the quickest delivery to your address.'**
+  String get introFastBody;
+
+  /// No description provided for @introLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in within 10 seconds'**
+  String get introLoginTitle;
+
+  /// No description provided for @introLoginBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number and the OTP, and you\'re in. No account? One is made for you.'**
+  String get introLoginBody;
+
+  /// No description provided for @langPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get langPickerTitle;
+
+  /// No description provided for @langPickerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it any time from Account > Language.'**
+  String get langPickerSubtitle;
+
+  /// No description provided for @langContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get langContinue;
+
+  /// No description provided for @ordStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ordStatusPending;
+
+  /// No description provided for @ordStatusAwaitingStoreResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting Store Response'**
+  String get ordStatusAwaitingStoreResponse;
+
+  /// No description provided for @ordStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get ordStatusAccepted;
+
+  /// No description provided for @ordStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get ordStatusRejected;
+
+  /// No description provided for @ordStatusPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get ordStatusPreparing;
+
+  /// No description provided for @ordStatusCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get ordStatusCollected;
+
+  /// No description provided for @ordStatusReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get ordStatusReturned;
+
+  /// No description provided for @ordStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get ordStatusRefunded;
+
+  /// No description provided for @ordStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ordStatusCancelled;
+
+  /// No description provided for @ordStatusPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get ordStatusPlaced;
+
+  /// No description provided for @ordStatusPartiallyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially accepted'**
+  String get ordStatusPartiallyAccepted;
+
+  /// No description provided for @ordStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get ordStatusConfirmed;
+
+  /// No description provided for @ordStatusPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get ordStatusPacked;
+
+  /// No description provided for @ordStatusReadyForPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get ordStatusReadyForPickup;
+
+  /// No description provided for @ordStatusPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get ordStatusPickedUp;
+
+  /// No description provided for @ordStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get ordStatusAssigned;
+
+  /// No description provided for @ordStatusShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipped'**
+  String get ordStatusShipped;
+
+  /// No description provided for @ordStatusOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get ordStatusOutForDelivery;
+
+  /// No description provided for @ordStatusRejectedBySeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by seller'**
+  String get ordStatusRejectedBySeller;
+
+  /// No description provided for @ordStatusAcceptedBySeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted by seller'**
+  String get ordStatusAcceptedBySeller;
+
+  /// No description provided for @ordDateLast30Minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 minutes'**
+  String get ordDateLast30Minutes;
+
+  /// No description provided for @ordDateLast1Hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 1 hour'**
+  String get ordDateLast1Hour;
+
+  /// No description provided for @ordDateLast5Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 5 hours'**
+  String get ordDateLast5Hours;
+
+  /// No description provided for @ordDateLast1Day.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 1 day'**
+  String get ordDateLast1Day;
+
+  /// No description provided for @ordDateLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get ordDateLast7Days;
+
+  /// No description provided for @ordDateLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get ordDateLast30Days;
+
+  /// No description provided for @ordDateLast365Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 365 days'**
+  String get ordDateLast365Days;
+
+  /// No description provided for @ordBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get ordBilling;
+
+  /// No description provided for @ordBillingOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get ordBillingOnline;
+
+  /// No description provided for @ordBillingOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get ordBillingOffline;
+
+  /// No description provided for @ordBillingKhata.
+  ///
+  /// In en, this message translates to:
+  /// **'Khata'**
+  String get ordBillingKhata;
+
+  /// No description provided for @ordClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get ordClearAll;
+
+  /// No description provided for @ordDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get ordDateRange;
+
+  /// No description provided for @ordSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get ordSortBy;
+
+  /// No description provided for @ordPayKhataStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit (Khata) · Store'**
+  String get ordPayKhataStore;
+
+  /// No description provided for @ordPayCashStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash · Store'**
+  String get ordPayCashStore;
+
+  /// No description provided for @ordPayUpiStore.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI · Store'**
+  String get ordPayUpiStore;
+
+  /// No description provided for @ordPayStoreBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Store billing'**
+  String get ordPayStoreBilling;
+
+  /// No description provided for @ordUnknownStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Store'**
+  String get ordUnknownStore;
+
+  /// No description provided for @ordUnknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Product'**
+  String get ordUnknownProduct;
+
+  /// No description provided for @ordProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Product} other{{count} Products}}'**
+  String ordProductCount(int count);
+
+  /// No description provided for @ordRejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String ordRejectionReason(String reason);
+
+  /// No description provided for @ordAttachmentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments ({count})'**
+  String ordAttachmentsCount(int count);
+
+  /// No description provided for @ordFileTypeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get ordFileTypeImage;
+
+  /// No description provided for @ordFileTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get ordFileTypeFile;
+
+  /// No description provided for @ordDeliveryToType.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to {type}'**
+  String ordDeliveryToType(String type);
+
+  /// No description provided for @ordDeliveredThankYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Your package has been successfully delivered. Thank you for choosing us!'**
+  String get ordDeliveredThankYou;
+
+  /// No description provided for @ordDeliveryPartnerWillBeAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll assign a delivery partner as soon as your order is packed'**
+  String get ordDeliveryPartnerWillBeAssigned;
+
+  /// No description provided for @ordTrackYourOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your order'**
+  String get ordTrackYourOrder;
+
+  /// No description provided for @ordProductUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is no longer available or has been removed.'**
+  String get ordProductUnavailable;
+
+  /// No description provided for @ordImageRulesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'• Max {max} images • {formats} • {size} per image'**
+  String ordImageRulesNote(int max, String formats, String size);
+
+  /// No description provided for @ordReturnDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Return deadline has passed for this item.'**
+  String get ordReturnDeadlinePassed;
+
+  /// No description provided for @ordReturnDeadlineCrossed.
+  ///
+  /// In en, this message translates to:
+  /// **'Return deadline crossed on {date}.'**
+  String ordReturnDeadlineCrossed(String date);
+
+  /// No description provided for @ordCopyOrderId.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy order ID'**
+  String get ordCopyOrderId;
+
+  /// No description provided for @ordReviewImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Review images'**
+  String get ordReviewImages;
+
+  /// No description provided for @ordDeliveryHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Hero'**
+  String get ordDeliveryHero;
+
+  /// No description provided for @ordSearchTransactionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by order ID, payment ID...'**
+  String get ordSearchTransactionsHint;
+
+  /// No description provided for @ordDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get ordDateAndTime;
+
+  /// No description provided for @ordPaymentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment ID'**
+  String get ordPaymentId;
+
+  /// No description provided for @ordCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get ordCopy;
+
+  /// No description provided for @ordPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending'**
+  String get ordPaymentPending;
+
+  /// No description provided for @ordPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get ordPaymentReceived;
+
+  /// No description provided for @ordPaymentAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment attempted'**
+  String get ordPaymentAttempted;
+
+  /// No description provided for @ordOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{id}'**
+  String ordOrderNumber(String id);
+
+  /// No description provided for @ordTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String ordTodayAt(String time);
+
+  /// No description provided for @ordYesterdayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String ordYesterdayAt(String time);
+
+  /// No description provided for @ordUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get ordUnknown;
+
+  /// No description provided for @ordPayMethodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get ordPayMethodCard;
+
+  /// No description provided for @ordPayStatusSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get ordPayStatusSuccess;
+
+  /// No description provided for @ordPayStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get ordPayStatusCompleted;
+
+  /// No description provided for @ordJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get ordJustNow;
+
+  /// No description provided for @ordYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get ordYesterday;
+
+  /// No description provided for @ordMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String ordMinutesAgo(int count);
+
+  /// No description provided for @ordHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String ordHoursAgo(int count);
+
+  /// No description provided for @ordDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String ordDaysAgo(int count);
+
+  /// No description provided for @ordWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week ago} other{{count} weeks ago}}'**
+  String ordWeeksAgo(int count);
+
+  /// No description provided for @ordWalletTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Transaction'**
+  String get ordWalletTransaction;
+
+  /// No description provided for @ordPaymentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Options'**
+  String get ordPaymentOptions;
+
+  /// No description provided for @ordPaymentCompletedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment completed successfully'**
+  String get ordPaymentCompletedSuccessfully;
+
+  /// No description provided for @ordPaymentFailedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed. Please try again.'**
+  String get ordPaymentFailedTryAgain;
+
+  /// No description provided for @ordUnexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred: {error}'**
+  String ordUnexpectedError(String error);
+
+  /// No description provided for @ordPaymentMethodNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method not supported'**
+  String get ordPaymentMethodNotSupported;
+
+  /// No description provided for @ordPaymentFailedWithError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed: {error}'**
+  String ordPaymentFailedWithError(String error);
+
+  /// No description provided for @ordRazorpayIntegrationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Razorpay integration pending'**
+  String get ordRazorpayIntegrationPending;
+
+  /// No description provided for @ordRazorpayPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Razorpay payment failed: {error}'**
+  String ordRazorpayPaymentFailed(String error);
+
+  /// No description provided for @ordPaymentCancelledExternalWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled - External wallet selected'**
+  String get ordPaymentCancelledExternalWallet;
+
+  /// No description provided for @ordStripeNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Stripe not configured'**
+  String get ordStripeNotConfigured;
+
+  /// No description provided for @ordPaystackNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Paystack not configured'**
+  String get ordPaystackNotConfigured;
+
+  /// No description provided for @ordInvalidPaymentResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid payment response'**
+  String get ordInvalidPaymentResponse;
+
+  /// No description provided for @ordPaymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled'**
+  String get ordPaymentCancelled;
+
+  /// No description provided for @ordFailedToCreateOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create order'**
+  String get ordFailedToCreateOrder;
+
+  /// No description provided for @ordAccessCodeNotReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code not received from server'**
+  String get ordAccessCodeNotReceived;
+
+  /// No description provided for @ordPaystackPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Paystack payment failed: {error}'**
+  String ordPaystackPaymentFailed(String error);
+
+  /// No description provided for @ordFailedToAddFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add feedback'**
+  String get ordFailedToAddFeedback;
+
+  /// No description provided for @ordFailedToUpdateFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update feedback'**
+  String get ordFailedToUpdateFeedback;
+
+  /// No description provided for @ordFailedToDeleteFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete feedback'**
+  String get ordFailedToDeleteFeedback;
+
+  /// No description provided for @ordUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get ordUnknownError;
+
+  /// No description provided for @shopSyncingCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your cart...'**
+  String get shopSyncingCart;
+
+  /// No description provided for @shopItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get shopItem;
+
+  /// No description provided for @shopAttachmentRequiredFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment required for:\n{products}\nPlease add the required file(s).'**
+  String shopAttachmentRequiredFor(String products);
+
+  /// No description provided for @shopSelectDeliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Delivery Address'**
+  String get shopSelectDeliveryAddress;
+
+  /// No description provided for @shopNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone'**
+  String get shopNoPhone;
+
+  /// No description provided for @shopFailedToLoadAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load addresses'**
+  String get shopFailedToLoadAddresses;
+
+  /// No description provided for @shopNoAddressesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No addresses found'**
+  String get shopNoAddressesFound;
+
+  /// No description provided for @shopAddNewAddressToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new address to continue'**
+  String get shopAddNewAddressToContinue;
+
+  /// No description provided for @shopDiscountPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}% OFF'**
+  String shopDiscountPercentOff(String amount);
+
+  /// No description provided for @shopDiscountCashback.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} CASHBACK'**
+  String shopDiscountCashback(String amount);
+
+  /// No description provided for @shopDiscountInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} INSTANT'**
+  String shopDiscountInstant(String amount);
+
+  /// No description provided for @shopDiscountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} OFF'**
+  String shopDiscountOff(String amount);
+
+  /// No description provided for @shopApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get shopApplied;
+
+  /// No description provided for @shopFastestOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest Option'**
+  String get shopFastestOption;
+
+  /// No description provided for @shopCurrentlyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently closed'**
+  String get shopCurrentlyClosed;
+
+  /// No description provided for @shopProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Product} other{{count} Products}}'**
+  String shopProductCount(int count);
+
+  /// No description provided for @shopAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get shopAttachments;
+
+  /// No description provided for @shopAddMoreAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more attachments'**
+  String get shopAddMoreAttachments;
+
+  /// No description provided for @shopViewAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'View Attachment'**
+  String get shopViewAttachment;
+
+  /// No description provided for @shopAddAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Attachment'**
+  String get shopAddAttachment;
+
+  /// No description provided for @shopChooseFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file type to upload'**
+  String get shopChooseFileType;
+
+  /// No description provided for @shopCouldNotGetFilePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get file path'**
+  String get shopCouldNotGetFilePath;
+
+  /// No description provided for @shopUnknownStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Store'**
+  String get shopUnknownStore;
+
+  /// No description provided for @shopGstInvoiceBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'GST invoice (business purchase)'**
+  String get shopGstInvoiceBusiness;
+
+  /// No description provided for @shopGstinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GSTIN (e.g. 22AAAAA0000A1Z5)'**
+  String get shopGstinHint;
+
+  /// No description provided for @shopBusinessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Business / legal name (as per GSTIN)'**
+  String get shopBusinessNameHint;
+
+  /// No description provided for @shopInvalidGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 15-character GSTIN.'**
+  String get shopInvalidGstin;
+
+  /// No description provided for @shopAddOrderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Order Note'**
+  String get shopAddOrderNote;
+
+  /// No description provided for @shopOrderNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Any special instructions for the store (e.g., delivery time, fragile items, etc.)'**
+  String get shopOrderNoteHelp;
+
+  /// No description provided for @shopNotDeliverableHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deliverable to this location.'**
+  String get shopNotDeliverableHere;
+
+  /// No description provided for @shopItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String shopItemCount(int count);
+
+  /// No description provided for @shopUnknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Product'**
+  String get shopUnknownProduct;
+
+  /// No description provided for @shopUseWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Wallet Balance'**
+  String get shopUseWalletBalance;
+
+  /// No description provided for @shopAvailableBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Balance'**
+  String get shopAvailableBalance;
+
+  /// No description provided for @shopWalletAmountUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Amount Used'**
+  String get shopWalletAmountUsed;
+
+  /// No description provided for @shopRemainingWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Wallet Balance'**
+  String get shopRemainingWalletBalance;
+
+  /// No description provided for @shopInsufficientWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient wallet balance'**
+  String get shopInsufficientWalletBalance;
+
+  /// No description provided for @shopPickupOnlyNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items were not added: a shop that only offers self pickup cannot share the cart with another shop.'**
+  String get shopPickupOnlyNotAdded;
+
+  /// No description provided for @shopFailedToGetCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get current location'**
+  String get shopFailedToGetCurrentLocation;
+
+  /// No description provided for @shopNoResultFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No result found'**
+  String get shopNoResultFound;
+
+  /// No description provided for @shopLocationDataNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location data not available'**
+  String get shopLocationDataNotAvailable;
+
+  /// No description provided for @shopFailedToFetchLocationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch location details (HTTP {code})'**
+  String shopFailedToFetchLocationDetails(int code);
+
+  /// No description provided for @shopErrorFetchingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error fetching details: {error}'**
+  String shopErrorFetchingDetails(String error);
+
+  /// No description provided for @shopQuickAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get shopQuickAccess;
+
+  /// No description provided for @shopOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get shopOpen;
+
+  /// No description provided for @shopOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Now'**
+  String get shopOpenNow;
+
+  /// No description provided for @shopMarketsNearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Markets Near You'**
+  String get shopMarketsNearYou;
+
+  /// No description provided for @shopDiscoverMarketsNearLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover markets close to your location'**
+  String get shopDiscoverMarketsNearLocation;
+
+  /// No description provided for @shopFollowedShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed Shops'**
+  String get shopFollowedShops;
+
+  /// No description provided for @shopSearchTermHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search \"{term}\"'**
+  String shopSearchTermHint(String term);
+
+  /// No description provided for @shopFailedToSubmitFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit feedback'**
+  String get shopFailedToSubmitFeedback;
+
+  /// No description provided for @shopFailedToUpdateFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update feedback'**
+  String get shopFailedToUpdateFeedback;
+
+  /// No description provided for @shopFailedToDeleteFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete feedback'**
+  String get shopFailedToDeleteFeedback;
+
+  /// No description provided for @shopCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get shopCustomer;
+
+  /// No description provided for @shopProductsPlus120.
+  ///
+  /// In en, this message translates to:
+  /// **'120+ Products'**
+  String get shopProductsPlus120;
+
+  /// No description provided for @shopRatingWithReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} ({count, plural, =1{1 Review} other{{count} Reviews}})'**
+  String shopRatingWithReviews(String rating, int count);
+
+  /// No description provided for @shopRatingDotReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}  •  {count, plural, =1{1 Review} other{{count} Reviews}}'**
+  String shopRatingDotReviews(String rating, int count);
+
+  /// No description provided for @shopShareStoreText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {storeName} on AasYou — {url}'**
+  String shopShareStoreText(String storeName, String url);
+
+  /// No description provided for @shopDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get shopDirections;
+
+  /// No description provided for @shopCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get shopCall;
+
+  /// No description provided for @shopFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get shopFilter;
+
+  /// No description provided for @shopFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get shopFollow;
+
+  /// No description provided for @shopFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get shopFollowing;
+
+  /// No description provided for @shopReviewsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reviews. Please try again later.'**
+  String get shopReviewsLoadFailed;
+
+  /// No description provided for @shopNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'No address'**
+  String get shopNoAddress;
+
+  /// No description provided for @shopShareProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Product'**
+  String get shopShareProduct;
+
+  /// No description provided for @shopKeyFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Key features'**
+  String get shopKeyFeatures;
+
+  /// No description provided for @shopSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get shopSeller;
+
+  /// No description provided for @shopFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature'**
+  String get shopFeature;
+
+  /// No description provided for @shopVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'VIDEO'**
+  String get shopVideo;
+
+  /// No description provided for @shopPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String shopPercentOff(String percent);
+
+  /// No description provided for @shopUnitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Unit} other{{count} Units}}'**
+  String shopUnitCount(int count);
+
+  /// No description provided for @shopItemsText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String shopItemsText(String count);
+
+  /// No description provided for @shopRecentlyViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Viewed'**
+  String get shopRecentlyViewed;
 }
 
 class _AppLocalizationsDelegate
@@ -5277,34 +7256,32 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-        'ar',
-        'en',
-        'fr',
-        'gu',
-        'hi',
-        'te'
-      ].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'hi'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'hi':
+      {
+        switch (locale.scriptCode) {
+          case 'Latn':
+            return AppLocalizationsHiLatn();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'gu':
-      return AppLocalizationsGu();
     case 'hi':
       return AppLocalizationsHi();
-    case 'te':
-      return AppLocalizationsTe();
   }
 
   throw FlutterError(

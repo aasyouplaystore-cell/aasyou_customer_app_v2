@@ -1,6 +1,7 @@
 import 'package:aasyou/config/api_base_helper.dart';
 import 'package:aasyou/config/api_routes.dart';
 import '../../../config/helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class NotificationRepository {
   /// Fetches a page of notifications from the API
@@ -17,7 +18,7 @@ class NotificationRepository {
       if (response.statusCode == 200) {
         return response.data;
       } else {
-        throw ApiException(response.data['message'] ?? 'Something went wrong');
+        throw ApiException(response.data['message'] ?? AppLocales.current.somethingWentWrong);
       }
     } catch (e) {
       throw ApiException(e.toString());
@@ -36,7 +37,7 @@ class NotificationRepository {
         return response.data;
       } else {
         throw ApiException(
-            response.data['message'] ?? 'Failed to mark as read');
+            response.data['message'] ?? AppLocales.current.cmnFailedToMarkAsRead);
       }
     } catch (e) {
       throw ApiException(e.toString());
@@ -55,7 +56,7 @@ class NotificationRepository {
         return response.data;
       } else {
         throw ApiException(
-            response.data['message'] ?? 'Failed to mark all as read');
+            response.data['message'] ?? AppLocales.current.cmnFailedToMarkAllAsRead);
       }
     } catch (e) {
       throw ApiException(e.toString());

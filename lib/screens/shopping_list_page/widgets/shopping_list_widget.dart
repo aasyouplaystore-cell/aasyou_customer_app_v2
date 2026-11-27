@@ -10,6 +10,7 @@ import '../../../model/user_cart_model/user_cart.dart';
 import '../../../utils/widgets/custom_product_card.dart';
 import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../ad_campaign/widgets/ad_visibility_observer.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class ShoppingListWidget extends StatelessWidget {
   final List<ProductData> product;
@@ -33,7 +34,7 @@ class ShoppingListWidget extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10.w),
             child: Text(
-              'Result for "$title"',
+              AppLocalizations.of(context)?.resultFor(title) ?? 'Result for "$title"',
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold

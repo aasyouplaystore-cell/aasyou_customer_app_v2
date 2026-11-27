@@ -4,6 +4,7 @@ import 'package:aasyou/screens/wishlist_page/repo/wishlist_repo.dart';
 
 import '../../../../model/sorting_model/sorting_model.dart';
 import '../../model/wishlist_product_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'wishlist_product_event.dart';
 part 'wishlist_product_state.dart';
@@ -62,7 +63,7 @@ class WishlistProductBloc extends Bloc<WishlistProductEvent, WishlistProductStat
         }
       }
       else {
-        emit(WishlistProductFailed(error: response['message'] ?? 'No products found'));
+        emit(WishlistProductFailed(error: response['message'] ?? AppLocales.current.noProductsFound));
       }
     } catch(e) {
       emit(WishlistProductFailed(error: e.toString()));
@@ -76,7 +77,7 @@ class WishlistProductBloc extends Bloc<WishlistProductEvent, WishlistProductStat
        final updatedItems = wishlistProductItems.where((item) => item.id != event.itemId).toList();
 
        emit(WishlistProductLoaded(
-           message: 'Product removed from wishlist',
+           message: AppLocales.current.cmnProductRemovedFromWishlist,
            wishlistProductItems: updatedItems,
            hasReachedMax: hasReachedMax,
            isLoading: false,

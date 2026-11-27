@@ -129,14 +129,14 @@ class DeliveryTypeWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.bolt, size: 18, color: Colors.white),
-                      SizedBox(width: 2),
+                      const Icon(Icons.bolt, size: 18, color: Colors.white),
+                      const SizedBox(width: 2),
                       Text(
-                        'Fastest Option',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.shopFastestOption ?? 'Fastest Option',
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

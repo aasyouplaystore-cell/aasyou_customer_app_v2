@@ -1,10 +1,11 @@
 // lib/screens/my_orders/widgets/order_filter_sheet.dart
 
 import 'package:flutter/material.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/utils/widgets/custom_button.dart';
 import '../model/order_filter_model.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import '../model/order_labels.dart';
 
 class OrderFilterSheet extends StatefulWidget {
   final List<String> dateOptions;   // from settings API
@@ -110,6 +111,7 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -143,12 +145,12 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Filters',
+                  Text(l10n?.filters ?? 'Filters',
                       style: theme.textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   TextButton(
                     onPressed: _clearAll,
-                    child: const Text('Clear all'),
+                    child: Text(l10n?.ordClearAll ?? 'Clear all'),
                   ),
                 ],
               ),
@@ -157,9 +159,10 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
             const Divider(height: 1),
         
             // --- Section 1: Order Status (single-select) ---
-            const _SectionLabel(label: 'Date Range'),
+            _SectionLabel(label: l10n?.ordDateRange ?? 'Date Range'),
             _ChipWrap(
               options: widget.dateOptions,
+              labelFor: (o) => orderDateRangeLabel(l10n, o),
               selected: _selectedDateFilter != null ? {_selectedDateFilter!} : {},
               onTap: _toggleStatus,
             ),
@@ -167,9 +170,10 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
             const SizedBox(height: 8),
         
             // --- Section 2: Sort By (single-select) ---
-            const _SectionLabel(label: 'Sort by'),
+            _SectionLabel(label: l10n?.ordSortBy ?? 'Sort by'),
             _ChipWrap(
               options: widget.sortOptions,
+              labelFor: (o) => orderStatusLabel(l10n, o),
               selected: _selectedStatusSort != null ? {_selectedStatusSort!} : {},
               onTap: _toggleSort,
               singleSelect: true,
@@ -180,9 +184,10 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
             // --- Section 3: Billing type (single-select) ---
             // online = app/website orders · offline = store (POS) bills ·
             // khata = udhaar bills.
-            const _SectionLabel(label: 'Billing'),
+            _SectionLabel(label: l10n?.ordBilling ?? 'Billing'),
             _ChipWrap(
               options: _billingOptions,
+              labelFor: (o) => orderBillingLabel(l10n, o),
               selected: _selectedBilling != null ? {_selectedBilling!} : {},
               onTap: _toggleBilling,
               singleSelect: true,
@@ -207,8 +212,8 @@ class _OrderFilterSheetState extends State<OrderFilterSheet> {
                     ));
                     Navigator.pop(context);
                   },
-                  child: const Text('Apply filters',
-                      style: TextStyle(fontSize: 15)),
+                  child: Text(l10n?.applyFilters ?? 'Apply filters',
+                      style: const TextStyle(fontSize: 15)),
                 ),
               ),
             ),
@@ -243,12 +248,14 @@ class _ChipWrap extends StatelessWidget {
   final List<String> options;
   final Set<String> selected;
   final ValueChanged<String> onTap;
+  final String Function(String option) labelFor;
   final bool singleSelect;
 
   const _ChipWrap({
     required this.options,
     required this.selected,
     required this.onTap,
+    required this.labelFor,
     this.singleSelect = false,
   });
 
@@ -263,7 +270,7 @@ class _ChipWrap extends StatelessWidget {
           final isSelected = selected.contains(option);
           return FilterChip(
             label: Text(
-              removeUnderscores(capitalizeFirstLetter(option)),
+              labelFor(option),
               style: TextStyle(
                 color: isSelected ? Colors.white : null,
               ),

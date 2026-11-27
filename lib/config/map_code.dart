@@ -8,6 +8,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
@@ -73,7 +74,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
   bool _isMoving = false;
   StoreData? _selectedStore;
   Offset? _cardOffset;
-  String _currentAddress = "Fetching address...";
+  String _currentAddress = AppLocales.current.fetchingAddress;
   bool _showForm = false;
   String selectedAddressType = 'home';
   List<bool> isSelected = [true, false, false];
@@ -227,7 +228,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       _centerLocation =
           LatLng(widget.initialLatitude!, widget.initialLongitude!);
       _currentAddress =
-          widget.initialAddress ?? "Selected location"; // Will use l10n
+          widget.initialAddress ?? AppLocales.current.selectedLocation;
     }
     if (Global.userData?.mobile != null) {
       _mobileController.text = Global.userData!.mobile;
@@ -303,7 +304,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
 
   Future<void> _updateAddressFromCenter() async {
     setState(() {
-      _currentAddress = "Getting address...";
+      _currentAddress = AppLocales.current.gettingAddress;
     });
 
     try {
@@ -328,14 +329,14 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
           setState(() {
             _currentAddress = address.isNotEmpty
                 ? address
-                : "Unknown location"; // Will use l10n
+                : AppLocales.current.unknownLocation;
           });
           _prefillFormFields(place);
         }
       } else {
         if (mounted) {
           setState(() {
-            _currentAddress = "Unknown location"; // Will use l10n
+            _currentAddress = AppLocales.current.unknownLocation;
           });
         }
       }
@@ -344,7 +345,9 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       if (mounted) {
         setState(() {
           _currentAddress =
-              "Sample Address, ${_centerLocation.latitude.toStringAsFixed(4)}, ${_centerLocation.longitude.toStringAsFixed(4)}";
+              AppLocales.current.cmnSampleAddress(
+                  _centerLocation.latitude.toStringAsFixed(4),
+                  _centerLocation.longitude.toStringAsFixed(4));
         });
       }
     }
@@ -388,7 +391,8 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
         data: {
           'input': trimmed,
           'includeQueryPredictions': false,
-          'languageCode': Localizations.localeOf(context).languageCode,
+          'languageCode':
+              AppLocales.apiLanguageCode(Localizations.localeOf(context)),
         },
         options: Options(
           headers: {

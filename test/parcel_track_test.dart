@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/parcel_track/parcel_track_page.dart';
 import 'package:aasyou/screens/parcel_track/parcel_tracking.dart';
@@ -109,7 +110,8 @@ void main() {
   });
 
   group('ParcelTrackPage', () {
-    Future<void> pumpPage(WidgetTester tester, ParcelTrackLoader loader) async {
+    Future<void> pumpPage(WidgetTester tester, ParcelTrackLoader loader,
+        {Locale locale = const Locale('en')}) async {
       // A phone-sized screen, tall enough that the whole list is built.
       tester.view.physicalSize = const Size(390, 1400);
       tester.view.devicePixelRatio = 1;
@@ -118,8 +120,8 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(390, 844),
           builder: (_, __) => MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            locale: locale,
+            localizationsDelegates: AppLocales.delegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: ParcelTrackPage(token: token, loader: loader),
           ),
@@ -136,27 +138,46 @@ void main() {
         return payload();
       });
       expect(asked, token);
+      expect(find.text('BRD Super Mart has sent you a parcel'), findsOneWidget);
+      expect(find.text('Finding a rider'), findsOneWidget);
+      expect(find.text('On the way'), findsOneWidget);
+      expect(find.text('Delivered'), findsOneWidget);
+      expect(find.text('Rider: Ramesh'), findsOneWidget);
+      expect(find.text('Arriving in about 12 min'), findsOneWidget);
+      expect(find.text('Pay ₹250 on delivery'), findsOneWidget);
+      // Dispose so the 30 s refresh timer is cancelled.
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Hinglish shows the same screen in Roman Hindi', (tester) async {
+      await pumpPage(tester, (_) async => payload(), locale: AppLocales.hinglishLocale);
       expect(find.text('BRD Super Mart ne aapke liye parcel bheja hai'), findsOneWidget);
       expect(find.text('Rider dhoondh rahe hain'), findsOneWidget);
       expect(find.text('Raste mein'), findsOneWidget);
       expect(find.text('Deliver ho gaya'), findsOneWidget);
-      expect(find.text('Rider: Ramesh'), findsOneWidget);
       expect(find.text('Lagbhag 12 min mein pahunchega'), findsOneWidget);
-      expect(find.text('Delivery par ₹250 dena hai'), findsOneWidget);
-      // Dispose so the 30 s refresh timer is cancelled.
+      expect(find.text('Delivery pe ₹250 dena hai'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Hindi shows the screen in Devanagari', (tester) async {
+      await pumpPage(tester, (_) async => payload(), locale: const Locale('hi'));
+      expect(find.text('BRD Super Mart ने आपके लिए पार्सल भेजा है'), findsOneWidget);
+      expect(find.text('राइडर ढूँढ रहे हैं'), findsOneWidget);
+      expect(find.text('डिलीवरी पर ₹250 देना है'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('an unknown token shows the not-found message with retry', (tester) async {
       await pumpPage(tester, (_) async => {'success': false, 'message': 'Not found', 'data': null});
-      expect(find.textContaining('Parcel nahi mila'), findsOneWidget);
+      expect(find.textContaining('Parcel not found'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
     });
 
     testWidgets('a receive parcel for the store', (tester) async {
       await pumpPage(tester, (_) async => payload(status: 'delivered', direction: 'receive', cod: null, eta: null));
-      expect(find.text('BRD Super Mart ke liye parcel'), findsOneWidget);
-      expect(find.textContaining('dena hai'), findsNothing);
+      expect(find.text('Parcel for BRD Super Mart'), findsOneWidget);
+      expect(find.textContaining('on delivery'), findsNothing);
     });
   });
 }

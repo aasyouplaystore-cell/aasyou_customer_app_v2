@@ -21,6 +21,7 @@ import 'package:aasyou/l10n/app_localizations.dart';
 import '../../../config/helper.dart';
 import '../../product_detail_page/view/product_detail_page.dart';
 import '../widgets/product_not_found_widget.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class RateYourExpPage extends StatefulWidget {
   final String orderSlug;
@@ -140,7 +141,8 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
 
     final orderData = state.cartData.first.data;
     final deliveryBoyId = orderData?.deliveryBoyId;
-    final deliveryBoyName = orderData?.deliveryBoyName ?? 'Delivery Hero';
+    final deliveryBoyName = orderData?.deliveryBoyName ??
+        AppLocalizations.of(context)!.ordDeliveryHero;
     final bool isFeedbackGiven = orderData?.isDeliveryFeedbackGiven ?? false;
     final DeliveryFeedback? feedback =
         orderData?.deliveryFeedback.isNotEmpty == true
@@ -230,7 +232,7 @@ Map<String, List<OrderItems>> groupCartItemsByStore(List<OrderItems> items) {
   Map<String, List<OrderItems>> groupedItems = {};
 
   for (var item in items) {
-    String storeKey = item.store?.name ?? 'Unknown Store';
+    String storeKey = item.store?.name ?? AppLocales.current.ordUnknownStore;
     if (!groupedItems.containsKey(storeKey)) {
       groupedItems[storeKey] = [];
     }
@@ -428,7 +430,7 @@ class StoreCartSection extends StatelessWidget {
             ],
           ),
           Text(
-            '${items.length} Product${items.length != 1 ? 's' : ''}',
+            AppLocalizations.of(context)!.ordProductCount(items.length),
             style: TextStyle(
               fontSize: isTablet(context) ? 18 : 12.sp,
               color: Colors.grey,

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/address_list_page/repo/check_delivery_zone_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'check_delivery_zone_event.dart';
 part 'check_delivery_zone_state.dart';
@@ -20,9 +21,9 @@ class CheckDeliveryZoneBloc extends Bloc<CheckDeliveryZoneEvent, CheckDeliveryZo
 
       if(response.first.success!){
         if(response.first.data!.isDeliverable!) {
-          emit(CheckDeliveryZoneSuccess(message: response.first.message ?? 'Delivery is not available to this location'));
+          emit(CheckDeliveryZoneSuccess(message: response.first.message ?? AppLocales.current.deliveryNotAvailableAtThisLocation));
         } else {
-          emit(CheckDeliveryZoneFailure(error: response.first.message ?? 'Delivery is not available to this location'));
+          emit(CheckDeliveryZoneFailure(error: response.first.message ?? AppLocales.current.deliveryNotAvailableAtThisLocation));
         }
       }
     }catch(e){

@@ -145,7 +145,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildStatusBadge(context, capitalizeFirstLetter(zone.status ?? 'Active')),
+              _buildStatusBadge(context, zone.status ?? 'Active'),
               if (zone.rushDeliveryEnabled ?? false) ...[
                 const SizedBox(width: 8),
                 _buildRushBadge(context),
@@ -215,7 +215,9 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                 context,
                 icon: Icons.circle,
                 label: l10n?.status ?? 'Status',
-                value: capitalizeFirstLetter(zone.status ?? 'N/A'),
+                value: zone.status != null
+                    ? localizedActiveStatus(zone.status!)
+                    : (l10n?.na ?? 'N/A'),
                 valueColor: zone.status?.toLowerCase() == 'active'
                     ? AppTheme.successColor
                     : theme.colorScheme.onSecondaryContainer,
@@ -374,14 +376,16 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                 context,
                 icon: Icons.schedule,
                 label: l10n?.regularTimePerKM ?? 'Regular Time Per KM',
-                value: '${zone.deliveryTimePerKm ?? 0} min',
+                value: l10n?.cmnMinutesValue('${zone.deliveryTimePerKm ?? 0}') ??
+                    '${zone.deliveryTimePerKm ?? 0} min',
               ),
               const SizedBox(height: 12),
               _buildTimeCard(
                 context,
                 icon: Icons.timer_outlined,
                 label: l10n?.bufferTime ?? 'Buffer Time',
-                value: '${zone.bufferTime ?? 0} min',
+                value: l10n?.cmnMinutesValue('${zone.bufferTime ?? 0}') ??
+                    '${zone.bufferTime ?? 0} min',
               ),
             ],
           ),
@@ -494,7 +498,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           ),
           const SizedBox(width: 8),
           Text(
-            status,
+            localizedActiveStatus(status),
             style: TextStyle(
               color: isActive
                   ? (isDark ? AppTheme.successColor : AppTheme.successColor.withValues(alpha: 0.8))

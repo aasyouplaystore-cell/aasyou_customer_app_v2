@@ -137,7 +137,7 @@ class _BrandsSectionState extends State<BrandsSection> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: pageItems.map((brand) {
                           return CustomBrandsCard(
-                            brandName: brand.title ?? 'Brand',
+                            brandName: brand.title ?? (AppLocalizations.of(context)?.brand ?? 'Brand'),
                             brandImage: brand.logo ?? '',
                             onTap: () {
                               GoRouter.of(context).push(

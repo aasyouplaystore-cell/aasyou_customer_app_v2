@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// Where the crop frame lands on the source image, and how big the result is.
 ///
@@ -288,6 +289,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFF14181F),
@@ -295,12 +297,12 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
         backgroundColor: const Color(0xFF14181F),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text(widget.title ?? 'Adjust photo'),
+        title: Text(widget.title ?? l10n?.cmnAdjustPhoto ?? 'Adjust photo'),
         actions: [
           TextButton(
             onPressed: _working || _image == null ? null : _confirm,
             child: Text(
-              'Done',
+              l10n?.cmnDone ?? 'Done',
               style: TextStyle(
                 color: _working || _image == null
                     ? Colors.white38
@@ -313,12 +315,13 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
         ],
       ),
       body: _failed
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  "Couldn't open this photo — try another one",
-                  style: TextStyle(color: Colors.white70),
+                  l10n?.cmnCouldntOpenPhoto ??
+                      "Couldn't open this photo — try another one",
+                  style: const TextStyle(color: Colors.white70),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -403,7 +406,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                   child: Text(
-                    'Drag to move, pinch or use the slider to zoom.',
+                    l10n?.cmnCropHint ??
+                        'Drag to move, pinch or use the slider to zoom.',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.6),
                       fontSize: 12.5,

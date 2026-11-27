@@ -89,8 +89,13 @@ class _SplashScreenState extends State<SplashScreen>
     _hasNavigated = true;
     Global.setIsFirstTime(false);
     if (AppLinksDeepLink.instance.hasPendingLink) return;
-    GoRouter.of(context).go(AppRoutes.home);
+    GoRouter.of(context).go(_firstScreen);
   }
+
+  /// Home, or the one-time language picker until a language is chosen
+  /// (#140: "select ka option dedo login time hi").
+  String get _firstScreen =>
+      Global.hasChosenLanguage ? AppRoutes.home : AppRoutes.chooseLanguage;
 
   @override
   void dispose() {
@@ -210,7 +215,7 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
-    GoRouter.of(context).go(AppRoutes.home);
+    GoRouter.of(context).go(_firstScreen);
   }
 
   void _handleConnectivityChanged(bool isConnected) {

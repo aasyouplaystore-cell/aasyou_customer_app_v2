@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'app_locales.dart';
 import 'settings_data_instance.dart';
 
 /// Enum for payment method types
@@ -19,7 +20,7 @@ enum PaymentMethodType {
 class PaymentMethod {
   final PaymentMethodType type;
   final String id;
-  final String name;
+  final String _name;
   final String? logoPath;
   final IconData? icon;
   final Color? color;
@@ -29,13 +30,18 @@ class PaymentMethod {
   const PaymentMethod({
     required this.type,
     required this.id,
-    required this.name,
+    required String name,
     this.logoPath,
     this.icon,
     this.color,
     required this.isOnline,
     this.isAvailable = true,
-  });
+  }) : _name = name;
+
+  /// Display name. Cash on Delivery follows the app language; the gateway
+  /// names (Razorpay, Stripe, ...) are brand names and stay as they are.
+  String get name =>
+      type == PaymentMethodType.cod ? AppLocales.current.cashOnDelivery : _name;
 
   /// Get the display logo/icon widget
   Widget getDisplayWidget({double size = 24.0}) {
@@ -152,7 +158,7 @@ class PaymentConfig {
   /// Get payment method display name
   static String getPaymentMethodName(String id) {
     final method = getPaymentMethodById(id);
-    return method?.name ?? 'Unknown';
+    return method?.name ?? AppLocales.current.cmnUnknown;
   }
 
   /// Get payment method display widget

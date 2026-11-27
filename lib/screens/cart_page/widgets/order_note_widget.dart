@@ -80,7 +80,7 @@ class _OrderNoteWidgetState extends State<OrderNoteWidget> {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
-                      "Add Order Note",
+                      l10n?.shopAddOrderNote ?? "Add Order Note",
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w600,
@@ -107,7 +107,7 @@ class _OrderNoteWidgetState extends State<OrderNoteWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Any special instructions for the store (e.g., delivery time, fragile items, etc.)",
+                    l10n?.shopOrderNoteHelp ?? "Any special instructions for the store (e.g., delivery time, fragile items, etc.)",
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: Colors.grey.shade600,

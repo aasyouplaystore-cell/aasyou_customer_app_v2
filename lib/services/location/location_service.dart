@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'user_location_hive.dart';
 import '../../model/user_location/user_location_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class LocationService {
   
@@ -188,7 +189,7 @@ class LocationService {
       final userLocation = UserLocation(
         latitude: lat,
         longitude: lng,
-        fullAddress: fullAddress.isEmpty ? "Default Location" : fullAddress, // Use "Default Location" if geocoding fails to give an address
+        fullAddress: fullAddress.isEmpty ? AppLocales.current.cmnDefaultLocation : fullAddress, // Use "Default Location" if geocoding fails to give an address
         area: p.subLocality ?? '',
         city: p.locality ?? '',
         state: p.administrativeArea ?? '',

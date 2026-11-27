@@ -42,7 +42,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
       iso2: Global.userData!.iso2,
       profileImage: Global.userData!.profileImage,
       referralCode: Global.userData!.referralCode,
-      language: 'en',
+      // Keep the chosen language (this used to reset it to English).
+      language: Global.currentLanguage,
       emailVerified: Global.userData!.emailVerified,
       mobileVerified: Global.userData!.mobileVerified,
       fcm: Global.userData!.fcm,
@@ -73,7 +74,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
       imagePath: image.path,
       aspectRatio: 1,
       circleGuide: true,
-      title: 'Adjust profile photo',
+      title: AppLocalizations.of(context)?.cmnAdjustProfilePhoto ??
+          'Adjust profile photo',
       // profile_image caps at 2 MB server-side; stay under it with margin so a
       // rejected upload never loses the crop the customer just made.
       maxBytes: 1700 * 1024,
@@ -287,7 +289,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
           ),
           const SizedBox(height: 18),
           Text(
-            userData.name ?? 'No Name',
+            userData.name ??
+                AppLocalizations.of(context)?.cmnNoName ??
+                'No Name',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -298,7 +302,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
           ),
           const SizedBox(height: 4),
           Text(
-            userData.email ?? 'No Email',
+            userData.email ??
+                AppLocalizations.of(context)?.cmnNoEmail ??
+                'No Email',
             style: TextStyle(
               fontSize: 13.5,
               color: colorScheme.onSurfaceVariant,

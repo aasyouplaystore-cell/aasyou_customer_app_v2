@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
 import '../../../config/theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../model/user_data_model/user_data_model.dart';
 import '../../../router/app_routes.dart';
 import '../../../utils/widgets/animated_button.dart';
@@ -56,7 +57,10 @@ class AccountPageAppBar extends StatelessWidget implements PreferredSizeWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              userName.isNotEmpty ? userName : "Sign In",
+                              userName.isNotEmpty
+                                  ? userName
+                                  : AppLocalizations.of(context)?.signIn ??
+                                      'Sign In',
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Colors.white,

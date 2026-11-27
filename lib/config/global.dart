@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:aasyou/model/user_data_model/user_data_model.dart';
 
+import 'app_locales.dart';
+
 class Global {
   static const String _boxName = 'UserDataBox';
   static const String _userKey = 'UserData';
@@ -34,7 +36,13 @@ class Global {
   // ---------------- App Preferences (stored separately) ----------------
   static const String _prefsBoxName = 'AppPrefsBox';
   static const String _isFirstTimeKey = 'isFirstTime';
+  static const String _languageKey = 'appLanguage';
   static bool? _isFirstTime;
+
+  /// Device-level language choice (en / hi / hi_Latn). Kept in the prefs
+  /// box, not in [UserDataModel], so a choice made before login survives
+  /// login and logout. Null until the user picks a language.
+  static String? _savedLanguage;
 
   /// Initialize preferences (should be called after Hive.initFlutter())
   static Future<void> initializePrefs() async {
@@ -42,11 +50,17 @@ class Global {
       final Box prefsBox = await Hive.openBox(_prefsBoxName);
       _isFirstTime =
           prefsBox.get(_isFirstTimeKey, defaultValue: true) as bool? ?? true;
+      final saved = prefsBox.get(_languageKey);
+      _savedLanguage = saved is String && saved.isNotEmpty ? saved : null;
     } catch (e) {
       debugPrint('❌ Failed to initialize prefs: $e');
       _isFirstTime = true;
     }
   }
+
+  /// True once the user has picked a language (first-launch picker or
+  /// settings). The first-launch picker shows while this is false.
+  static bool get hasChosenLanguage => _savedLanguage != null;
 
   /// Get whether this is the first time the user launched the app.
   static bool get isFirstTime => _isFirstTime ?? true;
@@ -81,59 +95,57 @@ class Global {
 
   // /// Get token directly
 
-  /// Get language (sync, cached)
-  static String get currentLanguage => _userData?.language ?? 'en';
+  /// Current app language: en, hi or hi_Latn. The device choice wins; an
+  /// older install that only stored it on the user record still gets it;
+  /// a removed language (ar / fr / gu / te) falls back to English.
+  static String get currentLanguage =>
+      AppLocales.normalize(_savedLanguage ?? _userData?.language);
 
-  /// Update language inside UserDataModel
+  /// Save the language choice on the device (works before login) and on the
+  /// cached user record when someone is logged in.
   static Future<void> setLanguage(String languageCode) async {
+    final code = AppLocales.normalize(languageCode);
+    try {
+      final Box prefsBox = await Hive.openBox(_prefsBoxName);
+      await prefsBox.put(_languageKey, code);
+    } catch (_) {
+      // Prefs box unavailable: the choice still applies for this session.
+    }
+    _savedLanguage = code;
     if (_userData == null) return;
-    final updatedUser = _userData!.copyWith(language: languageCode);
+    final updatedUser = _userData!.copyWith(language: code);
     await setUserData(updatedUser);
   }
 
-  /// Supported languages
-  static List<Map<String, String>> get supportedLanguages => [
-        {'code': 'en', 'name': 'English', 'nativeName': 'English'},
-        {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية'},
-        {'code': 'fr', 'name': 'French', 'nativeName': 'Français'},
-        {'code': 'hi', 'name': 'Hindi', 'nativeName': 'हिंदी'},
-        {'code': 'gu', 'name': 'Gujarati', 'nativeName': 'ગુજરાતી'},
-        {'code': 'te', 'name': 'Telugu', 'nativeName': 'తెలుగు'},
+  /// Supported languages, in display order. `nativeName` is how the
+  /// language is written in the list; `sample` is a short line in that
+  /// language so a reader can tell Hindi and Hinglish apart at a glance.
+  static List<Map<String, String>> get supportedLanguages => const [
+        {
+          'code': AppLocales.english,
+          'name': 'English',
+          'nativeName': 'English',
+          'sample': 'Order, pay and track in English',
+        },
+        {
+          'code': AppLocales.hindi,
+          'name': 'Hindi',
+          'nativeName': 'हिंदी',
+          'sample': 'ऑर्डर करें, पेमेंट करें, सब हिंदी में',
+        },
+        {
+          'code': AppLocales.hinglish,
+          'name': 'Hinglish',
+          'nativeName': 'Hinglish',
+          'sample': 'Order karo, payment karo, sab Hinglish mein',
+        },
       ];
 
   /// Convert languageCode -> Locale
-  static Locale getLocaleFromLanguage(String languageCode) {
-    switch (languageCode) {
-      case 'ar':
-        return const Locale('ar');
-      case 'fr':
-        return const Locale('fr');
-      case 'hi':
-        return const Locale('hi');
-      case 'gu':
-        return const Locale('gu');
-      case 'te':
-        return const Locale('te');
-      default:
-        return const Locale('en');
-    }
-  }
+  static Locale getLocaleFromLanguage(String languageCode) =>
+      AppLocales.localeFor(languageCode);
 
   /// Convert Locale -> languageCode
-  static String getLanguageFromLocale(Locale locale) {
-    switch (locale.languageCode) {
-      case 'ar':
-        return 'ar';
-      case 'fr':
-        return 'fr';
-      case 'hi':
-        return 'hi';
-      case 'gu':
-        return 'gu';
-      case 'te':
-        return 'te';
-      default:
-        return 'en';
-    }
-  }
+  static String getLanguageFromLocale(Locale locale) =>
+      AppLocales.codeFor(locale);
 }

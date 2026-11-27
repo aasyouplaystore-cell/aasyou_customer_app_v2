@@ -47,7 +47,7 @@ class OrderMetaCard extends StatelessWidget {
             label: l10n?.orderId ?? 'Order ID',
             value: '#$orderId',
             trailing: Semantics(
-              label: 'Copy order ID',
+              label: l10n?.ordCopyOrderId ?? 'Copy order ID',
               button: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(8.r),

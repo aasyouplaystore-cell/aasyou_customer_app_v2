@@ -223,7 +223,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
             await SharePlus.instance.share(
               ShareParams(
                 text: shareText,
-                title: 'Share Product',
+                title: l10n.shopShareProduct,
               ),
             );
           } catch (e) {
@@ -701,9 +701,9 @@ class _DrawerOverlayState extends State<DrawerOverlay>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Key features',
-                                    style: TextStyle(
+                                  Text(
+                                    AppLocalizations.of(context)?.shopKeyFeatures ?? 'Key features',
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
@@ -717,26 +717,26 @@ class _DrawerOverlayState extends State<DrawerOverlay>
                                   if (widget.customFields.length <= 2) ...[
                                     if (widget.brandName.isNotEmpty) ...[
                                       customDivider(),
-                                      _buildMenuItem('Brand', widget.brandName),
+                                      _buildMenuItem(AppLocalizations.of(context)?.brand ?? 'Brand', widget.brandName),
                                     ],
                                     if (widget.categoryName.isNotEmpty &&
                                         widget.customFields.length <= 1) ...[
                                       customDivider(),
                                       _buildMenuItem(
-                                          'Category', widget.categoryName),
+                                          AppLocalizations.of(context)?.category ?? 'Category', widget.categoryName),
                                     ],
                                     if (widget.indicator.isNotEmpty &&
                                         widget.customFields.length <= 1) ...[
                                       customDivider(),
                                       _buildMenuItem(
-                                          'Indicator', widget.indicator),
+                                          AppLocalizations.of(context)?.indicator ?? 'Indicator', widget.indicator),
                                     ],
                                     if(!AppHelpers.systemVendorTypeIsSingle)
                                       if (widget.sellerName.isNotEmpty &&
                                           widget.customFields.length <= 1) ...[
                                         customDivider(),
                                         _buildMenuItem(
-                                            'Seller', widget.sellerName),
+                                            AppLocalizations.of(context)?.shopSeller ?? 'Seller', widget.sellerName),
                                     ],
                                   ],
 

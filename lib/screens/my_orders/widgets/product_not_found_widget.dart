@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 Widget buildProductNotFoundBanner(BuildContext context) {
   return Padding(
@@ -17,7 +18,7 @@ Widget buildProductNotFoundBanner(BuildContext context) {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              'This product is no longer available or has been removed.',
+              AppLocalizations.of(context)!.ordProductUnavailable,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.orange.shade800,

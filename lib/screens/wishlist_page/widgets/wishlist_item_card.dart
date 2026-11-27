@@ -68,7 +68,9 @@ class WishlistItemCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    wishlistItem.title ?? 'Unnamed Wishlist',
+                    wishlistItem.title ??
+                        AppLocalizations.of(context)?.cmnUnnamedWishlist ??
+                        'Unnamed Wishlist',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -171,24 +173,25 @@ class WishlistItemCard extends StatelessWidget {
                 child: Icon(TablerIcons.trash, color: AppTheme.errorColor, size: 28.r,),
               ),
               SizedBox(height: 10.h,),
-              Text('Delete ${wishlistItem.title}'),
+              Text(AppLocalizations.of(context)!
+                  .deleteWishlistName('${wishlistItem.title}')),
             ],
           ),
-          content: const Column(
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 textAlign: TextAlign.center,
-                'Are you sure you want to delete this wishlist?',
-                style: TextStyle(fontSize: 14,),
+                AppLocalizations.of(context)!.deleteWishlistConfirmation,
+                style: const TextStyle(fontSize: 14,),
               ),
               Text(
                 textAlign: TextAlign.center,
-                'You will be responsible for fulfilling it.',
-                style: TextStyle(fontSize: 14,),
+                AppLocalizations.of(context)!.cmnWishlistDeleteWarning,
+                style: const TextStyle(fontSize: 14,),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
             ],
           ),
           actions: [

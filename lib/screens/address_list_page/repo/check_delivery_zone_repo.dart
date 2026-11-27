@@ -2,6 +2,7 @@ import '../../../config/api_base_helper.dart';
 import '../../../config/api_routes.dart';
 import '../../../config/helper.dart';
 import '../model/check_delivery_zone_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class CheckDeliveryZoneRepository {
   Future<List<CheckDeliveryZoneModel>> checkDeliveryZone ({
@@ -26,7 +27,7 @@ class CheckDeliveryZoneRepository {
         return [];
       }
     }catch(e) {
-      throw ApiException('Failed to check delivery zone');
+      throw ApiException(AppLocales.current.cmnFailedToCheckDeliveryZone);
     }
   }
 }

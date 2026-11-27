@@ -288,7 +288,9 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
             return shouldShowEditable
                 ? _buildEditableCard(
               imageUrl: item.product?.image ?? '',
-              productName: item.variant?.title ?? item.title ?? 'Unknown Product',
+              productName: item.variant?.title ??
+                  item.title ??
+                  AppLocalizations.of(context)!.ordUnknownProduct,
               orderItemId: orderItemId,
               productId: productId,
               item: item,
@@ -396,7 +398,9 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.variant?.title ?? item.title ?? 'Unknown Product',
+                      item.variant?.title ??
+                          item.title ??
+                          AppLocalizations.of(context)!.ordUnknownProduct,
                       style: TextStyle(
                           fontSize: isTablet(context) ? 24 : 16.sp, fontWeight: FontWeight.w500),
                       maxLines: 2,
@@ -414,7 +418,9 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                         ),
                         SizedBox(width: 8.w),
                         Text(
-                          '${rating.toInt()} star${rating > 1 ? 's' : ''}',
+                          rating > 1
+                              ? AppLocalizations.of(context)!.stars(rating.toInt())
+                              : AppLocalizations.of(context)!.star(rating.toInt()),
                           style: TextStyle(
                               fontSize: isTablet(context) ? 18 : 13.sp, color: Colors.grey[600]),
                         ),
@@ -700,7 +706,8 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
         Padding(
           padding: EdgeInsets.only(top: 6.h, left: 2.w),
           child: Text(
-            '• Max $maxImages images • $allowedExtensions • $maxSizePerImage per image',
+            AppLocalizations.of(context)!.ordImageRulesNote(
+                maxImages, allowedExtensions, maxSizePerImage),
             style: TextStyle(
               fontSize: 10.sp,
               color: Colors.grey[600],
@@ -824,7 +831,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Review images',
+          AppLocalizations.of(context)!.ordReviewImages,
           style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
         ),
         SizedBox(height: 6.h),

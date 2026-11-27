@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class DeliveryPartnerNotAssigned extends StatelessWidget {
   const DeliveryPartnerNotAssigned({super.key});
@@ -23,13 +24,13 @@ class DeliveryPartnerNotAssigned extends StatelessWidget {
                 backgroundColor: Colors.grey[200],
                 child: Icon(Icons.person, size: 30, color: Colors.grey[600])),
             const SizedBox(width: 16),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      "We'll assign a delivery partner as soon as your order is packed",
-                      style: TextStyle(
+                      AppLocalizations.of(context)!.ordDeliveryPartnerWillBeAssigned,
+                      style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold)),
                 ],
               ),

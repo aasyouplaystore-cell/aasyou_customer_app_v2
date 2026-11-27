@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../model/delivery_tracking_model.dart';
 import '../../repo/order_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'delivery_tracking_event.dart';
 part 'delivery_tracking_state.dart';
@@ -43,7 +44,7 @@ class DeliveryTrackingBloc
         ));
       } else {
         emit(DeliveryTrackingFailed(
-          error: tracking.message ?? 'Failed to load delivery tracking',
+          error: tracking.message ?? AppLocales.current.failedToLoadTrackingData,
         ));
       }
     } catch (e) {
