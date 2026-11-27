@@ -12,6 +12,7 @@ import '../../screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import '../../services/user_cart/cart_conflict.dart';
 import '../../services/user_cart/user_cart_local.dart';
 import '../../services/user_cart/user_cart_remote.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class CartBloc extends Bloc<CartEvent, CartState> {
   final CartLocalRepository localRepo;
@@ -199,7 +200,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       final res = await remoteRepo.clearCart();
       if (res['success'] != true) {
         emit(CartLoaded(localRepo.getAllItems(),
-            errorMessage: parseString(res['message']) ?? 'Could not clear the cart'));
+            errorMessage: parseString(res['message']) ??
+                AppLocales.current.cmnCouldNotClearCart));
         return;
       }
     } catch (e) {
@@ -305,7 +307,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
               }
             } else {
               final errorMessage =
-                  res['message'] as String? ?? 'Failed to add item to cart';
+                  res['message'] as String? ??
+                  AppLocales.current.cmnFailedToAddItemToCart;
 
               if (isPickupOnlyCartRefusal(res['data'])) {
                 // #94: a pickup-only shop cannot share the cart. Take this

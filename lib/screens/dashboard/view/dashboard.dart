@@ -175,7 +175,9 @@ class _DashboardState extends State<Dashboard>
           if (state.errorMessage != null) {
             ToastManager.show(
               context: context,
-              message: state.errorMessage ?? 'Failed to add item to cart',
+              message: state.errorMessage ??
+                  l10n?.cmnFailedToAddItemToCart ??
+                  'Failed to add item to cart',
               type: ToastType.error,
             );
           }
@@ -233,7 +235,7 @@ class _DashboardState extends State<Dashboard>
                   icon: Icon(widget.navigationShell.currentIndex == 1
                       ? RemixIcons.community_fill
                       : RemixIcons.community_line),
-                  label: 'Markets',
+                  label: l10n?.cmnMarkets ?? 'Markets',
                 ),
                 if (AppHelpers.systemVendorTypeIsSingle)
                   BottomNavigationBarItem(

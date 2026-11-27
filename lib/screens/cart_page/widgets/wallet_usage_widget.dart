@@ -6,6 +6,7 @@ import 'package:aasyou/screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.d
 import 'package:aasyou/screens/wallet_page/bloc/user_wallet/user_wallet_bloc.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../config/helper.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class WalletUsageWidget extends StatefulWidget {
   final bool isWalletEnabled;
@@ -49,7 +50,7 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
               Row(
                 children: [
                   Text(
-                    'Use Wallet Balance',
+                    AppLocalizations.of(context)?.shopUseWalletBalance ?? 'Use Wallet Balance',
                     style: TextStyle(
                       fontSize: isTablet(context) ? 24 : 15.sp,
                       fontWeight: FontWeight.w600,
@@ -95,10 +96,10 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Available Balance',
-                            style: TextStyle(
+                            AppLocalizations.of(context)?.shopAvailableBalance ?? 'Available Balance',
+                            style: const TextStyle(
                               fontSize: 16,
                             ),
                           ),
@@ -117,10 +118,10 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Wallet Amount Used',
-                            style: TextStyle(
+                            AppLocalizations.of(context)?.shopWalletAmountUsed ?? 'Wallet Amount Used',
+                            style: const TextStyle(
                               fontSize: 16,
                             ),
                           ),
@@ -139,10 +140,10 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Remaining Wallet Balance',
-                            style: TextStyle(
+                            AppLocalizations.of(context)?.shopRemainingWalletBalance ?? 'Remaining Wallet Balance',
+                            style: const TextStyle(
                               fontSize: 16,
                             ),
                           ),
@@ -174,7 +175,7 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
                             SizedBox(width: 8.w),
                             Expanded(
                               child: Text(
-                                'Insufficient wallet balance',
+                                AppLocalizations.of(context)?.shopInsufficientWalletBalance ?? 'Insufficient wallet balance',
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: Colors.orange[700],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/connectivity_service.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/widgets/custom_button.dart';
 
@@ -51,13 +52,14 @@ class _NoInternetConnectionState extends State<NoInternetConnection> {
 
     setState(() {
       _isChecking = false;
-      _errorMessage =
+      _errorMessage = AppLocalizations.of(context)?.cmnStillOffline ??
           'Still offline. Please check your connection and try again.';
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
@@ -70,7 +72,7 @@ class _NoInternetConnectionState extends State<NoInternetConnection> {
                 const Icon(Icons.wifi_off, color: AppTheme.primaryColor, size: 100),
                 const SizedBox(height: 30),
                 Text(
-                  'No Internet Connection',
+                  l10n?.noInternetConnection ?? 'No Internet Connection',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -79,7 +81,8 @@ class _NoInternetConnectionState extends State<NoInternetConnection> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'It seems you’re offline. Please check your network and try again.',
+                  l10n?.cmnOfflineDescription ??
+                      'It seems you’re offline. Please check your network and try again.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -113,7 +116,9 @@ class _NoInternetConnectionState extends State<NoInternetConnection> {
                       else
                         const Icon(Icons.refresh),
                       const SizedBox(width: 8),
-                      Text(_isChecking ? 'Checking…' : 'Retry'),
+                      Text(_isChecking
+                          ? (l10n?.cmnChecking ?? 'Checking…')
+                          : (l10n?.retry ?? 'Retry')),
                     ],
                   ),
                 ),

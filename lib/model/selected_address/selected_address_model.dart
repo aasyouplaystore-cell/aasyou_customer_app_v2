@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'selected_address_model.g.dart';
 
@@ -112,7 +113,7 @@ class SelectedAddress extends HiveObject {
   String getFullAddress() {
     String address = getFormattedAddress();
     if (landmark != null && landmark!.isNotEmpty) {
-      address = '$address (Near $landmark)';
+      address = '$address (${AppLocales.current.near} $landmark)';
     }
     return address;
   }

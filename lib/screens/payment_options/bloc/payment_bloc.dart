@@ -3,6 +3,7 @@ import 'package:aasyou/screens/payment_options/bloc/payment_event.dart';
 import 'package:aasyou/screens/payment_options/bloc/payment_state.dart';
 
 import '../repo/payment_repository.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   final PaymentRepository paymentRepository;
@@ -30,20 +31,20 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
         isLoading = false;
         emit(PaymentSuccess(
           transactionId: result['payment_id'] ?? '',
-          message: result['message'] ?? 'Payment completed successfully',
+          message: result['message'] ?? AppLocales.current.ordPaymentCompletedSuccessfully,
           signature: result['signature'],
           orderId: result['order_id']
         ));
       } else {
         isLoading = false;
         emit(PaymentFailure(
-          error: result['error'] ?? 'Payment failed. Please try again.',
+          error: result['error'] ?? AppLocales.current.ordPaymentFailedTryAgain,
         ));
       }
     } catch (e) {
       isLoading = false;
       emit(PaymentFailure(
-        error: 'An unexpected error occurred: ${e.toString()}',
+        error: AppLocales.current.ordUnexpectedError(e.toString()),
       ));
     }
   }

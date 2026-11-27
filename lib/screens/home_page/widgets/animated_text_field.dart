@@ -29,7 +29,11 @@ class CustomAnimatedTextField extends StatelessWidget {
     final String hint = l10n?.searchShopsHint ?? 'Search shops by name or type';
     final List<String> labels = (searchHintTextList ?? const <String>[]).isNotEmpty
         ? searchHintTextList!
-        : [hint, 'Search "mobile"', 'Search "kirana"', 'Search "medical"', 'Search "electronics"'];
+        : [
+            hint,
+            for (final term in const ['mobile', 'kirana', 'medical', 'electronics'])
+              l10n?.shopSearchTermHint(term) ?? 'Search "$term"',
+          ];
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 12.0,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/refer_and_earn/model/refer_and_earn_model.dart';
 
 import '../../repo/refer_and_earn_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 part 'refer_and_earn_event.dart';
 part 'refer_and_earn_state.dart';
 
@@ -25,7 +26,7 @@ class ReferAndEarnBloc extends Bloc<ReferAndEarnEvent, ReferAndEarnState> {
           )
         );
       } else if(response.success == false) {
-        emit(ReferAndEarnFailed(error: response.message ?? 'Something went wrong'));
+        emit(ReferAndEarnFailed(error: response.message ?? AppLocales.current.somethingWentWrong));
       }
 
     } catch (e) {

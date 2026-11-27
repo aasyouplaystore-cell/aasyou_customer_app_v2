@@ -89,15 +89,15 @@ class _ParcelTrackPageState extends State<ParcelTrackPage> {
   String _statusLabel(AppLocalizations? l10n, String status) {
     switch (status) {
       case ParcelTracking.pending:
-        return l10n?.parcelStatusPending ?? 'Rider dhoondh rahe hain';
+        return l10n?.parcelStatusPending ?? 'Finding a rider';
       case ParcelTracking.assigned:
-        return l10n?.parcelStatusAssigned ?? 'Rider pickup ke liye ja raha hai';
+        return l10n?.parcelStatusAssigned ?? 'Rider is on the way to pick it up';
       case ParcelTracking.pickedUp:
-        return l10n?.parcelStatusPickedUp ?? 'Raste mein';
+        return l10n?.parcelStatusPickedUp ?? 'On the way';
       case ParcelTracking.delivered:
-        return l10n?.parcelStatusDelivered ?? 'Deliver ho gaya';
+        return l10n?.parcelStatusDelivered ?? 'Delivered';
       default:
-        return l10n?.parcelStatusCancelled ?? 'Cancel ho gaya';
+        return l10n?.parcelStatusCancelled ?? 'Cancelled';
     }
   }
 

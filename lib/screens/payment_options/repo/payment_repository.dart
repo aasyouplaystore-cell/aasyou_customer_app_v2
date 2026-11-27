@@ -10,6 +10,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:flutter_stripe/flutter_stripe.dart' as stripe hide PaymentMethodType;
 
 import '../../../config/helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 /// Repository class to handle all payment gateway integrations.
 class PaymentRepository {
@@ -71,13 +72,13 @@ class PaymentRepository {
         default:
           return {
             'success': false,
-            'error': 'Payment method not supported',
+            'error': AppLocales.current.ordPaymentMethodNotSupported,
           };
       }
     } catch (e) {
       return {
         'success': false,
-        'error': 'Payment failed: ${e.toString()}',
+        'error': AppLocales.current.ordPaymentFailedWithError(e.toString()),
       };
     }
   }
@@ -151,7 +152,7 @@ class PaymentRepository {
           if (!paymentCompleter.isCompleted) {
             paymentCompleter.complete({
               'success': true,
-              'message': 'Payment done successfully',
+              'message': AppLocales.current.ordPaymentCompletedSuccessfully,
               'signature': response.signature,
               'order_id': response.orderId,
               'payment_id': response.paymentId,
@@ -168,7 +169,7 @@ class PaymentRepository {
           if (!paymentCompleter.isCompleted) {
             paymentCompleter.complete({
               'success': false,
-              'message': response.message ?? 'Payment failed',
+              'message': response.message ?? AppLocales.current.paymentFailed,
               'error_code': response.code,
               'error_description': response.error?.toString(),
             });
@@ -184,7 +185,7 @@ class PaymentRepository {
           if (!paymentCompleter.isCompleted) {
             paymentCompleter.complete({
               'success': false,
-              'message': 'Payment cancelled - External wallet selected',
+              'message': AppLocales.current.ordPaymentCancelledExternalWallet,
               'wallet_name': response.walletName,
             });
           }
@@ -198,13 +199,13 @@ class PaymentRepository {
       } else {
         return {
           'success': false,
-          'error': 'Razorpay integration pending',
+          'error': AppLocales.current.ordRazorpayIntegrationPending,
         };
       }
     } catch (e) {
       return {
         'success': false,
-        'error': 'Razorpay payment failed: ${e.toString()}',
+        'error': AppLocales.current.ordRazorpayPaymentFailed(e.toString()),
       };
     }
   }
@@ -216,7 +217,7 @@ class PaymentRepository {
 
       // Validation
       if (paymentSettings?.stripePublishableKey!.isEmpty != false) {
-        return {'success': false, 'error': 'Stripe not configured'};
+        return {'success': false, 'error': AppLocales.current.ordStripeNotConfigured};
       }
 
       // Initialize Stripe
@@ -252,7 +253,7 @@ class PaymentRepository {
       if (response.data['success'] != true) {
         return {
           'success': false,
-          'error': response.data['data']?['error'] ?? response.data['message'] ?? 'Payment failed'
+          'error': response.data['data']?['error'] ?? response.data['message'] ?? AppLocales.current.paymentFailed
         };
       }
 
@@ -261,7 +262,7 @@ class PaymentRepository {
       final clientSecret = addMoneyToWallet ? data['payment_response']['clientSecret'].toString() : data['clientSecret'].toString();
 
       if (response.data['data'].isEmpty || response.data['data'] == null) {
-        return {'success': false, 'error': 'Invalid payment response'};
+        return {'success': false, 'error': AppLocales.current.ordInvalidPaymentResponse};
       }
 
       if(context.mounted){
@@ -291,7 +292,7 @@ class PaymentRepository {
 
       return {
         'success': true,
-        'message': 'Payment completed successfully',
+        'message': AppLocales.current.ordPaymentCompletedSuccessfully,
         'payment_id': paymentId,
         'signature': clientSecret,
         'order_id': clientSecret,
@@ -300,12 +301,12 @@ class PaymentRepository {
     } on stripe.StripeException catch (e) {
       return {
         'success': false,
-        'error': e.error.message ?? 'Payment cancelled'
+        'error': e.error.message ?? AppLocales.current.ordPaymentCancelled
       };
     } catch (e) {
       return {
         'success': false,
-        'error': 'Payment failed: ${e.toString()}'
+        'error': AppLocales.current.ordPaymentFailedWithError(e.toString())
       };
     }
   }
@@ -330,7 +331,7 @@ class PaymentRepository {
 
       // Validation
       if (paymentSettings?.paystackPublicKey!.isEmpty != false) {
-        return {'success': false, 'error': 'Paystack not configured'};
+        return {'success': false, 'error': AppLocales.current.ordPaystackNotConfigured};
       }
 
       dynamic response;
@@ -354,7 +355,7 @@ class PaymentRepository {
       if (response.data['success'] != true) {
         return {
           'success': false,
-          'error': response.data['message'] ?? 'Failed to create order',
+          'error': response.data['message'] ?? AppLocales.current.ordFailedToCreateOrder,
         };
       }
 
@@ -367,7 +368,7 @@ class PaymentRepository {
       if (accessCode == null || accessCode.isEmpty || accessCode == 'null') {
         return {
           'success': false,
-          'error': 'Access code not received from server',
+          'error': AppLocales.current.ordAccessCodeNotReceived,
         };
       }
 
@@ -396,7 +397,7 @@ class PaymentRepository {
 
         return {
           'success': true,
-          'message': 'Payment completed successfully',
+          'message': AppLocales.current.ordPaymentCompletedSuccessfully,
           'payment_id': result['payment_id'],
           'signature': result['signature'],
           'order_id': orderId,
@@ -405,14 +406,14 @@ class PaymentRepository {
       } else {
         return {
           'success': false,
-          'error': 'Payment cancelled or failed',
+          'error': AppLocales.current.paymentFailedOrCancelled,
         };
       }
     } catch (e) {
       log('Paystack error: $e');
       return {
         'success': false,
-        'error': 'Paystack payment failed: ${e.toString()}'
+        'error': AppLocales.current.ordPaystackPaymentFailed(e.toString())
       };
     }
   }
@@ -448,7 +449,7 @@ class PaymentRepository {
       if (response.data['success'] != true) {
         return {
           'success': false,
-          'error': response.data['data']?['error'] ?? response.data['message'] ?? 'Payment failed'
+          'error': response.data['data']?['error'] ?? response.data['message'] ?? AppLocales.current.paymentFailed
         };
       }
 
@@ -456,12 +457,12 @@ class PaymentRepository {
       final data = response.data['data'] ?? {};
 
       if (response.data['data'].isEmpty || response.data['data'] == null) {
-        return {'success': false, 'error': 'Invalid payment response'};
+        return {'success': false, 'error': AppLocales.current.ordInvalidPaymentResponse};
       }
 
       return {
         'success': true,
-        'message': 'Payment completed successfully',
+        'message': AppLocales.current.ordPaymentCompletedSuccessfully,
         'payment_id': data['payment_response']['link'],
         'signature': data['payment_response']['link'],
         'order_id': data['payment_response']['link'],
@@ -470,7 +471,7 @@ class PaymentRepository {
     } catch (e) {
       return {
         'success': false,
-        'error': 'Payment failed: ${e.toString()}'
+        'error': AppLocales.current.ordPaymentFailedWithError(e.toString())
       };
     }
   }

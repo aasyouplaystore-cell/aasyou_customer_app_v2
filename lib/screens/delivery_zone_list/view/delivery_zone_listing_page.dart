@@ -10,6 +10,7 @@ import 'package:aasyou/utils/widgets/custom_textfield.dart';
 
 import '../bloc/delivery_zone/delivery_zone_bloc.dart';
 import '../widgets/delivery_zone_card.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class DeliveryZoneListingPage extends StatefulWidget {
   const DeliveryZoneListingPage({super.key});
@@ -93,8 +94,7 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         appBar: AppBar(
           title: Text(
-            'Delivery Zones',
-            // AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones', // Assuming translation not added yet
+            AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
             style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.tertiary,
@@ -172,7 +172,8 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
         builder: (context, TextEditingValue value, __) {
           return CustomTextFormField(
             controller: _searchController,
-            hintText: 'Search Delivery Zone',
+            hintText: AppLocalizations.of(context)?.searchDeliveryZone ??
+                'Search Delivery Zone',
             prefixIcon: Icons.search,
             suffixIcon: value.text.isNotEmpty ? Icons.close : null,
             onSuffixIconTap: () {

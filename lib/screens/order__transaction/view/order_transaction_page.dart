@@ -45,16 +45,30 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
     ));
   }
 
+  String _statusLabel(AppLocalizations l10n, String status) {
+    switch (status) {
+      case 'completed':
+        return l10n.ordPayStatusCompleted;
+      case 'pending':
+        return l10n.ordStatusPending;
+      case 'failed':
+        return l10n.failed;
+      default:
+        return status;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return CustomScaffold(
       showViewCart: false,
-      title: AppLocalizations.of(context)!.transactions,
+      title: l10n.transactions,
       showAppBar: true,
       appBarActions: [
         DropdownButton<String>(
           value: _selectedPaymentStatus,
-          hint: const Text("Status"),
+          hint: Text(l10n.status),
           underline: const SizedBox.shrink(),
           isDense: true,
           alignment: AlignmentGeometry.topRight,
@@ -63,7 +77,9 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
             return DropdownMenuItem(
               value: status.isEmpty ? null : status,
               child: Text(
-                status.isEmpty ? "All" : status.toUpperCase(),
+                status.isEmpty
+                    ? l10n.all
+                    : _statusLabel(l10n, status).toUpperCase(),
                 style: const TextStyle(
                     fontSize: 11
                 ),
@@ -93,7 +109,7 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
                 Expanded(
                   child: CustomTextFormField(
                     controller: _searchController,
-                    hintText: 'Search by order ID, payment ID...',
+                    hintText: l10n.ordSearchTransactionsHint,
                     prefixIcon: Icons.search,
                     onFieldSubmitted: (_) => _applyFilter(),
                   ),

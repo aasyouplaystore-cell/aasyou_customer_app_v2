@@ -18,6 +18,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../../config/constant.dart';
 import '../../../utils/widgets/custom_toast.dart';
 import '../../address_list_page/bloc/get_address_list_bloc/get_address_list_bloc.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class LocationBottomSheet extends StatefulWidget {
   const LocationBottomSheet({super.key});
@@ -150,7 +151,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
           place.administrativeArea,
         ].where((element) => element != null && element.isNotEmpty).join(', ');
       } else {
-        _currentLocationAddress = "Current Location";
+        _currentLocationAddress = AppLocales.current.currentLocation;
       }
 
       setState(() {
@@ -160,7 +161,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
       setState(() {
         _isLoadingCurrentLocation = false;
       });
-      _showErrorSnackBar('Failed to get current location');
+      _showErrorSnackBar(AppLocales.current.shopFailedToGetCurrentLocation);
     }
   }
 
@@ -240,7 +241,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
       setState(() {
         _isSearching = false;
       });
-      _showErrorSnackBar('No result found');
+      _showErrorSnackBar(AppLocales.current.shopNoResultFound);
     }
   }
 
@@ -286,20 +287,20 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
           setState(() {
             _isSearching = false;
           });
-          _showErrorSnackBar('Location data not available');
+          _showErrorSnackBar(AppLocales.current.shopLocationDataNotAvailable);
         }
       } else {
         setState(() {
           _isSearching = false;
         });
-        _showErrorSnackBar('Failed to fetch location details (HTTP ${response.statusCode})');
+        _showErrorSnackBar(AppLocales.current.shopFailedToFetchLocationDetails(response.statusCode ?? 0));
       }
     } catch (e) {
       setState(() {
         _isSearching = false;
       });
       log('Place details error: $e');
-      _showErrorSnackBar('Error fetching details: $e');
+      _showErrorSnackBar(AppLocales.current.shopErrorFetchingDetails('$e'));
     }
   }
 

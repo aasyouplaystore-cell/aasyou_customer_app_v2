@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/delivery_zone_list/model/delivery_zone_detail_model.dart';
 import '../../repo/delivery_zone_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'delivery_zone_detail_event.dart';
 part 'delivery_zone_detail_state.dart';
@@ -22,7 +23,7 @@ class DeliveryZoneDetailBloc extends Bloc<DeliveryZoneDetailEvent, DeliveryZoneD
       if(response.first.success == true && response.first.data != null) {
         emit(DeliveryZoneDetailLoaded(deliveryZoneDetail: response.first.data!));
       } else {
-        emit(DeliveryZoneDetailFailed(error: response.first.message ?? 'Failed to fetch zone detail'));
+        emit(DeliveryZoneDetailFailed(error: response.first.message ?? AppLocales.current.cmnFailedToFetchZoneDetail));
       }
     }catch(e) {
       emit(DeliveryZoneDetailFailed(error: e.toString()));

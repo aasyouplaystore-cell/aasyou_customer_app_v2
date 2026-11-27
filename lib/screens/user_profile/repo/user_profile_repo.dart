@@ -4,6 +4,7 @@ import 'package:aasyou/config/api_base_helper.dart';
 import '../../../config/api_routes.dart';
 import '../../../config/helper.dart';
 import '../model/user_profile_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class UserProfileRepository {
 
@@ -58,7 +59,7 @@ class UserProfileRepository {
         return [];
       }
     } catch(e) {
-      throw ApiException('Failed to get user profile');
+      throw ApiException(AppLocales.current.cmnFailedToGetUserProfile);
     }
   }
 

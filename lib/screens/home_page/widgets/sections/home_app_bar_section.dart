@@ -7,6 +7,7 @@ import '../../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../../bloc/user_cart_bloc/user_cart_state.dart';
 import '../../../../config/theme.dart';
 import '../../../../router/app_routes.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class HomeAppBarSection extends StatelessWidget {
   final bool canUseTabController;
@@ -100,7 +101,7 @@ class HomeAppBarSection extends StatelessWidget {
 
   Widget _buildCartAction(BuildContext context) {
     return IconButton(
-      tooltip: 'Cart',
+      tooltip: AppLocalizations.of(context)?.cart ?? 'Cart',
       onPressed: () {
         GoRouter.of(context).push(AppRoutes.cart);
       },

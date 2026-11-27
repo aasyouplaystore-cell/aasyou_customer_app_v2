@@ -477,7 +477,7 @@ class _SearchPageState extends State<SearchPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Recently Viewed',
+                                  AppLocalizations.of(context)?.shopRecentlyViewed ?? 'Recently Viewed',
                                   style: TextStyle(
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,

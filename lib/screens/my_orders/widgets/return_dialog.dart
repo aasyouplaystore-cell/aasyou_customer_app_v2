@@ -359,7 +359,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Upload images',
+              AppLocalizations.of(context)!.uploadImages,
               style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
             ),
             Text(
@@ -393,7 +393,8 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
         Padding(
           padding: EdgeInsets.only(top: 6.h, left: 2.w),
           child: Text(
-            '• Max $maxImages images • $allowedExtensions • $maxSizePerImage per image',
+            AppLocalizations.of(context)!.ordImageRulesNote(
+                maxImages, allowedExtensions, maxSizePerImage),
             style: TextStyle(
               fontSize: 10.sp,
               color: Colors.grey[600],
@@ -423,7 +424,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
             ),
             SizedBox(height: 10.h),
             Text(
-              'Tap to upload photos',
+              AppLocalizations.of(context)!.tapToUploadPhotos,
               style: TextStyle(
                 fontSize: 13.sp,
                 color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
@@ -432,7 +433,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
             ),
             SizedBox(height: 4.h),
             Text(
-              'Help us understand your experience',
+              AppLocalizations.of(context)!.helpUsUnderstandYourExperience,
               style: TextStyle(fontSize: 11.sp, color: Colors.grey[600]),
             ),
           ],
@@ -529,7 +530,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
                 });
               },
               child: Text(
-                'Cancel',
+                AppLocalizations.of(context)!.cancel,
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.tertiary
                 ),
@@ -732,10 +733,11 @@ class _ProductReturnCard extends StatelessWidget {
     if (_isReturnDeadlineCrossed()) {
       final rawDeadline = item.returnDeadline;
       if (rawDeadline == null || rawDeadline.isEmpty) {
-        return 'Return deadline has passed for this item.';
+        return AppLocalizations.of(context)!.ordReturnDeadlinePassed;
       }
       final formattedDeadline = formatIsoDateToCustomFormat(rawDeadline);
-      return 'Return deadline crossed on $formattedDeadline.';
+      return AppLocalizations.of(context)!
+          .ordReturnDeadlineCrossed(formattedDeadline);
     }
 
     return null;
@@ -819,7 +821,7 @@ class _ProductReturnCard extends StatelessWidget {
   }
 
   Widget _details(BuildContext context) {
-    final title = item.title ?? 'Product';
+    final title = item.title ?? AppLocalizations.of(context)!.product;
     final qty = item.quantity ?? 1;
     final price = item.subtotal ?? 0;
 

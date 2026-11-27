@@ -5,10 +5,15 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
+import 'package:aasyou/l10n/app_localizations.dart';
 import '../../../config/helper.dart';
 
 class OrderDeliveryCard extends StatelessWidget {
   final String status;
+
+  /// Localised text for [status]; [status] itself stays the raw English
+  /// label because the card colour is picked from it.
+  final String? statusLabel;
   final String dateTime;
   final List<String> productImages;
   final VoidCallback onRateOrder;
@@ -21,6 +26,7 @@ class OrderDeliveryCard extends StatelessWidget {
   const OrderDeliveryCard({
     super.key,
     required this.status,
+    this.statusLabel,
     required this.dateTime,
     required this.productImages,
     required this.onRateOrder,
@@ -33,6 +39,7 @@ class OrderDeliveryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       shape: RoundedRectangleBorder(
@@ -53,7 +60,7 @@ class OrderDeliveryCard extends StatelessWidget {
                 ),
                 SizedBox(width: 3.w),
                 Text(
-                  'Order ID: $orderId',
+                  '${l10n?.orderId ?? 'Order ID'}: $orderId',
                   style: TextStyle(
                     fontSize: isTablet(context) ? 17 : 10.sp,
                     color: Colors.grey.shade500,
@@ -68,7 +75,7 @@ class OrderDeliveryCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  status,
+                  statusLabel ?? status,
                   style: TextStyle(
                     color: _getStatusColor(status),
                     fontSize: 16,
@@ -139,7 +146,7 @@ class OrderDeliveryCard extends StatelessWidget {
                 child: CustomButton(
                   onPressed: onRateOrder,
                   child: Text(
-                    'Rate Order',
+                    l10n?.rateOrder ?? 'Rate Order',
                     style: TextStyle(
                       fontSize: isTablet(context) ? 18 : 15.sp,
                       fontWeight: FontWeight.w600,
@@ -157,7 +164,7 @@ class OrderDeliveryCard extends StatelessWidget {
                   child: CustomButton(
                     onPressed: onTrackOrder,
                     child: Text(
-                      'Track your order',
+                      l10n?.ordTrackYourOrder ?? 'Track your order',
                       style: TextStyle(
                         fontSize: isTablet(context) ? 18 : 15.sp,
                         fontWeight: FontWeight.w600,
@@ -179,7 +186,7 @@ class OrderDeliveryCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  removeUnderscores(status),
+                  statusLabel ?? removeUnderscores(status),
                   style: TextStyle(
                     fontSize: isTablet(context) ? 18 : 15.sp,
                     fontWeight: FontWeight.w600,

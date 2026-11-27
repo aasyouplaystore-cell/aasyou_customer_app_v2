@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/my_orders/repo/delivery_boy_feedback_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 'delivery_boy_feedback_event.dart';
 part 'delivery_boy_feedback_state.dart';
@@ -47,7 +48,7 @@ class DeliveryBoyFeedbackBloc extends Bloc<DeliveryBoyFeedbackEvent, DeliveryBoy
       if(response['success'] == true){
         emit(DeliveryBoyFeedbackLoaded());
       } else {
-        emit(DeliveryBoyFeedbackFailure(error: response['message'] ?? 'Failed to update feedback'));
+        emit(DeliveryBoyFeedbackFailure(error: response['message'] ?? AppLocales.current.ordFailedToUpdateFeedback));
       }
     }catch(e) {
       emit(DeliveryBoyFeedbackFailure(error: e.toString()));
@@ -64,7 +65,7 @@ class DeliveryBoyFeedbackBloc extends Bloc<DeliveryBoyFeedbackEvent, DeliveryBoy
       if(response['success'] == true){
         emit(DeliveryBoyFeedbackLoaded());
       } else {
-        emit(DeliveryBoyFeedbackFailure(error: response['message'] ?? 'Failed to delete feedback'));
+        emit(DeliveryBoyFeedbackFailure(error: response['message'] ?? AppLocales.current.ordFailedToDeleteFeedback));
       }
     }catch(e) {
       emit(DeliveryBoyFeedbackFailure(error: e.toString()));

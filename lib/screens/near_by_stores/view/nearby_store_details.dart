@@ -50,6 +50,7 @@ import '../../../utils/widgets/custom_filter_bottom_sheet.dart';
 import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../ad_campaign/widgets/ad_visibility_observer.dart';
 import '../widgets/store_reviews_sheet.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class NearbyStoreDetails extends StatelessWidget {
   final String storeSlug;
@@ -220,7 +221,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
 
   Widget _buildCartAction() {
     return IconButton(
-      tooltip: 'Cart',
+      tooltip: AppLocalizations.of(context)?.cart ?? 'Cart',
       onPressed: () => GoRouter.of(context).push(AppRoutes.cart),
       icon: BlocBuilder<CartBloc, CartState>(
         builder: (context, state) {
@@ -258,7 +259,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
       margin: const EdgeInsetsGeometry.directional(end: 12),
       child: CustomTextFormField(
         controller: _searchController,
-        hintText: 'Search in ${widget.storeName}',
+        hintText: AppLocalizations.of(context)?.searchInStore(widget.storeName) ?? 'Search in ${widget.storeName}',
 
         suffixIcon: _searchController.text.isNotEmpty ? Icons.close : Icons.search,
         onSuffixIconTap: () {
@@ -485,8 +486,10 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   }) {
     final int? storeId = store.id;
     final int productCount = store.productCount ?? 0;
-    final String productCountLabel =
-        productCount >= 120 ? '120+ Products' : '$productCount Products';
+    final l10n = AppLocalizations.of(context);
+    final String productCountLabel = productCount >= 120
+        ? (l10n?.shopProductsPlus120 ?? '120+ Products')
+        : (l10n?.shopProductCount(productCount) ?? '$productCount Products');
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
@@ -543,7 +546,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  store.name ?? 'Unknown Store',
+                  store.name ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -598,7 +601,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                                 total: totalStoreFeedback,
                               ),
                       child: Text(
-                        '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)',
+                        AppLocalizations.of(context)?.shopRatingWithReviews(rating.toStringAsFixed(1), totalStoreFeedback) ?? '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -667,7 +670,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final String? lng = store.longitude;
     final String? phone = store.contactNumber;
     final String? slug = store.slug;
-    final String storeName = store.name ?? 'Store';
+    final String storeName = store.name ?? (AppLocalizations.of(context)?.store ?? 'Store');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, _infoCardDrop, 12, 0),
@@ -676,7 +679,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           Expanded(
             child: _ActionPillButton(
               icon: Icons.directions_outlined,
-              label: 'Directions',
+              label: AppLocalizations.of(context)?.shopDirections ?? 'Directions',
               color: AppTheme.primaryColor,
               onTap: (lat != null && lng != null && lat.isNotEmpty && lng.isNotEmpty)
                   ? () => _openDirections(lat, lng, storeName)
@@ -687,7 +690,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           Expanded(
             child: _ActionPillButton(
               icon: Icons.share_outlined,
-              label: 'Share',
+              label: AppLocalizations.of(context)?.share ?? 'Share',
               color: AppTheme.primaryColor,
               onTap: () => _shareStore(storeName, slug),
             ),
@@ -696,7 +699,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           Expanded(
             child: _ActionPillButton(
               icon: Icons.phone_outlined,
-              label: 'Call',
+              label: AppLocalizations.of(context)?.shopCall ?? 'Call',
               color: AppTheme.primaryColor,
               onTap: (phone != null && phone.isNotEmpty)
                   ? () => _callStore(phone)
@@ -736,7 +739,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final String shareUrl = '$base$path';
     await SharePlus.instance.share(
       ShareParams(
-        text: 'Check out $storeName on AasYou — $shareUrl',
+        text: AppLocales.current.shopShareStoreText(storeName, shareUrl),
         subject: storeName,
       ),
     );
@@ -765,13 +768,13 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                       categoryIds: state.categoryIds ?? [],
                       brandsIds: state.brandIds ?? []
                   ),
-                  buttonName: 'Filter',
+                  buttonName: AppLocalizations.of(context)?.shopFilter ?? 'Filter',
                   iconData: RemixIcons.equalizer_3_line,
                 ),
                 const SizedBox(width: 10),
                 CustomFilterSortBtnWidget(
                   onTap: _showSortBottomSheet,
-                  buttonName: 'Sort',
+                  buttonName: AppLocalizations.of(context)?.sort ?? 'Sort',
                   iconData: HeroiconsOutline.arrowsUpDown,
                 ),
               ],
@@ -1000,7 +1003,9 @@ class _MockupFollowButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    isFollowed ? 'Following' : 'Follow',
+                    isFollowed
+                        ? (AppLocalizations.of(context)?.shopFollowing ?? 'Following')
+                        : (AppLocalizations.of(context)?.shopFollow ?? 'Follow'),
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

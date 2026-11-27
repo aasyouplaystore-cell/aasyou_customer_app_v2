@@ -259,7 +259,7 @@ class BillSummaryWidget extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      _getDiscountText(promoMode, discountAmount, currency),
+                                      _getDiscountText(promoMode, discountAmount, currency, l10n),
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -475,16 +475,16 @@ class BillSummaryWidget extends StatelessWidget {
     );
   }
 
-  String _getDiscountText(String promoMode, String discountAmount, String currency) {
+  String _getDiscountText(String promoMode, String discountAmount, String currency, AppLocalizations? l10n) {
     final mode = promoMode.toLowerCase();
     if (mode == 'percentage' || mode == 'percent') {
-      return '$discountAmount% OFF';
+      return l10n?.shopDiscountPercentOff(discountAmount) ?? '$discountAmount% OFF';
     } else if (mode == 'cashback') {
-      return '$currency$discountAmount CASHBACK';
+      return l10n?.shopDiscountCashback('$currency$discountAmount') ?? '$currency$discountAmount CASHBACK';
     } else if (mode == 'instant') {
-      return '$currency$discountAmount INSTANT';
+      return l10n?.shopDiscountInstant('$currency$discountAmount') ?? '$currency$discountAmount INSTANT';
     } else {
-      return '$currency$discountAmount OFF';
+      return l10n?.shopDiscountOff('$currency$discountAmount') ?? '$currency$discountAmount OFF';
     }
   }
 

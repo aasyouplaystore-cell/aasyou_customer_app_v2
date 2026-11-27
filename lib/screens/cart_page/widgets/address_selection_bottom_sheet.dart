@@ -69,7 +69,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
             child: Row(
               children: [
                 Text(
-                  'Select Delivery Address',
+                  AppLocalizations.of(context)?.shopSelectDeliveryAddress ?? 'Select Delivery Address',
                   style: TextStyle(
                     fontSize: isTablet(context) ? 24 : 18.sp,
                     fontWeight: FontWeight.w600,
@@ -265,7 +265,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                       borderRadius: BorderRadius.circular(8.sp),
                     ),
                     child: Text(
-                      address.addressType ?? 'Other',
+                      address.addressType ?? (AppLocalizations.of(context)?.other ?? 'Other'),
                       style: TextStyle(
                         color: _getAddressTypeColor(address.addressType),
                         fontSize: isTablet(context) ? 16 : 12.sp,
@@ -321,7 +321,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                             ),
                             SizedBox(width: 4.sp),
                             Text(
-                              address.mobile ?? 'No phone',
+                              address.mobile ?? (AppLocalizations.of(context)?.shopNoPhone ?? 'No phone'),
                               style: TextStyle(
                                 fontSize: isTablet(context) ? 18 : 12.sp,
                                 color: Colors.grey[600],
@@ -353,7 +353,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
           ),
           SizedBox(height: 16.sp),
           Text(
-            'Failed to load addresses',
+            AppLocalizations.of(context)?.shopFailedToLoadAddresses ?? 'Failed to load addresses',
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.w600,
@@ -388,7 +388,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
             ),
             SizedBox(height: 24.sp),
             Text(
-              'No addresses found',
+              AppLocalizations.of(context)?.shopNoAddressesFound ?? 'No addresses found',
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
@@ -397,7 +397,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
             ),
             SizedBox(height: 8.sp),
             Text(
-              'Add a new address to continue',
+              AppLocalizations.of(context)?.shopAddNewAddressToContinue ?? 'Add a new address to continue',
               style: TextStyle(
                 fontSize: 14.sp,
                 color: Colors.grey[600],
@@ -416,7 +416,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                 size: 20.sp,
               ),
               label: Text(
-                'Add New Address',
+                AppLocalizations.of(context)?.addNewAddress ?? 'Add New Address',
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w600,

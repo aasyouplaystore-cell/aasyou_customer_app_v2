@@ -5,6 +5,7 @@ import 'package:aasyou/config/api_routes.dart';
 import 'package:aasyou/config/helper.dart';
 import '../model/app_version_model.dart';
 import '../model/update_config.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class AppVersionRepository {
   Future<UpdateConfig> fetchUpdateConfig() async {
@@ -50,12 +51,14 @@ class AppVersionRepository {
           log('[AppVersionRepo] Update type: ${model.updateType}, isForce: $isForce');
           return UpdateConfig(
             status: isForce ? UpdateStatus.forceUpdate : UpdateStatus.optionalUpdate,
-            title: isForce ? 'Update Required' : 'Update Available',
+            title: isForce
+                ? AppLocales.current.cmnUpdateRequired
+                : AppLocales.current.updateAvailable,
             message: model.message?.isNotEmpty == true
                 ? model.message!
                 : isForce
-                    ? 'Please update the app to continue using our services.'
-                    : 'A new version is available. Would you like to update?',
+                    ? AppLocales.current.cmnUpdateRequiredMessage
+                    : AppLocales.current.cmnUpdateAvailableMessage,
             iosStoreUrl: model.updateUrl ?? '',
             androidStoreUrl: model.updateUrl ?? '',
             updateAvailable: true,

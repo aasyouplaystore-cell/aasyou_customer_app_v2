@@ -237,8 +237,8 @@ class _MarketsNearYouCardState extends State<_MarketsNearYouCard> {
                   end: 10,
                   child: _StatusPill(
                     isOpen: _isOpen,
-                    openLabel: 'Open',
-                    closedLabel: 'Closed',
+                    openLabel: AppLocalizations.of(context)?.shopOpen ?? 'Open',
+                    closedLabel: AppLocalizations.of(context)?.storeClosed ?? 'Closed',
                   ),
                 ),
 
@@ -437,16 +437,16 @@ class _SectionHeading extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Markets Near You',
-                  style: TextStyle(
+                Text(
+                  l10n?.shopMarketsNearYou ?? 'Markets Near You',
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Discover markets close to your location',
+                  l10n?.shopDiscoverMarketsNearLocation ?? 'Discover markets close to your location',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,

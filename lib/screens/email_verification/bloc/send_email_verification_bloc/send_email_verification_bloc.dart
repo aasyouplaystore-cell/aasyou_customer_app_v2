@@ -3,6 +3,7 @@ import 'package:aasyou/screens/email_verification/repo/email_verification_repo.d
 
 import 'send_email_verification_event.dart';
 import 'send_email_verification_state.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class SendEmailVerificationBloc
     extends Bloc<SendEmailVerificationEvent, SendEmailVerificationState> {
@@ -24,7 +25,7 @@ class SendEmailVerificationBloc
       final response =
           await _repository.sendVerificationEmail(email: event.email);
       emit(SendEmailVerificationSuccess(
-        message: response.message ?? 'Verification email sent',
+        message: response.message ?? AppLocales.current.verificationEmailSentSuccessfully,
       ));
     } catch (e) {
       emit(SendEmailVerificationError(error: e.toString()));

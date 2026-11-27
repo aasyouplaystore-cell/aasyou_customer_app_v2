@@ -334,7 +334,7 @@ class _CartPageState extends State<CartPage> {
 
                           ToastManager.show(
                               context: context,
-                              message: '${state.productName} is saved for later'
+                              message: l10n?.productSavedForLater(state.productName) ?? '${state.productName} is saved for later'
                           );
                           context.read<GetUserCartBloc>().add(FetchUserCart(
                               addressId: selectedAddress?.id,
@@ -574,7 +574,7 @@ class _CartPageState extends State<CartPage> {
                                         SizedBox(height: 50.h),
                                         const CustomCircularProgressIndicator(),
                                         SizedBox(height: 10.h),
-                                        Text(hasLocalItems ? "Syncing your cart..." : "Loading...", style: const TextStyle(color: Colors.grey)),
+                                        Text(hasLocalItems ? (l10n?.shopSyncingCart ?? "Syncing your cart...") : (l10n?.loading ?? "Loading..."), style: const TextStyle(color: Colors.grey)),
                                       ],
                                     ),
                                   );
@@ -1081,7 +1081,7 @@ class _CartPageState extends State<CartPage> {
     if (selectedPaymentMethod == null) {
       ToastManager.show(
           context: context,
-          message: l10n?.selectPaymentMethod ?? 'Please select a payment method first',
+          message: l10n?.pleaseSelectAPaymentMethodFirst ?? 'Please select a payment method first',
           type: ToastType.error
       );
       return;
@@ -1305,12 +1305,12 @@ class _CartPageState extends State<CartPage> {
 
                   if (missingAttachmentProducts.isNotEmpty) {
                     final productNames = missingAttachmentProducts
-                        .map((p) => "• ${p.product?.name ?? 'Item'}")
+                        .map((p) => "• ${p.product?.name ?? (l10n?.shopItem ?? 'Item')}")
                         .join("\n");
 
                     ToastManager.show(
                       context: context,
-                      message: "Attachment required for:\n$productNames\nPlease add the required file(s).",
+                      message: l10n?.shopAttachmentRequiredFor(productNames) ?? "Attachment required for:\n$productNames\nPlease add the required file(s).",
                       type: ToastType.error,
                       duration: const Duration(seconds: 5),
                     );

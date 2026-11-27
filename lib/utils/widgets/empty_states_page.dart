@@ -162,6 +162,7 @@ class MaintenancePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       color: Theme.of(context).colorScheme.surface,
       child: Center(
@@ -181,14 +182,16 @@ class MaintenancePage extends StatelessWidget {
             const SizedBox(height: 25),
             Material(
               child: Text(
-                'We\'ll be back soon!',
+                l10n?.cmnMaintenanceTitle ?? 'We\'ll be back soon!',
                 style: Theme.of(context).textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              description ?? 'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly',
+              description ??
+                  l10n?.cmnMaintenanceDescription ??
+                  'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly',
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -223,8 +226,8 @@ class NoPromoCodePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return EmptyStatePage(
-      title: l10n?.noPromoCodesAvailable ?? 'No Order Found',
-      description: l10n?.thereAreNoActivePromoCodeOrCouponsAvailableRightNow ?? 'It looks like you don\'t have any orders yet.',
+      title: l10n?.noPromoCodesAvailable ?? 'No Promo Codes Available',
+      description: l10n?.thereAreNoActivePromoCodeOrCouponsAvailableRightNow ?? 'There are no active promo codes or coupons available right now',
       imageAsset: 'assets/images/empty-states/no-product-found.png',
       onRetry: onRetry ?? () => Navigator.pop(context),
     );

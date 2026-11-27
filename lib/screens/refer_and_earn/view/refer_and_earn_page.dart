@@ -79,7 +79,9 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
             final data = state.referAndEarnData;
             final program = data.program;
 
-            referralCode = data.referralCode ?? "NO CODE";
+            referralCode = data.referralCode ??
+                AppLocalizations.of(context)?.cmnNoReferralCode ??
+                "NO CODE";
             totalReferrals = data.totalReferrals ?? 0;
             earnedAmount = (data.totalEarned ?? 0).toDouble();
             commissionRate = program?.referrerBonusValue ?? "0";
@@ -348,13 +350,17 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
         ? (appSettings?.appstoreLink ?? "")
         : (appSettings?.playstoreLink ?? "");
 
-    final String message =
-        "Hey! Use my referral code *$referralCode* to join ${systemSettings?.appName ?? 'our app'}.\n\nDownload now: $appLink";
+    final l10n = AppLocalizations.of(context)!;
+    final String message = l10n.cmnReferralShareMessage(
+      referralCode,
+      systemSettings?.appName ?? l10n.cmnOurApp,
+      appLink,
+    );
 
     SharePlus.instance.share(
       ShareParams(
         text: message,
-        title: 'Share Product',
+        title: l10n.cmnShareReferralTitle,
       )
     );
   }

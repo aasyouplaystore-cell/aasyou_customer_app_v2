@@ -20,6 +20,7 @@ import 'package:aasyou/screens/market_category_detail_page/view/market_category_
 import 'package:aasyou/screens/market_category_list_page/view/market_category_list_page.dart';
 import 'package:aasyou/screens/home_page/view/home_page.dart';
 import 'package:aasyou/screens/introduction_pages/view/introduction_page.dart';
+import 'package:aasyou/screens/language_select/language_select_page.dart';
 import 'package:aasyou/screens/my_orders/view/order_detail_page.dart';
 import 'package:aasyou/screens/my_orders/view/rate_your_exp_comments.dart';
 import 'package:aasyou/screens/my_orders/view/rate_your_exp_page.dart';
@@ -155,6 +156,8 @@ class AppRoutes {
   static const String sharedWishlist = '/shared-wishlist';
   // #123: a parcel a shop sent, tracked from aasyou.com/parcel/<token>/ (extra: {'token': ...}).
   static const String parcelTrack = '/parcel-track';
+  // #140: first-launch language picker (English / हिंदी / Hinglish).
+  static const String chooseLanguage = '/choose-language';
 }
 
 class MyAppRoute {
@@ -177,6 +180,12 @@ class MyAppRoute {
           name: '/',
           path: AppRoutes.splashScreen,
           pageBuilder: (context, state) => platformPage(const SplashScreen()),
+        ),
+        GoRoute(
+          name: '/choose-language',
+          path: AppRoutes.chooseLanguage,
+          pageBuilder: (context, state) =>
+              platformPage(const LanguageSelectPage()),
         ),
         GoRoute(
           name: '/intro-slider',

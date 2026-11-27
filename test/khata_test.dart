@@ -151,7 +151,7 @@ void main() {
       ]),
     );
 
-    expect(find.text('Udhaar · #46'), findsOneWidget);
+    expect(find.text('Credit · #46'), findsOneWidget);
     expect(find.text('+₹9,000'), findsOneWidget);
     expect(find.textContaining('Note 60 Pro ×1'), findsOneWidget);
     expect(find.text('Payment'), findsOneWidget);

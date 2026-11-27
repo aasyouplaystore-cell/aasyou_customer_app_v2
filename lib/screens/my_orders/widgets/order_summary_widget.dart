@@ -58,7 +58,7 @@ class OrderSummaryWidget extends StatelessWidget {
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          'Order ID: ${orderData.id}',
+                          '${AppLocalizations.of(context)!.orderId}: ${orderData.id}',
                           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                         ),
                       ],

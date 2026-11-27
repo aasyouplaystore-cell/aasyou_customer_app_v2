@@ -200,11 +200,14 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
       final slug = selectedTab.substring('attribute_'.length);
       final group = allAttributeGroups.firstWhere(
             (g) => g.slug == slug,
-        orElse: () => FilterAttributesValues(title: 'Unknown', values: []),
+        orElse: () => FilterAttributesValues(
+            title: AppLocalizations.of(context)?.cmnUnknown ?? 'Unknown',
+            values: []),
       );
       return _buildAttributeGroupList(group, filterState);
     }
-    return _buildEmptyState('Invalid tab');
+    return _buildEmptyState(
+        AppLocalizations.of(context)?.cmnInvalidTab ?? 'Invalid tab');
   }
 
   Widget _buildAttributeGroupList(FilterAttributesValues group, FilterState filterState) {
@@ -213,7 +216,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
         if(state is FilterProductLoaded) {
           final values = group.values;
           if (values.isEmpty) {
-            return _buildEmptyState('No values available');
+            return _buildEmptyState(
+                AppLocalizations.of(context)?.cmnNoValuesAvailable ??
+                    'No values available');
           }
 
           return ListView.builder(
@@ -229,7 +234,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
                   children: [
                     Expanded(
                       child: Text(
-                        value.title ?? 'Unknown',
+                        value.title ??
+                            AppLocalizations.of(context)?.cmnUnknown ??
+                            'Unknown',
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -336,20 +343,22 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
             children: [
               if (widget.listingType != ProductListingType.category)
                 _buildFilterTab(
-                  title: 'Categories',
+                  title: AppLocalizations.of(context)?.categories ?? 'Categories',
                   tabId: 'categories',
                   selectedCount: filterState.selectedCategoriesCount,
                 ),
               if (widget.listingType != ProductListingType.brand)
                 _buildFilterTab(
-                  title: 'Brands',
+                  title: AppLocalizations.of(context)?.cmnBrands ?? 'Brands',
                   tabId: 'brands',
                   selectedCount: filterState.selectedBrandsCount,
                 ),
               ...allAttributeGroups.map((group) {
                 final selectedCount = group.values.where((v) => filterState.selectedAttributeValueIds.contains(v.id)).length;
                 return _buildFilterTab(
-                  title: group.title ?? 'Unknown',
+                  title: group.title ??
+                      AppLocalizations.of(context)?.cmnUnknown ??
+                      'Unknown',
                   tabId: 'attribute_${group.slug}',
                   selectedCount: selectedCount,
                 );
@@ -534,7 +543,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
               .toList();
 
           if (allCategories.isEmpty) {
-            return _buildEmptyState('No categories available');
+            return _buildEmptyState(
+                AppLocalizations.of(context)?.cmnNoCategoriesAvailable ??
+                    'No categories available');
           }
 
           return ListView.builder(
@@ -550,7 +561,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
         }
 
         if (state is FilterProductFailed) {
-          return _buildErrorState('Failed to load categories');
+          return _buildErrorState(
+              AppLocalizations.of(context)?.cmnFailedToLoadCategories ??
+                  'Failed to load categories');
         }
 
         return const Center(
@@ -567,7 +580,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
 
     return CheckboxListTile(
       title: Text(
-        category.title ?? 'Unknown',
+        category.title ??
+            AppLocalizations.of(context)?.cmnUnknown ??
+            'Unknown',
         style: TextStyle(
           fontSize: 14,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -612,7 +627,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
               .toList();
 
           if (allBrands.isEmpty) {
-            return _buildEmptyState('No brands available');
+            return _buildEmptyState(
+                AppLocalizations.of(context)?.cmnNoBrandsAvailable ??
+                    'No brands available');
           }
 
           return ListView.builder(
@@ -628,7 +645,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
         }
 
         if (state is FilterProductFailed) {
-          return _buildErrorState('Failed to load brands');
+          return _buildErrorState(
+              AppLocalizations.of(context)?.cmnFailedToLoadBrands ??
+                  'Failed to load brands');
         }
 
         return const Center(
@@ -678,7 +697,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
           ],
           Expanded(
             child: Text(
-              brand.title ?? 'Unknown',
+              brand.title ??
+                  AppLocalizations.of(context)?.cmnUnknown ??
+                  'Unknown',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,

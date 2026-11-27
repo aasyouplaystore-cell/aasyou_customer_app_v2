@@ -24,11 +24,12 @@ class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
   }
 
   Future<void> _onChangeLanguage(ChangeLanguage event, Emitter<LanguageState> emit) async {
-    emit(LanguageLoading());
+    // No LanguageLoading here: MaterialApp falls back to English while the
+    // state is not loaded, which flashed English on every switch.
     try {
       await Global.setLanguage(event.languageCode);
-      final locale = Global.getLocaleFromLanguage(event.languageCode);
-      emit(LanguageLoaded(locale: locale, languageCode: event.languageCode));
+      final code = Global.currentLanguage;
+      emit(LanguageLoaded(locale: Global.getLocaleFromLanguage(code), languageCode: code));
     } catch (e) {
       emit(LanguageError(message: e.toString()));
     }

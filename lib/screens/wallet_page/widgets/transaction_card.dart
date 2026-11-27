@@ -5,6 +5,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:intl/intl.dart';
 
 import '../model/prepare_wallet_recharge_model.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class TransactionCard extends StatelessWidget {
   final Transaction transaction;
@@ -16,6 +17,7 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDeposit = transaction.transactionType?.toLowerCase() == 'deposit';
     final isWithdrawal = transaction.transactionType?.toLowerCase() == 'withdrawal';
     final isRefund = transaction.transactionType?.toLowerCase() == 'refund';
@@ -64,7 +66,7 @@ class TransactionCard extends StatelessWidget {
               children: [
                 // Description
                 Text(
-                  _formatDescription(transaction.description),
+                  _formatDescription(l10n, transaction.description),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -85,7 +87,7 @@ class TransactionCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _formatDate(transaction.createdAt),
+                      _formatDate(l10n, transaction.createdAt),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 12,
@@ -108,7 +110,7 @@ class TransactionCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        _formatPaymentMethod(transaction.paymentMethod),
+                        _formatPaymentMethod(l10n, transaction.paymentMethod),
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,
@@ -147,7 +149,7 @@ class TransactionCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  _formatStatus(removeUnderscores(transaction.status!)),
+                  _formatStatus(l10n, removeUnderscores(transaction.status!)),
                   style: TextStyle(
                     color: _getStatusTextColor(transaction.status),
                     fontSize: 11,
@@ -213,23 +215,43 @@ class TransactionCard extends StatelessWidget {
     }
   }
 
-  String _formatStatus(String? status) {
-    if (status == null) return 'N/A';
+  String _formatStatus(AppLocalizations l10n, String? status) {
+    if (status == null || status.isEmpty) return l10n.na;
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return l10n.ordPayStatusCompleted;
+      case 'success':
+        return l10n.ordPayStatusSuccess;
+      case 'pending':
+        return l10n.ordStatusPending;
+      case 'failed':
+        return l10n.failed;
+      case 'cancelled':
+        return l10n.ordStatusCancelled;
+      case 'refunded':
+        return l10n.ordStatusRefunded;
+    }
     return status[0].toUpperCase() + status.substring(1).toLowerCase();
   }
 
-  String _formatDescription(String? description) {
-    if (description == null || description == 'string') return 'Wallet Transaction';
+  String _formatDescription(AppLocalizations l10n, String? description) {
+    if (description == null || description == 'string') {
+      return l10n.ordWalletTransaction;
+    }
     return description;
   }
 
-  String _formatPaymentMethod(String? method) {
+  String _formatPaymentMethod(AppLocalizations l10n, String? method) {
     if (method == null) return '';
 
     // Handle specific payment methods
-    if (method.toLowerCase().contains('razorpay')) {
+    final lower = method.toLowerCase();
+    if (lower.contains('razorpay')) {
       return 'Razorpay';
     }
+    if (lower.contains('upi')) return 'UPI';
+    if (lower.contains('card')) return l10n.ordPayMethodCard;
+    if (lower.contains('wallet')) return l10n.wallet;
 
     // Convert snake_case or camelCase to Title Case
     return method
@@ -262,8 +284,8 @@ class TransactionCard extends StatelessWidget {
   }
 
 
-  String _formatDate(String? dateStr) {
-    if (dateStr == null) return 'N/A';
+  String _formatDate(AppLocalizations l10n, String? dateStr) {
+    if (dateStr == null) return l10n.na;
     try {
       final date = DateTime.parse(dateStr);
       final now = DateTime.now();
@@ -271,15 +293,16 @@ class TransactionCard extends StatelessWidget {
 
       if (difference.inDays == 0) {
         if (difference.inHours < 1) {
-          return '${difference.inMinutes}m ago';
+          if (difference.inMinutes < 1) return l10n.ordJustNow;
+          return l10n.ordMinutesAgo(difference.inMinutes);
         }
-        return '${difference.inHours}h ago';
+        return l10n.ordHoursAgo(difference.inHours);
       } else if (difference.inDays == 1) {
-        return 'Yesterday';
+        return l10n.ordYesterday;
       } else if (difference.inDays < 7) {
-        return '${difference.inDays}d ago';
+        return l10n.ordDaysAgo(difference.inDays);
       } else if (difference.inDays < 30) {
-        return '${(difference.inDays / 7).floor()}w ago';
+        return l10n.ordWeeksAgo((difference.inDays / 7).floor());
       } else {
         return DateFormat('dd MMM').format(date);
       }

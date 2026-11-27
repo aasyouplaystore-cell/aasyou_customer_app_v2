@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/cart_state_bloc/cart_state_bloc.dart';
 import '../bloc/user_cart_bloc/user_cart_state.dart';
+import '../config/app_locales.dart';
 
 class CartService {
 
@@ -41,7 +42,7 @@ class CartService {
         cartStateBloc.add(
           UpdateCartItemText(
             itemText:
-            '$totalQuantity ITEM${totalQuantity > 1 ? 'S' : ''}',
+            AppLocales.current.cmnCartItemCount(totalQuantity),
           ),
         );
       } else {

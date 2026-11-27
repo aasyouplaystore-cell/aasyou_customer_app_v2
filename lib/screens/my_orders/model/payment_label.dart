@@ -12,13 +12,13 @@ String friendlyPaymentLabel(String method, AppLocalizations? l10n) {
     case 'wallet':
       return l10n?.wallet ?? 'Wallet';
     case 'posKhata':
-      return 'Khata (Udhaar) · Store';
+      return l10n?.ordPayKhataStore ?? 'Credit (Khata) · Store';
     case 'posCash':
-      return 'Cash · Store';
+      return l10n?.ordPayCashStore ?? 'Cash · Store';
     case 'pos_upi':
-      return 'UPI · Store';
+      return l10n?.ordPayUpiStore ?? 'UPI · Store';
     case 'posCustom':
-      return 'Store billing';
+      return l10n?.ordPayStoreBilling ?? 'Store billing';
     default:
       return l10n?.paidOnline ?? 'Paid Online';
   }

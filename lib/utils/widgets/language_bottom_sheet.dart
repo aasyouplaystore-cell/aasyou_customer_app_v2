@@ -125,7 +125,7 @@ class _LanguageBottomSheetState extends State<LanguageBottomSheet> {
                           ),
                         ),
                         subtitle: Text(
-                          language['name']!,
+                          language['sample'] ?? language['name']!,
                           style: TextStyle(
                             fontSize: isTablet(context) ? 16 : 12.sp,
                             color: Colors.grey[600],
@@ -154,6 +154,60 @@ class _LanguageBottomSheetState extends State<LanguageBottomSheet> {
           SizedBox(height: MediaQuery.of(context).padding.bottom + 10.h),
         ],
       ),
+    );
+  }
+}
+
+/// Small "language" pill (globe icon + current language) that opens
+/// [LanguageBottomSheet]. Used on the login screen so the language can be
+/// picked before signing in.
+class LanguageChip extends StatelessWidget {
+  const LanguageChip({super.key, this.foreground = Colors.white});
+
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<LanguageBloc, LanguageState>(
+      builder: (context, state) {
+        final code = state is LanguageLoaded ? state.languageCode : 'en';
+        final current = Global.supportedLanguages.firstWhere(
+          (lang) => lang['code'] == code,
+          orElse: () => Global.supportedLanguages.first,
+        );
+        return Semantics(
+          button: true,
+          label: l10n?.selectLanguage ?? 'Select Language',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => LanguageBottomSheet.show(context),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: foreground.withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.translate, size: 16, color: foreground),
+                  SizedBox(width: 6.w),
+                  Text(
+                    current['nativeName']!,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: isTablet(context) ? 16 : 13.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, size: 18, color: foreground),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

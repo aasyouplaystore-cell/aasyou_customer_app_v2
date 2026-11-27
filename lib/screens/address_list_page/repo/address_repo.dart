@@ -3,6 +3,7 @@ import 'package:aasyou/config/api_base_helper.dart';
 import 'package:aasyou/config/api_routes.dart';
 
 import '../../../config/helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class AddressRepository {
 
@@ -51,7 +52,7 @@ class AddressRepository {
         return {};
       }
     }catch(e) {
-      throw ApiException('Failed to add address');
+      throw ApiException(AppLocales.current.cmnFailedToAddAddress);
     }
   }
 
@@ -73,7 +74,7 @@ class AddressRepository {
         return {};
       }
     }catch(e){
-      throw ApiException('Failed to get address list');
+      throw ApiException(AppLocales.current.cmnFailedToGetAddressList);
     }
   }
 
@@ -89,7 +90,7 @@ class AddressRepository {
         return {};
       }
     }catch(e){
-      throw ApiException('Failed to remove item from cart');
+      throw ApiException(AppLocales.current.cmnFailedToRemoveItemFromCart);
     }
   }
 
@@ -133,7 +134,7 @@ class AddressRepository {
         return {};
       }
     }catch(e){
-      throw ApiException('Failed to remove item from cart');
+      throw ApiException(AppLocales.current.cmnFailedToRemoveItemFromCart);
     }
   }
 }

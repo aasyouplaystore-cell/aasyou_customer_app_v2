@@ -9,6 +9,8 @@ import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/my_orders/bloc/order_detail/order_detail_bloc.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/my_orders/model/order_labels.dart';
 
 class OrderDeliveredPage extends StatefulWidget {
   final String address;
@@ -78,7 +80,7 @@ class _OrderDeliveredPageState extends State<OrderDeliveredPage> {
                 ),
                 SizedBox(height: 10.h,),
                 Text(
-                  'Order Delivered',
+                  AppLocalizations.of(context)!.orderDelivered,
                   style: TextStyle(
                       fontSize: 18.sp
                   ),
@@ -90,7 +92,9 @@ class _OrderDeliveredPageState extends State<OrderDeliveredPage> {
                       vertical: 00
                   ),
                   child: Text(
-                    'Delivery to ${widget.addressType.toUpperCase()}',
+                    AppLocalizations.of(context)!.ordDeliveryToType(
+                            orderAddressTypeLabel(AppLocalizations.of(context)!,
+                                widget.addressType)),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 16.sp

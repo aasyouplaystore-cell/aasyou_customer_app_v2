@@ -11,6 +11,7 @@ import 'package:aasyou/config/security.dart';
 import '../services/recent_product/recent_product_service.dart';
 import '../services/shopping_list_hive.dart';
 import 'global.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class ApiException implements Exception {
   ApiException(this.errorMessage);
@@ -59,7 +60,7 @@ class ApiBaseHelper {
 
       final file = File(savePath);
       if (!await file.exists() || await file.length() == 0) {
-        throw ApiException('Downloaded file is empty or does not exist');
+        throw ApiException(AppLocales.current.cmnDownloadedFileEmpty);
       }
 
       // Check if it's actually a PDF
@@ -69,12 +70,12 @@ class ApiBaseHelper {
       if (!headerString.startsWith('%PDF')) {
         // If it's HTML, read the content to see what error we got
         await file.readAsString();
-        throw ApiException('Server returned HTML instead of PDF. Check authentication or URL.');
+        throw ApiException(AppLocales.current.cmnServerReturnedHtml);
       }
 
     } on dio_.DioException catch (e) {
       if (e.type == dio_.DioExceptionType.connectionError) {
-        throw ApiException('No Internet connection');
+        throw ApiException(AppLocales.current.noInternetConnection);
       }
       throw ApiException(e.toString());
     } catch (e) {
@@ -111,19 +112,22 @@ class ApiBaseHelper {
           throw ApiException(
               '${e.response?.data['message']}');
         } else if(e.response?.statusCode == 500 || e.response?.statusCode == 503){
-          throw ApiException('Server error: ${e.response?.data['message'] ?? "unknown"}');   // Surface backend message instead of generic
+          throw ApiException(AppLocales.current.cmnServerErrorWithMessage(
+              '${e.response?.data['message'] ?? AppLocales.current.cmnUnknown}'));   // Surface backend message instead of generic
         }
         throw ApiException(
             '${e.response?.data['message']}');
       } else {
-        throw ApiException('Something Went Wrong: ${e.message}');
+        throw ApiException(
+            '${AppLocales.current.somethingWentWrong}: ${e.message}');
       }
     } on SocketException {
-      throw ApiException('No Internet connection');
+      throw ApiException(AppLocales.current.noInternetConnection);
     } on TimeoutException {
-      throw ApiException('Something went wrong, Server not Responding');
+      throw ApiException(AppLocales.current.cmnServerNotResponding);
     } on Exception catch (e) {
-      throw ApiException('Something Went wrong with ${e.toString()}');
+      throw ApiException(
+          '${AppLocales.current.somethingWentWrong}: ${e.toString()}');
     }
     return responseJson;
   }
@@ -156,19 +160,21 @@ class ApiBaseHelper {
               '${e.response?.data['errors']['email']}');
         } else if(e.response?.statusCode == 500 || e.response?.statusCode == 503){
           throw ApiException(
-              'Server error');
+              AppLocales.current.cmnServerError);
         }
         throw ApiException(
             '${e.response?.data['message']}');
       } else {
-        throw ApiException('Something Went Wrong: ${e.message}');
+        throw ApiException(
+            '${AppLocales.current.somethingWentWrong}: ${e.message}');
       }
     } on SocketException {
-      throw ApiException('No Internet connection');
+      throw ApiException(AppLocales.current.noInternetConnection);
     } on TimeoutException {
-      throw ApiException('Something went wrong, Server not Responding');
+      throw ApiException(AppLocales.current.cmnServerNotResponding);
     } on Exception catch (e) {
-      throw ApiException('Something Went wrong with ${e.toString()}');
+      throw ApiException(
+          '${AppLocales.current.somethingWentWrong}: ${e.toString()}');
     }
     return responseJson;
   }
@@ -204,7 +210,7 @@ class ApiBaseHelper {
               '${e.response?.data['success']['email']}');
         } else if(e.response?.statusCode == 500){
           throw ApiException(
-              'Server error');
+              AppLocales.current.cmnServerError);
         } else if(e.response?.statusCode == 403){
           throw ApiException(
               '${e.response?.data['message']}');
@@ -217,12 +223,13 @@ class ApiBaseHelper {
         throw ApiException(
             '${e.response?.data ['message']}');
       } else {
-        throw ApiException('Something Went Wrong: ${e.message}');
+        throw ApiException(
+            '${AppLocales.current.somethingWentWrong}: ${e.message}');
       }
     } on SocketException {
-      throw ApiException('No Internet connection');
+      throw ApiException(AppLocales.current.noInternetConnection);
     } on TimeoutException {
-      throw ApiException('Something went wrong, Server not Responding');
+      throw ApiException(AppLocales.current.cmnServerNotResponding);
     } on Exception catch (e) {
       log('///////$e///////');
     }
@@ -257,19 +264,21 @@ class ApiBaseHelper {
               '${e.response?.data['errors']['email']}');
         } else if(e.response?.statusCode == 500 || e.response?.statusCode == 503){
           throw ApiException(
-              'Server error');
+              AppLocales.current.cmnServerError);
         }
         throw ApiException(
             '${e.response?.data['message']}');
       } else {
-        throw ApiException('Something Went Wrong: ${e.message}');
+        throw ApiException(
+            '${AppLocales.current.somethingWentWrong}: ${e.message}');
       }
     } on SocketException {
-      throw ApiException('No Internet connection');
+      throw ApiException(AppLocales.current.noInternetConnection);
     } on TimeoutException {
-      throw ApiException('Something went wrong, Server not Responding');
+      throw ApiException(AppLocales.current.cmnServerNotResponding);
     } on Exception catch (e) {
-      throw ApiException('Something Went wrong with ${e.toString()}');
+      throw ApiException(
+          '${AppLocales.current.somethingWentWrong}: ${e.toString()}');
     }
     return responseJson;
   }

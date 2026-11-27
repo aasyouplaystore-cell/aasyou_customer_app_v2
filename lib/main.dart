@@ -17,6 +17,8 @@ import 'utils/theme_switcher_provider.dart';
 import 'app/app_bloc_observer.dart';
 import 'app/app_bootstrap.dart';
 import 'app/app_startup_listener.dart';
+import 'config/app_locales.dart';
+import 'config/global.dart';
 import 'config/dependency_injection_container.dart';
 import 'config/global_bloc_providers.dart';
 import 'config/theme.dart';
@@ -92,12 +94,13 @@ class _AnimatedThemeWrapper extends StatelessWidget {
                           themeMode: themeMode,
                           builder: FToastBuilder(),
                           routerConfig: MyAppRoute.router,
-                          localizationsDelegates:
-                              AppLocalizations.localizationsDelegates,
+                          // AppLocales.delegates: Hinglish (hi_Latn) gets
+                          // the English Material/Cupertino labels.
+                          localizationsDelegates: AppLocales.delegates,
                           supportedLocales: AppLocalizations.supportedLocales,
                           locale: languageState is LanguageLoaded
                               ? languageState.locale
-                              : const Locale('en'),
+                              : AppLocales.localeFor(Global.currentLanguage),
                         ),
                       ),
                     ),

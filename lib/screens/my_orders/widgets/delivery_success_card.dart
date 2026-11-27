@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class DeliverySuccessCard extends StatelessWidget {
   const DeliverySuccessCard({super.key});
@@ -49,9 +50,9 @@ class DeliverySuccessCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Order Delivered',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context)!.orderDelivered,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -59,7 +60,7 @@ class DeliverySuccessCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Your package has been successfully delivered. Thank you for choosing us!',
+                    AppLocalizations.of(context)!.ordDeliveredThankYou,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 13,

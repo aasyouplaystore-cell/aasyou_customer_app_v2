@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import '../screens/my_orders/model/order_detail_model.dart';
 import 'api_base_helper.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 class AppHelpers {
   static String localUserLocationHiveBoxName = 'userLocationBox';
@@ -36,8 +37,8 @@ class AppHelpers {
   static List<String> get allowedCountries => SettingsData.instance.web?.allowedCountries ?? ['IN'];
 
   static bool get isDemo => SettingsData.instance.system?.demoMode ?? false;
-  static String get demoModeMessage => SettingsData.instance.system?.customerDemoModeMessage ?? 'This is operation is allowed in Demo Mode.';
-  static String get demoModeLocationMessage => SettingsData.instance.system?.customerLocationDemoModeMessage ?? 'Demo mode is enabled. Location will default automatically.';
+  static String get demoModeMessage => SettingsData.instance.system?.customerDemoModeMessage ?? AppLocales.current.cmnDemoModeNotAllowed;
+  static String get demoModeLocationMessage => SettingsData.instance.system?.customerLocationDemoModeMessage ?? AppLocales.current.cmnDemoModeLocation;
 
   static String get defaultLat {
     final lat = SettingsData.instance.web?.defaultLatitude;
@@ -55,7 +56,7 @@ class AppHelpers {
 
   static IconData wishListedIcon = TablerIcons.bookmark_filled;
   static IconData notWishListedIcon = TablerIcons.bookmark;
-  static String authMessage = 'Please log in to continue. This helps us save your preferences and keep your shopping journey seamless.';
+  static String get authMessage => AppLocales.current.authMessage;
 
   static String defaultLocalCurrency = 'en_In';
 
@@ -130,12 +131,23 @@ String capitalizeFirstLetter(String s) {
       s.substring(firstLetterIndex + 1);
 }
 
+/// Zone / account status shown to the customer: the two known server values
+/// follow the app language, anything else is shown as sent.
+String localizedActiveStatus(String status) {
+  final lower = status.toLowerCase();
+  if (lower == 'active') return AppLocales.current.cmnStatusActive;
+  if (lower == 'inactive') return AppLocales.current.cmnStatusInactive;
+  return capitalizeFirstLetter(status);
+}
+
 String formatDateTime(DateTime? dateTime) {
-  if (dateTime == null) return 'N/A';
+  final l10n = AppLocales.current;
+  if (dateTime == null) return l10n.na;
 
   final months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    l10n.cmnMonthJan, l10n.cmnMonthFeb, l10n.cmnMonthMar, l10n.cmnMonthApr,
+    l10n.cmnMonthMay, l10n.cmnMonthJun, l10n.cmnMonthJul, l10n.cmnMonthAug,
+    l10n.cmnMonthSep, l10n.cmnMonthOct, l10n.cmnMonthNov, l10n.cmnMonthDec
   ];
 
   final day = dateTime.day;
@@ -233,11 +245,12 @@ ItemStatus getItemStatus(OrderItems item) {
   final returnStatus = returnData.returnStatus;
   final pickupStatus = returnData.pickupStatus ?? 'pending';
   final refundAmount = returnData.refundAmount ?? 0;
+  final l10n = AppLocales.current;
 
   switch (returnStatus) {
     case 'requested':
       return ItemStatus(
-        message: 'Return request submitted successfully',
+        message: l10n.cmnReturnRequested,
         color: Colors.orange.shade700,
         icon: Icons.access_time,
       );
@@ -246,31 +259,31 @@ ItemStatus getItemStatus(OrderItems item) {
       switch (pickupStatus) {
         case 'scheduled':
           return ItemStatus(
-            message: 'Pickup scheduled! Delivery partner will contact you soon',
+            message: l10n.cmnReturnPickupScheduled,
             color: Colors.blue.shade600,
             icon: Icons.schedule,
           );
         case 'in_transit':
           return ItemStatus(
-            message: 'Delivery partner is on the way to collect your return',
+            message: l10n.cmnReturnPartnerOnTheWay,
             color: Colors.blue.shade700,
             icon: Icons.local_shipping_outlined,
           );
         case 'picked_up':
           return ItemStatus(
-            message: 'Return picked up successfully',
+            message: l10n.cmnReturnPickedUp,
             color: AppTheme.successColor,
             icon: Icons.check_circle_outline,
           );
         case 'failed':
           return ItemStatus(
-            message: 'Pickup failed. Will be rescheduled soon',
+            message: l10n.cmnReturnPickupFailed,
             color: AppTheme.errorColor,
             icon: Icons.error_outline,
           );
         default: // pending
           return ItemStatus(
-            message: 'Return approved! Waiting for pickup to be scheduled',
+            message: l10n.cmnReturnApprovedWaiting,
             color: Colors.orange.shade700,
             icon: Icons.pending_actions,
           );
@@ -278,56 +291,56 @@ ItemStatus getItemStatus(OrderItems item) {
 
     case 'picked_up':
       return ItemStatus(
-        message: 'Return collected & on the way to warehouse',
+        message: l10n.cmnReturnCollected,
         color: AppTheme.successColor,
         icon: Icons.inventory_2_outlined,
       );
 
     case 'received':
       return ItemStatus(
-        message: 'Return received at warehouse. Processing your refund...',
+        message: l10n.cmnReturnReceivedWarehouse,
         color: AppTheme.successColor,
         icon: Icons.warehouse_outlined,
       );
 
     case 'refund_processed':
       return ItemStatus(
-        message: '₹$refundAmount refunded successfully!',
+        message: l10n.cmnReturnRefunded('$refundAmount'),
         color: AppTheme.successColor,
         icon: Icons.check_circle,
       );
 
     case 'rejected':
       return ItemStatus(
-        message: 'Return request rejected by seller',
+        message: l10n.cmnReturnRejected,
         color: AppTheme.errorColor,
         icon: Icons.block,
       );
 
     case 'cancelled':
       return ItemStatus(
-        message: 'Return request has been cancelled.',
+        message: l10n.cmnReturnCancelled,
         color: AppTheme.successColor,
         icon: Icons.check_circle,
       );
 
     case 'received_by_seller':
       return ItemStatus(
-        message: 'Received by seller',
+        message: l10n.cmnReturnReceivedBySeller,
         color: AppTheme.successColor,
         icon: Icons.check_circle,
       );
 
     case 'completed':
       return ItemStatus(
-        message: 'Completed',
+        message: l10n.cmnCompleted,
         color: AppTheme.successColor,
         icon: Icons.check_circle,
       );
 
     default:
       return ItemStatus(
-        message: 'Return in progress',
+        message: l10n.cmnReturnInProgress,
         color: Colors.orange.shade700,
         icon: Icons.sync,
       );
@@ -342,7 +355,7 @@ Future<void> makePhoneCall({required String phoneNumber, required BuildContext c
     if(context.mounted) {
       ToastManager.show(
           context: context,
-          message: 'Could not launch dialer'
+          message: AppLocales.current.cmnCouldNotLaunchDialer
       );
     }
   }

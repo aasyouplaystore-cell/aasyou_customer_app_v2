@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 import '../../config/image_aspects.dart';
 import '../../router/app_routes.dart';
@@ -54,7 +55,9 @@ int popularShopNameLines(
   for (final name in names) {
     final painter = TextPainter(
       text: TextSpan(
-        text: (name == null || name.isEmpty) ? 'Unknown Store' : name,
+        text: (name == null || name.isEmpty)
+            ? (AppLocalizations.of(context)?.cmnUnknownStore ?? 'Unknown Store')
+            : name,
         style: const TextStyle(
           fontSize: _kNameFontSize,
           fontWeight: FontWeight.w600,
@@ -224,7 +227,9 @@ class PopularShopCard extends StatelessWidget {
                         nameLines,
                     width: double.infinity,
                     child: Text(
-                      store.name ?? 'Unknown Store',
+                      store.name ??
+                          AppLocalizations.of(context)?.cmnUnknownStore ??
+                          'Unknown Store',
                       maxLines: nameLines,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -272,7 +277,8 @@ class PopularShopCard extends StatelessWidget {
                             padding: EdgeInsets.zero,
                             iconSize: 18,
                             visualDensity: VisualDensity.compact,
-                            tooltip: 'Follow',
+                            tooltip:
+                                AppLocalizations.of(context)?.cmnFollow ?? 'Follow',
                             onPressed: onWishlistTap ?? () {},
                             icon: Icon(
                               Icons.favorite_border,

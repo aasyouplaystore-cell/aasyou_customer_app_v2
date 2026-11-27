@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../config/helper.dart';
 import '../../../utils/widgets/price_utils.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class PriceRowWidget extends StatelessWidget {
   final double originalPrice;
@@ -87,7 +88,7 @@ class PriceRowWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(4.r),
             ),
             child: Text(
-              '$discountPercentage% OFF',
+              AppLocalizations.of(context)?.shopDiscountPercentOff('$discountPercentage') ?? '$discountPercentage% OFF',
               style: TextStyle(
                 fontSize: isTablet(context) ? 14 : 10.sp,
                 fontWeight: FontWeight.w500,

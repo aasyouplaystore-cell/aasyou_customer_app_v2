@@ -5,6 +5,7 @@ import 'package:aasyou/screens/my_orders/model/delivery_tracking_model.dart';
 import 'package:remixicon/remixicon.dart';
 import 'animated_pulsing_line.dart';
 import 'pulsing_icon.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class DeliveryDetailsSection extends StatelessWidget {
   final List<RouteDetail> stops;
@@ -51,7 +52,7 @@ class DeliveryDetailsSection extends StatelessWidget {
               final isUpcoming = index > activeStep;
 
               final title =
-                  isDestination ? destTitle : (stop.storeName ?? 'Store');
+                  isDestination ? destTitle : (stop.storeName ?? AppLocalizations.of(context)!.store);
               final subtitle = isDestination
                   ? destSubtitle
                   : [stop.address, stop.landmark, stop.city]

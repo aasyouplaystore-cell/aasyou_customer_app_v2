@@ -163,7 +163,7 @@ class DeliveryZoneCard extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            capitalizeFirstLetter(status),
+            localizedActiveStatus(status),
             style: TextStyle(
               color: isActive
                   ? (isDark ? AppTheme.successColor : AppTheme.successColor.withValues(alpha: 0.9))

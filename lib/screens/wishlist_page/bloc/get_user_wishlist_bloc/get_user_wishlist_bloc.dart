@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/wishlist_page/model/user_wishlist_model.dart';
 import 'package:aasyou/screens/wishlist_page/repo/wishlist_repo.dart';
 import 'get_user_wishlist_state.dart';
+import 'package:aasyou/config/app_locales.dart';
 part 'get_user_wishlist_event.dart';
 
 class UserWishlistBloc extends Bloc<UserWishlistEvent, UserWishlistState> {
@@ -335,7 +336,7 @@ class UserWishlistBloc extends Bloc<UserWishlistEvent, UserWishlistState> {
             _localWishlistCache.remove(cacheKey);
             
             emit(UserWishlistLoaded(
-              message: response['message'] ?? 'Add failed',
+              message: response['message'] ?? AppLocales.current.cmnWishlistAddFailed,
               wishlistData: revertedWishlistData,
               hasReachedMax: currentState.hasReachedMax,
             ));
@@ -425,7 +426,7 @@ class UserWishlistBloc extends Bloc<UserWishlistEvent, UserWishlistState> {
           }).toList();
           
           emit(UserWishlistLoaded(
-            message: response['message'] ?? 'Update failed',
+            message: response['message'] ?? AppLocales.current.cmnWishlistUpdateFailed,
             wishlistData: revertedWishlistData,
             hasReachedMax: currentState.hasReachedMax,
           ));
@@ -511,7 +512,7 @@ class UserWishlistBloc extends Bloc<UserWishlistEvent, UserWishlistState> {
           }
 
           emit(UserWishlistLoaded(
-            message: response['message'] ?? 'Delete failed',
+            message: response['message'] ?? AppLocales.current.cmnWishlistDeleteFailed,
             wishlistData: revertedWishlistData,
             hasReachedMax: currentState.hasReachedMax,
           ));
@@ -740,7 +741,7 @@ class UserWishlistBloc extends Bloc<UserWishlistEvent, UserWishlistState> {
           }
           
           emit(UserWishlistLoaded(
-            message: response['message'] ?? 'Remove failed',
+            message: response['message'] ?? AppLocales.current.cmnWishlistRemoveFailed,
             wishlistData: revertedWishlistData,
             hasReachedMax: currentState.hasReachedMax,
           ));

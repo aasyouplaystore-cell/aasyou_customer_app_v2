@@ -16,6 +16,7 @@ import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import '../../../config/helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../model/order_filter_model.dart';
+import '../model/order_labels.dart';
 import '../widgets/my_order_card.dart';
 import '../widgets/order_filter_bottom_sheet.dart';
 
@@ -67,7 +68,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             IconButton(
               icon: const Icon(Icons.tune_rounded),
               onPressed: _openFilterSheet,
-              tooltip: 'Filters',
+              tooltip: l10n?.filters ?? 'Filters',
             ),
             if (_filter.hasFilters)
               Positioned(
@@ -178,6 +179,8 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                       child: OrderDeliveryCard(
                         status: capitalizeFirstLetter(
                             removeUnderscores(order.status ?? 'Pending')),
+                        statusLabel: orderStatusLabel(
+                            l10n, order.status ?? 'pending'),
                         dateTime: formatDateTime(
                             DateTime.tryParse(order.createdAt.toString())),
                         productImages: _extractProductImages(order),

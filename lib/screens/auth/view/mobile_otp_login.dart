@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../bloc/user_details_bloc/user_details_bloc.dart';
 import '../../../bloc/user_details_bloc/user_details_event.dart';
 import '../../../config/api_base_helper.dart';
+import '../../../utils/widgets/language_bottom_sheet.dart';
 import '../../../config/global.dart';
 import '../../../config/helper.dart';
 import '../../../config/notification_service.dart';
@@ -300,7 +301,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
             if (!isUserCancel) {
               ToastManager.show(
                 context: context,
-                message:
+                message: AppLocalizations.of(context)?.authTruecallerFailedUseOtp ??
                     'Truecaller login could not complete. Please use OTP instead.',
                 type: ToastType.info,
               );
@@ -359,7 +360,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
             iso2: user.iso2 ?? '',
             profileImage: user.profileImage ?? '',
             referralCode: user.referralCode ?? '',
-            language: 'en',
+            language: Global.currentLanguage,
             emailVerified: user.emailVerifiedAt ?? '',
             mobileVerified: user.mobileVerifiedAt ?? '',
             fcm: fcmToken ?? '',
@@ -539,7 +540,8 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  'मार्केट से डारेक्ट, आप के घर तक',
+                  AppLocalizations.of(context)?.authTagline ??
+                      'Straight from the market to your home',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
@@ -548,6 +550,14 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                 ),
               ],
             ),
+          ),
+
+          // Language chip — the client asked for the language choice right
+          // on the login screen ("select ka option dedo login time hi").
+          Positioned(
+            top: 10.h,
+            left: 16.w,
+            child: const LanguageChip(),
           ),
 
           // Skip Button
@@ -725,25 +735,22 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                         GoRouter.of(context).go(AppRoutes.home);
                       },
                       child: RichText(
-                        text: TextSpan(children: [
-                          TextSpan(
-                            text: 'Continue as ',
-                            style: TextStyle(
+                        text: TextSpan(
+                          children: _guestSpans(
+                            l10n,
+                            TextStyle(
                               fontSize: 13,
                               color: Colors.grey.shade500,
                               fontFamily: AppTheme.fontFamily,
                             ),
-                          ),
-                          TextSpan(
-                            text: 'Guest',
-                            style: TextStyle(
+                            TextStyle(
                               fontSize: 13,
                               color: AppTheme.primaryColor,
                               fontWeight: FontWeight.w700,
                               fontFamily: AppTheme.fontFamily,
                             ),
                           ),
-                        ]),
+                        ),
                       ),
                     ),
                   ),
@@ -779,7 +786,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                                 color: AppTheme.primaryColor, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              'Become a Seller',
+                              l10n.authBecomeSeller,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppTheme.primaryColor,
@@ -856,7 +863,8 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    'Opening Truecaller…',
+                    AppLocalizations.of(context)?.authOpeningTruecaller ??
+                        'Opening Truecaller…',
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: Colors.black54,
@@ -892,9 +900,10 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                         _truecallerCubit.login();
                       },
                 icon: const Icon(Icons.phone_android, size: 18),
-                label: const Text(
-                  'Continue with Truecaller',
-                  style: TextStyle(
+                label: Text(
+                  AppLocalizations.of(context)?.authContinueWithTruecaller ??
+                      'Continue with Truecaller',
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -905,6 +914,22 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
         return const SizedBox.shrink();
       },
     );
+  }
+
+  /// "Continue as Guest" with the word Guest highlighted. The sentence comes
+  /// from one ARB key so Hindi can put "गेस्ट" first ("गेस्ट बनकर आगे बढ़ें").
+  List<TextSpan> _guestSpans(
+      AppLocalizations l10n, TextStyle plain, TextStyle highlight) {
+    const marker = '\u0000';
+    final parts = l10n.authContinueAsGuest(marker).split(marker);
+    final spans = <TextSpan>[];
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].isNotEmpty) spans.add(TextSpan(text: parts[i], style: plain));
+      if (i < parts.length - 1) {
+        spans.add(TextSpan(text: l10n.authGuest, style: highlight));
+      }
+    }
+    return spans;
   }
 
   Widget _buildPhoneField(UserVerificationState state) {

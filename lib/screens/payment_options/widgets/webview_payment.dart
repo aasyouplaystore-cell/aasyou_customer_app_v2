@@ -101,7 +101,7 @@ class _WebViewPaymentPageState extends State<WebViewPaymentPage> {
       if (mounted) {
         Navigator.of(context).pop({
           'success': true,
-          'message': 'Payment completed successfully',
+          'message': AppLocalizations.of(context)!.ordPaymentCompletedSuccessfully,
           'payment_id': reference,
           'signature': reference,
           'order_id': reference,
@@ -124,7 +124,7 @@ class _WebViewPaymentPageState extends State<WebViewPaymentPage> {
       if (mounted) {
         Navigator.of(context).pop({
           'success': false,
-          'error': 'Payment cancelled or failed',
+          'error': AppLocalizations.of(context)!.paymentFailedOrCancelled,
         });
       }
     });

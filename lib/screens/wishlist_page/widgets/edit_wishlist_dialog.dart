@@ -56,6 +56,7 @@ class _EditWishlistDialogState extends State<EditWishlistDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       insetPadding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 50.h),
       title: Row(
@@ -72,7 +73,7 @@ class _EditWishlistDialogState extends State<EditWishlistDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Update your wishlist name',
+              l10n.cmnUpdateWishlistName,
               style: TextStyle(fontSize: 14, color: Colors.grey[600]),
             ),
             const SizedBox(height: 16),
@@ -82,10 +83,10 @@ class _EditWishlistDialogState extends State<EditWishlistDialog> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a wishlist name';
+                  return l10n.pleaseEnterAWishlistName;
                 }
                 if (value.trim().length < 2) {
-                  return 'Name must be at least 2 characters';
+                  return l10n.nameMustBeAtLeast2Characters;
                 }
                 return null;
               },
@@ -99,7 +100,7 @@ class _EditWishlistDialogState extends State<EditWishlistDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
           child: Text(
-            'Cancel',
+            l10n.cancel,
             style: TextStyle(
                 color: Theme.of(context).colorScheme.tertiary
             ),

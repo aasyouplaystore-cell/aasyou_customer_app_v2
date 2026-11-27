@@ -1,3 +1,5 @@
+import 'package:aasyou/config/app_locales.dart';
+
 class FailedOrderItem {
   final int orderItemId;
   final String message;
@@ -10,7 +12,7 @@ class FailedOrderItem {
   factory FailedOrderItem.fromJson(Map<String, dynamic> json) {
     return FailedOrderItem(
       orderItemId: json['order_item_id'] ?? 0,
-      message: json['message'] ?? 'Unknown error',
+      message: json['message'] ?? AppLocales.current.ordUnknownError,
     );
   }
 }

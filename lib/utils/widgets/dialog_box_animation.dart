@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 Future<void> openSlideUpDialog(BuildContext context, Widget dialog) {
   return showGeneralDialog(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Dialog',
+    barrierLabel: AppLocalizations.of(context)?.dialog ?? 'Dialog',
     barrierColor: Colors.black45,
     transitionDuration: const Duration(milliseconds: 500),
     pageBuilder: (context, anim, secondaryAnim) => Center(child: dialog),

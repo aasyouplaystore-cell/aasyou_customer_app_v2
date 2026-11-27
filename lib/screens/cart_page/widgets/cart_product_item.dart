@@ -31,6 +31,7 @@ import '../model/get_cart_model.dart';
 import '../../../l10n/app_localizations.dart';
 import 'addon_edit_bottom_sheet.dart';
 import 'package:path/path.dart' as path;
+import 'package:aasyou/config/app_locales.dart';
 
 
 class CartItemAttachment {
@@ -69,7 +70,7 @@ List<StoreGroup> groupCartItemsByStore(List<CartItem> items) {
   Map<String, StoreGroup> groupedItems = {};
 
   for (var item in items) {
-    String storeKey = item.store?.name ?? 'Unknown Store';
+    String storeKey = item.store?.name ?? AppLocales.current.shopUnknownStore;
     if (!groupedItems.containsKey(storeKey)) {
       groupedItems[storeKey] = StoreGroup(
         name: storeKey,
@@ -343,21 +344,21 @@ class _StoreCartSectionState extends State<StoreCartSection> {
           ),
           const SizedBox(width: 10,),
           if(!widget.storeStatus)
-            const Row(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(TablerIcons.x, color: AppTheme.errorColor, size: 16,),
-                SizedBox(width: 5,),
+                const Icon(TablerIcons.x, color: AppTheme.errorColor, size: 16,),
+                const SizedBox(width: 5,),
                 Text(
-                  'Currently closed',
-                  style: TextStyle(color: AppTheme.errorColor),
+                  AppLocalizations.of(context)?.shopCurrentlyClosed ?? 'Currently closed',
+                  style: const TextStyle(color: AppTheme.errorColor),
                 ),
               ],
             )
           else
             Text(
-            '${widget.items.length} Product${widget.items.length != 1 ? 's' : ''}',
+            AppLocalizations.of(context)?.shopProductCount(widget.items.length) ?? '${widget.items.length} Product${widget.items.length != 1 ? 's' : ''}',
             style: widget.deliveryTextStyle ??
                 TextStyle(
                   fontSize: isTablet(context) ? 18 : 12.sp,
@@ -919,9 +920,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                     color: Colors.grey.shade500,
                   ),
                   const SizedBox(width: 5),
-                  const Text(
-                    'Attachments',
-                    style: TextStyle(fontWeight: FontWeight.w500),
+                  Text(
+                    AppLocalizations.of(context)?.shopAttachments ?? 'Attachments',
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   )
                 ],
               ),
@@ -929,16 +930,16 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                   .map((attachment) => _buildSingleAttachment(item, attachment)),
               InkWell(
                 onTap: () => _showAttachmentOptions(item),
-                child: const Padding(
-                  padding: EdgeInsets.only(top: 8),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: Row(
                     children: [
-                      Icon(TablerIcons.plus,
+                      const Icon(TablerIcons.plus,
                           size: 16, color: AppTheme.primaryColor),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       Text(
-                        'Add more attachments',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.shopAddMoreAttachments ?? 'Add more attachments',
+                        style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1073,7 +1074,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               ),
               const SizedBox(width: 8),
               Text(
-                hasAttachment ? 'View Attachment' : 'Add Attachment',
+                hasAttachment
+                    ? (AppLocalizations.of(context)?.shopViewAttachment ?? 'View Attachment')
+                    : (AppLocalizations.of(context)?.shopAddAttachment ?? 'Add Attachment'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
@@ -1102,7 +1105,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Add Attachment',
+                  AppLocalizations.of(context)?.shopAddAttachment ?? 'Add Attachment',
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
@@ -1110,7 +1113,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Choose file type to upload',
+                  AppLocalizations.of(context)?.shopChooseFileType ?? 'Choose file type to upload',
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: Colors.grey.shade600,
@@ -1280,7 +1283,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
       if(mounted) {
         ToastManager.show(
           context: context,
-          message: 'Could not get file path',
+          message: AppLocalizations.of(context)?.shopCouldNotGetFilePath ?? 'Could not get file path',
           type: ToastType.error,
         );
       }
@@ -1308,7 +1311,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
         if(mounted) {
           ToastManager.show(
             context: context,
-            message: 'Cannot open file: ${result.message}',
+            message: AppLocalizations.of(context)?.cannotOpenFile(result.message) ?? 'Cannot open file: ${result.message}',
             type: ToastType.error,
           );
         }
@@ -1317,7 +1320,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
       if(mounted){
         ToastManager.show(
           context: context,
-          message: 'Error opening file: $e',
+          message: AppLocalizations.of(context)?.errorOpeningAttachment('$e') ?? 'Error opening file: $e',
           type: ToastType.error,
         );
       }

@@ -1,3 +1,5 @@
+import 'package:aasyou/l10n/app_localizations.dart';
+
 enum SortType {
   relevance,
   priceLowToHigh,
@@ -17,6 +19,25 @@ class SortOption {
     required this.displayName,
     required this.apiValue,
   });
+
+  /// Label in the user's language; [displayName] is the English fallback.
+  String localizedName(AppLocalizations? l10n) {
+    if (l10n == null) return displayName;
+    switch (type) {
+      case SortType.relevance:
+        return l10n.relevanceDefault;
+      case SortType.priceLowToHigh:
+        return l10n.priceLowToHigh;
+      case SortType.priceHighToLow:
+        return l10n.priceHighToLow;
+      case SortType.averageRated:
+        return l10n.cmnSortTopRated;
+      case SortType.bestSeller:
+        return l10n.cmnSortBestSeller;
+      case SortType.featured:
+        return l10n.cmnSortFeatured;
+    }
+  }
 
   static const List<SortOption> sortOptions = [
     SortOption(

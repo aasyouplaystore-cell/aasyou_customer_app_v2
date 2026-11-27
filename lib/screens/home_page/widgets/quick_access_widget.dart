@@ -9,6 +9,7 @@ import 'package:aasyou/screens/address_list_page/model/get_address_list_model.da
 import '../../../services/location/location_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../services/location/user_location_hive.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class RecentLocationsList extends StatelessWidget {
   final Function(UserLocation)? onLocationSelected;
@@ -40,7 +41,7 @@ class RecentLocationsList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Quick access',
+                  AppLocalizations.of(context)?.shopQuickAccess ?? 'Quick access',
                   style: TextStyle(
                       fontSize: 12.sp,
                       color: Colors.grey[700]

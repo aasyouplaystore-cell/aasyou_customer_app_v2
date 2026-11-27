@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// "Open Now" / "Closed" with a coloured dot, shown inside the store info card
 /// on the store page. It used to be a pill on top of the banner, where it
@@ -24,7 +25,9 @@ class StoreOpenStatus extends StatelessWidget {
         ),
         const SizedBox(width: 5),
         Text(
-          isOpen ? 'Open Now' : 'Closed',
+          isOpen
+              ? (AppLocalizations.of(context)?.shopOpenNow ?? 'Open Now')
+              : (AppLocalizations.of(context)?.storeClosed ?? 'Closed'),
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w700,

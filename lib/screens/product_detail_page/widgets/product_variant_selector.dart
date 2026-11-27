@@ -366,7 +366,7 @@ class ProductVariantSelector extends StatelessWidget {
                           ),
                           SizedBox(width: 4.w),
                           Text(
-                            '$discountPct% off',
+                            l10n.shopPercentOff('$discountPct'),
                             style: TextStyle(
                               fontSize: isTablet(context) ? 11 : 9.sp,
                               fontWeight: FontWeight.w600,

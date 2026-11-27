@@ -48,7 +48,7 @@ class _AddressListPageState extends State<AddressListPage> {
   Widget build(BuildContext context) {
     return CustomScaffold(
       showViewCart: false,
-      title: 'My Addresses',
+      title: AppLocalizations.of(context)?.myAddresses ?? 'My Addresses',
       showAppBar: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       body: BlocBuilder<GetAddressListBloc, GetAddressListState>(
@@ -356,7 +356,8 @@ class _AddressListPageState extends State<AddressListPage> {
             Navigator.pop(context);
             ToastManager.show(
               context: context,
-              message: 'Failed to delete address',
+              message: AppLocalizations.of(context)?.failedToDeleteAddress ??
+                  'Failed to delete address',
               type: ToastType.error
             );
           }

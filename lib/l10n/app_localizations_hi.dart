@@ -30,16 +30,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get password => 'पासवर्ड';
 
   @override
-  String get confirmPassword => 'पासवर्ड की पुष्टि करें';
+  String get confirmPassword => 'पासवर्ड दोबारा डालें';
 
   @override
   String get forgotPassword => 'पासवर्ड भूल गए?';
 
   @override
-  String get dontHaveAccount => 'खाता नहीं है?';
+  String get dontHaveAccount => 'अकाउंट नहीं है?';
 
   @override
-  String get alreadyHaveAccount => 'पहले से खाता है?';
+  String get alreadyHaveAccount => 'पहले से अकाउंट है?';
 
   @override
   String get signUp => 'साइन अप करें';
@@ -66,34 +66,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get selectLanguage => 'भाषा चुनें';
 
   @override
-  String get arabic => 'अरबी';
+  String get hindi => 'हिंदी';
 
   @override
-  String get french => 'फ़्रेंच';
+  String get location => 'लोकेशन';
 
   @override
-  String get hindi => 'हिन्दी';
+  String get selectLocation => 'लोकेशन चुनें';
 
   @override
-  String get gujarati => 'गुजराती';
-
-  @override
-  String get telugu => 'तेलुगु';
-
-  @override
-  String get location => 'स्थान';
-
-  @override
-  String get selectLocation => 'स्थान चुनें';
-
-  @override
-  String get currentLocation => 'वर्तमान स्थान';
+  String get currentLocation => 'अभी की लोकेशन';
 
   @override
   String get search => 'खोजें';
 
   @override
-  String get categories => 'श्रेणियाँ';
+  String get categories => 'कैटेगरी';
 
   @override
   String get nearby => 'आस-पास';
@@ -102,52 +90,52 @@ class AppLocalizationsHi extends AppLocalizations {
   String get logout => 'लॉगआउट';
 
   @override
-  String get cancel => 'रद्द करें';
+  String get cancel => 'कैंसल करें';
 
   @override
-  String get save => 'सहेजें';
+  String get save => 'सेव करें';
 
   @override
   String get ok => 'ठीक है';
 
   @override
-  String get error => 'त्रुटि';
+  String get error => 'गड़बड़ी';
 
   @override
-  String get success => 'सफल';
+  String get success => 'हो गया';
 
   @override
   String get loading => 'लोड हो रहा है...';
 
   @override
-  String get noData => 'कोई डेटा उपलब्ध नहीं';
+  String get noData => 'कोई जानकारी नहीं है';
 
   @override
-  String get retry => 'पुनः प्रयास करें';
+  String get retry => 'फिर से कोशिश करें';
 
   @override
-  String get networkError => 'नेटवर्क त्रुटि';
+  String get networkError => 'नेटवर्क में दिक्कत है';
 
   @override
-  String get tryAgain => 'कृपया फिर कोशिश करें';
+  String get tryAgain => 'कृपया फिर से कोशिश करें';
 
   @override
-  String get permissionDenied => 'अनुमति अस्वीकार की गई';
+  String get permissionDenied => 'परमिशन नहीं मिली';
 
   @override
-  String get locationPermissionRequired => 'स्थान अनुमति आवश्यक है';
+  String get locationPermissionRequired => 'लोकेशन की परमिशन ज़रूरी है';
 
   @override
-  String get enableLocation => 'कृपया लोकेशन सेवाएँ चालू करें';
+  String get enableLocation => 'कृपया लोकेशन चालू करें';
 
   @override
   String get appearance => 'दिखावट';
 
   @override
-  String get changeAppTheme => 'ऐप थीम बदलें';
+  String get changeAppTheme => 'ऐप की थीम बदलें';
 
   @override
-  String get systemMode => 'सिस्टम मोड';
+  String get systemMode => 'फ़ोन के हिसाब से';
 
   @override
   String get lightMode => 'लाइट मोड';
@@ -156,10 +144,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get darkMode => 'डार्क मोड';
 
   @override
-  String get apply => 'लागू करें';
+  String get apply => 'लगाएँ';
 
   @override
-  String get current => 'वर्तमान';
+  String get current => 'अभी';
 
   @override
   String get cart => 'कार्ट';
@@ -168,13 +156,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get viewCouponOffers => 'कूपन और ऑफ़र देखें';
 
   @override
-  String get placeOrder => 'ऑर्डर दें';
+  String get placeOrder => 'ऑर्डर करें';
 
   @override
-  String get selectPaymentMethod => 'भुगतान विधि चुनें';
+  String get selectPaymentMethod => 'पेमेंट का तरीका चुनें';
 
   @override
-  String get payUsing => 'इससे भुगतान करें';
+  String get payUsing => 'इससे पेमेंट करें';
 
   @override
   String get yourCartIsEmpty => 'आपकी कार्ट खाली है';
@@ -184,45 +172,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'लगता है आपने अभी तक कुछ नहीं जोड़ा';
 
   @override
-  String get browseProducts => 'उत्पाद ब्राउज़ करें';
+  String get browseProducts => 'प्रोडक्ट देखें';
 
   @override
-  String get addMoreItemsTapped => 'और आइटम जोड़ें टैप किया!';
+  String get addMoreItemsTapped => 'और आइटम जोड़ें दबाया!';
 
   @override
   String get removeItem => 'आइटम हटाएँ';
 
   @override
   String areYouSureYouWantToRemoveItemFromCart(String item) {
-    return 'क्या आप $item को कार्ट से हटाना चाहते हैं?';
+    return 'क्या आप सच में $item को कार्ट से हटाना चाहते हैं?';
   }
 
   @override
   String get delete => 'हटाएँ';
 
   @override
-  String get saveForLater => 'बाद के लिए सहेजें';
+  String get saveForLater => 'बाद के लिए रखें';
 
   @override
-  String get billDetails => 'बिल विवरण';
+  String get billDetails => 'बिल की जानकारी';
 
   @override
-  String get itemsTotal => 'आइटम कुल';
+  String get itemsTotal => 'आइटम का कुल';
 
   @override
   String get saved => 'बचत';
 
   @override
-  String get deliveryCharge => 'डिलीवरी शुल्क';
+  String get deliveryCharge => 'डिलीवरी चार्ज';
 
   @override
-  String get free => 'मुफ़्त';
+  String get free => 'फ़्री';
 
   @override
-  String get perStoreDropOffFees => 'प्रति स्टोर ड्रॉप-ऑफ़ शुल्क';
+  String get perStoreDropOffFees => 'हर दुकान का ड्रॉप-ऑफ़ चार्ज';
 
   @override
-  String get handlingCharge => 'हैंडलिंग शुल्क';
+  String get handlingCharge => 'हैंडलिंग चार्ज';
 
   @override
   String get promoCode => 'प्रोमो कोड';
@@ -234,16 +222,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get removeCoupon => 'कूपन हटाएँ';
 
   @override
-  String get totalPayable => 'कुल देय';
+  String get totalPayable => 'कुल देना है';
 
   @override
-  String get grandTotal => 'कुल योग';
+  String get grandTotal => 'कुल रकम';
 
   @override
   String get yourTotalSavings => 'आपकी कुल बचत';
 
   @override
-  String get downloadInvoice => 'इनवॉइस डाउनलोड करें';
+  String get downloadInvoice => 'बिल डाउनलोड करें';
 
   @override
   String get myOrders => 'मेरे ऑर्डर';
@@ -252,63 +240,63 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noOrdersYet => 'अभी तक कोई ऑर्डर नहीं';
 
   @override
-  String get failedToLoadOrders => 'ऑर्डर लोड करने में असफल';
+  String get failedToLoadOrders => 'ऑर्डर लोड नहीं हो पाए';
 
   @override
-  String get rateOrder => 'ऑर्डर रेट करें';
+  String get rateOrder => 'ऑर्डर को रेटिंग दें';
 
   @override
   String get howWasYourOrder => 'आपका ऑर्डर कैसा रहा?';
 
   @override
-  String get orderSummary => 'ऑर्डर सारांश';
+  String get orderSummary => 'ऑर्डर की जानकारी';
 
   @override
-  String get orderDetailsRefreshed => 'ऑर्डर विवरण ताज़ा किया गया';
+  String get orderDetailsRefreshed => 'ऑर्डर की जानकारी अपडेट हो गई';
 
   @override
-  String get rateYourExperience => 'अपना अनुभव रेट करें';
+  String get rateYourExperience => 'अपने अनुभव को रेटिंग दें';
 
   @override
-  String get failedToLoadOrderDetails => 'ऑर्डर विवरण लोड करने में असफल';
+  String get failedToLoadOrderDetails => 'ऑर्डर की जानकारी लोड नहीं हो पाई';
 
   @override
   String get noItemsToDisplay => 'दिखाने के लिए कोई आइटम नहीं';
 
   @override
-  String get deleteReview => 'समीक्षा हटाएँ?';
+  String get deleteReview => 'रिव्यू हटाएँ?';
 
   @override
-  String get thisActionCannotBeUndone => 'यह क्रिया वापस नहीं की जा सकती।';
+  String get thisActionCannotBeUndone => 'यह बाद में वापस नहीं होगा।';
 
   @override
-  String get edit => 'संपादित करें';
+  String get edit => 'बदलें';
 
   @override
-  String get cancelItem => 'आइटम रद्द करें';
+  String get cancelItem => 'आइटम कैंसल करें';
 
   @override
-  String get cancellationPeriodPassed => 'रद्द करने की अवधि समाप्त हो गई है';
+  String get cancellationPeriodPassed => 'कैंसल करने का समय निकल चुका है';
 
   @override
   String get areYouSureYouWantToCancelThisItem =>
-      'क्या आप इस आइटम को रद्द करना चाहते हैं?';
+      'क्या आप सच में यह आइटम कैंसल करना चाहते हैं?';
 
   @override
-  String get cancelReturnRequest => 'रिटर्न अनुरोध रद्द करें';
+  String get cancelReturnRequest => 'रिटर्न की रिक्वेस्ट कैंसल करें';
 
   @override
   String get areYouSureYouWantToCancelThisReturnRequest =>
-      'क्या आप इस रिटर्न अनुरोध को रद्द करना चाहते हैं?';
+      'क्या आप सच में यह रिटर्न रिक्वेस्ट कैंसल करना चाहते हैं?';
 
   @override
-  String get cancelReturnRequestButton => 'रिटर्न अनुरोध रद्द करें';
+  String get cancelReturnRequestButton => 'रिटर्न रिक्वेस्ट कैंसल करें';
 
   @override
-  String get cancelItemButton => 'आइटम रद्द करें';
+  String get cancelItemButton => 'आइटम कैंसल करें';
 
   @override
-  String get howWasYourShoppingExperience => 'आपका शॉपिंग अनुभव कैसा रहा?';
+  String get howWasYourShoppingExperience => 'आपकी खरीदारी कैसी रही?';
 
   @override
   String get trackDelivery => 'डिलीवरी ट्रैक करें';
@@ -335,19 +323,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get update => 'अपडेट करें';
 
   @override
-  String get editWishlist => 'विशलिस्ट संपादित करें';
+  String get editWishlist => 'विशलिस्ट बदलें';
 
   @override
   String get noWishlistsYet => 'अभी तक कोई विशलिस्ट नहीं';
 
   @override
-  String get noOtherWishlistsAvailable => 'कोई अन्य विशलिस्ट उपलब्ध नहीं';
+  String get noOtherWishlistsAvailable => 'कोई और विशलिस्ट नहीं है';
 
   @override
-  String get noProductsFound => 'कोई उत्पाद नहीं मिला';
+  String get noProductsFound => 'कोई प्रोडक्ट नहीं मिला';
 
   @override
-  String get somethingWentWrong => 'कुछ गलत हो गया';
+  String get somethingWentWrong => 'कुछ गड़बड़ हो गई';
 
   @override
   String deleteWishlistName(String wishlistName) {
@@ -365,13 +353,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get areYouSureYouWantToDeleteThisAddress =>
-      'क्या आप यह पता हटाना चाहते हैं?';
+      'क्या आप सच में यह पता हटाना चाहते हैं?';
 
   @override
   String get near => 'पास में';
 
   @override
-  String get noAddressSelected => 'कोई पता चुना नहीं गया';
+  String get noAddressSelected => 'कोई पता नहीं चुना';
 
   @override
   String get pleaseSelectAnImageAndEnterYourName =>
@@ -381,14 +369,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadingProfile => 'प्रोफ़ाइल लोड हो रही है...';
 
   @override
-  String get saveChanges => 'बदलाव सहेजें';
+  String get saveChanges => 'बदलाव सेव करें';
 
   @override
-  String get editProfile => 'प्रोफ़ाइल संपादित करें';
+  String get editProfile => 'प्रोफ़ाइल बदलें';
 
   @override
   String labelCopiedToClipboard(String label) {
-    return '$label क्लिपबोर्ड पर कॉपी हो गया';
+    return '$label कॉपी हो गया';
   }
 
   @override
@@ -404,16 +392,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get termsCondition => 'नियम और शर्तें';
 
   @override
-  String get privacyPolicy => 'गोपनीयता नीति';
+  String get privacyPolicy => 'प्राइवेसी पॉलिसी';
 
   @override
-  String get refundPolicy => 'रिफ़ंड नीति';
+  String get refundPolicy => 'रिफ़ंड पॉलिसी';
 
   @override
-  String get shippingPolicy => 'शिपिंग नीति';
+  String get shippingPolicy => 'शिपिंग पॉलिसी';
 
   @override
-  String get deleteAccount => 'खाता हटाएँ';
+  String get deleteAccount => 'अकाउंट डिलीट करें';
 
   @override
   String get pleaseEnterYourName => 'कृपया अपना नाम डालें';
@@ -423,74 +411,72 @@ class AppLocalizationsHi extends AppLocalizations {
       'नाम कम से कम 2 अक्षर का होना चाहिए';
 
   @override
-  String get productDetails => 'उत्पाद विवरण';
+  String get productDetails => 'प्रोडक्ट की जानकारी';
 
   @override
-  String get description => 'विवरण';
+  String get description => 'जानकारी';
 
   @override
-  String get specification => 'विनिर्देश';
+  String get specification => 'स्पेसिफ़िकेशन';
 
   @override
-  String get reviews => 'समीक्षाएँ';
+  String get reviews => 'रिव्यू';
 
   @override
-  String get similarProducts => 'समान उत्पाद';
+  String get similarProducts => 'मिलते-जुलते प्रोडक्ट';
 
   @override
-  String get specifications => 'विनिर्देश';
+  String get specifications => 'स्पेसिफ़िकेशन';
 
   @override
-  String get customerReviews => 'ग्राहक समीक्षाएँ';
+  String get customerReviews => 'ग्राहकों के रिव्यू';
 
   @override
-  String get seeAll => 'सभी देखें';
+  String get seeAll => 'सब देखें';
 
   @override
-  String get addYourReview => 'अपनी समीक्षा जोड़ें';
+  String get addYourReview => 'अपना रिव्यू लिखें';
 
   @override
-  String get rateThisProduct => 'इस उत्पाद को रेट करें';
+  String get rateThisProduct => 'इस प्रोडक्ट को रेटिंग दें';
 
   @override
-  String get submitReview => 'समीक्षा सबमिट करें';
+  String get submitReview => 'रिव्यू भेजें';
 
   @override
-  String get questionAndAnswers => 'प्रश्न और उत्तर';
+  String get questionAndAnswers => 'सवाल और जवाब';
 
   @override
-  String get askAQuestion => 'प्रश्न पूछें';
+  String get askAQuestion => 'सवाल पूछें';
 
   @override
-  String get submit => 'सबमिट करें';
+  String get submit => 'भेजें';
 
   @override
-  String get questionSubmittedSuccessfully =>
-      'प्रश्न सफलतापूर्वक सबमिट किया गया!';
+  String get questionSubmittedSuccessfully => 'आपका सवाल भेज दिया गया!';
 
   @override
   String get pleaseSelectVariant => 'कृपया वैरिएंट चुनें';
 
   @override
-  String get viewProductDetails => 'उत्पाद विवरण देखें';
+  String get viewProductDetails => 'प्रोडक्ट की जानकारी देखें';
 
   @override
-  String get productAddedToCartSuccessfully =>
-      'उत्पाद कार्ट में सफलतापूर्वक जोड़ा गया!';
+  String get productAddedToCartSuccessfully => 'प्रोडक्ट कार्ट में जुड़ गया!';
 
   @override
   String failedToAddProduct(String error) {
-    return 'उत्पाद जोड़ने में विफल: $error';
+    return 'प्रोडक्ट नहीं जुड़ पाया: $error';
   }
 
   @override
-  String get outOfStock => 'स्टॉक में नहीं';
+  String get outOfStock => 'स्टॉक खत्म';
 
   @override
-  String get storeClosed => 'बंद';
+  String get storeClosed => 'बंद है';
 
   @override
-  String get productVariants => 'उत्पाद वैरिएंट';
+  String get productVariants => 'प्रोडक्ट के वैरिएंट';
 
   @override
   String get selectVariant => 'वैरिएंट चुनें';
@@ -499,7 +485,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get add => 'जोड़ें';
 
   @override
-  String get noProductFound => 'कोई उत्पाद नहीं मिला';
+  String get noProductFound => 'कोई प्रोडक्ट नहीं मिला';
 
   @override
   String get filters => 'फ़िल्टर';
@@ -508,15 +494,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sort => 'सॉर्ट करें';
 
   @override
-  String get popularity => 'लोकप्रियता';
+  String get popularity => 'लोकप्रिय';
 
   @override
   String searchResultFor(String title) {
-    return '\"$title\" के लिए खोज परिणाम';
+    return '\"$title\" के लिए खोज के नतीजे';
   }
 
   @override
-  String get relevanceDefault => 'प्रासंगिकता (डिफ़ॉल्ट)';
+  String get relevanceDefault => 'सबसे सही (डिफ़ॉल्ट)';
 
   @override
   String get priceLowToHigh => 'कीमत (कम से ज़्यादा)';
@@ -531,7 +517,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get items => 'आइटम';
 
   @override
-  String get startTypingForSuggestions => 'सुझावों के लिए टाइप करना शुरू करें';
+  String get startTypingForSuggestions => 'सुझाव देखने के लिए टाइप करें';
 
   @override
   String get noSuggestionsFound => 'कोई सुझाव नहीं मिला';
@@ -540,36 +526,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get speak => 'बोलें';
 
   @override
-  String get trySayingSomething => 'कुछ कहने की कोशिश करें';
+  String get trySayingSomething => 'कुछ बोलकर देखें';
 
   @override
-  String get speechStoppedTryAgain => 'बोलना बंद हुआ। फिर कोशिश करें।';
+  String get speechStoppedTryAgain => 'आवाज़ बंद हो गई। फिर से कोशिश करें।';
 
   @override
   String get close => 'बंद करें';
 
   @override
-  String get searchProducts => 'उत्पाद खोजें...';
+  String get searchProducts => 'प्रोडक्ट खोजें...';
 
   @override
-  String get searchForProducts => 'उत्पादों के लिए खोजें';
+  String get searchForProducts => 'प्रोडक्ट खोजें';
 
   @override
   String get typeProductNameBrandOrCategory =>
-      'उत्पाद नाम, ब्रांड या श्रेणी टाइप करके शुरू करें';
+      'शुरू करने के लिए प्रोडक्ट, ब्रांड या कैटेगरी का नाम लिखें';
 
   @override
   String get searching => 'खोज रहे हैं...';
 
   @override
-  String get trySearchingWithDifferentKeywords =>
-      'अलग कीवर्ड से खोजने की कोशिश करें';
+  String get trySearchingWithDifferentKeywords => 'कोई दूसरा शब्द लिखकर खोजें';
 
   @override
-  String get nearbyStores => 'आस-पास के स्टोर';
+  String get nearbyStores => 'आस-पास की दुकानें';
 
   @override
-  String get noStoresFoundNearby => 'आस-पास कोई स्टोर नहीं मिला।';
+  String get noStoresFoundNearby => 'आस-पास कोई दुकान नहीं मिली।';
 
   @override
   String searchInStore(String storeName) {
@@ -577,7 +562,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get savedForLater => 'बाद के लिए सहेजा गया';
+  String get savedForLater => 'बाद के लिए रखे गए';
 
   @override
   String get moveToCart => 'कार्ट में डालें';
@@ -587,29 +572,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String resultFor(String title) {
-    return '\"$title\" के लिए परिणाम';
+    return '\"$title\" के नतीजे';
   }
 
   @override
-  String get addMoney => 'पैसे जोड़ें';
+  String get addMoney => 'पैसे डालें';
 
   @override
-  String get enterAmount => 'राशि डालें';
+  String get enterAmount => 'रकम डालें';
 
   @override
-  String get note => 'नोट:';
+  String get note => 'ध्यान दें:';
 
   @override
   String get hyperlocalWalletBalanceValidFor1Year =>
-      'AasYou वॉलेट बैलेंस पैसे जोड़ने की तारीख से 1 साल तक वैध है';
+      'AasYou वॉलेट बैलेंस पैसे डालने की तारीख से 1 साल तक चलेगा';
 
   @override
   String get hyperlocalWalletBalanceCannotBeTransferred =>
-      'आरबीआई दिशानिर्देशों के अनुसार AasYou वॉलेट बैलेंस बैंक खाते में ट्रांसफर नहीं किया जा सकता';
+      'RBI के नियमों के हिसाब से AasYou वॉलेट बैलेंस बैंक खाते में नहीं भेजा जा सकता';
 
   @override
   String get pleaseEnterAnAmountGreaterThanOrEqualTo1 =>
-      'कृपया 1 या उससे अधिक राशि डालें';
+      'कृपया 1 या उससे ज़्यादा रकम डालें';
 
   @override
   String get transactions => 'लेन-देन';
@@ -618,7 +603,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get promoCodeCoupons => 'प्रोमो कोड और कूपन';
 
   @override
-  String get support => 'सहायता';
+  String get support => 'मदद';
 
   @override
   String get callUs => 'हमें कॉल करें';
@@ -630,21 +615,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get emailUs => 'हमें ईमेल करें';
 
   @override
-  String get tapToContact => 'संपर्क करने के लिए टैप करें';
+  String get tapToContact => 'संपर्क करने के लिए दबाएँ';
 
   @override
   String rateStoreName(String storeName) {
-    return '$storeName को रेट करें';
+    return '$storeName को रेटिंग दें';
   }
 
   @override
-  String get editYourFeedback => 'अपना फीडबैक संपादित करें';
+  String get editYourFeedback => 'अपना फ़ीडबैक बदलें';
 
   @override
   String get howWasYourExperience => 'आपका अनुभव कैसा रहा?';
 
   @override
-  String get tapToRate => 'रेट करने के लिए टैप करें';
+  String get tapToRate => 'रेटिंग देने के लिए दबाएँ';
 
   @override
   String star(int rating) {
@@ -657,167 +642,167 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get titleRequired => 'शीर्षक *';
+  String get titleRequired => 'टाइटल *';
 
   @override
-  String get egGreatService => 'उदाहरण: शानदार सेवा!';
+  String get egGreatService => 'जैसे, बहुत बढ़िया सर्विस!';
 
   @override
-  String get descriptionRequired => 'विवरण *';
+  String get descriptionRequired => 'जानकारी *';
 
   @override
-  String get shareMoreDetails => 'और विवरण साझा करें...';
+  String get shareMoreDetails => 'और जानकारी लिखें...';
 
   @override
-  String get submitFeedback => 'फीडबैक सबमिट करें';
+  String get submitFeedback => 'फ़ीडबैक भेजें';
 
   @override
-  String get updateFeedback => 'फीडबैक अपडेट करें';
+  String get updateFeedback => 'फ़ीडबैक अपडेट करें';
 
   @override
   String get updating => 'अपडेट हो रहा है...';
 
   @override
-  String get submitting => 'सबमिट हो रहा है...';
+  String get submitting => 'भेजा जा रहा है...';
 
   @override
-  String get deleteFeedback => 'फीडबैक हटाएँ';
+  String get deleteFeedback => 'फ़ीडबैक हटाएँ';
 
   @override
   String get areYouSureYouWantToDeleteThisFeedback =>
-      'क्या आप यह फीडबैक हटाना चाहते हैं?';
+      'क्या आप सच में यह फ़ीडबैक हटाना चाहते हैं?';
 
   @override
   String get pleaseGiveARating => 'कृपया रेटिंग दें';
 
   @override
-  String get pleaseEnterATitle => 'कृपया शीर्षक डालें';
+  String get pleaseEnterATitle => 'कृपया टाइटल डालें';
 
   @override
-  String get pleaseEnterADescription => 'कृपया विवरण डालें';
+  String get pleaseEnterADescription => 'कृपया जानकारी लिखें';
 
   @override
-  String get deliveryType => 'डिलीवरी का प्रकार';
+  String get deliveryType => 'डिलीवरी का तरीका';
 
   @override
-  String get rushDelivery => 'रश डिलीवरी';
+  String get rushDelivery => 'जल्दी डिलीवरी';
 
   @override
-  String get fulfillmentMode => 'How would you like to receive your order?';
+  String get fulfillmentMode => 'आप ऑर्डर कैसे लेना चाहेंगे?';
 
   @override
-  String get fulfillmentDelivery => 'Delivery';
+  String get fulfillmentDelivery => 'डिलीवरी';
 
   @override
-  String get selfPickup => 'Self Pickup';
+  String get selfPickup => 'सेल्फ पिकअप';
 
   @override
-  String get selfPickupSubtitle => 'Collect from the store yourself';
+  String get selfPickupSubtitle => 'दुकान से खुद ले जाएँ';
 
   @override
-  String get deliverySubtitle => 'Standard delivery to your address';
+  String get deliverySubtitle => 'आपके पते पर आम डिलीवरी';
 
   @override
   String get selfPickupUnavailable =>
-      'One or more items in your cart aren\'t available for pickup';
+      'कार्ट के एक या ज़्यादा आइटम पिकअप के लिए नहीं हैं';
 
   @override
-  String get pickupCode => 'Pickup Code';
+  String get pickupCode => 'पिकअप कोड';
 
   @override
   String get pickupCodeInstructions =>
-      'Show this 4-digit code at the store counter to collect your order';
+      'अपना ऑर्डर लेने के लिए दुकान के काउंटर पर यह 4 अंकों का कोड दिखाएँ';
 
   @override
-  String get pickupInstructions => 'Pickup Instructions';
+  String get pickupInstructions => 'पिकअप कैसे करें';
 
   @override
-  String get getDirections => 'Get Directions';
+  String get getDirections => 'रास्ता देखें';
 
   @override
-  String get pickupReadyTitle => 'Your order is ready for pickup';
+  String get pickupReadyTitle => 'आपका ऑर्डर पिकअप के लिए तैयार है';
 
   @override
-  String get copyPickupCode => 'Copy code';
+  String get copyPickupCode => 'कोड कॉपी करें';
 
   @override
-  String get pickupCodeCopiedToClipboard => 'Code copied';
+  String get pickupCodeCopiedToClipboard => 'कोड कॉपी हो गया';
 
   @override
   String get prioritizedDeliveryForYourUrgentNeeds =>
-      'आपकी तुरंत ज़रूरत के लिए प्राथमिकता वाली डिलीवरी।';
+      'ज़रूरी सामान के लिए सबसे पहले डिलीवरी।';
 
   @override
-  String get regularDelivery => 'नियमित डिलीवरी';
+  String get regularDelivery => 'आम डिलीवरी';
 
   @override
   String get standardDeliveryWithNoExtraCharges =>
-      'बिना अतिरिक्त शुल्क के मानक डिलीवरी।';
+      'आम डिलीवरी, कोई अलग चार्ज नहीं।';
 
   @override
-  String get deliverTo => 'डिलीवर करें';
+  String get deliverTo => 'यहाँ डिलीवर करें';
 
   @override
   String get change => 'बदलें';
 
   @override
-  String get noInternetConnection => 'कोई इंटरनेट कनेक्शन नहीं';
+  String get noInternetConnection => 'इंटरनेट नहीं चल रहा';
 
   @override
-  String get appUnderMaintenance => 'ऐप मेंटेनेंस के अधीन है';
+  String get appUnderMaintenance => 'ऐप पर काम चल रहा है';
 
   @override
   String get noOrderFound => 'कोई ऑर्डर नहीं मिला';
 
   @override
-  String get noSearchResults => 'कोई खोज परिणाम नहीं';
+  String get noSearchResults => 'कुछ नहीं मिला';
 
   @override
   String get microphoneUnavailable =>
-      'माइक्रोफ़ोन अनुमति या स्पीच सेवा उपलब्ध नहीं';
+      'माइक की परमिशन नहीं है या बोलकर खोजना अभी नहीं चल रहा';
 
   @override
-  String get speakNow => 'अभी बोलें';
+  String get speakNow => 'अब बोलें';
 
   @override
   String get listening => 'सुन रहे हैं...';
 
   @override
-  String get noSpeechDetected => 'कोई आवाज़ नहीं मिली';
+  String get noSpeechDetected => 'कोई आवाज़ नहीं आई';
 
   @override
-  String get locationServices => 'लोकेशन सेवाएँ';
+  String get locationServices => 'लोकेशन सर्विस';
 
   @override
-  String get appPermission => 'ऐप अनुमति';
+  String get appPermission => 'ऐप परमिशन';
 
   @override
-  String get continueWithGoogle => 'Google से जारी रखें';
+  String get continueWithGoogle => 'Google से आगे बढ़ें';
 
   @override
-  String get continueWithApple => 'Apple से जारी रखें';
+  String get continueWithApple => 'Apple से आगे बढ़ें';
 
   @override
-  String get continueWithMobile => 'मोबाइल के साथ जारी रखें';
+  String get continueWithMobile => 'मोबाइल नंबर से आगे बढ़ें';
 
   @override
-  String get reviewsRatings => 'समीक्षाएँ और रेटिंग';
+  String get reviewsRatings => 'रिव्यू और रेटिंग';
 
   @override
-  String get frequentlyAskedQuestions => 'अक्सर पूछे जाने वाले प्रश्न';
+  String get frequentlyAskedQuestions => 'अक्सर पूछे जाने वाले सवाल';
 
   @override
-  String get dialog => 'संवाद';
+  String get dialog => 'डायलॉग';
 
   @override
   String get looksLikeTheStoreCatchingSomeRest =>
-      'लगता है स्टोर थोड़ा आराम कर रहा है। थोड़ी देर बाद आएँ!';
+      'लगता है दुकान अभी बंद है। थोड़ी देर बाद आएँ!';
 
   @override
-  String get addressLine1 => 'पता पंक्ति 1';
+  String get addressLine1 => 'पता (मकान नंबर, गली)';
 
   @override
-  String get addressLine2Optional => 'पता पंक्ति 2 (वैकल्पिक)';
+  String get addressLine2Optional => 'पता लाइन 2 (ज़रूरी नहीं)';
 
   @override
   String get country => 'देश';
@@ -832,77 +817,77 @@ class AppLocalizationsHi extends AppLocalizations {
   String get zipcode => 'पिन कोड';
 
   @override
-  String get landmark => 'लैंडमार्क';
+  String get landmark => 'आस-पास की पहचान (लैंडमार्क)';
 
   @override
   String get mobileNumber => 'मोबाइल नंबर';
 
   @override
-  String get soldBy => 'विक्रेता:';
+  String get soldBy => 'बेचने वाले:';
 
   @override
-  String get searchAnAreaOrAddress => 'क्षेत्र या पता खोजें';
+  String get searchAnAreaOrAddress => 'इलाका या पता खोजें';
 
   @override
-  String get describeTheIssue => 'समस्या का वर्णन करें';
+  String get describeTheIssue => 'दिक्कत बताएँ';
 
   @override
-  String get writeYourReviewHere => 'यहाँ अपनी समीक्षा लिखें...';
+  String get writeYourReviewHere => 'अपना रिव्यू यहाँ लिखें...';
 
   @override
-  String get typeYourQuestionHere => 'यहाँ अपना प्रश्न टाइप करें...';
+  String get typeYourQuestionHere => 'अपना सवाल यहाँ लिखें...';
 
   @override
-  String get enterReviewTitle => 'समीक्षा शीर्षक डालें';
+  String get enterReviewTitle => 'रिव्यू का टाइटल डालें';
 
   @override
-  String get shareYourThoughts => 'अपने विचार साझा करें...';
+  String get shareYourThoughts => 'अपनी राय लिखें...';
 
   @override
-  String get searchForAreaStreetName => 'क्षेत्र, सड़क नाम खोजें...';
+  String get searchForAreaStreetName => 'इलाका, गली का नाम खोजें...';
 
   @override
   String get pleaseSelectADeliveryAddressFirst =>
-      'कृपया पहले डिलीवरी पता चुनें';
+      'कृपया पहले डिलीवरी का पता चुनें';
 
   @override
-  String get paymentMethodNotSelected => 'भुगतान विधि नहीं चुनी गई';
+  String get paymentMethodNotSelected => 'पेमेंट का तरीका नहीं चुना';
 
   @override
-  String get inclusiveOfAllTax => '(सभी कर सहित)';
+  String get inclusiveOfAllTax => '(सभी टैक्स मिलाकर)';
 
   @override
   String get brand => 'ब्रांड';
 
   @override
-  String get packOf => 'पैक ऑफ';
+  String get packOf => 'पैक में';
 
   @override
-  String get category => 'श्रेणी';
+  String get category => 'कैटेगरी';
 
   @override
-  String get madeIn => 'निर्मित देश';
+  String get madeIn => 'कहाँ बना';
 
   @override
-  String get indicator => 'संकेतक';
+  String get indicator => 'निशान';
 
   @override
-  String get guaranteePeriod => 'गारंटी अवधि';
+  String get guaranteePeriod => 'गारंटी कितने समय की';
 
   @override
-  String get warrantyPeriod => 'वारंटी अवधि';
+  String get warrantyPeriod => 'वारंटी कितने समय की';
 
   @override
-  String get returnable => 'वापसी योग्य';
+  String get returnable => 'वापस हो सकता है';
 
   @override
-  String get na => 'उपलब्ध नहीं';
+  String get na => 'नहीं है';
 
   @override
   String get yes => 'हाँ';
 
   @override
-  String get noDescriptionAvailable => 'कोई विवरण उपलब्ध नहीं।';
+  String get noDescriptionAvailable => 'कोई जानकारी नहीं है।';
 
   @override
   String get wallet => 'वॉलेट';
@@ -911,40 +896,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wishlist => 'विशलिस्ट';
 
   @override
-  String get stores => 'स्टोर';
+  String get stores => 'दुकानें';
 
   @override
-  String get account => 'खाता';
+  String get account => 'अकाउंट';
 
   @override
-  String get paymentMethod => 'भुगतान विधि';
+  String get paymentMethod => 'पेमेंट का तरीका';
 
   @override
-  String get currentLanguage => 'वर्तमान भाषा';
+  String get currentLanguage => 'अभी की भाषा';
 
   @override
-  String get promoApplied => 'प्रोमो लागू';
+  String get promoApplied => 'प्रोमो लग गया';
 
   @override
   String get on => 'चालू';
 
   @override
-  String get rushDeliveryActive => 'रश डिलीवरी सक्रिय';
+  String get rushDeliveryActive => 'जल्दी डिलीवरी चालू है';
 
   @override
-  String get cashbackApplied => 'कैशबैक लागू';
+  String get cashbackApplied => 'कैशबैक लग गया';
 
   @override
-  String get instantDiscountApplied => 'तुरंत छूट लागू';
+  String get instantDiscountApplied => 'तुरंत छूट लग गई';
 
   @override
-  String get willBeAdded => 'जोड़ा जाएगा';
+  String get willBeAdded => 'जुड़ जाएगा';
 
   @override
-  String get areYouSure => 'क्या आप निश्चित हैं?';
+  String get areYouSure => 'क्या आप पक्का करना चाहते हैं?';
 
   @override
-  String get clearCartConfirm => 'क्या आप सचमुच कार्ट खाली करना चाहते हैं?';
+  String get clearCartConfirm => 'क्या आप सच में कार्ट खाली करना चाहते हैं?';
 
   @override
   String get no => 'नहीं';
@@ -953,32 +938,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get yesClear => 'हाँ, खाली करें';
 
   @override
-  String get logoutConfirmation => 'क्या आप लॉगआउट करना चाहते हैं?';
+  String get logoutConfirmation => 'क्या आप सच में लॉगआउट करना चाहते हैं?';
 
   @override
   String get maxCartItemLimitReached =>
-      'आप अधिकतम कार्ट आइटम सीमा तक पहुँच चुके हैं';
+      'कार्ट में इससे ज़्यादा आइटम नहीं जुड़ सकते';
 
   @override
   String get all => 'सभी';
 
   @override
-  String get shopByCategories => 'श्रेणियों के अनुसार खरीदारी करें';
+  String get shopByCategories => 'कैटेगरी के हिसाब से खरीदें';
 
   @override
-  String get topBrands => 'शीर्ष ब्रांड';
+  String get topBrands => 'टॉप ब्रांड';
 
   @override
   String get addItemsToGetStarted => 'शुरू करने के लिए आइटम जोड़ें';
 
   @override
-  String get yourShoppingListIsEmpty => 'आपकी खरीदारी सूची खाली है';
+  String get yourShoppingListIsEmpty => 'आपकी शॉपिंग लिस्ट खाली है';
 
   @override
-  String get listItem => 'सूची आइटम';
+  String get listItem => 'लिस्ट आइटम';
 
   @override
-  String get itemsAdded => 'आइटम जोड़े गए';
+  String get itemsAdded => 'आइटम जुड़ गए';
 
   @override
   String get startShopping => 'खरीदारी शुरू करें';
@@ -988,32 +973,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pleaseAdd1ItemInShoppingList =>
-      'कृपया अपनी खरीदारी सूची में कम से कम 1 आइटम जोड़ें';
+      'कृपया शॉपिंग लिस्ट में कम से कम 1 आइटम जोड़ें';
 
   @override
-  String get selectDeliveryLocation => 'डिलीवरी स्थान चुनें';
+  String get selectDeliveryLocation => 'डिलीवरी की लोकेशन चुनें';
 
   @override
-  String get searchForAreaStreet => 'इलाके, सड़क का नाम खोजें...';
+  String get searchForAreaStreet => 'इलाका, गली का नाम खोजें...';
 
   @override
-  String get useCurrentLocation => 'वर्तमान स्थान का उपयोग करें';
+  String get useCurrentLocation => 'अभी की लोकेशन लें';
 
   @override
   String get addNewAddress => 'नया पता जोड़ें';
 
   @override
-  String get savedAddresses => 'सहेजे गए पते';
+  String get savedAddresses => 'सेव किए हुए पते';
 
   @override
-  String get notLoggedIn => 'लॉग इन नहीं किया गया';
+  String get notLoggedIn => 'लॉगिन नहीं किया है';
 
   @override
   String get pleaseLoginToViewYourProfile =>
-      'अपना प्रोफ़ाइल देखने के लिए कृपया लॉग इन करें';
+      'अपनी प्रोफ़ाइल देखने के लिए कृपया लॉगिन करें';
 
   @override
-  String get goToLogin => 'लॉगिन पर जाएं';
+  String get goToLogin => 'लॉगिन करें';
 
   @override
   String get trackYourDelivery => 'अपनी डिलीवरी ट्रैक करें';
@@ -1022,19 +1007,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get returnItem => 'आइटम वापस करें';
 
   @override
-  String get failedToLoadTrackingData => 'ट्रैकिंग डेटा लोड करने में विफल';
+  String get failedToLoadTrackingData => 'ट्रैकिंग की जानकारी लोड नहीं हो पाई';
 
   @override
-  String get delivered => 'डिलीवर कर दिया गया';
+  String get delivered => 'डिलीवर हो गया';
 
   @override
-  String get onTheWay => 'रास्ते में';
+  String get onTheWay => 'रास्ते में है';
 
   @override
-  String get trackingLiveLocation => 'लाइव लोकेशन ट्रैकिंग';
+  String get trackingLiveLocation => 'लाइव लोकेशन देख रहे हैं';
 
   @override
-  String get arrivingIn => 'में पहुंच रहा है';
+  String get arrivingIn => 'पहुँचने में';
 
   @override
   String get mins => 'मिनट';
@@ -1043,58 +1028,58 @@ class AppLocalizationsHi extends AppLocalizations {
   String get deliveryPartner => 'डिलीवरी पार्टनर';
 
   @override
-  String get orderDetails => 'ऑर्डर विवरण';
+  String get orderDetails => 'ऑर्डर की जानकारी';
 
   @override
-  String get orderId => 'ऑर्डर आईडी';
+  String get orderId => 'ऑर्डर ID';
 
   @override
-  String get payment => 'भुगतान';
+  String get payment => 'पेमेंट';
 
   @override
-  String get orderPlaced => 'ऑर्डर प्लेस किया गया';
+  String get orderPlaced => 'ऑर्डर हो गया';
 
   @override
-  String get deliveryDetails => 'डिलीवरी विवरण';
+  String get deliveryDetails => 'डिलीवरी की जानकारी';
 
   @override
   String copiedToClipboard(String label) {
-    return '$label क्लिपबोर्ड पर कॉपी किया गया';
+    return '$label कॉपी हो गया';
   }
 
   @override
-  String get orderIdCopied => 'ऑर्डर आईडी कॉपी की गई!';
+  String get orderIdCopied => 'ऑर्डर ID कॉपी हो गई!';
 
   @override
-  String get reasonForReturn => 'वापसी का कारण';
+  String get reasonForReturn => 'वापस करने की वजह';
 
   @override
-  String get submitReturn => 'वापसी सबमिट करें';
+  String get submitReturn => 'रिटर्न भेजें';
 
   @override
-  String get thisProductIsNotCancelable => 'यह उत्पाद रद्द करने योग्य नहीं है';
+  String get thisProductIsNotCancelable => 'यह प्रोडक्ट कैंसल नहीं हो सकता';
 
   @override
   String get productCanNoLongerBeCancelled =>
-      'इस उत्पाद को अब रद्द नहीं किया जा सकता';
+      'यह प्रोडक्ट अब कैंसल नहीं हो सकता';
 
   @override
-  String get thisProductIsNotReturnable => 'यह उत्पाद वापस करने योग्य नहीं है';
+  String get thisProductIsNotReturnable => 'यह प्रोडक्ट वापस नहीं हो सकता';
 
   @override
-  String get returnButton => 'वापसी';
+  String get returnButton => 'वापस करें';
 
   @override
   String get qty => 'मात्रा';
 
   @override
-  String get moveToEllipsis => 'में ले जाएं…';
+  String get moveToEllipsis => 'यहाँ ले जाएँ…';
 
   @override
-  String get addToEllipsis => 'में जोड़ें…';
+  String get addToEllipsis => 'इसमें जोड़ें…';
 
   @override
-  String get locationAccessNeeded => 'लोकेशन एक्सेस की आवश्यकता';
+  String get locationAccessNeeded => 'लोकेशन की परमिशन चाहिए';
 
   @override
   String get later => 'बाद में';
@@ -1103,73 +1088,72 @@ class AppLocalizationsHi extends AppLocalizations {
   String get openSettings => 'सेटिंग्स खोलें';
 
   @override
-  String get appPermissions => 'ऐप परमिशन्स';
+  String get appPermissions => 'ऐप परमिशन';
 
   @override
-  String get checkingEmail => 'ईमेल जांच रहे हैं...';
+  String get checkingEmail => 'ईमेल जाँच रहे हैं...';
 
   @override
   String searchInStoreName(String storeName) {
-    return '$storeName में सर्च करें';
+    return '$storeName में खोजें';
   }
 
   @override
-  String get descriptionOptional => 'विवरण (वैकल्पिक)';
+  String get descriptionOptional => 'जानकारी (ज़रूरी नहीं)';
 
   @override
-  String get greatService => 'उदाहरण: शानदार सेवा!';
+  String get greatService => 'जैसे, बहुत बढ़िया सर्विस!';
 
   @override
   String get fullName => 'पूरा नाम';
 
   @override
-  String get enterYourFullName => 'अपना पूरा नाम दर्ज करें';
+  String get enterYourFullName => 'अपना पूरा नाम डालें';
 
   @override
-  String get enterYourEmail => 'अपना ईमेल दर्ज करें';
+  String get enterYourEmail => 'अपना ईमेल डालें';
 
   @override
-  String get enterYourPhoneNumber => 'अपना फोन नंबर दर्ज करें';
+  String get enterYourPhoneNumber => 'अपना फ़ोन नंबर डालें';
 
   @override
-  String get enterYourPassword => 'अपना पासवर्ड दर्ज करें';
+  String get enterYourPassword => 'अपना पासवर्ड डालें';
 
   @override
-  String get confirmYourPassword => 'अपना पासवर्ड कन्फर्म करें';
+  String get confirmYourPassword => 'पासवर्ड दोबारा डालें';
 
   @override
-  String get emailOrPhoneNumber => 'ईमेल या फोन नंबर';
+  String get emailOrPhoneNumber => 'ईमेल या फ़ोन नंबर';
 
   @override
-  String get emailAddress => 'ईमेल पता';
+  String get emailAddress => 'ईमेल';
 
   @override
-  String get uploadImages => 'इमेज अपलोड करें';
+  String get uploadImages => 'फ़ोटो अपलोड करें';
 
   @override
-  String get tapToUploadPhotos => 'फोटो अपलोड करने के लिए टैप करें';
+  String get tapToUploadPhotos => 'फ़ोटो अपलोड करने के लिए दबाएँ';
 
   @override
-  String get helpUsUnderstandYourExperience =>
-      'हमें अपना अनुभव समझने में मदद करें';
+  String get helpUsUnderstandYourExperience => 'हमें बताएँ आपका अनुभव कैसा रहा';
 
   @override
   String youCanUploadUpToMaxImages(int max) {
-    return 'आप अधिकतम $max इमेज ही अपलोड कर सकते हैं।';
+    return 'आप ज़्यादा से ज़्यादा $max फ़ोटो ही अपलोड कर सकते हैं।';
   }
 
   @override
   String onlyRemainingMoreImagesAdded(int remaining, int max) {
-    return 'केवल $remaining और इमेज जोड़ी जा सकती हैं। अधिकतम सीमा: $max।';
+    return 'सिर्फ़ $remaining और फ़ोटो जुड़ीं। ज़्यादा से ज़्यादा: $max।';
   }
 
   @override
   String maxImagesAllowedExtensions(int max, String extensions, String size) {
-    return '• अधिकतम $max इमेज • $extensions • प्रति इमेज $size';
+    return '• ज़्यादा से ज़्यादा $max फ़ोटो • $extensions • हर फ़ोटो $size तक';
   }
 
   @override
-  String get product => 'उत्पाद';
+  String get product => 'प्रोडक्ट';
 
   @override
   String get quantity => 'मात्रा';
@@ -1181,69 +1165,66 @@ class AppLocalizationsHi extends AppLocalizations {
   String get clearCart => 'कार्ट खाली करें';
 
   @override
-  String get clearAllItems => 'सभी आइटम हटाएं?';
+  String get clearAllItems => 'सारे आइटम हटाएँ?';
 
   @override
   String get allItemsWillBeRemovedCannotBeUndone =>
-      'सभी आइटम हटा दिए जाएंगे और यह कार्रवाई पूर्ववत नहीं की जा सकती';
+      'सारे आइटम हट जाएँगे और यह वापस नहीं होगा';
 
   @override
-  String get paymentSuccessful => 'भुगतान सफल!';
+  String get paymentSuccessful => 'पेमेंट हो गया!';
 
   @override
-  String get paymentFailedOrCancelled => 'भुगतान विफल या रद्द';
+  String get paymentFailedOrCancelled => 'पेमेंट नहीं हुआ या कैंसल हो गया';
 
   @override
-  String get failedToDeleteAddress => 'पता हटाने में विफल';
+  String get failedToDeleteAddress => 'पता नहीं हट पाया';
 
   @override
-  String get pressAgainToExitTheApp => 'ऐप से बाहर निकलने के लिए फिर दबाएं';
+  String get pressAgainToExitTheApp => 'ऐप बंद करने के लिए फिर से दबाएँ';
 
   @override
-  String get youHaveReachedMaximumLimitOfCart =>
-      'आपने कार्ट की अधिकतम सीमा पहुंच गए हैं';
+  String get youHaveReachedMaximumLimitOfCart => 'कार्ट की लिमिट पूरी हो गई है';
 
   @override
-  String get sellerInformationNotAvailable => 'विक्रेता की जानकारी उपलब्ध नहीं';
+  String get sellerInformationNotAvailable => 'बेचने वाले की जानकारी नहीं है';
 
   @override
-  String get failedToRefreshOrderDetails => 'ऑर्डर विवरण रीफ्रेश करने में विफल';
+  String get failedToRefreshOrderDetails =>
+      'ऑर्डर की जानकारी अपडेट नहीं हो पाई';
 
   @override
   String productSavedForLater(String productName) {
-    return '$productName बाद के लिए सेव किया गया';
+    return '$productName बाद के लिए रख लिया गया';
   }
 
   @override
-  String get promoCodeAppliedOnYourCart =>
-      'प्रोमो कोड आपके कार्ट पर लागू किया गया';
+  String get promoCodeAppliedOnYourCart => 'आपकी कार्ट पर प्रोमो कोड लग गया';
 
   @override
   String get youHaveCrossedMaximumCartAmountLimit =>
-      'आपने कार्ट की अधिकतम राशि सीमा पार कर ली है। कृपया कार्ट से कुछ उत्पाद हटाएं';
+      'कार्ट की रकम लिमिट से ज़्यादा हो गई है। कृपया कुछ प्रोडक्ट हटाएँ';
 
   @override
-  String get feedbackSubmittedSuccessfully =>
-      'फीडबैक सफलतापूर्वक सबमिट किया गया!';
+  String get feedbackSubmittedSuccessfully => 'फ़ीडबैक भेज दिया गया!';
 
   @override
-  String get feedbackUpdatedSuccessfully =>
-      'फीडबैक सफलतापूर्वक अपडेट किया गया!';
+  String get feedbackUpdatedSuccessfully => 'फ़ीडबैक अपडेट हो गया!';
 
   @override
-  String get paymentFailed => 'भुगतान विफल';
+  String get paymentFailed => 'पेमेंट नहीं हो पाया';
 
   @override
   String copiedToClipboardWithLabel(String label) {
-    return '$label क्लिपबोर्ड पर कॉपी किया गया!';
+    return '$label कॉपी हो गया!';
   }
 
   @override
-  String get pleaseEnterCompleteOTP => 'कृपया पूरा OTP दर्ज करें';
+  String get pleaseEnterCompleteOTP => 'कृपया पूरा OTP डालें';
 
   @override
   String get verificationIdNotFound =>
-      'वेरिफिकेशन आईडी नहीं मिली। कृपया फिर से प्रयास करें।';
+      'वेरिफ़िकेशन ID नहीं मिली। कृपया फिर से कोशिश करें।';
 
   @override
   String otpSentTo(String phoneNumber) {
@@ -1252,140 +1233,141 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get registrationDataNotFound =>
-      'रजिस्ट्रेशन डेटा नहीं मिला। कृपया फिर से प्रयास करें।';
+      'रजिस्ट्रेशन की जानकारी नहीं मिली। कृपया फिर से कोशिश करें।';
 
   @override
   String get noAccountFoundWithEmailOrPhone =>
-      'इस ईमेल या फोन से कोई अकाउंट नहीं मिला';
+      'इस ईमेल या फ़ोन से कोई अकाउंट नहीं मिला';
 
   @override
-  String get pleaseEnterValidPhoneNumber => 'कृपया वैध फोन नंबर दर्ज करें';
+  String get pleaseEnterValidPhoneNumber => 'कृपया सही फ़ोन नंबर डालें';
 
   @override
   String get emailAlreadyRegistered =>
-      'ईमेल पहले से रजिस्टर्ड है। कृपया कोई दूसरा ईमेल इस्तेमाल करें।';
+      'यह ईमेल पहले से रजिस्टर है। कृपया दूसरा ईमेल डालें।';
 
   @override
-  String get pleaseEnterYourFullName => 'कृपया अपना पूरा नाम दर्ज करें';
+  String get pleaseEnterYourFullName => 'कृपया अपना पूरा नाम डालें';
 
   @override
-  String get pleaseEnterYourEmail => 'कृपया अपना ईमेल दर्ज करें';
+  String get pleaseEnterYourEmail => 'कृपया अपना ईमेल डालें';
 
   @override
-  String get pleaseEnterAValidEmail => 'कृपया वैध ईमेल दर्ज करें';
+  String get pleaseEnterAValidEmail => 'कृपया सही ईमेल डालें';
 
   @override
-  String get pleaseEnterYourPhoneNumber => 'कृपया अपना फोन नंबर दर्ज करें';
+  String get pleaseEnterYourPhoneNumber => 'कृपया अपना फ़ोन नंबर डालें';
 
   @override
-  String get pleaseEnterYourPassword => 'कृपया अपना पासवर्ड दर्ज करें';
+  String get pleaseEnterYourPassword => 'कृपया अपना पासवर्ड डालें';
 
   @override
   String get passwordMustBeAtLeast8Characters =>
       'पासवर्ड कम से कम 8 अक्षर का होना चाहिए';
 
   @override
-  String get pleaseConfirmYourPassword => 'पासवर्ड कन्फर्म करें';
+  String get pleaseConfirmYourPassword => 'कृपया पासवर्ड दोबारा डालें';
 
   @override
-  String get passwordsDoNotMatch => 'पासवर्ड मेल नहीं खाते';
+  String get passwordsDoNotMatch => 'दोनों पासवर्ड एक जैसे नहीं हैं';
 
   @override
-  String get otpVerified => 'OTP वेरिफाई किया गया';
+  String get otpVerified => 'OTP वेरिफ़ाई हो गया';
 
   @override
-  String get pleaseSelectAPaymentMethodFirst => 'कृपया पहले भुगतान विधि चुनें';
+  String get pleaseSelectAPaymentMethodFirst =>
+      'कृपया पहले पेमेंट का तरीका चुनें';
 
   @override
-  String get fetchingAddress => 'पता प्राप्त कर रहे हैं...';
+  String get fetchingAddress => 'पता ढूँढ रहे हैं...';
 
   @override
-  String get selectedLocation => 'चयनित स्थान';
+  String get selectedLocation => 'चुनी हुई लोकेशन';
 
   @override
-  String get gettingAddress => 'पता प्राप्त कर रहे हैं...';
+  String get gettingAddress => 'पता ढूँढ रहे हैं...';
 
   @override
-  String get unknownLocation => 'अज्ञात स्थान';
+  String get unknownLocation => 'लोकेशन का पता नहीं';
 
   @override
   String get deliveryNotAvailableAtThisLocation =>
-      'इस स्थान पर डिलीवरी उपलब्ध नहीं है';
+      'इस लोकेशन पर डिलीवरी नहीं होती';
 
   @override
   String get sorryWeDontDeliverHereYet =>
-      'क्षमा करें! हम अभी यहां डिलीवरी नहीं करते';
+      'माफ़ कीजिए! हम अभी यहाँ डिलीवरी नहीं करते';
 
   @override
   String get thisLocationIsOutsideOurDeliveryZone =>
-      'यह स्थान वर्तमान में हमारे डिलीवरी जोन के बाहर है। कृपया पास का कोई क्षेत्र सर्च करें या बाद में जांचें।';
+      'यह लोकेशन अभी हमारे डिलीवरी एरिया से बाहर है। पास का कोई इलाका खोजें या बाद में देखें।';
 
   @override
-  String get addressDetails => 'पते का विवरण';
+  String get addressDetails => 'पते की जानकारी';
 
   @override
-  String get pleaseEnterAddressLine1 => 'कृपया पता लाइन 1 दर्ज करें';
+  String get pleaseEnterAddressLine1 => 'कृपया पता (मकान नंबर, गली) डालें';
 
   @override
-  String get pleaseEnterCountry => 'कृपया देश दर्ज करें';
+  String get pleaseEnterCountry => 'कृपया देश डालें';
 
   @override
-  String get pleaseEnterState => 'कृपया राज्य दर्ज करें';
+  String get pleaseEnterState => 'कृपया राज्य डालें';
 
   @override
-  String get pleaseEnterCity => 'कृपया शहर दर्ज करें';
+  String get pleaseEnterCity => 'कृपया शहर डालें';
 
   @override
-  String get pleaseEnterZipcode => 'कृपया पिनकोड दर्ज करें';
+  String get pleaseEnterZipcode => 'कृपया पिन कोड डालें';
 
   @override
-  String get contactDetails => 'संपर्क विवरण';
+  String get contactDetails => 'संपर्क की जानकारी';
 
   @override
-  String get pleaseEnterMobileNumber => 'कृपया मोबाइल नंबर दर्ज करें';
+  String get pleaseEnterMobileNumber => 'कृपया मोबाइल नंबर डालें';
 
   @override
-  String get saveAddressAs => 'पता इस रूप में सेव करें';
+  String get saveAddressAs => 'पता इस नाम से सेव करें';
 
   @override
-  String get work => 'कार्यालय';
+  String get work => 'ऑफ़िस';
 
   @override
-  String get other => 'अन्य';
+  String get other => 'दूसरा';
 
   @override
-  String get enterCompleteAddress => 'पूरा पता दर्ज करें';
+  String get enterCompleteAddress => 'पूरा पता डालें';
 
   @override
-  String get confirm => 'कन्फर्म करें';
+  String get confirm => 'पक्का करें';
 
   @override
-  String get checkingDelivery => 'डिलीवरी जांच रहे हैं...';
+  String get checkingDelivery => 'डिलीवरी जाँच रहे हैं...';
 
   @override
-  String get confirmLocation => 'स्थान कन्फर्म करें';
+  String get confirmLocation => 'लोकेशन पक्की करें';
 
   @override
-  String get confirmAddressToProceed => 'आगे बढ़ने के लिए पता कन्फर्म करें';
+  String get confirmAddressToProceed => 'आगे बढ़ने के लिए पता पक्का करें';
 
   @override
   String get addAddressToProceed => 'आगे बढ़ने के लिए पता जोड़ें';
 
   @override
-  String get deliveryNotAvailable => 'डिलीवरी उपलब्ध नहीं';
+  String get deliveryNotAvailable => 'डिलीवरी नहीं होती';
 
   @override
-  String get skip => 'स्किप करें';
+  String get skip => 'छोड़ें';
 
   @override
-  String get welcomeBack => 'वापस स्वागत है';
+  String get welcomeBack => 'फिर से स्वागत है';
 
   @override
   String get signInToYourAccount =>
-      'जारी रखने के लिए अपने अकाउंट में साइन इन करें';
+      'आगे बढ़ने के लिए अपने अकाउंट में साइन इन करें';
 
   @override
-  String get verifying => 'वेरिफाई कर रहे हैं...';
+  String get verifying => 'वेरिफ़ाई हो रहा है...';
 
   @override
   String get or => 'या';
@@ -1394,32 +1376,31 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dontHaveAnAccount => 'अकाउंट नहीं है? ';
 
   @override
-  String get emailVerifiedSuccessfully => 'ईमेल सफलतापूर्वक वेरिफाई किया गया';
+  String get emailVerifiedSuccessfully => 'ईमेल वेरिफ़ाई हो गया';
 
   @override
-  String get phoneNumberVerifiedSuccessfully =>
-      'फोन नंबर सफलतापूर्वक वेरिफाई किया गया';
+  String get phoneNumberVerifiedSuccessfully => 'फ़ोन नंबर वेरिफ़ाई हो गया';
 
   @override
   String get thisEmailIsNotRegistered =>
-      'यह ईमेल रजिस्टर्ड नहीं है। कृपया पहले साइन अप करें।';
+      'यह ईमेल रजिस्टर नहीं है। कृपया पहले साइन अप करें।';
 
   @override
   String get thisPhoneNumberIsNotRegistered =>
-      'यह फोन नंबर रजिस्टर्ड नहीं है। कृपया पहले साइन अप करें।';
+      'यह फ़ोन नंबर रजिस्टर नहीं है। कृपया पहले साइन अप करें।';
 
   @override
   String get unableToVerifyUser =>
-      'यूजर वेरिफाई करने में असमर्थ। कृपया फिर से प्रयास करें।';
+      'वेरिफ़ाई नहीं हो पाया। कृपया फिर से कोशिश करें।';
 
   @override
-  String get emailOrPhoneNumberIsRequired => 'ईमेल या फोन नंबर आवश्यक है';
+  String get emailOrPhoneNumberIsRequired => 'ईमेल या फ़ोन नंबर ज़रूरी है';
 
   @override
-  String get enterValidEmailOrPhone => 'वैध ईमेल या फोन दर्ज करें';
+  String get enterValidEmailOrPhone => 'सही ईमेल या फ़ोन नंबर डालें';
 
   @override
-  String get passwordIsRequired => 'पासवर्ड आवश्यक है';
+  String get passwordIsRequired => 'पासवर्ड ज़रूरी है';
 
   @override
   String get passwordMustBeAtLeast6Characters =>
@@ -1429,14 +1410,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alreadyHaveAnAccount => 'पहले से अकाउंट है? ';
 
   @override
-  String get createAccount => 'अकाउंट बनाएं';
+  String get createAccount => 'अकाउंट बनाएँ';
 
   @override
   String get emailAlreadyRegisteredUseDifferent =>
-      'ईमेल पहले से रजिस्टर्ड है। कृपया कोई दूसरा ईमेल इस्तेमाल करें।';
+      'यह ईमेल पहले से रजिस्टर है। कृपया दूसरा ईमेल डालें।';
 
   @override
-  String get changeLocation => 'स्थान बदलें';
+  String get changeLocation => 'लोकेशन बदलें';
 
   @override
   String get chooseAddressForDelivery => 'डिलीवरी के लिए पता चुनें';
@@ -1445,279 +1426,277 @@ class AppLocalizationsHi extends AppLocalizations {
   String get balance => 'बैलेंस';
 
   @override
-  String get tapCoinToRefresh => 'रीफ्रेश करने के लिए कॉइन पर टैप करें';
+  String get tapCoinToRefresh => 'रिफ़्रेश करने के लिए सिक्के पर दबाएँ';
 
   @override
-  String get viewTransactions => 'ट्रांजेक्शन देखें';
+  String get viewTransactions => 'लेन-देन देखें';
 
   @override
-  String get verifyOtp => 'OTP वेरिफाई करें';
+  String get verifyOtp => 'OTP वेरिफ़ाई करें';
 
   @override
   String get pleaseFillDetailsCreateYourAccount =>
-      'कृपया अपना अकाउंट बनाने के लिए विवरण भरें';
+      'अकाउंट बनाने के लिए अपनी जानकारी भरें';
 
   @override
-  String get emailAvailable => 'ईमेल उपलब्ध है';
+  String get emailAvailable => 'यह ईमेल ले सकते हैं';
 
   @override
-  String get errorVerifyingEmail => 'ईमेल वेरिफाई करने में त्रुटि';
+  String get errorVerifyingEmail => 'ईमेल वेरिफ़ाई नहीं हो पाया';
 
   @override
   String get pleaseAddYourDeliveryAddress => 'कृपया अपना डिलीवरी पता जोड़ें';
 
   @override
-  String get areYouSureDeleteFeedback => 'क्या आप वाकई फीडबैक हटाना चाहते हैं';
+  String get areYouSureDeleteFeedback =>
+      'क्या आप सच में फ़ीडबैक हटाना चाहते हैं';
 
   @override
-  String get addTo => 'में जोड़ें…';
+  String get addTo => 'इसमें जोड़ें…';
 
   @override
-  String get moveTo => 'में ले जाएं…';
+  String get moveTo => 'यहाँ ले जाएँ…';
 
   @override
-  String get accountInformation => 'अकाउंट जानकारी';
+  String get accountInformation => 'अकाउंट की जानकारी';
 
   @override
   String get mobile => 'मोबाइल';
 
   @override
-  String get rewardPoints => 'रिवार्ड पॉइंट्स';
+  String get rewardPoints => 'रिवॉर्ड पॉइंट';
 
   @override
-  String get referralCode => 'रेफरल कोड';
+  String get referralCode => 'रेफ़रल कोड (ज़रूरी नहीं)';
 
   @override
-  String get notProvided => 'उपलब्ध नहीं';
+  String get notProvided => 'नहीं दिया';
 
   @override
-  String get notAvailable => 'उपलब्ध नहीं';
+  String get notAvailable => 'नहीं है';
 
   @override
-  String get failedToLoadProfile => 'प्रोफ़ाइल लोड करने में विफल';
+  String get failedToLoadProfile => 'प्रोफ़ाइल लोड नहीं हो पाई';
 
   @override
   String get pleaseCheckConnection =>
-      'कृपया अपना कनेक्शन जांचें और फिर से प्रयास करें';
+      'कृपया अपना इंटरनेट देखें और फिर से कोशिश करें';
 
   @override
-  String get noProfileDataAvailable => 'कोई प्रोफ़ाइल डेटा उपलब्ध नहीं';
+  String get noProfileDataAvailable => 'प्रोफ़ाइल की कोई जानकारी नहीं है';
 
   @override
-  String get giveYourDeliveryHeroFeedback => 'अपने डिलीवरी हीरो को फीडबैक दें!';
+  String get giveYourDeliveryHeroFeedback =>
+      'अपने डिलीवरी हीरो को फ़ीडबैक दें!';
 
   @override
   String editYourFeedbackFor(String name) {
-    return '$name के लिए अपना फीडबैक संपादित करें';
+    return '$name के लिए अपना फ़ीडबैक बदलें';
   }
 
   @override
-  String get leaveFeedback => 'फीडबैक दें';
+  String get leaveFeedback => 'फ़ीडबैक दें';
 
   @override
-  String get editFeedback => 'फीडबैक संपादित करें';
+  String get editFeedback => 'फ़ीडबैक बदलें';
 
   @override
-  String get editSellerFeedback => 'विक्रेता फीडबैक संपादित करें';
+  String get editSellerFeedback => 'दुकान का फ़ीडबैक बदलें';
 
   @override
-  String get leaveSellerFeedback => 'विक्रेता फीडबैक दें';
+  String get leaveSellerFeedback => 'दुकान को फ़ीडबैक दें';
 
   @override
   String get productNotApprovedBySeller =>
-      'यह उत्पाद विक्रेता द्वारा स्वीकृत नहीं है';
+      'दुकान ने यह प्रोडक्ट मंज़ूर नहीं किया';
 
   @override
-  String get leaveItemFeedback => 'आइटम फीडबैक दें';
+  String get leaveItemFeedback => 'आइटम का फ़ीडबैक दें';
 
   @override
   String get cashOnDelivery => 'कैश ऑन डिलीवरी';
 
   @override
-  String get paidOnline => 'ऑनलाइन भुगतान किया गया';
+  String get paidOnline => 'ऑनलाइन पेमेंट हो गया';
 
   @override
   String orderPlacedOn(String date) {
-    return 'ऑर्डर $date को प्लेस किया गया';
+    return 'ऑर्डर $date को किया गया';
   }
 
   @override
   String get locationAccessDescription =>
-      'यह ऐप हाइपर-लोकल सेवाएं प्रदान करता है। व्यक्तिगत सिफारिशें और सटीक परिणाम प्राप्त करने के लिए कृपया लोकेशन सक्षम करें।';
+      'यह ऐप आपके आस-पास की दुकानें दिखाता है। सही नतीजों के लिए कृपया लोकेशन चालू करें।';
 
   @override
   String get turnOnLocationServicesDescription =>
-      'जारी रखने के लिए लोकेशन सर्विसेस चालू करें और ऐप को लोकेशन परमिशन दें।';
+      'आगे बढ़ने के लिए लोकेशन चालू करें और ऐप को लोकेशन की परमिशन दें।';
 
   @override
   String get loadingPaymentPage => 'पेमेंट पेज लोड हो रहा है...';
 
   @override
   String youCanUploadUpToImagesOnly(int count) {
-    return 'आप अधिकतम $count इमेज ही अपलोड कर सकते हैं।';
+    return 'आप ज़्यादा से ज़्यादा $count फ़ोटो ही अपलोड कर सकते हैं।';
   }
 
   @override
   String onlyMoreImagesAddedMaxLimit(int remaining, int max) {
-    return 'केवल $remaining और इमेज जोड़ी जा सकती हैं। अधिकतम सीमा: $max।';
+    return 'सिर्फ़ $remaining और फ़ोटो जुड़ीं। ज़्यादा से ज़्यादा: $max।';
   }
 
   @override
-  String get onlinePaymentMethods => 'ऑनलाइन भुगतान विधियां';
+  String get onlinePaymentMethods => 'ऑनलाइन पेमेंट के तरीके';
 
   @override
   String get noCategoryFound => 'कोई कैटेगरी नहीं मिली';
 
   @override
-  String get noStoreFound => 'कोई स्टोर नहीं मिला';
+  String get noStoreFound => 'कोई दुकान नहीं मिली';
 
   @override
-  String get wereNotHereYet => 'हम अभी यहां नहीं पहुंचे';
+  String get wereNotHereYet => 'हम अभी यहाँ नहीं हैं';
 
   @override
   String get weCouldntFindAnyCategories => 'हमें कोई कैटेगरी नहीं मिली।';
 
   @override
   String get weCouldntFindAnyStoreInYourSelectLocation =>
-      'आपके चयनित स्थान पर कोई स्टोर नहीं मिला।';
+      'आपकी चुनी हुई लोकेशन पर कोई दुकान नहीं मिली।';
 
   @override
-  String get phoneNumberCopied => 'फोन नंबर क्लिपबोर्ड पर कॉपी किया गया!';
+  String get phoneNumberCopied => 'फ़ोन नंबर कॉपी हो गया!';
 
   @override
-  String get emailCopied => 'ईमेल क्लिपबोर्ड पर कॉपी किया गया!';
+  String get emailCopied => 'ईमेल कॉपी हो गया!';
 
   @override
-  String get pleaseWaitBeforeResending =>
-      'दोबारा भेजने से पहले कृपया प्रतीक्षा करें।';
+  String get pleaseWaitBeforeResending => 'दोबारा भेजने से पहले थोड़ा रुकें।';
 
   @override
-  String get toPay => 'भुगतान करना:';
+  String get toPay => 'देना है:';
 
   @override
-  String get currentlyUnavailable => 'वर्तमान में अनुपलब्ध';
+  String get currentlyUnavailable => 'अभी नहीं मिल रहा';
 
   @override
   String get noStoresOrProductsAreAvailableInThisAreaRightNow =>
-      'इस क्षेत्र में अभी कोई स्टोर या उत्पाद उपलब्ध नहीं हैं।';
+      'इस इलाके में अभी कोई दुकान या प्रोडक्ट नहीं है।';
 
   @override
   String get checkConnectionAndTryAgain =>
-      'कृपया अपना कनेक्शन जांचें और फिर से प्रयास करें।';
+      'कृपया अपना इंटरनेट देखें और फिर से कोशिश करें।';
 
   @override
-  String get weWillBeBackSoon => 'हम जल्द ही वापस आएंगे। थोड़ा इंतजार करें!';
+  String get weWillBeBackSoon => 'हम जल्दी वापस आएँगे। थोड़ा इंतज़ार करें!';
 
   @override
   String get noOrdersYetDescription =>
-      'ऐसा लगता है कि आपके पास अभी कोई ऑर्डर नहीं है।';
+      'लगता है आपने अभी तक कोई ऑर्डर नहीं किया।';
 
   @override
-  String get tryAdjustingSearchTerms =>
-      'सर्च शब्दों को समायोजित करके प्रयास करें।';
+  String get tryAdjustingSearchTerms => 'कुछ और लिखकर खोजें।';
 
   @override
   String get noProductMatchingSearch =>
-      'आपकी सर्च से मेल खाने वाला कोई उत्पाद नहीं मिला।';
+      'आपकी खोज से मिलता कोई प्रोडक्ट नहीं मिला।';
 
   @override
-  String get feedbackDeletedSuccessfully => 'रिव्यू सफलतापूर्वक हटा दिया गया!';
+  String get feedbackDeletedSuccessfully => 'रिव्यू हट गया!';
 
   @override
   String get rateDeliveryHero => 'डिलीवरी हीरो को रेटिंग दें';
 
   @override
-  String get howWasTheDelivery => 'डिलीवरी कैसी थी?';
+  String get howWasTheDelivery => 'डिलीवरी कैसी रही?';
 
   @override
-  String get egSuperFastDelivery => 'उदाहरण: बहुत तेज डिलीवरी!';
+  String get egSuperFastDelivery => 'जैसे, बहुत जल्दी डिलीवरी!';
 
   @override
   String get youMightAlsoLike => 'आपको यह भी पसंद आ सकता है';
 
   @override
-  String get storeCurrentlyClosed => 'स्टोर वर्तमान में बंद है';
+  String get storeCurrentlyClosed => 'दुकान अभी बंद है';
 
   @override
   String minimumQuantityRequired(Object minQty) {
-    return 'न्यूनतम मात्रा $minQty आवश्यक है';
+    return 'कम से कम $minQty लेना ज़रूरी है';
   }
 
   @override
   String maximumQuantityAllowed(Object maxQty) {
-    return 'अधिकतम $maxQty वस्तुओं की अनुमति है';
+    return 'ज़्यादा से ज़्यादा $maxQty आइटम ले सकते हैं';
   }
 
   @override
   String onlyXItemsInStock(Object stock) {
-    return 'स्टॉक में केवल $stock वस्तुएं उपलब्ध हैं';
+    return 'स्टॉक में सिर्फ़ $stock आइटम हैं';
   }
 
   @override
   String minimumCartAmountRequired(
       Object minAmount, Object miniCheckoutAmount) {
-    return 'न्यूनतम चेकआउट $miniCheckoutAmount तक पहुँचने के लिए $minAmount और जोड़ें।';
+    return 'कम से कम $miniCheckoutAmount का ऑर्डर ज़रूरी है, $minAmount का सामान और जोड़ें।';
   }
 
   @override
-  String get youHaveReachedMaximumLimitOfTheCart =>
-      'अधिकतम आइटम सीमा समाप्त हो गई है';
+  String get youHaveReachedMaximumLimitOfTheCart => 'आइटम की लिमिट पूरी हो गई';
 
   @override
   String get onlyOneStoreAtATime =>
-      'आप एक बार में केवल एक ही स्टोर से ऑर्डर कर सकते हैं';
+      'आप एक बार में एक ही दुकान से ऑर्डर कर सकते हैं';
 
   @override
   String onlyFewLeft(Object stock) {
-    return 'केवल $stock बचे हैं!';
+    return 'सिर्फ़ $stock बचे हैं!';
   }
 
   @override
   String get inStock => 'स्टॉक में है';
 
   @override
-  String get noTransactionYet => 'अभी तक कोई लेन-देन नहीं हुआ';
+  String get noTransactionYet => 'अभी तक कोई लेन-देन नहीं';
 
   @override
-  String get noTransactionDescriptionMsg =>
-      'आपकी वॉलेट गतिविधि यहाँ दिखाई देगी जब';
+  String get noTransactionDescriptionMsg => 'आपके वॉलेट का हिसाब यहाँ दिखेगा';
 
   @override
   String get noTransactionDescriptionSecondaryMsg =>
-      'आप अपना पहला लेन-देन करेंगे।';
+      'जब आप पहला लेन-देन करेंगे।';
 
   @override
   String cannotAddMoreThanXItems(Object remaining) {
-    return 'आप अपने कार्ट में केवल $remaining और वस्तुएं जोड़ सकते हैं।';
+    return 'आप कार्ट में सिर्फ़ $remaining और आइटम जोड़ सकते हैं।';
   }
 
   @override
   String youCanAddOnlyXMoreItems(Object count) {
-    return 'आप केवल $count और वस्तुएं जोड़ सकते हैं।';
+    return 'आप सिर्फ़ $count और आइटम जोड़ सकते हैं।';
   }
 
   @override
   String cartIsAlreadyAtMaximumLimit(Object maxAllowed) {
-    return 'आपका कार्ट अधिकतम आइटम सीमा ($maxAllowed) तक पहुँच गया है।';
+    return 'आपकी कार्ट आइटम की लिमिट ($maxAllowed) तक भर गई है।';
   }
 
   @override
   String get cannotAddFromDifferentStore =>
-      'आप केवल एक ही स्टोर से आइटम जोड़ सकते हैं। कृपया अपना कार्ट खाली करें या इस स्टोर से आइटम चुनें।';
+      'आप एक ही दुकान के आइटम जोड़ सकते हैं। कार्ट खाली करें या इसी दुकान से आइटम चुनें।';
 
   @override
   String get cartAlreadyContainsMultipleStores =>
-      'आपके कार्ट में पहले से ही कई स्टोर के आइटम हैं। कृपया वर्तमान ऑर्डर पूरा करें या पहले कार्ट खाली करें।';
+      'आपकी कार्ट में पहले से कई दुकानों के आइटम हैं। पहले यह ऑर्डर पूरा करें या कार्ट खाली करें।';
 
   @override
   String get inCart => 'कार्ट में';
 
   @override
-  String get thisActionIsPermanent => 'यह कार्रवाई स्थायी है।';
+  String get thisActionIsPermanent => 'यह हमेशा के लिए होगा।';
 
   @override
   String get allYourDataWillBeLostForever =>
-      'आपका सारा डेटा हमेशा के लिए खो जाएगा।';
+      'आपकी सारी जानकारी हमेशा के लिए मिट जाएगी।';
 
   @override
   String get addYourFirstAddressToStart =>
@@ -1727,63 +1706,63 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noAddressFound => 'कोई पता नहीं मिला';
 
   @override
-  String get includingAllTax => '(सभी करों सहित)';
+  String get includingAllTax => '(सभी टैक्स मिलाकर)';
 
   @override
-  String get dataPlaceholder => 'डेटा';
+  String get dataPlaceholder => 'जानकारी';
 
   @override
-  String get writeYourNoteHere => 'अपनी टिप्पणी यहाँ लिखें...';
+  String get writeYourNoteHere => 'अपना नोट यहाँ लिखें...';
 
   @override
-  String get clearingYourCart => 'आपका कार्ट खाली किया जा रहा है...';
+  String get clearingYourCart => 'आपकी कार्ट खाली हो रही है...';
 
   @override
-  String get imagesLabel => 'छवियां';
+  String get imagesLabel => 'फ़ोटो';
 
   @override
-  String get imagesSubtitle => 'JPG, PNG (अधिकतम 5MB)';
+  String get imagesSubtitle => 'JPG, PNG (ज़्यादा से ज़्यादा 5MB)';
 
   @override
-  String get pdfDocumentLabel => 'PDF दस्तावेज़';
+  String get pdfDocumentLabel => 'PDF फ़ाइल';
 
   @override
-  String get pdfDocumentSubtitle => 'PDF फाइलें (अधिकतम 10MB)';
+  String get pdfDocumentSubtitle => 'PDF फ़ाइल (ज़्यादा से ज़्यादा 10MB)';
 
   @override
-  String get wordDocumentLabel => 'Word दस्तावेज़';
+  String get wordDocumentLabel => 'Word फ़ाइल';
 
   @override
-  String get wordDocumentSubtitle => 'DOCX फाइलें (अधिकतम 10MB)';
+  String get wordDocumentSubtitle => 'DOCX फ़ाइल (ज़्यादा से ज़्यादा 10MB)';
 
   @override
   String cannotOpenFile(String url) {
-    return 'फ़ाइल नहीं खोली जा सकती: $url';
+    return 'फ़ाइल नहीं खुल पाई: $url';
   }
 
   @override
   String errorOpeningAttachment(String error) {
-    return 'अनुलग्नक खोलने में त्रुटि: $error';
+    return 'अटैचमेंट नहीं खुल पाया: $error';
   }
 
   @override
-  String get paystackPaymentTitle => 'पेस्टैक भुगतान';
+  String get paystackPaymentTitle => 'Paystack पेमेंट';
 
   @override
-  String get enableLocationTitle => 'स्थान सक्षम करें';
+  String get enableLocationTitle => 'लोकेशन चालू करें';
 
   @override
-  String get failed => 'विफल';
+  String get failed => 'नहीं हो पाया';
 
   @override
-  String get youWillBeResponsible => 'आप जिम्मेदार होंगे';
+  String get youWillBeResponsible => 'ज़िम्मेदारी आपकी होगी';
 
   @override
   String get deleteWishlistConfirmation =>
-      'क्या आप वाकई इस विशलिस्ट को हटाना चाहते हैं?';
+      'क्या आप सच में यह विशलिस्ट हटाना चाहते हैं?';
 
   @override
-  String get noReviewsAvailable => 'कोई समीक्षा उपलब्ध नहीं है';
+  String get noReviewsAvailable => 'अभी कोई रिव्यू नहीं है';
 
   @override
   String get searchForStore => 'दुकान का नाम या टाइप खोजें (मोबाइल, किराना...)';
@@ -1792,366 +1771,365 @@ class AppLocalizationsHi extends AppLocalizations {
   String get getStarted => 'शुरू करें';
 
   @override
-  String get next => 'अगला';
+  String get next => 'आगे';
 
   @override
-  String get introPage1Title => 'विश्वास के साथ खरीदारी करें';
+  String get introPage1Title => 'भरोसे से खरीदारी करें';
 
   @override
   String get introPage1Description =>
-      'सुरक्षित भुगतान और तेज़ डिलीवरी के साथ विश्वसनीय विक्रेताओं से हज़ारों उत्पादों की खोज करें।';
+      'भरोसेमंद दुकानों के हज़ारों प्रोडक्ट, सुरक्षित पेमेंट और जल्दी डिलीवरी के साथ।';
 
   @override
   String get introPage2Title => 'अपने ऑर्डर ट्रैक करें';
 
   @override
   String get introPage2Description =>
-      'रीयल-टाइम ट्रैकिंग के साथ अपडेट रहें और अपने ऑर्डर की स्थिति के बारे में सूचनाएं प्राप्त करें।';
+      'लाइव ट्रैकिंग देखें और अपने ऑर्डर की हर खबर पाएँ।';
 
   @override
-  String get introPage3Title => 'आसान रिटर्न';
+  String get introPage3Title => 'आसानी से रिटर्न';
 
   @override
   String get introPage3Description =>
-      'संतुष्ट नहीं हैं? हमारी 30-दिन की वापसी नीति के साथ अपनी वस्तुओं को बिना किसी परेशानी के वापस करें।';
+      'पसंद नहीं आया? 30 दिन की रिटर्न पॉलिसी में आसानी से वापस करें।';
 
   @override
-  String get pleaseEnterAtleast2Letters => 'कृपया कम से कम 2 अक्षर दर्ज करें';
+  String get pleaseEnterAtleast2Letters => 'कृपया कम से कम 2 अक्षर डालें';
 
   @override
-  String get atleast1ItemIsRequired => 'कम से कम 1 आइटम आवश्यक है';
+  String get atleast1ItemIsRequired => 'कम से कम 1 आइटम ज़रूरी है';
 
   @override
   String get enterYourPhoneNumberToReceiveOtp =>
-      'अपना फोन नंबर दर्ज करें और हम सत्यापित करने के लिए एक ओटीपी भेजेंगे।';
+      'अपना फ़ोन नंबर डालें, हम वेरिफ़ाई करने के लिए OTP भेजेंगे।';
 
   @override
-  String get sendOtp => 'ओटीपी भेजें';
+  String get sendOtp => 'OTP भेजें';
 
   @override
-  String get phoneNumberTooShort => 'कृपया एक मान्य फ़ोन नंबर दर्ज करें';
+  String get phoneNumberTooShort => 'फ़ोन नंबर बहुत छोटा है';
 
   @override
-  String get deliveryZones => 'डिलीवरी जोन';
+  String get deliveryZones => 'डिलीवरी एरिया';
 
   @override
-  String get searchDeliveryZone => 'डिलीवरी जोन खोजें';
+  String get searchDeliveryZone => 'डिलीवरी एरिया खोजें';
 
   @override
-  String get zoneDetails => 'जोन का विवरण';
+  String get zoneDetails => 'एरिया की जानकारी';
 
   @override
-  String get viewDetailsAboutDeliveryZone =>
-      'डिलीवरी जोन के बारे में विवरण देखें';
+  String get viewDetailsAboutDeliveryZone => 'डिलीवरी एरिया की जानकारी देखें';
 
   @override
-  String get zoneInformation => 'जोन की जानकारी';
+  String get zoneInformation => 'एरिया की जानकारी';
 
   @override
-  String get zoneId => 'जोन आईडी';
+  String get zoneId => 'एरिया ID';
 
   @override
-  String get zoneName => 'जोन का नाम';
+  String get zoneName => 'एरिया का नाम';
 
   @override
-  String get status => 'स्थिति';
+  String get status => 'स्टेटस';
 
   @override
-  String get deliveryFees => 'डिलीवरी शुल्क';
+  String get deliveryFees => 'डिलीवरी चार्ज';
 
   @override
-  String get deliveryFee => 'डिलीवरी शुल्क';
+  String get deliveryFee => 'डिलीवरी चार्ज';
 
   @override
-  String get freeDeliveryAbove => 'इससे ऊपर मुफ्त डिलीवरी';
+  String get freeDeliveryAbove => 'इससे ऊपर फ़्री डिलीवरी';
 
   @override
-  String get perKMCharge => 'प्रति किमी शुल्क';
+  String get perKMCharge => 'हर km का चार्ज';
 
   @override
-  String get perStoreFee => 'प्रति स्टोर शुल्क';
+  String get perStoreFee => 'हर दुकान का चार्ज';
 
   @override
-  String get deliveryTimes => 'डिलीवरी समय';
+  String get deliveryTimes => 'डिलीवरी का समय';
 
   @override
-  String get regularTimePerKM => 'प्रति किमी सामान्य समय';
+  String get regularTimePerKM => 'हर km का आम समय';
 
   @override
-  String get bufferTime => 'बफर समय';
+  String get bufferTime => 'एक्स्ट्रा समय';
 
   @override
-  String get coverageDetails => 'कवरेज विवरण';
+  String get coverageDetails => 'कहाँ तक डिलीवरी';
 
   @override
-  String get radius => 'त्रिज्या';
+  String get radius => 'दायरा';
 
   @override
-  String get centerCoordinates => 'केंद्र निर्देशांक';
+  String get centerCoordinates => 'बीच की लोकेशन (कोऑर्डिनेट)';
 
   @override
-  String get boundaryPoints => 'सीमा बिंदु';
+  String get boundaryPoints => 'सीमा के पॉइंट';
 
   @override
-  String get handlingFee => 'हैंडलिंग शुल्क';
+  String get handlingFee => 'हैंडलिंग चार्ज';
 
   @override
-  String get coverageRadius => 'कवरेज त्रिज्या';
+  String get coverageRadius => 'डिलीवरी का दायरा';
 
   @override
   String get noteThisStoreIsNOtAvailableInYourLocation =>
-      'नोट: यह स्टोर आपके स्थान पर उपलब्ध नहीं है।';
+      'ध्यान दें: यह दुकान आपकी लोकेशन पर नहीं है।';
 
   @override
-  String get rush => 'रश';
+  String get rush => 'जल्दी';
 
   @override
-  String get clearFilters => 'फिल्टर हटाएं';
+  String get clearFilters => 'फ़िल्टर हटाएँ';
 
   @override
-  String get applyFilters => 'फिल्टर लागू करें';
+  String get applyFilters => 'फ़िल्टर लगाएँ';
 
   @override
-  String get notifications => 'नोटिफिकेशन्स';
+  String get notifications => 'नोटिफ़िकेशन';
 
   @override
-  String get markAllAsRead => 'सभी को पढ़ा हुआ मार्क करें';
+  String get markAllAsRead => 'सब पढ़ लिया';
 
   @override
   String get yourWishlistIsEmpty => 'आपकी विशलिस्ट खाली है';
 
   @override
   String get createYourFirstWishlistToOrganizeAndSaveItemsYouHave =>
-      'अपनी पहली विशलिस्ट बनाएं ताकि आप पसंदीदा आइटम्स को व्यवस्थित और सहेज सकें';
+      'अपनी पहली विशलिस्ट बनाएँ और पसंद की चीज़ें सँभालकर रखें';
 
   @override
-  String get viewOrderDetails => 'ऑर्डर विवरण देखें';
+  String get viewOrderDetails => 'ऑर्डर की जानकारी देखें';
 
   @override
-  String get phoneNumberAlreadyRegistered => 'फ़ोन नंबर पहले से पंजीकृत है';
+  String get phoneNumberAlreadyRegistered => 'यह फ़ोन नंबर पहले से रजिस्टर है';
 
   @override
-  String get pleaseSelectAValidCountryCode => 'कृपया एक मान्य देश कोड चुनें';
+  String get pleaseSelectAValidCountryCode => 'कृपया सही देश कोड चुनें';
 
   @override
-  String get phoneNumberAvailable => 'फ़ोन नंबर उपलब्ध है';
+  String get phoneNumberAvailable => 'यह फ़ोन नंबर ले सकते हैं';
 
   @override
   String get totalItems => 'कुल आइटम';
 
   @override
-  String get noPromoCodesAvailable => 'कोई प्रोमो कोड उपलब्ध नहीं है';
+  String get noPromoCodesAvailable => 'कोई प्रोमो कोड नहीं है';
 
   @override
   String get thereAreNoActivePromoCodeOrCouponsAvailableRightNow =>
-      'अभी कोई सक्रिय प्रोमो कोड या कूपन उपलब्ध नहीं हैं';
+      'अभी कोई प्रोमो कोड या कूपन चालू नहीं है';
 
   @override
   String get phoneNumberTooLong => 'फ़ोन नंबर बहुत लंबा है';
 
   @override
-  String get updateAvailable => 'Update Available';
+  String get updateAvailable => 'नया अपडेट आया है';
 
   @override
   String get forceUpdateDialogMessage =>
-      'A new version is available. Please update to continue using the app.';
+      'ऐप का नया वर्शन आ गया है। ऐप चलाते रहने के लिए कृपया अपडेट करें।';
 
   @override
-  String get doItLater => 'Do it later';
+  String get doItLater => 'बाद में करें';
 
   @override
-  String get updateNow => 'Update Now';
+  String get updateNow => 'अभी अपडेट करें';
 
   @override
-  String get comingSoonTitle => 'Coming Soon';
+  String get comingSoonTitle => 'जल्दी आ रहा है';
 
   @override
   String get comingSoonMessage =>
-      'A newer version of the app is being prepared. It will be available on the store shortly.\n\nThank you for your patience!';
+      'ऐप का नया वर्शन तैयार हो रहा है। जल्दी ही स्टोर पर मिलेगा।\n\nइंतज़ार के लिए धन्यवाद!';
 
   @override
-  String get referralCodeHintText => 'Referral Code (Optional)';
+  String get referralCodeHintText => 'रेफ़रल कोड (ज़रूरी नहीं)';
 
   @override
-  String get referAndEarn => 'Refer and Earn';
+  String get referAndEarn => 'दोस्तों को बुलाएँ और कमाएँ';
 
   @override
-  String get failedToLoadReferralData => 'Failed to load referral data';
+  String get failedToLoadReferralData => 'रेफ़रल की जानकारी लोड नहीं हो पाई';
 
   @override
-  String get yourReferralCode => 'Your Referral Code';
+  String get yourReferralCode => 'आपका रेफ़रल कोड';
 
   @override
-  String get codeCopied => 'Code copied!';
+  String get codeCopied => 'कोड कॉपी हो गया!';
 
   @override
-  String get appLink => 'App Link';
+  String get appLink => 'ऐप का लिंक';
 
   @override
-  String get linkCopied => 'Link copied!';
+  String get linkCopied => 'लिंक कॉपी हो गया!';
 
   @override
-  String get howItWorks => 'How It Works';
+  String get howItWorks => 'यह कैसे काम करता है';
 
   @override
-  String get shareYourCode => 'Share Your Code';
+  String get shareYourCode => 'अपना कोड शेयर करें';
 
   @override
   String get sendYourReferralCodeOrAppLinkToFriends =>
-      'Send your referral code or app link to friends.';
+      'अपना रेफ़रल कोड या ऐप का लिंक दोस्तों को भेजें।';
 
   @override
-  String get friendSignsUp => 'Friend Signs Up';
+  String get friendSignsUp => 'दोस्त जुड़ता है';
 
   @override
   String get theyRegisterUsingYourReferralCode =>
-      'They register using your referral code.';
+      'वे आपके रेफ़रल कोड से रजिस्टर करते हैं।';
 
   @override
-  String get youEarn => 'You Earn';
+  String get youEarn => 'आप कमाते हैं';
 
   @override
   String get whenTheyCompleteTheirFirstOrderYouEarn =>
-      'When they complete their first order, you earn';
+      'जब वे पहला ऑर्डर पूरा करते हैं, आपको मिलते हैं';
 
   @override
-  String get upTo => 'up to';
+  String get upTo => 'ज़्यादा से ज़्यादा';
 
   @override
-  String get shareNow => 'Share Now';
+  String get shareNow => 'अभी शेयर करें';
 
   @override
-  String get referAndEarnTitle => 'Refer your friends & earn rewards';
+  String get referAndEarnTitle => 'दोस्तों को बुलाएँ और इनाम पाएँ';
 
   @override
   String get referAndEarnDescription =>
-      'Invite your friends using your referral code and earn rewards when they sign up and place their first order';
+      'अपने रेफ़रल कोड से दोस्तों को बुलाएँ। जब वे साइन अप करके पहला ऑर्डर करेंगे, आपको इनाम मिलेगा';
 
   @override
-  String get share => 'Share';
+  String get share => 'शेयर करें';
 
   @override
-  String get subCategories => 'Sub Categories';
+  String get subCategories => 'सब-कैटेगरी';
 
   @override
-  String get addonGroupRequiredError => 'कृपया कम से कम एक विकल्प चुनें';
+  String get addonGroupRequiredError => 'कृपया कम से कम एक ऑप्शन चुनें';
 
   @override
-  String get editAddOnsTitle => 'ऐड-ऑन संपादित करें';
+  String get editAddOnsTitle => 'ऐड-ऑन बदलें';
 
   @override
-  String get noAddOnsAvailable => 'इस आइटम के लिए कोई ऐड-ऑन उपलब्ध नहीं है';
+  String get noAddOnsAvailable => 'इस आइटम के लिए कोई ऐड-ऑन नहीं है';
 
   @override
-  String get addOnsLoadError => 'ऐड-ऑन लोड नहीं हो सके';
+  String get addOnsLoadError => 'ऐड-ऑन लोड नहीं हो पाए';
 
   @override
   String get addonsTitle => 'ऐड-ऑन';
 
   @override
-  String get addonHintSelectOneRequired => '1 चुनें (आवश्यक)';
+  String get addonHintSelectOneRequired => '1 चुनें (ज़रूरी)';
 
   @override
   String get addonHintSelectOne => 'कोई भी 1 चुनें';
 
   @override
-  String get addonHintSelectAtLeastOneRequired => 'कम से कम 1 चुनें (आवश्यक)';
+  String get addonHintSelectAtLeastOneRequired => 'कम से कम 1 चुनें (ज़रूरी)';
 
   @override
-  String get addonHintSelectAny => 'कोई भी चुनें';
+  String get addonHintSelectAny => 'जो चाहें चुनें';
 
   @override
-  String get addonRequiredBadge => 'आवश्यक';
+  String get addonRequiredBadge => 'ज़रूरी';
 
   @override
-  String get addonUnavailable => 'अनुपलब्ध';
+  String get addonUnavailable => 'नहीं मिल रहा';
 
   @override
-  String get yourCustomisations => 'आपके कस्टमाइज़ेशन';
+  String get yourCustomisations => 'आपकी पसंद';
 
   @override
-  String get addNewCustomisation => 'नया कस्टमाइज़ेशन जोड़ें';
+  String get addNewCustomisation => 'नई पसंद जोड़ें';
 
   @override
-  String get verify => 'Verify';
+  String get verify => 'वेरिफ़ाई करें';
 
   @override
-  String get verified => 'Verified';
+  String get verified => 'वेरिफ़ाई हो गया';
 
   @override
   String get pleaseVerifyEmailAndMobileBeforePlacingOrder =>
-      'Please verify your email and mobile number before placing the order.';
+      'ऑर्डर करने से पहले कृपया अपना ईमेल और मोबाइल नंबर वेरिफ़ाई करें।';
 
   @override
   String get pleaseVerifyMobileBeforePlacingOrder =>
-      'Please verify your mobile number before placing the order.';
+      'ऑर्डर करने से पहले कृपया अपना मोबाइल नंबर वेरिफ़ाई करें।';
 
   @override
-  String get emailVerification => 'Email Verification';
+  String get emailVerification => 'ईमेल वेरिफ़िकेशन';
 
   @override
-  String get mobileVerification => 'Mobile Verification';
+  String get mobileVerification => 'मोबाइल वेरिफ़िकेशन';
 
   @override
-  String get sendVerificationEmail => 'Send Verification Email';
+  String get sendVerificationEmail => 'वेरिफ़िकेशन ईमेल भेजें';
 
   @override
-  String get resendEmail => 'Resend Email';
+  String get resendEmail => 'ईमेल दोबारा भेजें';
 
   @override
-  String get checkVerificationStatus => 'Check Verification Status';
+  String get checkVerificationStatus => 'वेरिफ़िकेशन देखें';
 
   @override
   String get verificationLinkSentMessage =>
-      'We\'ve sent a verification link to your email address. Open it in your browser to finish verifying.';
+      'हमने आपके ईमेल पर वेरिफ़िकेशन लिंक भेजा है। वेरिफ़ाई करने के लिए उसे ब्राउज़र में खोलें।';
 
   @override
-  String get verificationEmailSentSuccessfully => 'Verification email sent';
+  String get verificationEmailSentSuccessfully => 'वेरिफ़िकेशन ईमेल भेज दिया';
 
   @override
-  String get emailIsNowVerified => 'Your email is now verified';
+  String get emailIsNowVerified => 'आपका ईमेल वेरिफ़ाई हो गया';
 
   @override
   String get emailStillNotVerified =>
-      'Email is not verified yet. Please check your inbox and open the link.';
+      'ईमेल अभी वेरिफ़ाई नहीं हुआ। कृपया अपना इनबॉक्स देखें और लिंक खोलें।';
 
   @override
-  String get addEmail => 'Add Email';
+  String get addEmail => 'ईमेल जोड़ें';
 
   @override
-  String get addMobile => 'Add Mobile';
+  String get addMobile => 'मोबाइल नंबर जोड़ें';
 
   @override
-  String get customisable => 'Customisable';
+  String get customisable => 'अपनी पसंद से बदल सकते हैं';
 
   @override
-  String get onlyNumbersAllowed => 'Only numbers allowed';
+  String get onlyNumbersAllowed => 'सिर्फ़ नंबर डालें';
 
   @override
-  String get verifyYourPhone => 'Verify Your Phone';
+  String get verifyYourPhone => 'अपना फ़ोन नंबर वेरिफ़ाई करें';
 
   @override
-  String get weSentVerificationCodeTo => 'We sent a verification code to';
+  String get weSentVerificationCodeTo => 'हमने वेरिफ़िकेशन कोड भेजा है';
 
   @override
-  String get didntReceiveCode => 'Didn\'t receive code?';
+  String get didntReceiveCode => 'कोड नहीं मिला?';
 
   @override
-  String get resendOtp => 'Resend OTP';
+  String get resendOtp => 'OTP दोबारा भेजें';
 
   @override
   String resendInSeconds(int seconds) {
-    return 'Resend in $seconds s';
+    return '$seconds सेकंड में दोबारा भेजें';
   }
 
   @override
-  String get recommended => 'अनुशंसित';
+  String get recommended => 'हमारी सलाह';
 
   @override
-  String get sponsored => 'प्रायोजित';
+  String get sponsored => 'स्पॉन्सर्ड';
 
   @override
-  String get repeatOrder => 'ऑर्डर दोहराएँ';
+  String get repeatOrder => 'फिर से ऑर्डर करें';
 
   @override
   String get orderNote => 'ऑर्डर नोट';
@@ -2163,40 +2141,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get needHelpWithOrder => 'इस ऑर्डर में मदद चाहिए?';
 
   @override
-  String get statusPlaced => 'दिया गया';
+  String get statusPlaced => 'ऑर्डर हो गया';
 
   @override
-  String get statusPartiallyAccepted => 'आंशिक रूप से स्वीकृत';
+  String get statusPartiallyAccepted => 'कुछ आइटम मंज़ूर';
 
   @override
-  String get statusConfirmed => 'पुष्ट';
+  String get statusConfirmed => 'पक्का हो गया';
 
   @override
-  String get statusPreparing => 'तैयार किया जा रहा';
+  String get statusPreparing => 'तैयार हो रहा है';
 
   @override
-  String get statusShipped => 'शिप किया गया';
+  String get statusShipped => 'भेज दिया';
 
   @override
   String get statusOutForDelivery => 'डिलीवरी के लिए निकला';
 
   @override
-  String get statusDelivered => 'डिलीवर';
+  String get statusDelivered => 'डिलीवर हो गया';
 
   @override
-  String get statusCancelled => 'रद्द';
+  String get statusCancelled => 'कैंसल हो गया';
 
   @override
-  String get statusReturned => 'वापस की गई';
+  String get statusReturned => 'वापस हो गया';
 
   @override
-  String get statusFailed => 'विफल';
+  String get statusFailed => 'नहीं हो पाया';
 
   @override
   String get statusReadyForPickup => 'पिकअप के लिए तैयार';
 
   @override
-  String get statusAssigned => 'सौंपा गया';
+  String get statusAssigned => 'डिलीवरी पार्टनर मिल गया';
 
   @override
   String get statusPacked => 'पैक हो गया';
@@ -2205,23 +2183,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusPickedUp => 'पिकअप हो गया';
 
   @override
-  String get heroAwaitingConfirmation => 'पुष्टि की प्रतीक्षा है';
+  String get heroAwaitingConfirmation => 'दुकान के पक्का करने का इंतज़ार';
 
   @override
   String get heroReadyForPickup => 'आपका ऑर्डर पिकअप के लिए तैयार है';
 
   @override
-  String get heroAssigned => 'डिलीवरी पार्टनर असाइन हो गया';
+  String get heroAssigned => 'डिलीवरी पार्टनर मिल गया';
 
   @override
-  String get secondaryAssigned =>
-      'एक डिलीवरी पार्टनर आपका ऑर्डर लेने जा रहा है';
+  String get secondaryAssigned => 'डिलीवरी पार्टनर आपका ऑर्डर लेने जा रहा है';
 
   @override
-  String get heroPartiallyAccepted => 'ऑर्डर आंशिक रूप से स्वीकार किया गया';
+  String get heroPartiallyAccepted => 'ऑर्डर के कुछ आइटम मंज़ूर हुए';
 
   @override
-  String get heroStorePreparing => 'स्टोर आपका ऑर्डर तैयार कर रहा है';
+  String get heroStorePreparing => 'दुकान आपका ऑर्डर तैयार कर रही है';
 
   @override
   String heroArrivingBy(String time) {
@@ -2232,67 +2209,67 @@ class AppLocalizationsHi extends AppLocalizations {
   String get heroOnTheWay => 'रास्ते में है';
 
   @override
-  String get secondaryReadyForPickup => 'अपना ऑर्डर लेने स्टोर पर जाएँ';
+  String get secondaryReadyForPickup => 'अपना ऑर्डर लेने दुकान पर जाएँ';
 
   @override
   String get heroPackedReady => 'पैक होकर तैयार';
 
   @override
-  String get secondaryWaitingForRider =>
-      'डिलीवरी पार्टनर के पिकअप का इंतज़ार है';
+  String get secondaryWaitingForRider => 'डिलीवरी पार्टनर के आने का इंतज़ार है';
 
   @override
-  String get heroPickedUp => 'स्टोर से पिकअप हो गया';
+  String get heroPickedUp => 'दुकान से पिकअप हो गया';
 
   @override
-  String get heroDeliveredOnTime => 'समय पर डिलीवर किया गया';
+  String get heroDeliveredOnTime => 'समय पर डिलीवर हो गया';
 
   @override
-  String get heroDelivered => 'डिलीवर किया गया';
+  String get heroDelivered => 'डिलीवर हो गया';
 
   @override
-  String get heroOrderCancelled => 'ऑर्डर रद्द किया गया';
+  String get heroOrderCancelled => 'ऑर्डर कैंसल हो गया';
 
   @override
-  String get heroReturnedAndRefunded => 'वापस किया और रिफंड दिया गया';
+  String get heroReturnedAndRefunded => 'वापस हुआ और रिफ़ंड मिल गया';
 
   @override
-  String get heroPaymentFailed => 'भुगतान विफल हुआ';
+  String get heroPaymentFailed => 'पेमेंट नहीं हो पाया';
 
   @override
   String get heroRunningLate => 'थोड़ी देर हो रही है';
 
   @override
   String secondaryPlacedAndEta(String placed, String eta) {
-    return '$placed को दिया · ETA $eta';
+    return '$placed को किया · पहुँचेगा $eta';
   }
 
   @override
-  String get secondaryUsuallyAccepted => 'आमतौर पर 2 मिनट में स्वीकार होता है';
+  String get secondaryUsuallyAccepted =>
+      'आमतौर पर 2 मिनट में मंज़ूर हो जाता है';
 
   @override
   String secondaryPartialItems(int count) {
-    return '$count वस्तुएँ उपलब्ध नहीं';
+    return '$count आइटम नहीं मिले';
   }
 
   @override
   String itemCountAccepted(int count) {
-    return '$count स्वीकार';
+    return '$count मंज़ूर';
   }
 
   @override
   String itemCountPreparing(int count) {
-    return '$count तैयार किया जा रहा';
+    return '$count तैयार हो रहे';
   }
 
   @override
   String itemCountRejected(int count) {
-    return '$count अस्वीकृत';
+    return '$count मना';
   }
 
   @override
   String itemCountPending(int count) {
-    return '$count लंबित';
+    return '$count बाकी';
   }
 
   @override
@@ -2307,22 +2284,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String secondaryCancelledByYou(String date) {
-    return 'आपने रद्द किया · $date';
+    return 'आपने कैंसल किया · $date';
   }
 
   @override
   String secondaryCancelledByStore(String date) {
-    return 'स्टोर द्वारा रद्द · $date';
+    return 'दुकान ने कैंसल किया · $date';
   }
 
   @override
   String secondaryItemsReturned(int count, String date) {
-    return '$count वस्तुएँ वापस की गईं · $date';
+    return '$count आइटम वापस हुए · $date';
   }
 
   @override
   String secondaryExpectedBy(String time) {
-    return '$time तक अपेक्षित';
+    return '$time तक आने की उम्मीद';
   }
 
   @override
@@ -2332,7 +2309,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get actionTrackOrder => 'ऑर्डर ट्रैक करें';
 
   @override
-  String get actionCancelOrder => 'ऑर्डर रद्द करें';
+  String get actionCancelOrder => 'ऑर्डर कैंसल करें';
 
   @override
   String get actionReorder => 'फिर से ऑर्डर करें';
@@ -2341,42 +2318,42 @@ class AppLocalizationsHi extends AppLocalizations {
   String get actionReturn => 'वापस करें';
 
   @override
-  String get actionRetryPayment => 'भुगतान पुनः प्रयास करें';
+  String get actionRetryPayment => 'फिर से पेमेंट करें';
 
   @override
-  String get refundProcessing => 'प्रक्रिया में है';
+  String get refundProcessing => 'चल रहा है';
 
   @override
-  String get refundCredited => 'क्रेडिट किया गया';
+  String get refundCredited => 'मिल गया';
 
   @override
   String refundProcessingNote(String amount) {
-    return '$amount 1–3 दिनों में आपके वॉलेट में क्रेडिट कर दिए जाएँगे';
+    return '$amount 1–3 दिन में आपके वॉलेट में आ जाएँगे';
   }
 
   @override
   String refundCreditedNote(String amount, String date) {
-    return '$date को आपके वॉलेट में $amount जोड़े गए';
+    return '$date को आपके वॉलेट में $amount आ गए';
   }
 
   @override
-  String get refundStatusLabel => 'रिफंड की स्थिति';
+  String get refundStatusLabel => 'रिफ़ंड का स्टेटस';
 
   @override
-  String get refundLabel => 'रिफंड';
+  String get refundLabel => 'रिफ़ंड';
 
   @override
   String itemsCount(int count) {
-    return '$count वस्तुएँ';
+    return '$count आइटम';
   }
 
   @override
   String viewMoreItems(int count) {
-    return '$count और वस्तुएँ देखें';
+    return '$count और आइटम देखें';
   }
 
   @override
-  String get subtotalLabel => 'उप-योग';
+  String get subtotalLabel => 'कुल (टैक्स/चार्ज से पहले)';
 
   @override
   String qtyShort(int count) {
@@ -2387,80 +2364,79 @@ class AppLocalizationsHi extends AppLocalizations {
   String get otpChip => 'OTP';
 
   @override
-  String get ratingExperience => 'अपना अनुभव रेट करें';
+  String get ratingExperience => 'अपने अनुभव को रेटिंग दें';
 
   @override
-  String get totalPaid => 'कुल भुगतान';
+  String get totalPaid => 'कुल पेमेंट';
 
   @override
   String get totalLabel => 'कुल';
 
   @override
-  String get deliveredTo => 'यहाँ डिलीवर किया गया';
+  String get deliveredTo => 'यहाँ डिलीवर हुआ';
 
   @override
-  String get deliveryAddress => 'डिलीवरी पता';
+  String get deliveryAddress => 'डिलीवरी का पता';
 
   @override
-  String get placedOn => 'इस तारीख को दिया';
+  String get placedOn => 'ऑर्डर की तारीख';
 
   @override
-  String get invoiceLabel => 'चालान';
+  String get invoiceLabel => 'बिल';
 
   @override
-  String get downloadLabel => 'डाउनलोड';
+  String get downloadLabel => 'डाउनलोड करें';
 
   @override
   String get addressTypeHome => 'घर';
 
   @override
-  String get addressTypeWork => 'कार्य';
+  String get addressTypeWork => 'ऑफ़िस';
 
   @override
-  String get addressTypeOther => 'अन्य';
+  String get addressTypeOther => 'दूसरा';
 
   @override
-  String get errorLoadingOrder => 'ऑर्डर का विवरण लोड नहीं हो सका';
+  String get errorLoadingOrder => 'ऑर्डर की जानकारी लोड नहीं हो पाई';
 
   @override
-  String get retryLabel => 'पुनः प्रयास करें';
+  String get retryLabel => 'फिर से कोशिश करें';
 
   @override
   String get waitingForStoreToAccept =>
-      'स्टोर के ऑर्डर स्वीकार करने का इंतज़ार है';
+      'दुकान के ऑर्डर मंज़ूर करने का इंतज़ार है';
 
   @override
   String get partialOrderAccepted =>
-      'कुछ वस्तुएँ उपलब्ध नहीं हैं। कृपया अपना ऑर्डर देखें';
+      'कुछ आइटम नहीं मिले। कृपया अपना ऑर्डर देख लें';
 
   @override
-  String get trackingOrder => 'ऑर्डर ट्रैक करें';
+  String get trackingOrder => 'ऑर्डर ट्रैकिंग';
 
   @override
   String get orderDelivered => 'ऑर्डर डिलीवर हो गया';
 
   @override
-  String get successfullyDelivered => 'सफलतापूर्वक डिलीवर किया गया';
+  String get successfullyDelivered => 'डिलीवर हो गया';
 
   @override
-  String get orderDeliveredSuccessfully =>
-      'आपका ऑर्डर सफलतापूर्वक डिलीवर कर दिया गया है';
+  String get orderDeliveredSuccessfully => 'आपका ऑर्डर डिलीवर हो गया है';
 
   @override
-  String get shortly => 'जल्द ही';
+  String get shortly => 'थोड़ी देर में';
 
   @override
   String get minutesLabel => 'मिनट';
 
   @override
-  String get destinationLabel => 'गंतव्य';
+  String get destinationLabel => 'पहुँचने की जगह';
 
   @override
-  String get paidLabel => 'भुगतान किया';
+  String get paidLabel => 'पेमेंट हुआ';
 
   @override
   String hurryOnlyLeft(int count) {
-    return 'जल्दी करें! केवल $count बचे हैं';
+    return 'जल्दी करें! सिर्फ़ $count बचे हैं';
   }
 
   @override
@@ -2468,149 +2444,149 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count समीक्षाएं',
-      one: '1 समीक्षा',
+      other: '$count रिव्यू',
+      one: '1 रिव्यू',
     );
     return '$_temp0';
   }
 
   @override
-  String get checkOutThisProduct => 'इस उत्पाद पर एक नज़र डालें!';
+  String get checkOutThisProduct => 'यह प्रोडक्ट देखिए!';
 
   @override
   String get information => 'जानकारी';
 
   @override
-  String get rewards => 'रिवॉर्ड्स';
+  String get rewards => 'इनाम';
 
   @override
-  String get orderTransaction => 'ऑर्डर लेन-देन';
+  String get orderTransaction => 'ऑर्डर के लेन-देन';
 
   @override
   String get authMessage =>
-      'कृपया आगे बढ़ने के लिए लॉग इन करें। इससे हमें आपकी प्राथमिकताओं को सहेजने और आपके खरीदारी अनुभव को सहज बनाए रखने में मदद मिलती है।';
+      'आगे बढ़ने के लिए कृपया लॉगिन करें। इससे आपकी पसंद सेव रहती है और खरीदारी आसान होती है।';
 
   @override
   String get referralCodeTitle => 'इनवाइट कोड है?';
 
   @override
   String get referralCodeSubtitle =>
-      'रिवॉर्ड पाने के लिए दोस्त का इनवाइट कोड लगाएँ। आप इस चरण को छोड़ भी सकते हैं।';
+      'इनाम पाने के लिए दोस्त का इनवाइट कोड डालें। चाहें तो इसे छोड़ भी सकते हैं।';
 
   @override
-  String get referralCodeHint => 'रेफ़रल कोड दर्ज करें';
+  String get referralCodeHint => 'रेफ़रल कोड डालें';
 
   @override
-  String get referralCodePrefilledHint => 'आपके इनवाइट लिंक से कोड जोड़ा गया';
+  String get referralCodePrefilledHint =>
+      'आपके इनवाइट लिंक से कोड डाल दिया गया';
 
   @override
-  String get applyReferralCode => 'लागू करें';
+  String get applyReferralCode => 'लगाएँ';
 
   @override
   String get skipReferral => 'छोड़ें';
 
   @override
-  String get referralAppliedSuccess => 'रेफ़रल कोड लागू हो गया';
+  String get referralAppliedSuccess => 'रेफ़रल कोड लग गया';
 
   @override
   String get referralFailedRetry =>
-      'रेफ़रल अपडेट नहीं हो सका। कृपया फिर से प्रयास करें।';
+      'रेफ़रल नहीं लग पाया। कृपया फिर से कोशिश करें।';
 
   @override
-  String get marketCategories => 'बाज़ार श्रेणियाँ';
+  String get marketCategories => 'मार्केट';
 
   @override
-  String get marketCategoriesDescription => 'अपने आस-पास के बाज़ार देखें';
+  String get marketCategoriesDescription => 'अपने पास के मार्केट देखें';
 
   @override
-  String get shopByMarketCategory => 'बाज़ार के अनुसार खरीदें';
+  String get shopByMarketCategory => 'मार्केट के हिसाब से खरीदें';
 
   @override
-  String get browseMarkets => 'बाज़ार ब्राउज़ करें';
+  String get browseMarkets => 'मार्केट देखें';
 
   @override
-  String get storesInThisMarket => 'इस बाज़ार के स्टोर';
+  String get storesInThisMarket => 'इस मार्केट की दुकानें';
 
   @override
-  String get noMarketsInYourAreaYet => 'आपके क्षेत्र में अभी कोई मार्केट नहीं';
+  String get noMarketsInYourAreaYet => 'आपके इलाके में अभी कोई मार्केट नहीं';
 
   @override
   String get noMarketsInYourAreaYetDescription =>
-      'हम अभी आपके क्षेत्र में नहीं हैं — अन्य जगहों के मार्केट देखने के लिए लोकेशन बदलें।';
+      'हम अभी आपके इलाके में नहीं हैं — दूसरी जगह के मार्केट देखने के लिए लोकेशन बदलें।';
 
   @override
-  String get noMarketCategoriesFound => 'हमें कोई बाज़ार श्रेणी नहीं मिली।';
+  String get noMarketCategoriesFound => 'हमें कोई मार्केट नहीं मिला।';
 
   @override
-  String get noStoresInMarket => 'इस बाज़ार में अभी कोई स्टोर नहीं है।';
+  String get noStoresInMarket => 'इस मार्केट में अभी कोई दुकान नहीं है।';
 
   @override
   String storeCountOne(int count) {
-    return '$count स्टोर';
+    return '$count दुकान';
   }
 
   @override
   String storeCountOther(int count) {
-    return '$count स्टोर';
+    return '$count दुकानें';
   }
 
   @override
-  String get addressCopied => 'Address copied';
+  String get addressCopied => 'पता कॉपी हो गया';
 
   @override
-  String get copyAddress => 'Copy address';
+  String get copyAddress => 'पता कॉपी करें';
 
   @override
-  String get pickupAddressNotAvailable => 'Pickup address not available';
+  String get pickupAddressNotAvailable => 'पिकअप का पता नहीं मिला';
 
   @override
-  String get pickupOtpLoading => 'Loading pickup code...';
+  String get pickupOtpLoading => 'पिकअप कोड लोड हो रहा है...';
 
   @override
-  String get pickupOtpFetchFailed => 'Could not load pickup code';
+  String get pickupOtpFetchFailed => 'पिकअप कोड लोड नहीं हो पाया';
 
   @override
-  String get pickupCallStore => 'Call Store';
+  String get pickupCallStore => 'दुकान को कॉल करें';
 
   @override
-  String get pickupCallFailed => 'Unable to start call';
+  String get pickupCallFailed => 'कॉल नहीं लग पाई';
 
   @override
-  String get pickupMapsFailed => 'Unable to open maps';
+  String get pickupMapsFailed => 'मैप नहीं खुल पाया';
 
   @override
-  String get fulfillmentSelfPickup => 'Self Pickup';
+  String get fulfillmentSelfPickup => 'सेल्फ पिकअप';
 
   @override
-  String get fulfillmentSelfPickupSubtitle => 'Collect from the store yourself';
+  String get fulfillmentSelfPickupSubtitle => 'दुकान से खुद ले जाएँ';
 
   @override
-  String get fulfillmentSelfPickupUnavailable =>
-      'Self pickup is not available right now';
+  String get fulfillmentSelfPickupUnavailable => 'अभी सेल्फ पिकअप नहीं हो सकता';
 
   @override
-  String get fulfillmentDeliverySubtitle => 'Standard delivery to your address';
+  String get fulfillmentDeliverySubtitle => 'आपके पते पर आम डिलीवरी';
 
   @override
-  String get pickupOtpTitle => 'Pickup Code';
+  String get pickupOtpTitle => 'पिकअप कोड';
 
   @override
-  String get pickupOtpCopy => 'Copy';
+  String get pickupOtpCopy => 'कॉपी करें';
 
   @override
-  String get pickupOtpCopied => 'Code copied to clipboard';
+  String get pickupOtpCopied => 'कोड कॉपी हो गया';
 
   @override
-  String get pickupAddressCopied => 'Address copied';
+  String get pickupAddressCopied => 'पता कॉपी हो गया';
 
   @override
-  String get pickupOpenMaps => 'Get Directions';
+  String get pickupOpenMaps => 'रास्ता देखें';
 
   @override
-  String get store => 'Store';
+  String get store => 'दुकान';
 
   @override
-  String get pickup => 'Pickup';
+  String get pickup => 'पिकअप';
 
   @override
   String get meraKhata => 'मेरा खाता';
@@ -2626,7 +2602,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get khataVerifyMobile =>
-      'अपना खाता देखने के लिए मोबाइल नंबर वेरिफाई करें।';
+      'अपना खाता देखने के लिए मोबाइल नंबर वेरिफ़ाई करें।';
 
   @override
   String get khataYouOwe => 'आपको देना है';
@@ -2641,13 +2617,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get khataUdhaar => 'उधार';
 
   @override
-  String get khataPayment => 'भुगतान';
+  String get khataPayment => 'पेमेंट';
 
   @override
-  String get khataAdjustment => 'समायोजन';
+  String get khataAdjustment => 'हिसाब में बदलाव';
 
   @override
-  String get khataOpeningBalance => 'शुरुआती बकाया';
+  String get khataOpeningBalance => 'शुरुआती बाकी';
 
   @override
   String get khataNoEntries => 'अभी कोई एंट्री नहीं।';
@@ -2658,14 +2634,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String khataBalanceAfter(String amount) {
-    return 'बकाया $amount';
+    return 'बाकी $amount';
   }
 
   @override
   String get deliveryOtpTitle => 'डिलीवरी कोड';
 
   @override
-  String get deliveryOtpHint => 'यह कोड दरवाज़े पर डिलीवरी पार्टनर को बताएं';
+  String get deliveryOtpHint => 'यह कोड दरवाज़े पर डिलीवरी पार्टनर को बताएँ';
 
   @override
   String get searchShopsHint => 'दुकान का नाम या टाइप खोजें';
@@ -2674,34 +2650,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billTitle => 'बिल';
 
   @override
-  String get billLoadFailed => 'यह बिल नहीं खुल सका';
+  String get billLoadFailed => 'यह बिल नहीं खुल पाया';
 
   @override
   String get billOrderOnline => 'इस दुकान से ऑनलाइन ऑर्डर करें';
 
   @override
-  String get fulfilmentPickupOnlyNote => 'यह दुकान केवल सेल्फ पिकअप देती है';
+  String get fulfilmentPickupOnlyNote => 'यह दुकान सिर्फ़ सेल्फ पिकअप देती है';
 
   @override
-  String get selfPickupOnlyTag => 'केवल सेल्फ पिकअप';
+  String get selfPickupOnlyTag => 'सिर्फ़ सेल्फ पिकअप';
 
   @override
   String cartPickupOnlyMixed(String store) {
-    return '$store केवल सेल्फ पिकअप देती है, और सेल्फ पिकअप के लिए सारे आइटम एक ही दुकान के होने चाहिए। ऑर्डर करने के लिए दूसरी दुकानों के आइटम हटा दें।';
+    return '$store सिर्फ़ सेल्फ पिकअप देती है, और सेल्फ पिकअप में सारे आइटम एक ही दुकान के होने चाहिए। यह ऑर्डर करने के लिए दूसरी दुकानों के आइटम हटाएँ।';
   }
 
   @override
-  String get startNewCartTitle => 'नया कार्ट शुरू करें?';
+  String get startNewCartTitle => 'नई कार्ट शुरू करें?';
 
   @override
   String get pickupOnlyCartConflict =>
-      'केवल सेल्फ पिकअप वाली दुकान का सामान दूसरी दुकान के सामान के साथ एक कार्ट में नहीं रह सकता। यह आइटम जोड़ने के लिए कार्ट खाली करें।';
+      'सिर्फ़ सेल्फ पिकअप वाली दुकान का सामान दूसरी दुकान के सामान के साथ एक कार्ट में नहीं रह सकता। यह आइटम जोड़ने के लिए कार्ट खाली करें।';
 
   @override
   String get clearCartAndAdd => 'कार्ट खाली करके जोड़ें';
 
   @override
-  String get promoCodesComeLater => 'दुकानें ऑफ़र जोड़ेंगी तो वे यहाँ दिखेंगे।';
+  String get promoCodesComeLater => 'दुकानें ऑफ़र डालेंगी तो यहाँ दिखेंगे।';
 
   @override
   String get wishlistAddAllToCart => 'सब कार्ट में डालें';
@@ -2746,42 +2722,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wishlistGoToCart => 'कार्ट देखें';
 
   @override
-  String get wishlistReasonOutOfStock => 'स्टॉक में नहीं है';
+  String get wishlistReasonOutOfStock => 'स्टॉक खत्म';
 
   @override
   String get wishlistReasonStoreClosed => 'दुकान अभी ऑर्डर नहीं ले रही';
 
   @override
   String get wishlistReasonNotDeliverable =>
-      'दुकान आपके पते पर डिलीवरी नहीं करती';
+      'दुकान आपकी लोकेशन पर डिलीवरी नहीं करती';
 
   @override
   String get wishlistReasonCartConflict =>
-      'आपके कार्ट के बाकी सामान के साथ नहीं जा सकता';
+      'आपकी कार्ट के बाकी सामान के साथ नहीं जा सकता';
 
   @override
-  String get wishlistReasonCartFull => 'आपका कार्ट भर गया है';
+  String get wishlistReasonCartFull => 'आपकी कार्ट भर गई है';
 
   @override
-  String get wishlistReasonChooseVariant =>
-      'विकल्प चुनने के लिए प्रोडक्ट खोलें';
+  String get wishlistReasonChooseVariant => 'ऑप्शन चुनने के लिए प्रोडक्ट खोलें';
 
   @override
-  String get wishlistReasonUnavailable => 'अभी उपलब्ध नहीं है';
+  String get wishlistReasonUnavailable => 'अभी नहीं मिल रहा';
 
   @override
   String get sharedWishlistTitle => 'शेयर की गई लिस्ट';
 
   @override
   String get sharedWishlistNote =>
-      'यह लिस्ट आपके साथ शेयर की गई है। आप ये आइटम अपने कार्ट में डाल सकते हैं।';
+      'यह लिस्ट आपके साथ शेयर की गई है। आप ये आइटम अपनी कार्ट में डाल सकते हैं।';
 
   @override
-  String get sharedWishlistNotFound => 'यह शेयर की गई लिस्ट अब उपलब्ध नहीं है।';
+  String get sharedWishlistNotFound => 'यह शेयर की गई लिस्ट अब नहीं है।';
 
   @override
   String get sharedWishlistLoginToAdd =>
-      'ये आइटम कार्ट में डालने के लिए लॉग इन करें';
+      'ये आइटम कार्ट में डालने के लिए लॉगिन करें';
 
   @override
   String get parcelTrackTitle => 'पार्सल ट्रैकिंग';
@@ -2833,5 +2808,5294 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get parcelLoadFailed =>
-      'पार्सल नहीं मिला या अभी लोड नहीं हुआ। लिंक चेक करके दोबारा कोशिश कीजिए।';
+      'पार्सल नहीं मिला या अभी लोड नहीं हुआ। लिंक देखकर फिर से कोशिश करें।';
+
+  @override
+  String get cmnAdjustPhoto => 'फ़ोटो एडजस्ट करें';
+
+  @override
+  String get cmnAdjustProfilePhoto => 'प्रोफ़ाइल फ़ोटो एडजस्ट करें';
+
+  @override
+  String get cmnDone => 'हो गया';
+
+  @override
+  String get cmnCouldntOpenPhoto =>
+      'यह फ़ोटो नहीं खुल पाई — कोई दूसरी फ़ोटो चुनें';
+
+  @override
+  String get cmnCropHint =>
+      'हिलाने के लिए खींचें, ज़ूम करने के लिए दो उँगलियों से पिंच करें या स्लाइडर चलाएँ।';
+
+  @override
+  String get cmnUpdateRequired => 'अपडेट ज़रूरी है';
+
+  @override
+  String get cmnUpdateRequiredMessage =>
+      'ऐप इस्तेमाल करते रहने के लिए कृपया ऐप अपडेट करें।';
+
+  @override
+  String get cmnUpdateAvailableMessage =>
+      'ऐप का नया वर्शन आ गया है। क्या आप अपडेट करना चाहते हैं?';
+
+  @override
+  String get cmnUnknown => 'अनजान';
+
+  @override
+  String get cmnInvalidTab => 'गलत टैब';
+
+  @override
+  String get cmnNoValuesAvailable => 'कोई ऑप्शन नहीं है';
+
+  @override
+  String get cmnNoCategoriesAvailable => 'कोई कैटेगरी नहीं है';
+
+  @override
+  String get cmnNoBrandsAvailable => 'कोई ब्रांड नहीं है';
+
+  @override
+  String get cmnFailedToLoadCategories => 'कैटेगरी लोड नहीं हो पाईं';
+
+  @override
+  String get cmnFailedToLoadBrands => 'ब्रांड लोड नहीं हो पाए';
+
+  @override
+  String get cmnBrands => 'ब्रांड';
+
+  @override
+  String cmnPercentOff(int percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String get cmnSortBy => 'सॉर्ट करें';
+
+  @override
+  String get cmnSortTopRated => 'सबसे ज़्यादा रेटिंग वाले';
+
+  @override
+  String get cmnSortBestSeller => 'सबसे ज़्यादा बिकने वाले';
+
+  @override
+  String get cmnSortFeatured => 'फ़ीचर्ड';
+
+  @override
+  String get cmnJustNow => 'अभी-अभी';
+
+  @override
+  String get cmnYesterday => 'कल';
+
+  @override
+  String cmnDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन पहले',
+      one: '1 दिन पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घंटे पहले',
+      one: '1 घंटा पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnMinutesAgo(int count) {
+    return '$count मिनट पहले';
+  }
+
+  @override
+  String get cmnMaintenanceTitle => 'हम जल्दी ही वापस आएँगे!';
+
+  @override
+  String get cmnMaintenanceDescription =>
+      'बेहतर सर्विस देने के लिए हमारा सिस्टम अभी मेंटेनेंस में है। हम थोड़ी देर में वापस आ जाएँगे।';
+
+  @override
+  String get cmnOfflineDescription =>
+      'लगता है आप ऑफ़लाइन हैं। कृपया अपना नेटवर्क जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get cmnStillOffline =>
+      'अभी भी ऑफ़लाइन हैं। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get cmnChecking => 'जाँच रहे हैं…';
+
+  @override
+  String get cmnUnknownStore => 'अनजान दुकान';
+
+  @override
+  String get cmnFollow => 'फ़ॉलो करें';
+
+  @override
+  String get cmnUnfollow => 'अनफ़ॉलो करें';
+
+  @override
+  String get cmnAdBadge => 'ऐड';
+
+  @override
+  String get cmnNoAddress => 'पता नहीं है';
+
+  @override
+  String cmnCartItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम',
+      one: '1 आइटम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cmnDefaultLocation => 'डिफ़ॉल्ट लोकेशन';
+
+  @override
+  String get cmnCouldNotClearCart => 'कार्ट खाली नहीं हो पाई';
+
+  @override
+  String get cmnFailedToAddItemToCart => 'आइटम कार्ट में नहीं जुड़ पाया';
+
+  @override
+  String get cmnMarkets => 'मार्केट';
+
+  @override
+  String get cmnDemoModeNotAllowed => 'डेमो मोड में यह काम नहीं हो सकता।';
+
+  @override
+  String get cmnDemoModeLocation =>
+      'डेमो मोड चालू है। लोकेशन अपने-आप डिफ़ॉल्ट हो जाएगी।';
+
+  @override
+  String get cmnMonthJan => 'जनवरी';
+
+  @override
+  String get cmnMonthFeb => 'फ़रवरी';
+
+  @override
+  String get cmnMonthMar => 'मार्च';
+
+  @override
+  String get cmnMonthApr => 'अप्रैल';
+
+  @override
+  String get cmnMonthMay => 'मई';
+
+  @override
+  String get cmnMonthJun => 'जून';
+
+  @override
+  String get cmnMonthJul => 'जुलाई';
+
+  @override
+  String get cmnMonthAug => 'अगस्त';
+
+  @override
+  String get cmnMonthSep => 'सितंबर';
+
+  @override
+  String get cmnMonthOct => 'अक्टूबर';
+
+  @override
+  String get cmnMonthNov => 'नवंबर';
+
+  @override
+  String get cmnMonthDec => 'दिसंबर';
+
+  @override
+  String get cmnReturnRequested => 'रिटर्न की रिक्वेस्ट भेज दी गई है';
+
+  @override
+  String get cmnReturnPickupScheduled =>
+      'पिकअप तय हो गया! डिलीवरी पार्टनर जल्दी ही आपको कॉल करेगा';
+
+  @override
+  String get cmnReturnPartnerOnTheWay =>
+      'डिलीवरी पार्टनर आपका रिटर्न लेने के लिए निकल चुका है';
+
+  @override
+  String get cmnReturnPickedUp => 'आपका रिटर्न उठा लिया गया है';
+
+  @override
+  String get cmnReturnPickupFailed =>
+      'पिकअप नहीं हो पाया। जल्दी ही दोबारा तय किया जाएगा';
+
+  @override
+  String get cmnReturnApprovedWaiting =>
+      'रिटर्न मंज़ूर हो गया! पिकअप तय होने का इंतज़ार है';
+
+  @override
+  String get cmnReturnCollected =>
+      'रिटर्न ले लिया गया है और वेयरहाउस जा रहा है';
+
+  @override
+  String get cmnReturnReceivedWarehouse =>
+      'वेयरहाउस में रिटर्न मिल गया है। आपका रिफ़ंड प्रोसेस हो रहा है...';
+
+  @override
+  String cmnReturnRefunded(String amount) {
+    return '₹$amount रिफ़ंड हो गया!';
+  }
+
+  @override
+  String get cmnReturnRejected => 'दुकानदार ने रिटर्न रिक्वेस्ट मना कर दी';
+
+  @override
+  String get cmnReturnCancelled => 'रिटर्न रिक्वेस्ट कैंसल हो गई है।';
+
+  @override
+  String get cmnReturnReceivedBySeller => 'दुकानदार को मिल गया';
+
+  @override
+  String get cmnCompleted => 'पूरा हुआ';
+
+  @override
+  String get cmnReturnInProgress => 'रिटर्न चल रहा है';
+
+  @override
+  String get cmnCouldNotLaunchDialer => 'डायलर नहीं खुल पाया';
+
+  @override
+  String get cmnServerNotResponding =>
+      'कुछ गड़बड़ हो गई, सर्वर जवाब नहीं दे रहा';
+
+  @override
+  String get cmnServerError => 'सर्वर में गड़बड़ है';
+
+  @override
+  String cmnServerErrorWithMessage(String message) {
+    return 'सर्वर में गड़बड़: $message';
+  }
+
+  @override
+  String get cmnDownloadedFileEmpty =>
+      'डाउनलोड की गई फ़ाइल खाली है या मिली नहीं';
+
+  @override
+  String get cmnServerReturnedHtml =>
+      'सर्वर ने PDF की जगह HTML भेजा। लॉगिन या लिंक जाँचें।';
+
+  @override
+  String get cmnNotifChannelName => 'कस्टम साउंड नोटिफ़िकेशन';
+
+  @override
+  String get cmnNotifChannelDescription =>
+      'ऑर्डर और अपडेट के लिए कस्टम साउंड वाले नोटिफ़िकेशन';
+
+  @override
+  String get cmnNoTitle => 'कोई टाइटल नहीं';
+
+  @override
+  String get cmnNoBody => 'कोई मैसेज नहीं';
+
+  @override
+  String cmnSampleAddress(String lat, String lng) {
+    return 'नमूना पता, $lat, $lng';
+  }
+
+  @override
+  String get cmnAddressUpdated => 'पता अपडेट हो गया';
+
+  @override
+  String get cmnFailedToUpdateAddress => 'पता अपडेट नहीं हो पाया';
+
+  @override
+  String get cmnFailedToRemoveAddress => 'पता हट नहीं पाया';
+
+  @override
+  String get cmnFailedToAddAddress => 'पता जुड़ नहीं पाया';
+
+  @override
+  String get cmnFailedToGetAddressList => 'पतों की लिस्ट लोड नहीं हो पाई';
+
+  @override
+  String get cmnFailedToRemoveItemFromCart => 'आइटम कार्ट से हट नहीं पाया';
+
+  @override
+  String get cmnFailedToCheckDeliveryZone => 'डिलीवरी ज़ोन चेक नहीं हो पाया';
+
+  @override
+  String get cmnNoNotifications => 'कोई नोटिफ़िकेशन नहीं';
+
+  @override
+  String get cmnAllCaughtUp => 'आपने सब देख लिया! नए अपडेट के लिए बाद में आएँ।';
+
+  @override
+  String get cmnNotification => 'नोटिफ़िकेशन';
+
+  @override
+  String get cmnFailedToFetchNotifications => 'नोटिफ़िकेशन लोड नहीं हो पाए';
+
+  @override
+  String get cmnFailedToMarkAsRead => 'पढ़ा हुआ मार्क नहीं हो पाया';
+
+  @override
+  String get cmnFailedToMarkAllAsRead => 'सब पढ़ा हुआ मार्क नहीं हो पाया';
+
+  @override
+  String cmnNotifItemReturn(String id, String status) {
+    return 'आइटम #$id • स्टेटस: $status';
+  }
+
+  @override
+  String cmnNotifSettlementSettled(String reference, String settledAt) {
+    return 'रेफ़रेंस: $reference • सेटल हुआ: $settledAt';
+  }
+
+  @override
+  String cmnNotifWalletTransaction(String id, String type, String status) {
+    return 'ट्रांज़ैक्शन #$id • टाइप: $type • स्टेटस: $status';
+  }
+
+  @override
+  String cmnNotifStatement(String id, String type) {
+    return 'स्टेटमेंट #$id • टाइप: $type';
+  }
+
+  @override
+  String cmnNotifWithdrawalRequest(String id, String status) {
+    return 'रिक्वेस्ट #$id • स्टेटस: $status';
+  }
+
+  @override
+  String get cmnWishlistAddFailed => 'विशलिस्ट में नहीं जुड़ पाया';
+
+  @override
+  String get cmnWishlistUpdateFailed => 'अपडेट नहीं हो पाया';
+
+  @override
+  String get cmnWishlistDeleteFailed => 'डिलीट नहीं हो पाया';
+
+  @override
+  String get cmnWishlistRemoveFailed => 'हट नहीं पाया';
+
+  @override
+  String get cmnProductRemovedFromWishlist =>
+      'प्रोडक्ट विशलिस्ट से हटा दिया गया';
+
+  @override
+  String get cmnUnnamedWishlist => 'बिना नाम की विशलिस्ट';
+
+  @override
+  String get cmnUpdateWishlistName => 'अपनी विशलिस्ट का नाम बदलें';
+
+  @override
+  String get cmnWishlistDeleteWarning =>
+      'इसे पूरा करने की ज़िम्मेदारी आपकी होगी।';
+
+  @override
+  String get cmnStatusActive => 'चालू';
+
+  @override
+  String get cmnStatusInactive => 'बंद';
+
+  @override
+  String get cmnZoneCenter => 'ज़ोन का सेंटर';
+
+  @override
+  String get cmnZoneCenterPoint => 'डिलीवरी ज़ोन का सेंटर पॉइंट';
+
+  @override
+  String get cmnFailedToFetchZoneDetail => 'ज़ोन की जानकारी लोड नहीं हो पाई';
+
+  @override
+  String cmnMinutesValue(String value) {
+    return '$value मिनट';
+  }
+
+  @override
+  String get cmnNoReferralCode => 'कोई कोड नहीं';
+
+  @override
+  String cmnReferralShareMessage(String code, String appName, String link) {
+    return 'अरे! $appName जॉइन करने के लिए मेरा रेफ़रल कोड *$code* इस्तेमाल करें।\n\nअभी डाउनलोड करें: $link';
+  }
+
+  @override
+  String get cmnOurApp => 'हमारा ऐप';
+
+  @override
+  String get cmnShareReferralTitle => 'रेफ़रल कोड शेयर करें';
+
+  @override
+  String get cmnContentComingSoon => 'कंटेंट जल्द आएगा';
+
+  @override
+  String get cmnUpdatingThisPage =>
+      'हम यह पेज अपडेट कर रहे हैं। कृपया बाद में देखें।';
+
+  @override
+  String get cmnSupportRequestSubject => 'सपोर्ट रिक्वेस्ट';
+
+  @override
+  String get cmnNoName => 'नाम नहीं है';
+
+  @override
+  String get cmnNoEmail => 'ईमेल नहीं है';
+
+  @override
+  String get cmnFailedToGetUserProfile => 'प्रोफ़ाइल लोड नहीं हो पाई';
+
+  @override
+  String get cmnFailedToSendVerificationEmail =>
+      'वेरिफ़िकेशन ईमेल नहीं भेजा जा सका';
+
+  @override
+  String get authLoginSuccessful => 'लॉगिन हो गया';
+
+  @override
+  String get authLoginFailed => 'लॉगिन नहीं हो पाया';
+
+  @override
+  String get authRegisterSuccessful => 'रजिस्ट्रेशन हो गया';
+
+  @override
+  String get authRegisterFailed => 'रजिस्ट्रेशन नहीं हो पाया';
+
+  @override
+  String get authMobileAlreadyRegistered =>
+      'यह मोबाइल नंबर पहले से रजिस्टर है। कृपया दूसरा नंबर डालें या लॉगिन करें।';
+
+  @override
+  String get authVerificationFailed => 'वेरिफ़िकेशन नहीं हो पाया';
+
+  @override
+  String get authVerificationFailedTryAgain =>
+      'वेरिफ़िकेशन नहीं हो पाया। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get authOtpIncorrect =>
+      'डाला गया OTP गलत है। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get authOtpExpired => 'OTP का समय खत्म हो गया। कृपया नया OTP मँगाएँ।';
+
+  @override
+  String get authSessionInvalid =>
+      'यह वेरिफ़िकेशन अब काम नहीं करेगा। कृपया नया OTP मँगाएँ।';
+
+  @override
+  String get authNetworkError =>
+      'नेटवर्क में दिक्कत है। कृपया अपना इंटरनेट देखें।';
+
+  @override
+  String get authTooManyRequestsMinutes =>
+      'बहुत बार कोशिश हो गई। कुछ मिनट बाद फिर से कोशिश करें।';
+
+  @override
+  String get authTooManyRequestsLater =>
+      'बहुत बार कोशिश हो गई। कृपया बाद में कोशिश करें।';
+
+  @override
+  String get authPhoneFormatInvalid => 'फ़ोन नंबर सही नहीं है।';
+
+  @override
+  String get authPhoneFormatIncorrect =>
+      'फ़ोन नंबर सही नहीं है। कृपया देश के कोड के साथ सही नंबर डालें।';
+
+  @override
+  String get authUnableToSendOtp =>
+      'अभी OTP नहीं भेज पाए। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get authPhoneAuthDisabled => 'फ़ोन नंबर से लॉगिन अभी चालू नहीं है।';
+
+  @override
+  String get authSmsQuotaExceeded =>
+      'आज के SMS की लिमिट पूरी हो गई। कृपया कल कोशिश करें।';
+
+  @override
+  String get authSocialLoginFailed => 'लॉगिन नहीं हो पाया';
+
+  @override
+  String get authTruecallerFailedUseOtp =>
+      'Truecaller से लॉगिन नहीं हो पाया। कृपया OTP से लॉगिन करें।';
+
+  @override
+  String get authOpeningTruecaller => 'Truecaller खुल रहा है…';
+
+  @override
+  String get authContinueWithTruecaller => 'Truecaller से आगे बढ़ें';
+
+  @override
+  String authContinueAsGuest(String guest) {
+    return '$guest बनकर आगे बढ़ें';
+  }
+
+  @override
+  String get authGuest => 'गेस्ट';
+
+  @override
+  String get authBecomeSeller => 'अपनी दुकान जोड़ें';
+
+  @override
+  String get authTagline => 'मार्केट से डायरेक्ट, आपके घर तक';
+
+  @override
+  String get authResetLinkSent => 'पासवर्ड बदलने का लिंक आपके ईमेल पर भेज दिया';
+
+  @override
+  String get authUserNotFoundEmail => 'इस ईमेल से कोई अकाउंट नहीं मिला।';
+
+  @override
+  String get authResetLinkFailed => 'लिंक नहीं भेज पाए';
+
+  @override
+  String get authForgotPasswordDescription =>
+      'चिंता न करें! अपना ईमेल डालें, हम पासवर्ड बदलने का तरीका भेज देंगे।';
+
+  @override
+  String get authSending => 'भेज रहे हैं...';
+
+  @override
+  String get authSendResetLink => 'रीसेट लिंक भेजें';
+
+  @override
+  String get introAllInOneTitle => 'सब कुछ एक ही ऐप में';
+
+  @override
+  String get introAllInOneBody =>
+      'इलेक्ट्रॉनिक्स, फ़ैशन, मंडी, मॉल, बेकरी और बिल्डिंग मटीरियल — सब लोकल दुकानें एक जगह।';
+
+  @override
+  String get introFastTitle => 'आपके इलाके तक, बहुत जल्दी';
+
+  @override
+  String get introFastBody =>
+      'सिर्फ़ पास की दुकानें दिखेंगी — आपके पते पर सबसे जल्दी डिलीवरी।';
+
+  @override
+  String get introLoginTitle => '10 सेकंड में लॉगिन';
+
+  @override
+  String get introLoginBody =>
+      'फ़ोन नंबर डालें, OTP डालें, बस हो गया। अकाउंट नहीं है? अपने-आप बन जाएगा।';
+
+  @override
+  String get langPickerTitle => 'अपनी भाषा चुनें';
+
+  @override
+  String get langPickerSubtitle =>
+      'इसे कभी भी अकाउंट > भाषा में जाकर बदल सकते हैं।';
+
+  @override
+  String get langContinue => 'आगे बढ़ें';
+
+  @override
+  String get ordStatusPending => 'पेंडिंग';
+
+  @override
+  String get ordStatusAwaitingStoreResponse => 'दुकान के जवाब का इंतज़ार';
+
+  @override
+  String get ordStatusAccepted => 'मंज़ूर हो गया';
+
+  @override
+  String get ordStatusRejected => 'मना कर दिया';
+
+  @override
+  String get ordStatusPreparing => 'तैयार हो रहा है';
+
+  @override
+  String get ordStatusCollected => 'ले लिया गया';
+
+  @override
+  String get ordStatusReturned => 'रिटर्न हो गया';
+
+  @override
+  String get ordStatusRefunded => 'रिफ़ंड हो गया';
+
+  @override
+  String get ordStatusCancelled => 'कैंसल हो गया';
+
+  @override
+  String get ordStatusPlaced => 'ऑर्डर हो गया';
+
+  @override
+  String get ordStatusPartiallyAccepted => 'कुछ आइटम मंज़ूर हुए';
+
+  @override
+  String get ordStatusConfirmed => 'कन्फ़र्म हो गया';
+
+  @override
+  String get ordStatusPacked => 'पैक हो गया';
+
+  @override
+  String get ordStatusReadyForPickup => 'पिकअप के लिए तैयार';
+
+  @override
+  String get ordStatusPickedUp => 'पिकअप हो गया';
+
+  @override
+  String get ordStatusAssigned => 'डिलीवरी पार्टनर मिल गया';
+
+  @override
+  String get ordStatusShipped => 'भेज दिया गया';
+
+  @override
+  String get ordStatusOutForDelivery => 'डिलीवरी के लिए निकल चुका है';
+
+  @override
+  String get ordStatusRejectedBySeller => 'दुकान ने मना किया';
+
+  @override
+  String get ordStatusAcceptedBySeller => 'दुकान ने मंज़ूर किया';
+
+  @override
+  String get ordDateLast30Minutes => 'पिछले 30 मिनट';
+
+  @override
+  String get ordDateLast1Hour => 'पिछला 1 घंटा';
+
+  @override
+  String get ordDateLast5Hours => 'पिछले 5 घंटे';
+
+  @override
+  String get ordDateLast1Day => 'पिछला 1 दिन';
+
+  @override
+  String get ordDateLast7Days => 'पिछले 7 दिन';
+
+  @override
+  String get ordDateLast30Days => 'पिछले 30 दिन';
+
+  @override
+  String get ordDateLast365Days => 'पिछले 365 दिन';
+
+  @override
+  String get ordBilling => 'बिलिंग';
+
+  @override
+  String get ordBillingOnline => 'ऑनलाइन';
+
+  @override
+  String get ordBillingOffline => 'ऑफ़लाइन';
+
+  @override
+  String get ordBillingKhata => 'खाता';
+
+  @override
+  String get ordClearAll => 'सब हटाएँ';
+
+  @override
+  String get ordDateRange => 'तारीख़ की रेंज';
+
+  @override
+  String get ordSortBy => 'सॉर्ट करें';
+
+  @override
+  String get ordPayKhataStore => 'खाता (उधार) · दुकान';
+
+  @override
+  String get ordPayCashStore => 'कैश · दुकान';
+
+  @override
+  String get ordPayUpiStore => 'UPI · दुकान';
+
+  @override
+  String get ordPayStoreBilling => 'दुकान का बिल';
+
+  @override
+  String get ordUnknownStore => 'अनजान दुकान';
+
+  @override
+  String get ordUnknownProduct => 'अनजान प्रोडक्ट';
+
+  @override
+  String ordProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रोडक्ट',
+      one: '1 प्रोडक्ट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordRejectionReason(String reason) {
+    return 'वजह: $reason';
+  }
+
+  @override
+  String ordAttachmentsCount(int count) {
+    return 'अटैचमेंट ($count)';
+  }
+
+  @override
+  String get ordFileTypeImage => 'फ़ोटो';
+
+  @override
+  String get ordFileTypeFile => 'फ़ाइल';
+
+  @override
+  String ordDeliveryToType(String type) {
+    return '$type पर डिलीवरी';
+  }
+
+  @override
+  String get ordDeliveredThankYou =>
+      'आपका ऑर्डर डिलीवर हो गया है। हमें चुनने के लिए धन्यवाद!';
+
+  @override
+  String get ordDeliveryPartnerWillBeAssigned =>
+      'आपका ऑर्डर पैक होते ही हम डिलीवरी पार्टनर लगा देंगे';
+
+  @override
+  String get ordTrackYourOrder => 'अपना ऑर्डर ट्रैक करें';
+
+  @override
+  String get ordProductUnavailable =>
+      'यह प्रोडक्ट अब नहीं मिल रहा या हटा दिया गया है।';
+
+  @override
+  String ordImageRulesNote(int max, String formats, String size) {
+    return '• ज़्यादा से ज़्यादा $max फ़ोटो • $formats • हर फ़ोटो $size तक';
+  }
+
+  @override
+  String get ordReturnDeadlinePassed =>
+      'इस आइटम की रिटर्न की आख़िरी तारीख़ निकल चुकी है।';
+
+  @override
+  String ordReturnDeadlineCrossed(String date) {
+    return 'रिटर्न की आख़िरी तारीख़ $date को निकल गई।';
+  }
+
+  @override
+  String get ordCopyOrderId => 'ऑर्डर ID कॉपी करें';
+
+  @override
+  String get ordReviewImages => 'रिव्यू की फ़ोटो';
+
+  @override
+  String get ordDeliveryHero => 'डिलीवरी हीरो';
+
+  @override
+  String get ordSearchTransactionsHint => 'ऑर्डर ID या पेमेंट ID से खोजें...';
+
+  @override
+  String get ordDateAndTime => 'तारीख़ और समय';
+
+  @override
+  String get ordPaymentId => 'पेमेंट ID';
+
+  @override
+  String get ordCopy => 'कॉपी करें';
+
+  @override
+  String get ordPaymentPending => 'पेमेंट बाकी है';
+
+  @override
+  String get ordPaymentReceived => 'पेमेंट मिल गया';
+
+  @override
+  String get ordPaymentAttempted => 'पेमेंट की कोशिश हुई';
+
+  @override
+  String ordOrderNumber(String id) {
+    return 'ऑर्डर #$id';
+  }
+
+  @override
+  String ordTodayAt(String time) {
+    return 'आज, $time';
+  }
+
+  @override
+  String ordYesterdayAt(String time) {
+    return 'कल, $time';
+  }
+
+  @override
+  String get ordUnknown => 'अनजान';
+
+  @override
+  String get ordPayMethodCard => 'कार्ड';
+
+  @override
+  String get ordPayStatusSuccess => 'हो गया';
+
+  @override
+  String get ordPayStatusCompleted => 'पूरा हुआ';
+
+  @override
+  String get ordJustNow => 'अभी-अभी';
+
+  @override
+  String get ordYesterday => 'कल';
+
+  @override
+  String ordMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count मिनट पहले',
+      one: '1 मिनट पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घंटे पहले',
+      one: '1 घंटा पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन पहले',
+      one: '1 दिन पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count हफ़्ते पहले',
+      one: '1 हफ़्ता पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordWalletTransaction => 'वॉलेट ट्रांज़ैक्शन';
+
+  @override
+  String get ordPaymentOptions => 'पेमेंट के तरीके';
+
+  @override
+  String get ordPaymentCompletedSuccessfully => 'पेमेंट हो गया';
+
+  @override
+  String get ordPaymentFailedTryAgain =>
+      'पेमेंट नहीं हो पाया। फिर से कोशिश करें।';
+
+  @override
+  String ordUnexpectedError(String error) {
+    return 'कुछ गड़बड़ हो गई: $error';
+  }
+
+  @override
+  String get ordPaymentMethodNotSupported => 'यह पेमेंट तरीका अभी चालू नहीं है';
+
+  @override
+  String ordPaymentFailedWithError(String error) {
+    return 'पेमेंट नहीं हो पाया: $error';
+  }
+
+  @override
+  String get ordRazorpayIntegrationPending => 'Razorpay अभी चालू नहीं है';
+
+  @override
+  String ordRazorpayPaymentFailed(String error) {
+    return 'Razorpay पेमेंट नहीं हो पाया: $error';
+  }
+
+  @override
+  String get ordPaymentCancelledExternalWallet =>
+      'पेमेंट कैंसल हो गया - बाहरी वॉलेट चुना गया';
+
+  @override
+  String get ordStripeNotConfigured => 'Stripe अभी सेट नहीं है';
+
+  @override
+  String get ordPaystackNotConfigured => 'Paystack अभी सेट नहीं है';
+
+  @override
+  String get ordInvalidPaymentResponse => 'पेमेंट का जवाब सही नहीं है';
+
+  @override
+  String get ordPaymentCancelled => 'पेमेंट कैंसल हो गया';
+
+  @override
+  String get ordFailedToCreateOrder => 'ऑर्डर नहीं बन पाया';
+
+  @override
+  String get ordAccessCodeNotReceived => 'सर्वर से एक्सेस कोड नहीं मिला';
+
+  @override
+  String ordPaystackPaymentFailed(String error) {
+    return 'Paystack पेमेंट नहीं हो पाया: $error';
+  }
+
+  @override
+  String get ordFailedToAddFeedback => 'फ़ीडबैक नहीं जुड़ पाया';
+
+  @override
+  String get ordFailedToUpdateFeedback => 'फ़ीडबैक अपडेट नहीं हो पाया';
+
+  @override
+  String get ordFailedToDeleteFeedback => 'फ़ीडबैक हटाया नहीं जा सका';
+
+  @override
+  String get ordUnknownError => 'कुछ गड़बड़ हो गई';
+
+  @override
+  String get shopSyncingCart => 'आपकी कार्ट सिंक हो रही है...';
+
+  @override
+  String get shopItem => 'आइटम';
+
+  @override
+  String shopAttachmentRequiredFor(String products) {
+    return 'इनके लिए अटैचमेंट ज़रूरी है:\n$products\nकृपया ज़रूरी फ़ाइल जोड़ें।';
+  }
+
+  @override
+  String get shopSelectDeliveryAddress => 'डिलीवरी का पता चुनें';
+
+  @override
+  String get shopNoPhone => 'फ़ोन नंबर नहीं है';
+
+  @override
+  String get shopFailedToLoadAddresses => 'पते लोड नहीं हो पाए';
+
+  @override
+  String get shopNoAddressesFound => 'कोई पता नहीं मिला';
+
+  @override
+  String get shopAddNewAddressToContinue => 'आगे बढ़ने के लिए नया पता जोड़ें';
+
+  @override
+  String shopDiscountPercentOff(String amount) {
+    return '$amount% छूट';
+  }
+
+  @override
+  String shopDiscountCashback(String amount) {
+    return '$amount कैशबैक';
+  }
+
+  @override
+  String shopDiscountInstant(String amount) {
+    return '$amount इंस्टेंट छूट';
+  }
+
+  @override
+  String shopDiscountOff(String amount) {
+    return '$amount छूट';
+  }
+
+  @override
+  String get shopApplied => 'लग गया';
+
+  @override
+  String get shopFastestOption => 'सबसे तेज़ विकल्प';
+
+  @override
+  String get shopCurrentlyClosed => 'अभी बंद है';
+
+  @override
+  String shopProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रोडक्ट',
+      one: '1 प्रोडक्ट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopAttachments => 'अटैचमेंट';
+
+  @override
+  String get shopAddMoreAttachments => 'और अटैचमेंट जोड़ें';
+
+  @override
+  String get shopViewAttachment => 'अटैचमेंट देखें';
+
+  @override
+  String get shopAddAttachment => 'अटैचमेंट जोड़ें';
+
+  @override
+  String get shopChooseFileType => 'अपलोड करने के लिए फ़ाइल का टाइप चुनें';
+
+  @override
+  String get shopCouldNotGetFilePath => 'फ़ाइल का पाथ नहीं मिल पाया';
+
+  @override
+  String get shopUnknownStore => 'अनजान दुकान';
+
+  @override
+  String get shopGstInvoiceBusiness => 'GST बिल (बिज़नेस खरीद के लिए)';
+
+  @override
+  String get shopGstinHint => 'GSTIN (जैसे 22AAAAA0000A1Z5)';
+
+  @override
+  String get shopBusinessNameHint => 'बिज़नेस / कानूनी नाम (GSTIN के अनुसार)';
+
+  @override
+  String get shopInvalidGstin => '15 अक्षर का सही GSTIN डालें।';
+
+  @override
+  String get shopAddOrderNote => 'ऑर्डर नोट जोड़ें';
+
+  @override
+  String get shopOrderNoteHelp =>
+      'दुकान के लिए कोई खास बात (जैसे डिलीवरी का समय, नाज़ुक सामान, आदि)';
+
+  @override
+  String get shopNotDeliverableHere => 'इस लोकेशन पर डिलीवरी नहीं हो सकती।';
+
+  @override
+  String shopItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम',
+      one: '1 आइटम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopUnknownProduct => 'अनजान प्रोडक्ट';
+
+  @override
+  String get shopUseWalletBalance => 'वॉलेट बैलेंस इस्तेमाल करें';
+
+  @override
+  String get shopAvailableBalance => 'उपलब्ध बैलेंस';
+
+  @override
+  String get shopWalletAmountUsed => 'इस्तेमाल हुआ वॉलेट बैलेंस';
+
+  @override
+  String get shopRemainingWalletBalance => 'वॉलेट में बचा बैलेंस';
+
+  @override
+  String get shopInsufficientWalletBalance => 'वॉलेट में बैलेंस कम है';
+
+  @override
+  String get shopPickupOnlyNotAdded =>
+      'कुछ आइटम नहीं जुड़े: जो दुकान सिर्फ़ सेल्फ पिकअप देती है, उसका कार्ट दूसरी दुकान के साथ नहीं चल सकता।';
+
+  @override
+  String get shopFailedToGetCurrentLocation => 'मौजूदा लोकेशन नहीं मिल पाई';
+
+  @override
+  String get shopNoResultFound => 'कुछ नहीं मिला';
+
+  @override
+  String get shopLocationDataNotAvailable => 'लोकेशन की जानकारी नहीं मिली';
+
+  @override
+  String shopFailedToFetchLocationDetails(int code) {
+    return 'लोकेशन की जानकारी लोड नहीं हो पाई (HTTP $code)';
+  }
+
+  @override
+  String shopErrorFetchingDetails(String error) {
+    return 'जानकारी लोड करने में गड़बड़ हुई: $error';
+  }
+
+  @override
+  String get shopQuickAccess => 'क्विक एक्सेस';
+
+  @override
+  String get shopOpen => 'खुला है';
+
+  @override
+  String get shopOpenNow => 'अभी खुला है';
+
+  @override
+  String get shopMarketsNearYou => 'आपके पास के मार्केट';
+
+  @override
+  String get shopDiscoverMarketsNearLocation =>
+      'अपनी लोकेशन के पास के मार्केट देखें';
+
+  @override
+  String get shopFollowedShops => 'फ़ॉलो की हुई दुकानें';
+
+  @override
+  String shopSearchTermHint(String term) {
+    return '\"$term\" खोजें';
+  }
+
+  @override
+  String get shopFailedToSubmitFeedback => 'फ़ीडबैक भेजा नहीं जा सका';
+
+  @override
+  String get shopFailedToUpdateFeedback => 'फ़ीडबैक बदला नहीं जा सका';
+
+  @override
+  String get shopFailedToDeleteFeedback => 'फ़ीडबैक हटाया नहीं जा सका';
+
+  @override
+  String get shopCustomer => 'ग्राहक';
+
+  @override
+  String get shopProductsPlus120 => '120+ प्रोडक्ट';
+
+  @override
+  String shopRatingWithReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिव्यू',
+      one: '1 रिव्यू',
+    );
+    return '$rating ($_temp0)';
+  }
+
+  @override
+  String shopRatingDotReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिव्यू',
+      one: '1 रिव्यू',
+    );
+    return '$rating  •  $_temp0';
+  }
+
+  @override
+  String shopShareStoreText(String storeName, String url) {
+    return '$storeName को AasYou पर देखें — $url';
+  }
+
+  @override
+  String get shopDirections => 'रास्ता देखें';
+
+  @override
+  String get shopCall => 'कॉल करें';
+
+  @override
+  String get shopFilter => 'फ़िल्टर';
+
+  @override
+  String get shopFollow => 'फ़ॉलो करें';
+
+  @override
+  String get shopFollowing => 'फ़ॉलो कर रहे हैं';
+
+  @override
+  String get shopReviewsLoadFailed =>
+      'रिव्यू लोड नहीं हो पाए, थोड़ी देर बाद देखें।';
+
+  @override
+  String get shopNoAddress => 'पता नहीं है';
+
+  @override
+  String get shopShareProduct => 'प्रोडक्ट शेयर करें';
+
+  @override
+  String get shopKeyFeatures => 'खास बातें';
+
+  @override
+  String get shopSeller => 'सेलर';
+
+  @override
+  String get shopFeature => 'खासियत';
+
+  @override
+  String get shopVideo => 'वीडियो';
+
+  @override
+  String shopPercentOff(String percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String shopUnitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count यूनिट',
+      one: '1 यूनिट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopItemsText(String count) {
+    return '$count आइटम';
+  }
+
+  @override
+  String get shopRecentlyViewed => 'हाल में देखे गए';
+}
+
+/// The translations for Hindi, using the Latin script (`hi_Latn`).
+class AppLocalizationsHiLatn extends AppLocalizationsHi {
+  AppLocalizationsHiLatn() : super('hi_Latn');
+
+  @override
+  String get appTitle => 'AasYou';
+
+  @override
+  String get appName => 'AasYou';
+
+  @override
+  String get welcome => 'Swagat hai';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get register => 'Register karo';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Password dobara daalo';
+
+  @override
+  String get forgotPassword => 'Password bhool gaye?';
+
+  @override
+  String get dontHaveAccount => 'Account nahi hai?';
+
+  @override
+  String get alreadyHaveAccount => 'Pehle se account hai?';
+
+  @override
+  String get signUp => 'Sign up karo';
+
+  @override
+  String get signIn => 'Sign in karo';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Bhasha';
+
+  @override
+  String get selectLanguage => 'Bhasha chuno';
+
+  @override
+  String get hindi => 'Hindi';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get selectLocation => 'Location chuno';
+
+  @override
+  String get currentLocation => 'Current location';
+
+  @override
+  String get search => 'Search karo';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get nearby => 'Aas-paas';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get cancel => 'Cancel karo';
+
+  @override
+  String get save => 'Save karo';
+
+  @override
+  String get ok => 'Theek hai';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get success => 'Ho gaya';
+
+  @override
+  String get loading => 'Load ho raha hai...';
+
+  @override
+  String get noData => 'Koi data nahi hai';
+
+  @override
+  String get retry => 'Dobara try karo';
+
+  @override
+  String get networkError => 'Network problem hai';
+
+  @override
+  String get tryAgain => 'Please dobara try karo';
+
+  @override
+  String get permissionDenied => 'Permission nahi mili';
+
+  @override
+  String get locationPermissionRequired => 'Location permission zaroori hai';
+
+  @override
+  String get enableLocation => 'Please location on karo';
+
+  @override
+  String get appearance => 'Look';
+
+  @override
+  String get changeAppTheme => 'App ki theme badlo';
+
+  @override
+  String get systemMode => 'Phone ke hisaab se';
+
+  @override
+  String get lightMode => 'Light mode';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get apply => 'Lagao';
+
+  @override
+  String get current => 'Current';
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get viewCouponOffers => 'Coupon aur offers dekho';
+
+  @override
+  String get placeOrder => 'Order karo';
+
+  @override
+  String get selectPaymentMethod => 'Payment ka tareeka chuno';
+
+  @override
+  String get payUsing => 'Isse payment karo';
+
+  @override
+  String get yourCartIsEmpty => 'Aapki cart khaali hai';
+
+  @override
+  String get looksLikeYouHaventAddedAnythingYet =>
+      'Lagta hai aapne abhi tak kuch add nahi kiya';
+
+  @override
+  String get browseProducts => 'Products dekho';
+
+  @override
+  String get addMoreItemsTapped => 'Aur items add karo dabaya!';
+
+  @override
+  String get removeItem => 'Item hatao';
+
+  @override
+  String areYouSureYouWantToRemoveItemFromCart(String item) {
+    return 'Kya aap sach mein $item ko cart se hatana chahte ho?';
+  }
+
+  @override
+  String get delete => 'Hatao';
+
+  @override
+  String get saveForLater => 'Baad ke liye rakho';
+
+  @override
+  String get billDetails => 'Bill details';
+
+  @override
+  String get itemsTotal => 'Items ka total';
+
+  @override
+  String get saved => 'Bachat';
+
+  @override
+  String get deliveryCharge => 'Delivery charge';
+
+  @override
+  String get free => 'FREE';
+
+  @override
+  String get perStoreDropOffFees => 'Har dukaan ka drop-off charge';
+
+  @override
+  String get handlingCharge => 'Handling charge';
+
+  @override
+  String get promoCode => 'Promo code';
+
+  @override
+  String get promoDiscount => 'Promo discount';
+
+  @override
+  String get removeCoupon => 'Coupon hatao';
+
+  @override
+  String get totalPayable => 'Total dena hai';
+
+  @override
+  String get grandTotal => 'Grand total';
+
+  @override
+  String get yourTotalSavings => 'Aapki total bachat';
+
+  @override
+  String get downloadInvoice => 'Bill download karo';
+
+  @override
+  String get myOrders => 'Mere Orders';
+
+  @override
+  String get noOrdersYet => 'Abhi tak koi order nahi';
+
+  @override
+  String get failedToLoadOrders => 'Orders load nahi hue';
+
+  @override
+  String get rateOrder => 'Order ko rating do';
+
+  @override
+  String get howWasYourOrder => 'Aapka order kaisa raha?';
+
+  @override
+  String get orderSummary => 'Order summary';
+
+  @override
+  String get orderDetailsRefreshed => 'Order details update ho gayi';
+
+  @override
+  String get rateYourExperience => 'Apne experience ko rating do';
+
+  @override
+  String get failedToLoadOrderDetails => 'Order details load nahi hui';
+
+  @override
+  String get noItemsToDisplay => 'Dikhane ke liye koi item nahi';
+
+  @override
+  String get deleteReview => 'Review hatana hai?';
+
+  @override
+  String get thisActionCannotBeUndone => 'Yeh baad mein wapas nahi hoga.';
+
+  @override
+  String get edit => 'Edit karo';
+
+  @override
+  String get cancelItem => 'Item cancel karo';
+
+  @override
+  String get cancellationPeriodPassed => 'Cancel karne ka time nikal chuka hai';
+
+  @override
+  String get areYouSureYouWantToCancelThisItem =>
+      'Kya aap sach mein yeh item cancel karna chahte ho?';
+
+  @override
+  String get cancelReturnRequest => 'Return request cancel karo';
+
+  @override
+  String get areYouSureYouWantToCancelThisReturnRequest =>
+      'Kya aap sach mein yeh return request cancel karna chahte ho?';
+
+  @override
+  String get cancelReturnRequestButton => 'Return request cancel karo';
+
+  @override
+  String get cancelItemButton => 'Item cancel karo';
+
+  @override
+  String get howWasYourShoppingExperience => 'Aapki shopping kaisi rahi?';
+
+  @override
+  String get trackDelivery => 'Delivery track karo';
+
+  @override
+  String get myWishlist => 'Meri Wishlist';
+
+  @override
+  String get createNewWishlist => 'Nayi wishlist banao';
+
+  @override
+  String get createNewWishlistTitle => 'Nayi wishlist banao';
+
+  @override
+  String get enterWishlistName => 'Wishlist ka naam daalo';
+
+  @override
+  String get pleaseEnterAWishlistName => 'Please wishlist ka naam daalo';
+
+  @override
+  String get create => 'Banao';
+
+  @override
+  String get update => 'Update karo';
+
+  @override
+  String get editWishlist => 'Wishlist edit karo';
+
+  @override
+  String get noWishlistsYet => 'Abhi tak koi wishlist nahi';
+
+  @override
+  String get noOtherWishlistsAvailable => 'Koi aur wishlist nahi hai';
+
+  @override
+  String get noProductsFound => 'Koi product nahi mila';
+
+  @override
+  String get somethingWentWrong => 'Kuch gadbad ho gayi';
+
+  @override
+  String deleteWishlistName(String wishlistName) {
+    return '$wishlistName hatao';
+  }
+
+  @override
+  String get myAddresses => 'Mere Address';
+
+  @override
+  String get addAddress => 'Address add karo';
+
+  @override
+  String get deleteAddress => 'Address hatao';
+
+  @override
+  String get areYouSureYouWantToDeleteThisAddress =>
+      'Kya aap sach mein yeh address hatana chahte ho?';
+
+  @override
+  String get near => 'Paas mein';
+
+  @override
+  String get noAddressSelected => 'Koi address nahi chuna';
+
+  @override
+  String get pleaseSelectAnImageAndEnterYourName =>
+      'Please ek photo chuno aur apna naam daalo';
+
+  @override
+  String get loadingProfile => 'Profile load ho rahi hai...';
+
+  @override
+  String get saveChanges => 'Changes save karo';
+
+  @override
+  String get editProfile => 'Profile edit karo';
+
+  @override
+  String labelCopiedToClipboard(String label) {
+    return '$label copy ho gaya';
+  }
+
+  @override
+  String get yourDeliveryAddress => 'Aapka delivery address';
+
+  @override
+  String get shoppingList => 'Shopping List';
+
+  @override
+  String get aboutUs => 'Humare baare mein';
+
+  @override
+  String get termsCondition => 'Terms & Conditions';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get refundPolicy => 'Refund Policy';
+
+  @override
+  String get shippingPolicy => 'Shipping Policy';
+
+  @override
+  String get deleteAccount => 'Account delete karo';
+
+  @override
+  String get pleaseEnterYourName => 'Please apna naam daalo';
+
+  @override
+  String get nameMustBeAtLeast2Characters =>
+      'Naam kam se kam 2 letter ka hona chahiye';
+
+  @override
+  String get productDetails => 'Product details';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get specification => 'Specification';
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String get similarProducts => 'Milte-julte products';
+
+  @override
+  String get specifications => 'Specifications';
+
+  @override
+  String get customerReviews => 'Customers ke reviews';
+
+  @override
+  String get seeAll => 'Sab dekho';
+
+  @override
+  String get addYourReview => 'Apna review likho';
+
+  @override
+  String get rateThisProduct => 'Is product ko rating do';
+
+  @override
+  String get submitReview => 'Review bhejo';
+
+  @override
+  String get questionAndAnswers => 'Sawaal aur jawaab';
+
+  @override
+  String get askAQuestion => 'Sawaal poocho';
+
+  @override
+  String get submit => 'Bhejo';
+
+  @override
+  String get questionSubmittedSuccessfully => 'Aapka sawaal bhej diya gaya!';
+
+  @override
+  String get pleaseSelectVariant => 'Please variant chuno';
+
+  @override
+  String get viewProductDetails => 'Product details dekho';
+
+  @override
+  String get productAddedToCartSuccessfully => 'Product cart mein add ho gaya!';
+
+  @override
+  String failedToAddProduct(String error) {
+    return 'Product add nahi hua: $error';
+  }
+
+  @override
+  String get outOfStock => 'Stock khatam';
+
+  @override
+  String get storeClosed => 'Band hai';
+
+  @override
+  String get productVariants => 'Product variants';
+
+  @override
+  String get selectVariant => 'Variant chuno';
+
+  @override
+  String get add => 'Add karo';
+
+  @override
+  String get noProductFound => 'Koi product nahi mila';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get sort => 'Sort karo';
+
+  @override
+  String get popularity => 'Popular';
+
+  @override
+  String searchResultFor(String title) {
+    return '\"$title\" ke search results';
+  }
+
+  @override
+  String get relevanceDefault => 'Sabse sahi (default)';
+
+  @override
+  String get priceLowToHigh => 'Price (kam se zyada)';
+
+  @override
+  String get priceHighToLow => 'Price (zyada se kam)';
+
+  @override
+  String get discountHighToLow => 'Discount (zyada se kam)';
+
+  @override
+  String get items => 'items';
+
+  @override
+  String get startTypingForSuggestions => 'Suggestions ke liye type karo';
+
+  @override
+  String get noSuggestionsFound => 'Koi suggestion nahi mila';
+
+  @override
+  String get speak => 'Bolo';
+
+  @override
+  String get trySayingSomething => 'Kuch bol ke dekho';
+
+  @override
+  String get speechStoppedTryAgain => 'Awaaz band ho gayi. Dobara try karo.';
+
+  @override
+  String get close => 'Band karo';
+
+  @override
+  String get searchProducts => 'Products search karo...';
+
+  @override
+  String get searchForProducts => 'Products search karo';
+
+  @override
+  String get typeProductNameBrandOrCategory =>
+      'Shuru karne ke liye product, brand ya category ka naam likho';
+
+  @override
+  String get searching => 'Search ho raha hai...';
+
+  @override
+  String get trySearchingWithDifferentKeywords =>
+      'Koi doosra word likh ke search karo';
+
+  @override
+  String get nearbyStores => 'Aas-paas ki dukaanein';
+
+  @override
+  String get noStoresFoundNearby => 'Aas-paas koi dukaan nahi mili.';
+
+  @override
+  String searchInStore(String storeName) {
+    return '$storeName mein search karo';
+  }
+
+  @override
+  String get savedForLater => 'Baad ke liye rakhe gaye';
+
+  @override
+  String get moveToCart => 'Cart mein daalo';
+
+  @override
+  String get addFirstItem => 'Pehla item add karo';
+
+  @override
+  String resultFor(String title) {
+    return '\"$title\" ke results';
+  }
+
+  @override
+  String get addMoney => 'Paise daalo';
+
+  @override
+  String get enterAmount => 'Amount daalo';
+
+  @override
+  String get note => 'Note:';
+
+  @override
+  String get hyperlocalWalletBalanceValidFor1Year =>
+      'AasYou Wallet balance paise daalne ki date se 1 saal tak chalega';
+
+  @override
+  String get hyperlocalWalletBalanceCannotBeTransferred =>
+      'RBI ke rules ke hisaab se AasYou Wallet balance bank account mein nahi bheja ja sakta';
+
+  @override
+  String get pleaseEnterAnAmountGreaterThanOrEqualTo1 =>
+      'Please 1 ya usse zyada amount daalo';
+
+  @override
+  String get transactions => 'Transactions';
+
+  @override
+  String get promoCodeCoupons => 'Promo code aur coupons';
+
+  @override
+  String get support => 'Help';
+
+  @override
+  String get callUs => 'Humein call karo';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get emailUs => 'Humein email karo';
+
+  @override
+  String get tapToContact => 'Contact karne ke liye dabao';
+
+  @override
+  String rateStoreName(String storeName) {
+    return '$storeName ko rating do';
+  }
+
+  @override
+  String get editYourFeedback => 'Apna feedback edit karo';
+
+  @override
+  String get howWasYourExperience => 'Aapka experience kaisa raha?';
+
+  @override
+  String get tapToRate => 'Rating dene ke liye dabao';
+
+  @override
+  String star(int rating) {
+    return '$rating Star';
+  }
+
+  @override
+  String stars(int rating) {
+    return '$rating Stars';
+  }
+
+  @override
+  String get titleRequired => 'Title *';
+
+  @override
+  String get egGreatService => 'Jaise, bahut badhiya service!';
+
+  @override
+  String get descriptionRequired => 'Description *';
+
+  @override
+  String get shareMoreDetails => 'Aur details likho...';
+
+  @override
+  String get submitFeedback => 'Feedback bhejo';
+
+  @override
+  String get updateFeedback => 'Feedback update karo';
+
+  @override
+  String get updating => 'Update ho raha hai...';
+
+  @override
+  String get submitting => 'Bhej rahe hain...';
+
+  @override
+  String get deleteFeedback => 'Feedback hatao';
+
+  @override
+  String get areYouSureYouWantToDeleteThisFeedback =>
+      'Kya aap sach mein yeh feedback hatana chahte ho?';
+
+  @override
+  String get pleaseGiveARating => 'Please rating do';
+
+  @override
+  String get pleaseEnterATitle => 'Please title daalo';
+
+  @override
+  String get pleaseEnterADescription => 'Please description likho';
+
+  @override
+  String get deliveryType => 'Delivery type';
+
+  @override
+  String get rushDelivery => 'Rush Delivery';
+
+  @override
+  String get fulfillmentMode => 'Order kaise lena hai?';
+
+  @override
+  String get fulfillmentDelivery => 'Delivery';
+
+  @override
+  String get selfPickup => 'Self Pickup';
+
+  @override
+  String get selfPickupSubtitle => 'Dukaan se khud le jao';
+
+  @override
+  String get deliverySubtitle => 'Aapke address pe normal delivery';
+
+  @override
+  String get selfPickupUnavailable =>
+      'Cart ke ek ya zyada items pickup ke liye nahi hain';
+
+  @override
+  String get pickupCode => 'Pickup Code';
+
+  @override
+  String get pickupCodeInstructions =>
+      'Order lene ke liye dukaan ke counter pe yeh 4-digit code dikhao';
+
+  @override
+  String get pickupInstructions => 'Pickup kaise karein';
+
+  @override
+  String get getDirections => 'Rasta dekho';
+
+  @override
+  String get pickupReadyTitle => 'Aapka order pickup ke liye ready hai';
+
+  @override
+  String get copyPickupCode => 'Code copy karo';
+
+  @override
+  String get pickupCodeCopiedToClipboard => 'Code copy ho gaya';
+
+  @override
+  String get prioritizedDeliveryForYourUrgentNeeds =>
+      'Zaroori saman ke liye sabse pehle delivery.';
+
+  @override
+  String get regularDelivery => 'Regular Delivery';
+
+  @override
+  String get standardDeliveryWithNoExtraCharges =>
+      'Normal delivery, koi extra charge nahi.';
+
+  @override
+  String get deliverTo => 'Yahan deliver karo';
+
+  @override
+  String get change => 'Badlo';
+
+  @override
+  String get noInternetConnection => 'Internet nahi chal raha';
+
+  @override
+  String get appUnderMaintenance => 'App pe kaam chal raha hai';
+
+  @override
+  String get noOrderFound => 'Koi order nahi mila';
+
+  @override
+  String get noSearchResults => 'Kuch nahi mila';
+
+  @override
+  String get microphoneUnavailable =>
+      'Mic permission nahi hai ya voice search abhi nahi chal raha';
+
+  @override
+  String get speakNow => 'Ab bolo';
+
+  @override
+  String get listening => 'Sun rahe hain...';
+
+  @override
+  String get noSpeechDetected => 'Koi awaaz nahi aayi';
+
+  @override
+  String get locationServices => 'Location services';
+
+  @override
+  String get appPermission => 'App permission';
+
+  @override
+  String get continueWithGoogle => 'Google se aage badho';
+
+  @override
+  String get continueWithApple => 'Apple se aage badho';
+
+  @override
+  String get continueWithMobile => 'Mobile number se aage badho';
+
+  @override
+  String get reviewsRatings => 'Reviews aur ratings';
+
+  @override
+  String get frequentlyAskedQuestions => 'Aksar pooche jaane wale sawaal';
+
+  @override
+  String get dialog => 'Dialog';
+
+  @override
+  String get looksLikeTheStoreCatchingSomeRest =>
+      'Lagta hai dukaan abhi band hai. Thodi der baad aana!';
+
+  @override
+  String get addressLine1 => 'Address line 1';
+
+  @override
+  String get addressLine2Optional => 'Address line 2 (optional)';
+
+  @override
+  String get country => 'Desh';
+
+  @override
+  String get state => 'State';
+
+  @override
+  String get city => 'Shehar';
+
+  @override
+  String get zipcode => 'Pin code';
+
+  @override
+  String get landmark => 'Landmark';
+
+  @override
+  String get mobileNumber => 'Mobile number';
+
+  @override
+  String get soldBy => 'Bechne wale:';
+
+  @override
+  String get searchAnAreaOrAddress => 'Area ya address search karo';
+
+  @override
+  String get describeTheIssue => 'Problem batao';
+
+  @override
+  String get writeYourReviewHere => 'Apna review yahan likho...';
+
+  @override
+  String get typeYourQuestionHere => 'Apna sawaal yahan likho...';
+
+  @override
+  String get enterReviewTitle => 'Review ka title daalo';
+
+  @override
+  String get shareYourThoughts => 'Apni raay likho...';
+
+  @override
+  String get searchForAreaStreetName => 'Area, gali ka naam search karo...';
+
+  @override
+  String get pleaseSelectADeliveryAddressFirst =>
+      'Please pehle delivery address chuno';
+
+  @override
+  String get paymentMethodNotSelected => 'Payment ka tareeka nahi chuna';
+
+  @override
+  String get inclusiveOfAllTax => '(sab tax milake)';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get packOf => 'Pack of';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get madeIn => 'Kahan bana';
+
+  @override
+  String get indicator => 'Indicator';
+
+  @override
+  String get guaranteePeriod => 'Guarantee period';
+
+  @override
+  String get warrantyPeriod => 'Warranty period';
+
+  @override
+  String get returnable => 'Return ho sakta hai';
+
+  @override
+  String get na => 'N/A';
+
+  @override
+  String get yes => 'Haan';
+
+  @override
+  String get noDescriptionAvailable => 'Koi description nahi hai.';
+
+  @override
+  String get wallet => 'Wallet';
+
+  @override
+  String get wishlist => 'Wishlist';
+
+  @override
+  String get stores => 'Dukaanein';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get paymentMethod => 'Payment method';
+
+  @override
+  String get currentLanguage => 'Abhi ki bhasha';
+
+  @override
+  String get promoApplied => 'Promo lag gaya';
+
+  @override
+  String get on => 'ON';
+
+  @override
+  String get rushDeliveryActive => 'Rush delivery on hai';
+
+  @override
+  String get cashbackApplied => 'Cashback lag gaya';
+
+  @override
+  String get instantDiscountApplied => 'Instant discount lag gaya';
+
+  @override
+  String get willBeAdded => 'Add ho jayega';
+
+  @override
+  String get areYouSure => 'Pakka?';
+
+  @override
+  String get clearCartConfirm =>
+      'Kya aap sach mein cart khaali karna chahte ho?';
+
+  @override
+  String get no => 'Nahi';
+
+  @override
+  String get yesClear => 'Haan, khaali karo';
+
+  @override
+  String get logoutConfirmation => 'Kya aap sach mein logout karna chahte ho?';
+
+  @override
+  String get maxCartItemLimitReached =>
+      'Cart mein isse zyada items add nahi ho sakte';
+
+  @override
+  String get all => 'Sab';
+
+  @override
+  String get shopByCategories => 'Category ke hisaab se kharido';
+
+  @override
+  String get topBrands => 'Top Brands';
+
+  @override
+  String get addItemsToGetStarted => 'Shuru karne ke liye items add karo';
+
+  @override
+  String get yourShoppingListIsEmpty => 'Aapki shopping list khaali hai';
+
+  @override
+  String get listItem => 'List item';
+
+  @override
+  String get itemsAdded => 'items add ho gaye';
+
+  @override
+  String get startShopping => 'Shopping shuru karo';
+
+  @override
+  String get typeItemName => 'Item ka naam likho...';
+
+  @override
+  String get pleaseAdd1ItemInShoppingList =>
+      'Please shopping list mein kam se kam 1 item add karo';
+
+  @override
+  String get selectDeliveryLocation => 'Delivery location chuno';
+
+  @override
+  String get searchForAreaStreet => 'Area, gali ka naam search karo...';
+
+  @override
+  String get useCurrentLocation => 'Current location use karo';
+
+  @override
+  String get addNewAddress => 'Naya address add karo';
+
+  @override
+  String get savedAddresses => 'Saved address';
+
+  @override
+  String get notLoggedIn => 'Login nahi kiya hai';
+
+  @override
+  String get pleaseLoginToViewYourProfile =>
+      'Apni profile dekhne ke liye please login karo';
+
+  @override
+  String get goToLogin => 'Login karo';
+
+  @override
+  String get trackYourDelivery => 'Apni delivery track karo';
+
+  @override
+  String get returnItem => 'Item return karo';
+
+  @override
+  String get failedToLoadTrackingData => 'Tracking details load nahi hui';
+
+  @override
+  String get delivered => 'Deliver ho gaya';
+
+  @override
+  String get onTheWay => 'Raste mein hai';
+
+  @override
+  String get trackingLiveLocation => 'Live location dekh rahe hain';
+
+  @override
+  String get arrivingIn => 'Pahunchne mein';
+
+  @override
+  String get mins => 'min';
+
+  @override
+  String get deliveryPartner => 'Delivery Partner';
+
+  @override
+  String get orderDetails => 'Order details';
+
+  @override
+  String get orderId => 'Order ID';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get orderPlaced => 'Order ho gaya';
+
+  @override
+  String get deliveryDetails => 'Delivery details';
+
+  @override
+  String copiedToClipboard(String label) {
+    return '$label copy ho gaya';
+  }
+
+  @override
+  String get orderIdCopied => 'Order ID copy ho gayi!';
+
+  @override
+  String get reasonForReturn => 'Return karne ki wajah';
+
+  @override
+  String get submitReturn => 'Return bhejo';
+
+  @override
+  String get thisProductIsNotCancelable => 'Yeh product cancel nahi ho sakta';
+
+  @override
+  String get productCanNoLongerBeCancelled =>
+      'Yeh product ab cancel nahi ho sakta';
+
+  @override
+  String get thisProductIsNotReturnable => 'Yeh product return nahi ho sakta';
+
+  @override
+  String get returnButton => 'Return karo';
+
+  @override
+  String get qty => 'Qty';
+
+  @override
+  String get moveToEllipsis => 'Yahan le jao…';
+
+  @override
+  String get addToEllipsis => 'Isme add karo…';
+
+  @override
+  String get locationAccessNeeded => 'Location permission chahiye';
+
+  @override
+  String get later => 'Baad mein';
+
+  @override
+  String get openSettings => 'Settings kholo';
+
+  @override
+  String get appPermissions => 'App permissions';
+
+  @override
+  String get checkingEmail => 'Email check ho raha hai...';
+
+  @override
+  String searchInStoreName(String storeName) {
+    return '$storeName mein search karo';
+  }
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get greatService => 'Jaise, bahut badhiya service!';
+
+  @override
+  String get fullName => 'Poora naam';
+
+  @override
+  String get enterYourFullName => 'Apna poora naam daalo';
+
+  @override
+  String get enterYourEmail => 'Apna email daalo';
+
+  @override
+  String get enterYourPhoneNumber => 'Apna phone number daalo';
+
+  @override
+  String get enterYourPassword => 'Apna password daalo';
+
+  @override
+  String get confirmYourPassword => 'Password dobara daalo';
+
+  @override
+  String get emailOrPhoneNumber => 'Email ya phone number';
+
+  @override
+  String get emailAddress => 'Email address';
+
+  @override
+  String get uploadImages => 'Photos upload karo';
+
+  @override
+  String get tapToUploadPhotos => 'Photo upload karne ke liye dabao';
+
+  @override
+  String get helpUsUnderstandYourExperience =>
+      'Humein batao aapka experience kaisa raha';
+
+  @override
+  String youCanUploadUpToMaxImages(int max) {
+    return 'Aap max $max photos hi upload kar sakte ho.';
+  }
+
+  @override
+  String onlyRemainingMoreImagesAdded(int remaining, int max) {
+    return 'Sirf $remaining aur photos add hui. Max: $max.';
+  }
+
+  @override
+  String maxImagesAllowedExtensions(int max, String extensions, String size) {
+    return '• Max $max photos • $extensions • har photo $size tak';
+  }
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get clearCart => 'Cart khaali karo';
+
+  @override
+  String get clearAllItems => 'Saare items hatane hain?';
+
+  @override
+  String get allItemsWillBeRemovedCannotBeUndone =>
+      'Saare items hat jayenge aur yeh wapas nahi hoga';
+
+  @override
+  String get paymentSuccessful => 'Payment ho gaya!';
+
+  @override
+  String get paymentFailedOrCancelled => 'Payment nahi hua ya cancel ho gaya';
+
+  @override
+  String get failedToDeleteAddress => 'Address hata nahi paya';
+
+  @override
+  String get pressAgainToExitTheApp => 'App band karne ke liye phir se dabao';
+
+  @override
+  String get youHaveReachedMaximumLimitOfCart =>
+      'Cart ki limit poori ho gayi hai';
+
+  @override
+  String get sellerInformationNotAvailable => 'Seller ki details nahi hain';
+
+  @override
+  String get failedToRefreshOrderDetails => 'Order details update nahi hui';
+
+  @override
+  String productSavedForLater(String productName) {
+    return '$productName baad ke liye rakh liya gaya';
+  }
+
+  @override
+  String get promoCodeAppliedOnYourCart => 'Aapki cart pe promo code lag gaya';
+
+  @override
+  String get youHaveCrossedMaximumCartAmountLimit =>
+      'Cart ka amount limit se zyada ho gaya hai. Please kuch products hatao';
+
+  @override
+  String get feedbackSubmittedSuccessfully => 'Feedback bhej diya gaya!';
+
+  @override
+  String get feedbackUpdatedSuccessfully => 'Feedback update ho gaya!';
+
+  @override
+  String get paymentFailed => 'Payment nahi ho paya';
+
+  @override
+  String copiedToClipboardWithLabel(String label) {
+    return '$label copy ho gaya!';
+  }
+
+  @override
+  String get pleaseEnterCompleteOTP => 'Please poora OTP daalo';
+
+  @override
+  String get verificationIdNotFound =>
+      'Verification ID nahi mili. Please dobara try karo.';
+
+  @override
+  String otpSentTo(String phoneNumber) {
+    return 'OTP $phoneNumber pe bheja gaya';
+  }
+
+  @override
+  String get registrationDataNotFound =>
+      'Registration details nahi mili. Please dobara try karo.';
+
+  @override
+  String get noAccountFoundWithEmailOrPhone =>
+      'Is email ya phone se koi account nahi mila';
+
+  @override
+  String get pleaseEnterValidPhoneNumber => 'Please sahi phone number daalo';
+
+  @override
+  String get emailAlreadyRegistered =>
+      'Yeh email pehle se registered hai. Please doosra email daalo.';
+
+  @override
+  String get pleaseEnterYourFullName => 'Please apna poora naam daalo';
+
+  @override
+  String get pleaseEnterYourEmail => 'Please apna email daalo';
+
+  @override
+  String get pleaseEnterAValidEmail => 'Please sahi email daalo';
+
+  @override
+  String get pleaseEnterYourPhoneNumber => 'Please apna phone number daalo';
+
+  @override
+  String get pleaseEnterYourPassword => 'Please apna password daalo';
+
+  @override
+  String get passwordMustBeAtLeast8Characters =>
+      'Password kam se kam 8 character ka hona chahiye';
+
+  @override
+  String get pleaseConfirmYourPassword => 'Please password dobara daalo';
+
+  @override
+  String get passwordsDoNotMatch => 'Dono password same nahi hain';
+
+  @override
+  String get otpVerified => 'OTP verify ho gaya';
+
+  @override
+  String get pleaseSelectAPaymentMethodFirst =>
+      'Please pehle payment ka tareeka chuno';
+
+  @override
+  String get fetchingAddress => 'Address dhoondh rahe hain...';
+
+  @override
+  String get selectedLocation => 'Chuni hui location';
+
+  @override
+  String get gettingAddress => 'Address dhoondh rahe hain...';
+
+  @override
+  String get unknownLocation => 'Location pata nahi';
+
+  @override
+  String get deliveryNotAvailableAtThisLocation =>
+      'Is location pe delivery nahi hoti';
+
+  @override
+  String get sorryWeDontDeliverHereYet =>
+      'Sorry! Hum abhi yahan delivery nahi karte';
+
+  @override
+  String get thisLocationIsOutsideOurDeliveryZone =>
+      'Yeh location abhi humare delivery area se bahar hai. Paas ka koi area search karo ya baad mein dekho.';
+
+  @override
+  String get addressDetails => 'Address details';
+
+  @override
+  String get pleaseEnterAddressLine1 => 'Please address line 1 daalo';
+
+  @override
+  String get pleaseEnterCountry => 'Please desh daalo';
+
+  @override
+  String get pleaseEnterState => 'Please state daalo';
+
+  @override
+  String get pleaseEnterCity => 'Please shehar daalo';
+
+  @override
+  String get pleaseEnterZipcode => 'Please pin code daalo';
+
+  @override
+  String get contactDetails => 'Contact details';
+
+  @override
+  String get pleaseEnterMobileNumber => 'Please mobile number daalo';
+
+  @override
+  String get saveAddressAs => 'Address is naam se save karo';
+
+  @override
+  String get work => 'Office';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get enterCompleteAddress => 'Poora address daalo';
+
+  @override
+  String get confirm => 'Confirm karo';
+
+  @override
+  String get checkingDelivery => 'Delivery check ho rahi hai...';
+
+  @override
+  String get confirmLocation => 'Location confirm karo';
+
+  @override
+  String get confirmAddressToProceed =>
+      'Aage badhne ke liye address confirm karo';
+
+  @override
+  String get addAddressToProceed => 'Aage badhne ke liye address add karo';
+
+  @override
+  String get deliveryNotAvailable => 'Delivery nahi hoti';
+
+  @override
+  String get skip => 'Skip karo';
+
+  @override
+  String get welcomeBack => 'Wapas swagat hai';
+
+  @override
+  String get signInToYourAccount =>
+      'Aage badhne ke liye apne account mein sign in karo';
+
+  @override
+  String get verifying => 'Verify ho raha hai...';
+
+  @override
+  String get or => 'ya';
+
+  @override
+  String get dontHaveAnAccount => 'Account nahi hai? ';
+
+  @override
+  String get emailVerifiedSuccessfully => 'Email verify ho gaya';
+
+  @override
+  String get phoneNumberVerifiedSuccessfully => 'Phone number verify ho gaya';
+
+  @override
+  String get thisEmailIsNotRegistered =>
+      'Yeh email registered nahi hai. Please pehle sign up karo.';
+
+  @override
+  String get thisPhoneNumberIsNotRegistered =>
+      'Yeh phone number registered nahi hai. Please pehle sign up karo.';
+
+  @override
+  String get unableToVerifyUser =>
+      'Verify nahi ho paya. Please dobara try karo.';
+
+  @override
+  String get emailOrPhoneNumberIsRequired =>
+      'Email ya phone number zaroori hai';
+
+  @override
+  String get enterValidEmailOrPhone => 'Sahi email ya phone number daalo';
+
+  @override
+  String get passwordIsRequired => 'Password zaroori hai';
+
+  @override
+  String get passwordMustBeAtLeast6Characters =>
+      'Password kam se kam 6 character ka hona chahiye';
+
+  @override
+  String get alreadyHaveAnAccount => 'Pehle se account hai? ';
+
+  @override
+  String get createAccount => 'Account banao';
+
+  @override
+  String get emailAlreadyRegisteredUseDifferent =>
+      'Yeh email pehle se registered hai. Please doosra email daalo.';
+
+  @override
+  String get changeLocation => 'Location badlo';
+
+  @override
+  String get chooseAddressForDelivery => 'Delivery ke liye address chuno';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get tapCoinToRefresh => 'Refresh karne ke liye coin pe dabao';
+
+  @override
+  String get viewTransactions => 'Transactions dekho';
+
+  @override
+  String get verifyOtp => 'OTP verify karo';
+
+  @override
+  String get pleaseFillDetailsCreateYourAccount =>
+      'Account banane ke liye apni details bharo';
+
+  @override
+  String get emailAvailable => 'Yeh email available hai';
+
+  @override
+  String get errorVerifyingEmail => 'Email verify nahi ho paya';
+
+  @override
+  String get pleaseAddYourDeliveryAddress =>
+      'Please apna delivery address add karo';
+
+  @override
+  String get areYouSureDeleteFeedback =>
+      'Kya aap sach mein feedback hatana chahte ho';
+
+  @override
+  String get addTo => 'Isme add karo…';
+
+  @override
+  String get moveTo => 'Yahan le jao…';
+
+  @override
+  String get accountInformation => 'Account details';
+
+  @override
+  String get mobile => 'Mobile';
+
+  @override
+  String get rewardPoints => 'Reward points';
+
+  @override
+  String get referralCode => 'Referral code (optional)';
+
+  @override
+  String get notProvided => 'Nahi diya';
+
+  @override
+  String get notAvailable => 'Nahi hai';
+
+  @override
+  String get failedToLoadProfile => 'Profile load nahi hui';
+
+  @override
+  String get pleaseCheckConnection =>
+      'Please apna internet check karo aur dobara try karo';
+
+  @override
+  String get noProfileDataAvailable => 'Profile ki koi details nahi hain';
+
+  @override
+  String get giveYourDeliveryHeroFeedback =>
+      'Apne delivery hero ko feedback do!';
+
+  @override
+  String editYourFeedbackFor(String name) {
+    return '$name ke liye apna feedback edit karo';
+  }
+
+  @override
+  String get leaveFeedback => 'Feedback do';
+
+  @override
+  String get editFeedback => 'Feedback edit karo';
+
+  @override
+  String get editSellerFeedback => 'Dukaan ka feedback edit karo';
+
+  @override
+  String get leaveSellerFeedback => 'Dukaan ko feedback do';
+
+  @override
+  String get productNotApprovedBySeller =>
+      'Dukaan ne yeh product approve nahi kiya';
+
+  @override
+  String get leaveItemFeedback => 'Item ka feedback do';
+
+  @override
+  String get cashOnDelivery => 'Cash on Delivery';
+
+  @override
+  String get paidOnline => 'Online payment ho gaya';
+
+  @override
+  String orderPlacedOn(String date) {
+    return 'Order $date ko kiya gaya';
+  }
+
+  @override
+  String get locationAccessDescription =>
+      'Yeh app aapke aas-paas ki dukaanein dikhata hai. Sahi results ke liye please location on karo.';
+
+  @override
+  String get turnOnLocationServicesDescription =>
+      'Aage badhne ke liye location on karo aur app ko location permission do.';
+
+  @override
+  String get loadingPaymentPage => 'Payment page load ho raha hai...';
+
+  @override
+  String youCanUploadUpToImagesOnly(int count) {
+    return 'Aap max $count photos hi upload kar sakte ho.';
+  }
+
+  @override
+  String onlyMoreImagesAddedMaxLimit(int remaining, int max) {
+    return 'Sirf $remaining aur photos add hui. Max: $max.';
+  }
+
+  @override
+  String get onlinePaymentMethods => 'Online payment ke tareeke';
+
+  @override
+  String get noCategoryFound => 'Koi category nahi mili';
+
+  @override
+  String get noStoreFound => 'Koi dukaan nahi mili';
+
+  @override
+  String get wereNotHereYet => 'Hum abhi yahan nahi hain';
+
+  @override
+  String get weCouldntFindAnyCategories => 'Humein koi category nahi mili.';
+
+  @override
+  String get weCouldntFindAnyStoreInYourSelectLocation =>
+      'Aapki chuni hui location pe koi dukaan nahi mili.';
+
+  @override
+  String get phoneNumberCopied => 'Phone number copy ho gaya!';
+
+  @override
+  String get emailCopied => 'Email copy ho gaya!';
+
+  @override
+  String get pleaseWaitBeforeResending => 'Dobara bhejne se pehle thoda ruko.';
+
+  @override
+  String get toPay => 'Dena hai:';
+
+  @override
+  String get currentlyUnavailable => 'Abhi available nahi';
+
+  @override
+  String get noStoresOrProductsAreAvailableInThisAreaRightNow =>
+      'Is area mein abhi koi dukaan ya product nahi hai.';
+
+  @override
+  String get checkConnectionAndTryAgain =>
+      'Please apna internet check karo aur dobara try karo.';
+
+  @override
+  String get weWillBeBackSoon => 'Hum jaldi wapas aayenge. Thoda wait karo!';
+
+  @override
+  String get noOrdersYetDescription =>
+      'Lagta hai aapne abhi tak koi order nahi kiya.';
+
+  @override
+  String get tryAdjustingSearchTerms => 'Kuch aur likh ke search karo.';
+
+  @override
+  String get noProductMatchingSearch =>
+      'Aapki search se milta koi product nahi mila.';
+
+  @override
+  String get feedbackDeletedSuccessfully => 'Review hat gaya!';
+
+  @override
+  String get rateDeliveryHero => 'Delivery hero ko rating do';
+
+  @override
+  String get howWasTheDelivery => 'Delivery kaisi rahi?';
+
+  @override
+  String get egSuperFastDelivery => 'Jaise, super fast delivery!';
+
+  @override
+  String get youMightAlsoLike => 'Aapko yeh bhi pasand aa sakta hai';
+
+  @override
+  String get storeCurrentlyClosed => 'Dukaan abhi band hai';
+
+  @override
+  String minimumQuantityRequired(Object minQty) {
+    return 'Kam se kam $minQty lena zaroori hai';
+  }
+
+  @override
+  String maximumQuantityAllowed(Object maxQty) {
+    return 'Max $maxQty items le sakte ho';
+  }
+
+  @override
+  String onlyXItemsInStock(Object stock) {
+    return 'Stock mein sirf $stock items hain';
+  }
+
+  @override
+  String minimumCartAmountRequired(
+      Object minAmount, Object miniCheckoutAmount) {
+    return 'Kam se kam $miniCheckoutAmount ka order zaroori hai, $minAmount ka saman aur add karo.';
+  }
+
+  @override
+  String get youHaveReachedMaximumLimitOfTheCart =>
+      'Items ki limit poori ho gayi';
+
+  @override
+  String get onlyOneStoreAtATime =>
+      'Aap ek baar mein ek hi dukaan se order kar sakte ho';
+
+  @override
+  String onlyFewLeft(Object stock) {
+    return 'Sirf $stock bache hain!';
+  }
+
+  @override
+  String get inStock => 'Stock mein hai';
+
+  @override
+  String get noTransactionYet => 'Abhi tak koi transaction nahi';
+
+  @override
+  String get noTransactionDescriptionMsg =>
+      'Aapke wallet ka hisaab yahan dikhega';
+
+  @override
+  String get noTransactionDescriptionSecondaryMsg =>
+      'jab aap pehla transaction karoge.';
+
+  @override
+  String cannotAddMoreThanXItems(Object remaining) {
+    return 'Aap cart mein sirf $remaining aur items add kar sakte ho.';
+  }
+
+  @override
+  String youCanAddOnlyXMoreItems(Object count) {
+    return 'Aap sirf $count aur items add kar sakte ho.';
+  }
+
+  @override
+  String cartIsAlreadyAtMaximumLimit(Object maxAllowed) {
+    return 'Aapki cart items ki limit ($maxAllowed) tak bhar gayi hai.';
+  }
+
+  @override
+  String get cannotAddFromDifferentStore =>
+      'Aap ek hi dukaan ke items add kar sakte ho. Cart khaali karo ya isi dukaan se items chuno.';
+
+  @override
+  String get cartAlreadyContainsMultipleStores =>
+      'Aapki cart mein pehle se kai dukaanon ke items hain. Pehle yeh order poora karo ya cart khaali karo.';
+
+  @override
+  String get inCart => 'cart mein';
+
+  @override
+  String get thisActionIsPermanent => 'Yeh hamesha ke liye hoga.';
+
+  @override
+  String get allYourDataWillBeLostForever =>
+      'Aapka saara data hamesha ke liye mit jayega.';
+
+  @override
+  String get addYourFirstAddressToStart =>
+      'Shuru karne ke liye apna pehla address add karo';
+
+  @override
+  String get noAddressFound => 'Koi address nahi mila';
+
+  @override
+  String get includingAllTax => '(sab tax milake)';
+
+  @override
+  String get dataPlaceholder => 'data';
+
+  @override
+  String get writeYourNoteHere => 'Apna note yahan likho...';
+
+  @override
+  String get clearingYourCart => 'Aapki cart khaali ho rahi hai...';
+
+  @override
+  String get imagesLabel => 'Photos';
+
+  @override
+  String get imagesSubtitle => 'JPG, PNG (max 5MB)';
+
+  @override
+  String get pdfDocumentLabel => 'PDF file';
+
+  @override
+  String get pdfDocumentSubtitle => 'PDF file (max 10MB)';
+
+  @override
+  String get wordDocumentLabel => 'Word file';
+
+  @override
+  String get wordDocumentSubtitle => 'DOCX file (max 10MB)';
+
+  @override
+  String cannotOpenFile(String url) {
+    return 'File nahi khul payi: $url';
+  }
+
+  @override
+  String errorOpeningAttachment(String error) {
+    return 'Attachment nahi khul paya: $error';
+  }
+
+  @override
+  String get paystackPaymentTitle => 'Paystack Payment';
+
+  @override
+  String get enableLocationTitle => 'Location on karo';
+
+  @override
+  String get failed => 'Nahi hua';
+
+  @override
+  String get youWillBeResponsible => 'Zimmedari aapki hogi';
+
+  @override
+  String get deleteWishlistConfirmation =>
+      'Kya aap sach mein yeh wishlist hatana chahte ho?';
+
+  @override
+  String get noReviewsAvailable => 'Abhi koi review nahi hai';
+
+  @override
+  String get searchForStore =>
+      'Dukaan ka naam ya type search karo (mobile, kirana...)';
+
+  @override
+  String get getStarted => 'Shuru karo';
+
+  @override
+  String get next => 'Aage';
+
+  @override
+  String get introPage1Title => 'Bharose se shopping karo';
+
+  @override
+  String get introPage1Description =>
+      'Bharosemand dukaanon ke hazaaron products, safe payment aur jaldi delivery ke saath.';
+
+  @override
+  String get introPage2Title => 'Apne orders track karo';
+
+  @override
+  String get introPage2Description =>
+      'Live tracking dekho aur apne order ki har update pao.';
+
+  @override
+  String get introPage3Title => 'Aasaan return';
+
+  @override
+  String get introPage3Description =>
+      'Pasand nahi aaya? 30 din ki return policy mein aasaani se wapas karo.';
+
+  @override
+  String get pleaseEnterAtleast2Letters => 'Please kam se kam 2 letter daalo';
+
+  @override
+  String get atleast1ItemIsRequired => 'Kam se kam 1 item zaroori hai';
+
+  @override
+  String get enterYourPhoneNumberToReceiveOtp =>
+      'Apna phone number daalo, hum verify karne ke liye OTP bhejenge.';
+
+  @override
+  String get sendOtp => 'OTP bhejo';
+
+  @override
+  String get phoneNumberTooShort => 'Phone number bahut chhota hai';
+
+  @override
+  String get deliveryZones => 'Delivery zones';
+
+  @override
+  String get searchDeliveryZone => 'Delivery zone search karo';
+
+  @override
+  String get zoneDetails => 'Zone details';
+
+  @override
+  String get viewDetailsAboutDeliveryZone => 'Delivery zone ki details dekho';
+
+  @override
+  String get zoneInformation => 'Zone ki jaankari';
+
+  @override
+  String get zoneId => 'Zone ID';
+
+  @override
+  String get zoneName => 'Zone ka naam';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get deliveryFees => 'Delivery charges';
+
+  @override
+  String get deliveryFee => 'Delivery charge';
+
+  @override
+  String get freeDeliveryAbove => 'Isse upar free delivery';
+
+  @override
+  String get perKMCharge => 'Har km ka charge';
+
+  @override
+  String get perStoreFee => 'Har dukaan ka charge';
+
+  @override
+  String get deliveryTimes => 'Delivery time';
+
+  @override
+  String get regularTimePerKM => 'Har km ka normal time';
+
+  @override
+  String get bufferTime => 'Buffer time';
+
+  @override
+  String get coverageDetails => 'Coverage details';
+
+  @override
+  String get radius => 'Radius';
+
+  @override
+  String get centerCoordinates => 'Center coordinates';
+
+  @override
+  String get boundaryPoints => 'Boundary points';
+
+  @override
+  String get handlingFee => 'Handling charge';
+
+  @override
+  String get coverageRadius => 'Coverage radius';
+
+  @override
+  String get noteThisStoreIsNOtAvailableInYourLocation =>
+      'Note: Yeh dukaan aapki location pe available nahi hai.';
+
+  @override
+  String get rush => 'Rush';
+
+  @override
+  String get clearFilters => 'Filters hatao';
+
+  @override
+  String get applyFilters => 'Filters lagao';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllAsRead => 'Sab read mark karo';
+
+  @override
+  String get yourWishlistIsEmpty => 'Aapki wishlist khaali hai';
+
+  @override
+  String get createYourFirstWishlistToOrganizeAndSaveItemsYouHave =>
+      'Apni pehli wishlist banao aur pasand ki cheezein save karke rakho';
+
+  @override
+  String get viewOrderDetails => 'Order details dekho';
+
+  @override
+  String get phoneNumberAlreadyRegistered =>
+      'Yeh phone number pehle se registered hai';
+
+  @override
+  String get pleaseSelectAValidCountryCode => 'Please sahi country code chuno';
+
+  @override
+  String get phoneNumberAvailable => 'Yeh phone number available hai';
+
+  @override
+  String get totalItems => 'Total items';
+
+  @override
+  String get noPromoCodesAvailable => 'Koi promo code nahi hai';
+
+  @override
+  String get thereAreNoActivePromoCodeOrCouponsAvailableRightNow =>
+      'Abhi koi promo code ya coupon chalu nahi hai';
+
+  @override
+  String get phoneNumberTooLong => 'Phone number bahut lamba hai';
+
+  @override
+  String get updateAvailable => 'Naya update aaya hai';
+
+  @override
+  String get forceUpdateDialogMessage =>
+      'App ka naya version aa gaya hai. App chalate rehne ke liye please update karo.';
+
+  @override
+  String get doItLater => 'Baad mein karo';
+
+  @override
+  String get updateNow => 'Abhi update karo';
+
+  @override
+  String get comingSoonTitle => 'Jaldi aa raha hai';
+
+  @override
+  String get comingSoonMessage =>
+      'App ka naya version taiyaar ho raha hai. Jaldi hi store pe milega.\n\nWait karne ke liye shukriya!';
+
+  @override
+  String get referralCodeHintText => 'Referral code (optional)';
+
+  @override
+  String get referAndEarn => 'Refer karo aur kamao';
+
+  @override
+  String get failedToLoadReferralData => 'Referral details load nahi hui';
+
+  @override
+  String get yourReferralCode => 'Aapka referral code';
+
+  @override
+  String get codeCopied => 'Code copy ho gaya!';
+
+  @override
+  String get appLink => 'App link';
+
+  @override
+  String get linkCopied => 'Link copy ho gaya!';
+
+  @override
+  String get howItWorks => 'Yeh kaise kaam karta hai';
+
+  @override
+  String get shareYourCode => 'Apna code share karo';
+
+  @override
+  String get sendYourReferralCodeOrAppLinkToFriends =>
+      'Apna referral code ya app link doston ko bhejo.';
+
+  @override
+  String get friendSignsUp => 'Dost judta hai';
+
+  @override
+  String get theyRegisterUsingYourReferralCode =>
+      'Woh aapke referral code se register karte hain.';
+
+  @override
+  String get youEarn => 'Aap kamate ho';
+
+  @override
+  String get whenTheyCompleteTheirFirstOrderYouEarn =>
+      'Jab woh pehla order poora karte hain, aapko milte hain';
+
+  @override
+  String get upTo => 'max';
+
+  @override
+  String get shareNow => 'Abhi share karo';
+
+  @override
+  String get referAndEarnTitle => 'Doston ko bulao aur reward pao';
+
+  @override
+  String get referAndEarnDescription =>
+      'Apne referral code se doston ko bulao. Jab woh sign up karke pehla order karenge, aapko reward milega';
+
+  @override
+  String get share => 'Share karo';
+
+  @override
+  String get subCategories => 'Sub categories';
+
+  @override
+  String get addonGroupRequiredError => 'Please kam se kam ek option chuno';
+
+  @override
+  String get editAddOnsTitle => 'Add-ons edit karo';
+
+  @override
+  String get noAddOnsAvailable => 'Is item ke liye koi add-on nahi hai';
+
+  @override
+  String get addOnsLoadError => 'Add-ons load nahi hue';
+
+  @override
+  String get addonsTitle => 'Add-ons';
+
+  @override
+  String get addonHintSelectOneRequired => '1 chuno (zaroori)';
+
+  @override
+  String get addonHintSelectOne => 'Koi bhi 1 chuno';
+
+  @override
+  String get addonHintSelectAtLeastOneRequired =>
+      'Kam se kam 1 chuno (zaroori)';
+
+  @override
+  String get addonHintSelectAny => 'Jo chahiye chuno';
+
+  @override
+  String get addonRequiredBadge => 'Zaroori';
+
+  @override
+  String get addonUnavailable => 'Available nahi';
+
+  @override
+  String get yourCustomisations => 'Aapki customisations';
+
+  @override
+  String get addNewCustomisation => 'Nayi customisation add karo';
+
+  @override
+  String get verify => 'Verify karo';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get pleaseVerifyEmailAndMobileBeforePlacingOrder =>
+      'Order karne se pehle please apna email aur mobile number verify karo.';
+
+  @override
+  String get pleaseVerifyMobileBeforePlacingOrder =>
+      'Order karne se pehle please apna mobile number verify karo.';
+
+  @override
+  String get emailVerification => 'Email verification';
+
+  @override
+  String get mobileVerification => 'Mobile verification';
+
+  @override
+  String get sendVerificationEmail => 'Verification email bhejo';
+
+  @override
+  String get resendEmail => 'Email dobara bhejo';
+
+  @override
+  String get checkVerificationStatus => 'Verification check karo';
+
+  @override
+  String get verificationLinkSentMessage =>
+      'Humne aapke email pe verification link bheja hai. Verify karne ke liye use browser mein kholo.';
+
+  @override
+  String get verificationEmailSentSuccessfully =>
+      'Verification email bhej diya';
+
+  @override
+  String get emailIsNowVerified => 'Aapka email verify ho gaya';
+
+  @override
+  String get emailStillNotVerified =>
+      'Email abhi verify nahi hua. Please apna inbox dekho aur link kholo.';
+
+  @override
+  String get addEmail => 'Email add karo';
+
+  @override
+  String get addMobile => 'Mobile number add karo';
+
+  @override
+  String get customisable => 'Customise kar sakte ho';
+
+  @override
+  String get onlyNumbersAllowed => 'Sirf numbers daalo';
+
+  @override
+  String get verifyYourPhone => 'Apna phone number verify karo';
+
+  @override
+  String get weSentVerificationCodeTo => 'Humne verification code bheja hai';
+
+  @override
+  String get didntReceiveCode => 'Code nahi mila?';
+
+  @override
+  String get resendOtp => 'OTP dobara bhejo';
+
+  @override
+  String resendInSeconds(int seconds) {
+    return '$seconds sec mein dobara bhejo';
+  }
+
+  @override
+  String get recommended => 'Recommended';
+
+  @override
+  String get sponsored => 'Sponsored';
+
+  @override
+  String get repeatOrder => 'Dobara order karo';
+
+  @override
+  String get orderNote => 'Order note';
+
+  @override
+  String get noteForDeliveryPartner => 'Delivery partner ke liye note';
+
+  @override
+  String get needHelpWithOrder => 'Is order mein help chahiye?';
+
+  @override
+  String get statusPlaced => 'PLACED';
+
+  @override
+  String get statusPartiallyAccepted => 'KUCH ITEMS ACCEPT';
+
+  @override
+  String get statusConfirmed => 'CONFIRMED';
+
+  @override
+  String get statusPreparing => 'TAIYAAR HO RAHA';
+
+  @override
+  String get statusShipped => 'SHIPPED';
+
+  @override
+  String get statusOutForDelivery => 'DELIVERY PE NIKLA';
+
+  @override
+  String get statusDelivered => 'DELIVERED';
+
+  @override
+  String get statusCancelled => 'CANCELLED';
+
+  @override
+  String get statusReturned => 'RETURNED';
+
+  @override
+  String get statusFailed => 'FAILED';
+
+  @override
+  String get statusReadyForPickup => 'PICKUP KE LIYE READY';
+
+  @override
+  String get statusAssigned => 'RIDER MIL GAYA';
+
+  @override
+  String get statusPacked => 'PACKED';
+
+  @override
+  String get statusPickedUp => 'PICKED UP';
+
+  @override
+  String get heroAwaitingConfirmation => 'Dukaan ke confirm karne ka wait';
+
+  @override
+  String get heroReadyForPickup => 'Aapka order pickup ke liye ready hai';
+
+  @override
+  String get heroAssigned => 'Delivery partner mil gaya';
+
+  @override
+  String get secondaryAssigned =>
+      'Delivery partner aapka order lene ja raha hai';
+
+  @override
+  String get heroPartiallyAccepted => 'Order ke kuch items accept hue';
+
+  @override
+  String get heroStorePreparing => 'Dukaan aapka order taiyaar kar rahi hai';
+
+  @override
+  String heroArrivingBy(String time) {
+    return '$time tak pahunchega';
+  }
+
+  @override
+  String get heroOnTheWay => 'Raste mein hai';
+
+  @override
+  String get secondaryReadyForPickup => 'Apna order lene dukaan pe jao';
+
+  @override
+  String get heroPackedReady => 'Pack hokar ready';
+
+  @override
+  String get secondaryWaitingForRider => 'Delivery partner ke aane ka wait hai';
+
+  @override
+  String get heroPickedUp => 'Dukaan se pickup ho gaya';
+
+  @override
+  String get heroDeliveredOnTime => 'Time pe deliver ho gaya';
+
+  @override
+  String get heroDelivered => 'Deliver ho gaya';
+
+  @override
+  String get heroOrderCancelled => 'Order cancel ho gaya';
+
+  @override
+  String get heroReturnedAndRefunded => 'Return hua aur refund mil gaya';
+
+  @override
+  String get heroPaymentFailed => 'Payment nahi ho paya';
+
+  @override
+  String get heroRunningLate => 'Thodi der ho rahi hai';
+
+  @override
+  String secondaryPlacedAndEta(String placed, String eta) {
+    return '$placed ko kiya · pahunchega $eta';
+  }
+
+  @override
+  String get secondaryUsuallyAccepted =>
+      'Aam taur pe 2 min mein accept ho jata hai';
+
+  @override
+  String secondaryPartialItems(int count) {
+    return '$count items nahi mile';
+  }
+
+  @override
+  String itemCountAccepted(int count) {
+    return '$count accept';
+  }
+
+  @override
+  String itemCountPreparing(int count) {
+    return '$count taiyaar ho rahe';
+  }
+
+  @override
+  String itemCountRejected(int count) {
+    return '$count reject';
+  }
+
+  @override
+  String itemCountPending(int count) {
+    return '$count baaki';
+  }
+
+  @override
+  String secondaryDistanceAway(String name, String distance, int minutes) {
+    return '$name $distance door hai · ~$minutes min';
+  }
+
+  @override
+  String secondaryDeliveredOn(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String secondaryCancelledByYou(String date) {
+    return 'Aapne cancel kiya · $date';
+  }
+
+  @override
+  String secondaryCancelledByStore(String date) {
+    return 'Dukaan ne cancel kiya · $date';
+  }
+
+  @override
+  String secondaryItemsReturned(int count, String date) {
+    return '$count items return hue · $date';
+  }
+
+  @override
+  String secondaryExpectedBy(String time) {
+    return '$time tak aane ki ummeed';
+  }
+
+  @override
+  String get actionTrackDelivery => 'Delivery track karo';
+
+  @override
+  String get actionTrackOrder => 'Order track karo';
+
+  @override
+  String get actionCancelOrder => 'Order cancel karo';
+
+  @override
+  String get actionReorder => 'Dobara order karo';
+
+  @override
+  String get actionReturn => 'Return karo';
+
+  @override
+  String get actionRetryPayment => 'Dobara payment karo';
+
+  @override
+  String get refundProcessing => 'Process ho raha hai';
+
+  @override
+  String get refundCredited => 'Mil gaya';
+
+  @override
+  String refundProcessingNote(String amount) {
+    return '$amount 1–3 din mein aapke wallet mein aa jayenge';
+  }
+
+  @override
+  String refundCreditedNote(String amount, String date) {
+    return '$date ko aapke wallet mein $amount aa gaye';
+  }
+
+  @override
+  String get refundStatusLabel => 'Refund status';
+
+  @override
+  String get refundLabel => 'Refund';
+
+  @override
+  String itemsCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String viewMoreItems(int count) {
+    return '$count aur items dekho';
+  }
+
+  @override
+  String get subtotalLabel => 'Subtotal';
+
+  @override
+  String qtyShort(int count) {
+    return 'Qty $count';
+  }
+
+  @override
+  String get otpChip => 'OTP';
+
+  @override
+  String get ratingExperience => 'Apne experience ko rating do';
+
+  @override
+  String get totalPaid => 'Total paid';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get deliveredTo => 'Yahan deliver hua';
+
+  @override
+  String get deliveryAddress => 'Delivery address';
+
+  @override
+  String get placedOn => 'Order ki date';
+
+  @override
+  String get invoiceLabel => 'Bill';
+
+  @override
+  String get downloadLabel => 'Download karo';
+
+  @override
+  String get addressTypeHome => 'GHAR';
+
+  @override
+  String get addressTypeWork => 'OFFICE';
+
+  @override
+  String get addressTypeOther => 'OTHER';
+
+  @override
+  String get errorLoadingOrder => 'Order details load nahi hui';
+
+  @override
+  String get retryLabel => 'Dobara try karo';
+
+  @override
+  String get waitingForStoreToAccept =>
+      'Dukaan ke order accept karne ka wait hai';
+
+  @override
+  String get partialOrderAccepted =>
+      'Kuch items nahi mile. Please apna order check karo';
+
+  @override
+  String get trackingOrder => 'Order tracking';
+
+  @override
+  String get orderDelivered => 'Order deliver ho gaya';
+
+  @override
+  String get successfullyDelivered => 'Deliver ho gaya';
+
+  @override
+  String get orderDeliveredSuccessfully => 'Aapka order deliver ho gaya hai';
+
+  @override
+  String get shortly => 'thodi der mein';
+
+  @override
+  String get minutesLabel => 'minute';
+
+  @override
+  String get destinationLabel => 'Destination';
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String hurryOnlyLeft(int count) {
+    return 'Jaldi karo! Sirf $count bache hain';
+  }
+
+  @override
+  String nReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkOutThisProduct => 'Yeh product dekho!';
+
+  @override
+  String get information => 'Jaankari';
+
+  @override
+  String get rewards => 'Rewards';
+
+  @override
+  String get orderTransaction => 'Order transactions';
+
+  @override
+  String get authMessage =>
+      'Aage badhne ke liye please login karo. Isse aapki pasand save rehti hai aur shopping aasaan hoti hai.';
+
+  @override
+  String get referralCodeTitle => 'Invite code hai?';
+
+  @override
+  String get referralCodeSubtitle =>
+      'Reward pane ke liye dost ka invite code daalo. Chaho to skip bhi kar sakte ho.';
+
+  @override
+  String get referralCodeHint => 'Referral code daalo';
+
+  @override
+  String get referralCodePrefilledHint =>
+      'Aapke invite link se code daal diya gaya';
+
+  @override
+  String get applyReferralCode => 'Lagao';
+
+  @override
+  String get skipReferral => 'Skip karo';
+
+  @override
+  String get referralAppliedSuccess => 'Referral code lag gaya';
+
+  @override
+  String get referralFailedRetry =>
+      'Referral nahi lag paya. Please dobara try karo.';
+
+  @override
+  String get marketCategories => 'Markets';
+
+  @override
+  String get marketCategoriesDescription => 'Apne paas ke markets dekho';
+
+  @override
+  String get shopByMarketCategory => 'Market ke hisaab se kharido';
+
+  @override
+  String get browseMarkets => 'Markets dekho';
+
+  @override
+  String get storesInThisMarket => 'Is market ki dukaanein';
+
+  @override
+  String get noMarketsInYourAreaYet => 'Aapke area mein abhi koi market nahi';
+
+  @override
+  String get noMarketsInYourAreaYetDescription =>
+      'Hum abhi aapke area mein nahi hain — doosri jagah ke markets dekhne ke liye location badlo.';
+
+  @override
+  String get noMarketCategoriesFound => 'Humein koi market nahi mila.';
+
+  @override
+  String get noStoresInMarket => 'Is market mein abhi koi dukaan nahi hai.';
+
+  @override
+  String storeCountOne(int count) {
+    return '$count dukaan';
+  }
+
+  @override
+  String storeCountOther(int count) {
+    return '$count dukaanein';
+  }
+
+  @override
+  String get addressCopied => 'Address copy ho gaya';
+
+  @override
+  String get copyAddress => 'Address copy karo';
+
+  @override
+  String get pickupAddressNotAvailable => 'Pickup address nahi mila';
+
+  @override
+  String get pickupOtpLoading => 'Pickup code load ho raha hai...';
+
+  @override
+  String get pickupOtpFetchFailed => 'Pickup code load nahi hua';
+
+  @override
+  String get pickupCallStore => 'Dukaan ko call karo';
+
+  @override
+  String get pickupCallFailed => 'Call nahi lag payi';
+
+  @override
+  String get pickupMapsFailed => 'Map nahi khul paya';
+
+  @override
+  String get fulfillmentSelfPickup => 'Self Pickup';
+
+  @override
+  String get fulfillmentSelfPickupSubtitle => 'Dukaan se khud le jao';
+
+  @override
+  String get fulfillmentSelfPickupUnavailable =>
+      'Abhi self pickup nahi ho sakta';
+
+  @override
+  String get fulfillmentDeliverySubtitle => 'Aapke address pe normal delivery';
+
+  @override
+  String get pickupOtpTitle => 'Pickup Code';
+
+  @override
+  String get pickupOtpCopy => 'Copy karo';
+
+  @override
+  String get pickupOtpCopied => 'Code copy ho gaya';
+
+  @override
+  String get pickupAddressCopied => 'Address copy ho gaya';
+
+  @override
+  String get pickupOpenMaps => 'Rasta dekho';
+
+  @override
+  String get store => 'Dukaan';
+
+  @override
+  String get pickup => 'Pickup';
+
+  @override
+  String get meraKhata => 'Mera Khata';
+
+  @override
+  String get khataTotalDue => 'Total udhaar';
+
+  @override
+  String get khataAdvanceTotal => 'Dukaanon ke paas advance';
+
+  @override
+  String get khataEmpty => 'Abhi kisi dukaan pe aapka khata nahi hai.';
+
+  @override
+  String get khataVerifyMobile =>
+      'Apna khata dekhne ke liye mobile number verify karo.';
+
+  @override
+  String get khataYouOwe => 'Aapko dena hai';
+
+  @override
+  String get khataAdvance => 'Advance';
+
+  @override
+  String get khataSettled => 'Hisaab barabar';
+
+  @override
+  String get khataUdhaar => 'Udhaar';
+
+  @override
+  String get khataPayment => 'Payment';
+
+  @override
+  String get khataAdjustment => 'Adjustment';
+
+  @override
+  String get khataOpeningBalance => 'Shuru ka baaki';
+
+  @override
+  String get khataNoEntries => 'Abhi koi entry nahi.';
+
+  @override
+  String get khataLoadFailed =>
+      'Khata load nahi hua. Dobara try karne ke liye neeche kheencho.';
+
+  @override
+  String khataBalanceAfter(String amount) {
+    return 'Baaki $amount';
+  }
+
+  @override
+  String get deliveryOtpTitle => 'Delivery code';
+
+  @override
+  String get deliveryOtpHint =>
+      'Yeh code darwaaze pe delivery partner ko batao';
+
+  @override
+  String get searchShopsHint => 'Dukaan ka naam ya type search karo';
+
+  @override
+  String get billTitle => 'Bill';
+
+  @override
+  String get billLoadFailed => 'Yeh bill nahi khul paya';
+
+  @override
+  String get billOrderOnline => 'Is dukaan se online order karo';
+
+  @override
+  String get fulfilmentPickupOnlyNote => 'Yeh dukaan sirf self pickup deti hai';
+
+  @override
+  String get selfPickupOnlyTag => 'Sirf self pickup';
+
+  @override
+  String cartPickupOnlyMixed(String store) {
+    return '$store sirf self pickup deti hai, aur self pickup mein saare items ek hi dukaan ke hone chahiye. Yeh order karne ke liye doosri dukaanon ke items hatao.';
+  }
+
+  @override
+  String get startNewCartTitle => 'Nayi cart shuru karein?';
+
+  @override
+  String get pickupOnlyCartConflict =>
+      'Sirf self pickup wali dukaan ka saman doosri dukaan ke saman ke saath ek cart mein nahi reh sakta. Yeh item add karne ke liye cart khaali karo.';
+
+  @override
+  String get clearCartAndAdd => 'Cart khaali karke add karo';
+
+  @override
+  String get promoCodesComeLater =>
+      'Dukaanein offers daalengi to yahan dikhenge.';
+
+  @override
+  String get wishlistAddAllToCart => 'Sab cart mein daalo';
+
+  @override
+  String get wishlistShareList => 'List share karo';
+
+  @override
+  String get wishlistStopSharing => 'Share karna band karo';
+
+  @override
+  String get wishlistSharingStopped =>
+      'Share karna band ho gaya. Purana link ab nahi khulega.';
+
+  @override
+  String wishlistShareText(String title) {
+    return 'AasYou pe meri list \"$title\" dekho:';
+  }
+
+  @override
+  String wishlistItemsCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String wishlistAddedCount(int count) {
+    return '$count items cart mein daale gaye';
+  }
+
+  @override
+  String wishlistAlreadyInCartCount(int count) {
+    return '$count pehle se cart mein hain';
+  }
+
+  @override
+  String get wishlistNothingAdded =>
+      'Koi bhi item cart mein nahi daala ja saka.';
+
+  @override
+  String get wishlistCouldNotAdd => 'Yeh nahi daale ja sake';
+
+  @override
+  String get wishlistGoToCart => 'Cart dekho';
+
+  @override
+  String get wishlistReasonOutOfStock => 'Stock khatam';
+
+  @override
+  String get wishlistReasonStoreClosed => 'Dukaan abhi order nahi le rahi';
+
+  @override
+  String get wishlistReasonNotDeliverable =>
+      'Dukaan aapki location pe delivery nahi karti';
+
+  @override
+  String get wishlistReasonCartConflict =>
+      'Aapki cart ke baaki saman ke saath nahi ja sakta';
+
+  @override
+  String get wishlistReasonCartFull => 'Aapki cart bhar gayi hai';
+
+  @override
+  String get wishlistReasonChooseVariant =>
+      'Option chunne ke liye product kholo';
+
+  @override
+  String get wishlistReasonUnavailable => 'Abhi available nahi';
+
+  @override
+  String get sharedWishlistTitle => 'Shared list';
+
+  @override
+  String get sharedWishlistNote =>
+      'Yeh list aapke saath share ki gayi hai. Aap yeh items apni cart mein daal sakte ho.';
+
+  @override
+  String get sharedWishlistNotFound => 'Yeh shared list ab available nahi hai.';
+
+  @override
+  String get sharedWishlistLoginToAdd =>
+      'Yeh items cart mein daalne ke liye login karo';
+
+  @override
+  String get parcelTrackTitle => 'Parcel tracking';
+
+  @override
+  String parcelSentBy(String store) {
+    return '$store ne aapke liye parcel bheja hai';
+  }
+
+  @override
+  String parcelForStore(String store) {
+    return '$store ke liye parcel';
+  }
+
+  @override
+  String get parcelStatusPending => 'Rider dhoondh rahe hain';
+
+  @override
+  String get parcelStatusAssigned => 'Rider pickup ke liye ja raha hai';
+
+  @override
+  String get parcelStatusPickedUp => 'Raste mein';
+
+  @override
+  String get parcelStatusDelivered => 'Deliver ho gaya';
+
+  @override
+  String get parcelStatusCancelled => 'Cancel ho gaya';
+
+  @override
+  String parcelRider(String name) {
+    return 'Rider: $name';
+  }
+
+  @override
+  String parcelEta(int minutes) {
+    return 'Lagbhag $minutes min mein pahunchega';
+  }
+
+  @override
+  String parcelCodDue(String amount) {
+    return 'Delivery pe $amount dena hai';
+  }
+
+  @override
+  String parcelCodPaid(String amount) {
+    return '$amount ka payment ho gaya';
+  }
+
+  @override
+  String get parcelLoadFailed =>
+      'Parcel nahi mila ya abhi load nahi hua. Link check karke dobara try karo.';
+
+  @override
+  String get cmnAdjustPhoto => 'Photo adjust karo';
+
+  @override
+  String get cmnAdjustProfilePhoto => 'Profile photo adjust karo';
+
+  @override
+  String get cmnDone => 'Ho gaya';
+
+  @override
+  String get cmnCouldntOpenPhoto =>
+      'Yeh photo nahi khul payi — doosri photo chuno';
+
+  @override
+  String get cmnCropHint =>
+      'Hilane ke liye drag karo, zoom ke liye pinch karo ya slider chalao.';
+
+  @override
+  String get cmnUpdateRequired => 'Update zaroori hai';
+
+  @override
+  String get cmnUpdateRequiredMessage =>
+      'App use karte rehne ke liye please app update karo.';
+
+  @override
+  String get cmnUpdateAvailableMessage =>
+      'App ka naya version aa gaya hai. Kya aap update karna chahte ho?';
+
+  @override
+  String get cmnUnknown => 'Anjaan';
+
+  @override
+  String get cmnInvalidTab => 'Galat tab';
+
+  @override
+  String get cmnNoValuesAvailable => 'Koi option available nahi hai';
+
+  @override
+  String get cmnNoCategoriesAvailable => 'Koi category available nahi hai';
+
+  @override
+  String get cmnNoBrandsAvailable => 'Koi brand available nahi hai';
+
+  @override
+  String get cmnFailedToLoadCategories => 'Categories load nahi huin';
+
+  @override
+  String get cmnFailedToLoadBrands => 'Brands load nahi hue';
+
+  @override
+  String get cmnBrands => 'Brands';
+
+  @override
+  String cmnPercentOff(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String get cmnSortBy => 'Sort karo';
+
+  @override
+  String get cmnSortTopRated => 'Sabse zyada rating wale';
+
+  @override
+  String get cmnSortBestSeller => 'Sabse zyada bikne wale';
+
+  @override
+  String get cmnSortFeatured => 'Featured';
+
+  @override
+  String get cmnJustNow => 'Abhi abhi';
+
+  @override
+  String get cmnYesterday => 'Kal';
+
+  @override
+  String cmnDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count din pehle',
+      one: '1 din pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ghante pehle',
+      one: '1 ghanta pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cmnMinutesAgo(int count) {
+    return '$count min pehle';
+  }
+
+  @override
+  String get cmnMaintenanceTitle => 'Hum jaldi hi wapas aayenge!';
+
+  @override
+  String get cmnMaintenanceDescription =>
+      'Behtar service dene ke liye humara system abhi maintenance mein hai. Hum thodi der mein wapas aa jayenge.';
+
+  @override
+  String get cmnOfflineDescription =>
+      'Lagta hai aap offline ho. Apna network check karo aur dobara try karo.';
+
+  @override
+  String get cmnStillOffline =>
+      'Abhi bhi offline ho. Apna connection check karo aur dobara try karo.';
+
+  @override
+  String get cmnChecking => 'Check ho raha hai…';
+
+  @override
+  String get cmnUnknownStore => 'Anjaan dukaan';
+
+  @override
+  String get cmnFollow => 'Follow karo';
+
+  @override
+  String get cmnUnfollow => 'Unfollow karo';
+
+  @override
+  String get cmnAdBadge => 'Ad';
+
+  @override
+  String get cmnNoAddress => 'Address nahi hai';
+
+  @override
+  String cmnCartItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ITEMS',
+      one: '1 ITEM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cmnDefaultLocation => 'Default Location';
+
+  @override
+  String get cmnCouldNotClearCart => 'Cart khaali nahi ho payi';
+
+  @override
+  String get cmnFailedToAddItemToCart => 'Item cart mein add nahi hua';
+
+  @override
+  String get cmnMarkets => 'Markets';
+
+  @override
+  String get cmnDemoModeNotAllowed => 'Demo mode mein yeh kaam nahi ho sakta.';
+
+  @override
+  String get cmnDemoModeLocation =>
+      'Demo mode on hai. Location apne aap default ho jayegi.';
+
+  @override
+  String get cmnMonthJan => 'Jan';
+
+  @override
+  String get cmnMonthFeb => 'Feb';
+
+  @override
+  String get cmnMonthMar => 'Mar';
+
+  @override
+  String get cmnMonthApr => 'Apr';
+
+  @override
+  String get cmnMonthMay => 'May';
+
+  @override
+  String get cmnMonthJun => 'Jun';
+
+  @override
+  String get cmnMonthJul => 'Jul';
+
+  @override
+  String get cmnMonthAug => 'Aug';
+
+  @override
+  String get cmnMonthSep => 'Sep';
+
+  @override
+  String get cmnMonthOct => 'Oct';
+
+  @override
+  String get cmnMonthNov => 'Nov';
+
+  @override
+  String get cmnMonthDec => 'Dec';
+
+  @override
+  String get cmnReturnRequested => 'Return request bhej di gayi hai';
+
+  @override
+  String get cmnReturnPickupScheduled =>
+      'Pickup tay ho gaya! Delivery partner jaldi hi aapko call karega';
+
+  @override
+  String get cmnReturnPartnerOnTheWay =>
+      'Delivery partner aapka return lene ke liye nikal chuka hai';
+
+  @override
+  String get cmnReturnPickedUp => 'Aapka return utha liya gaya hai';
+
+  @override
+  String get cmnReturnPickupFailed =>
+      'Pickup nahi ho paya. Jaldi hi dobara tay kiya jayega';
+
+  @override
+  String get cmnReturnApprovedWaiting =>
+      'Return approve ho gaya! Pickup tay hone ka intezaar hai';
+
+  @override
+  String get cmnReturnCollected =>
+      'Return le liya gaya hai aur warehouse ja raha hai';
+
+  @override
+  String get cmnReturnReceivedWarehouse =>
+      'Warehouse mein return mil gaya hai. Aapka refund process ho raha hai...';
+
+  @override
+  String cmnReturnRefunded(String amount) {
+    return '₹$amount refund ho gaya!';
+  }
+
+  @override
+  String get cmnReturnRejected => 'Dukaandaar ne return request mana kar di';
+
+  @override
+  String get cmnReturnCancelled => 'Return request cancel ho gayi hai.';
+
+  @override
+  String get cmnReturnReceivedBySeller => 'Dukaandaar ko mil gaya';
+
+  @override
+  String get cmnCompleted => 'Poora hua';
+
+  @override
+  String get cmnReturnInProgress => 'Return chal raha hai';
+
+  @override
+  String get cmnCouldNotLaunchDialer => 'Dialer nahi khul paya';
+
+  @override
+  String get cmnServerNotResponding =>
+      'Kuch gadbad ho gayi, server jawab nahi de raha';
+
+  @override
+  String get cmnServerError => 'Server mein gadbad hai';
+
+  @override
+  String cmnServerErrorWithMessage(String message) {
+    return 'Server mein gadbad: $message';
+  }
+
+  @override
+  String get cmnDownloadedFileEmpty =>
+      'Download ki gayi file khaali hai ya mili nahi';
+
+  @override
+  String get cmnServerReturnedHtml =>
+      'Server ne PDF ki jagah HTML bheja. Login ya link check karo.';
+
+  @override
+  String get cmnNotifChannelName => 'Custom Sound Notifications';
+
+  @override
+  String get cmnNotifChannelDescription =>
+      'Orders aur updates ke liye custom sound wale notifications';
+
+  @override
+  String get cmnNoTitle => 'Koi title nahi';
+
+  @override
+  String get cmnNoBody => 'Koi message nahi';
+
+  @override
+  String cmnSampleAddress(String lat, String lng) {
+    return 'Sample Address, $lat, $lng';
+  }
+
+  @override
+  String get cmnAddressUpdated => 'Address update ho gaya';
+
+  @override
+  String get cmnFailedToUpdateAddress => 'Address update nahi hua';
+
+  @override
+  String get cmnFailedToRemoveAddress => 'Address hata nahi paya';
+
+  @override
+  String get cmnFailedToAddAddress => 'Address add nahi hua';
+
+  @override
+  String get cmnFailedToGetAddressList => 'Address list load nahi hui';
+
+  @override
+  String get cmnFailedToRemoveItemFromCart => 'Item cart se hata nahi paya';
+
+  @override
+  String get cmnFailedToCheckDeliveryZone => 'Delivery zone check nahi hua';
+
+  @override
+  String get cmnNoNotifications => 'Koi notification nahi';
+
+  @override
+  String get cmnAllCaughtUp =>
+      'Aapne sab dekh liya! Naye updates ke liye baad mein check karo.';
+
+  @override
+  String get cmnNotification => 'Notification';
+
+  @override
+  String get cmnFailedToFetchNotifications => 'Notifications load nahi hue';
+
+  @override
+  String get cmnFailedToMarkAsRead => 'Read mark nahi ho paya';
+
+  @override
+  String get cmnFailedToMarkAllAsRead => 'Sab read mark nahi hue';
+
+  @override
+  String cmnNotifItemReturn(String id, String status) {
+    return 'Item #$id • Status: $status';
+  }
+
+  @override
+  String cmnNotifSettlementSettled(String reference, String settledAt) {
+    return 'Reference: $reference • Settle hua: $settledAt';
+  }
+
+  @override
+  String cmnNotifWalletTransaction(String id, String type, String status) {
+    return 'Transaction #$id • Type: $type • Status: $status';
+  }
+
+  @override
+  String cmnNotifStatement(String id, String type) {
+    return 'Statement #$id • Type: $type';
+  }
+
+  @override
+  String cmnNotifWithdrawalRequest(String id, String status) {
+    return 'Request #$id • Status: $status';
+  }
+
+  @override
+  String get cmnWishlistAddFailed => 'Wishlist mein add nahi hua';
+
+  @override
+  String get cmnWishlistUpdateFailed => 'Update nahi hua';
+
+  @override
+  String get cmnWishlistDeleteFailed => 'Delete nahi hua';
+
+  @override
+  String get cmnWishlistRemoveFailed => 'Hata nahi paya';
+
+  @override
+  String get cmnProductRemovedFromWishlist =>
+      'Product wishlist se hata diya gaya';
+
+  @override
+  String get cmnUnnamedWishlist => 'Bina naam ki wishlist';
+
+  @override
+  String get cmnUpdateWishlistName => 'Apni wishlist ka naam badlo';
+
+  @override
+  String get cmnWishlistDeleteWarning =>
+      'Isse poora karne ki zimmedari aapki hogi.';
+
+  @override
+  String get cmnStatusActive => 'Chalu';
+
+  @override
+  String get cmnStatusInactive => 'Band';
+
+  @override
+  String get cmnZoneCenter => 'Zone ka center';
+
+  @override
+  String get cmnZoneCenterPoint => 'Delivery zone ka center point';
+
+  @override
+  String get cmnFailedToFetchZoneDetail => 'Zone ki detail load nahi hui';
+
+  @override
+  String cmnMinutesValue(String value) {
+    return '$value min';
+  }
+
+  @override
+  String get cmnNoReferralCode => 'KOI CODE NAHI';
+
+  @override
+  String cmnReferralShareMessage(String code, String appName, String link) {
+    return 'Hey! $appName join karne ke liye mera referral code *$code* use karo.\n\nAbhi download karo: $link';
+  }
+
+  @override
+  String get cmnOurApp => 'hamara app';
+
+  @override
+  String get cmnShareReferralTitle => 'Referral code share karo';
+
+  @override
+  String get cmnContentComingSoon => 'Content jaldi aayega';
+
+  @override
+  String get cmnUpdatingThisPage =>
+      'Hum yeh page update kar rahe hain. Baad mein dekhna.';
+
+  @override
+  String get cmnSupportRequestSubject => 'Support Request';
+
+  @override
+  String get cmnNoName => 'Naam nahi hai';
+
+  @override
+  String get cmnNoEmail => 'Email nahi hai';
+
+  @override
+  String get cmnFailedToGetUserProfile => 'Profile load nahi hui';
+
+  @override
+  String get cmnFailedToSendVerificationEmail =>
+      'Verification email nahi bheja ja saka';
+
+  @override
+  String get authLoginSuccessful => 'Login ho gaya';
+
+  @override
+  String get authLoginFailed => 'Login nahi hua';
+
+  @override
+  String get authRegisterSuccessful => 'Registration ho gaya';
+
+  @override
+  String get authRegisterFailed => 'Registration nahi hua';
+
+  @override
+  String get authMobileAlreadyRegistered =>
+      'Yeh mobile number pehle se registered hai. Doosra number daalo ya login karo.';
+
+  @override
+  String get authVerificationFailed => 'Verification nahi hua';
+
+  @override
+  String get authVerificationFailedTryAgain =>
+      'Verification nahi hua. Dobara try karo.';
+
+  @override
+  String get authOtpIncorrect => 'OTP galat hai. Dobara try karo.';
+
+  @override
+  String get authOtpExpired => 'OTP ka time khatam ho gaya. Naya OTP mangao.';
+
+  @override
+  String get authSessionInvalid =>
+      'Yeh verification ab kaam nahi karega. Naya OTP mangao.';
+
+  @override
+  String get authNetworkError =>
+      'Network problem hai. Apna internet check karo.';
+
+  @override
+  String get authTooManyRequestsMinutes =>
+      'Bahut baar try ho gaya. Kuch minute baad dobara try karo.';
+
+  @override
+  String get authTooManyRequestsLater =>
+      'Bahut baar try ho gaya. Baad mein try karo.';
+
+  @override
+  String get authPhoneFormatInvalid => 'Phone number sahi nahi hai.';
+
+  @override
+  String get authPhoneFormatIncorrect =>
+      'Phone number sahi nahi hai. Country code ke saath sahi number daalo.';
+
+  @override
+  String get authUnableToSendOtp => 'Abhi OTP nahi bhej paye. Dobara try karo.';
+
+  @override
+  String get authPhoneAuthDisabled =>
+      'Phone number se login abhi chalu nahi hai.';
+
+  @override
+  String get authSmsQuotaExceeded =>
+      'Aaj ki SMS limit poori ho gayi. Kal try karo.';
+
+  @override
+  String get authSocialLoginFailed => 'Login nahi hua';
+
+  @override
+  String get authTruecallerFailedUseOtp =>
+      'Truecaller se login nahi hua. OTP se login karo.';
+
+  @override
+  String get authOpeningTruecaller => 'Truecaller khul raha hai…';
+
+  @override
+  String get authContinueWithTruecaller => 'Truecaller se aage badho';
+
+  @override
+  String authContinueAsGuest(String guest) {
+    return '$guest ban ke aage badho';
+  }
+
+  @override
+  String get authGuest => 'Guest';
+
+  @override
+  String get authBecomeSeller => 'Apni dukaan jodo';
+
+  @override
+  String get authTagline => 'Market se direct, aapke ghar tak';
+
+  @override
+  String get authResetLinkSent =>
+      'Password reset link aapke email pe bhej diya';
+
+  @override
+  String get authUserNotFoundEmail => 'Is email se koi account nahi mila.';
+
+  @override
+  String get authResetLinkFailed => 'Link nahi bhej paye';
+
+  @override
+  String get authForgotPasswordDescription =>
+      'Tension mat lo! Apna email daalo, hum password reset ka tareeka bhej denge.';
+
+  @override
+  String get authSending => 'Bhej rahe hain...';
+
+  @override
+  String get authSendResetLink => 'Reset link bhejo';
+
+  @override
+  String get introAllInOneTitle => 'Sab kuch ek hi app mein';
+
+  @override
+  String get introAllInOneBody =>
+      'Electronics, fashion, mandi, malls, bakery aur building material — sab local dukaanein ek jagah.';
+
+  @override
+  String get introFastTitle => 'Aapke area tak, super fast';
+
+  @override
+  String get introFastBody =>
+      'Sirf paas ki dukaanein dikhengi — aapke address pe sabse jaldi delivery.';
+
+  @override
+  String get introLoginTitle => '10 second mein login';
+
+  @override
+  String get introLoginBody =>
+      'Phone number daalo, OTP daalo, ho gaya. Account nahi? Apne aap ban jayega.';
+
+  @override
+  String get langPickerTitle => 'Apni bhasha chuno';
+
+  @override
+  String get langPickerSubtitle =>
+      'Ise kabhi bhi Account > Bhasha mein jaake badal sakte ho.';
+
+  @override
+  String get langContinue => 'Aage badho';
+
+  @override
+  String get ordStatusPending => 'Pending';
+
+  @override
+  String get ordStatusAwaitingStoreResponse => 'Dukaan ke jawab ka intezaar';
+
+  @override
+  String get ordStatusAccepted => 'Accept ho gaya';
+
+  @override
+  String get ordStatusRejected => 'Reject ho gaya';
+
+  @override
+  String get ordStatusPreparing => 'Taiyaar ho raha hai';
+
+  @override
+  String get ordStatusCollected => 'Collect ho gaya';
+
+  @override
+  String get ordStatusReturned => 'Return ho gaya';
+
+  @override
+  String get ordStatusRefunded => 'Refund ho gaya';
+
+  @override
+  String get ordStatusCancelled => 'Cancel ho gaya';
+
+  @override
+  String get ordStatusPlaced => 'Order ho gaya';
+
+  @override
+  String get ordStatusPartiallyAccepted => 'Kuch items accept hue';
+
+  @override
+  String get ordStatusConfirmed => 'Confirm ho gaya';
+
+  @override
+  String get ordStatusPacked => 'Pack ho gaya';
+
+  @override
+  String get ordStatusReadyForPickup => 'Pickup ke liye ready';
+
+  @override
+  String get ordStatusPickedUp => 'Pickup ho gaya';
+
+  @override
+  String get ordStatusAssigned => 'Delivery partner mil gaya';
+
+  @override
+  String get ordStatusShipped => 'Bhej diya gaya';
+
+  @override
+  String get ordStatusOutForDelivery => 'Delivery ke liye nikal chuka hai';
+
+  @override
+  String get ordStatusRejectedBySeller => 'Dukaan ne reject kiya';
+
+  @override
+  String get ordStatusAcceptedBySeller => 'Dukaan ne accept kiya';
+
+  @override
+  String get ordDateLast30Minutes => 'Pichhle 30 minute';
+
+  @override
+  String get ordDateLast1Hour => 'Pichhla 1 ghanta';
+
+  @override
+  String get ordDateLast5Hours => 'Pichhle 5 ghante';
+
+  @override
+  String get ordDateLast1Day => 'Pichhla 1 din';
+
+  @override
+  String get ordDateLast7Days => 'Pichhle 7 din';
+
+  @override
+  String get ordDateLast30Days => 'Pichhle 30 din';
+
+  @override
+  String get ordDateLast365Days => 'Pichhle 365 din';
+
+  @override
+  String get ordBilling => 'Billing';
+
+  @override
+  String get ordBillingOnline => 'Online';
+
+  @override
+  String get ordBillingOffline => 'Offline';
+
+  @override
+  String get ordBillingKhata => 'Khata';
+
+  @override
+  String get ordClearAll => 'Sab hatao';
+
+  @override
+  String get ordDateRange => 'Date range';
+
+  @override
+  String get ordSortBy => 'Sort karo';
+
+  @override
+  String get ordPayKhataStore => 'Khata (Udhaar) · Dukaan';
+
+  @override
+  String get ordPayCashStore => 'Cash · Dukaan';
+
+  @override
+  String get ordPayUpiStore => 'UPI · Dukaan';
+
+  @override
+  String get ordPayStoreBilling => 'Dukaan ka bill';
+
+  @override
+  String get ordUnknownStore => 'Anjaan dukaan';
+
+  @override
+  String get ordUnknownProduct => 'Anjaan product';
+
+  @override
+  String ordProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Products',
+      one: '1 Product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordRejectionReason(String reason) {
+    return 'Wajah: $reason';
+  }
+
+  @override
+  String ordAttachmentsCount(int count) {
+    return 'Attachments ($count)';
+  }
+
+  @override
+  String get ordFileTypeImage => 'Photo';
+
+  @override
+  String get ordFileTypeFile => 'File';
+
+  @override
+  String ordDeliveryToType(String type) {
+    return '$type pe delivery';
+  }
+
+  @override
+  String get ordDeliveredThankYou =>
+      'Aapka order deliver ho gaya hai. Hamein chunne ke liye shukriya!';
+
+  @override
+  String get ordDeliveryPartnerWillBeAssigned =>
+      'Aapka order pack hote hi hum delivery partner laga denge';
+
+  @override
+  String get ordTrackYourOrder => 'Apna order track karo';
+
+  @override
+  String get ordProductUnavailable =>
+      'Yeh product ab available nahi hai ya hata diya gaya hai.';
+
+  @override
+  String ordImageRulesNote(int max, String formats, String size) {
+    return '• Max $max photos • $formats • har photo $size tak';
+  }
+
+  @override
+  String get ordReturnDeadlinePassed =>
+      'Is item ki return ki aakhri tareekh nikal chuki hai.';
+
+  @override
+  String ordReturnDeadlineCrossed(String date) {
+    return 'Return ki aakhri tareekh $date ko nikal gayi.';
+  }
+
+  @override
+  String get ordCopyOrderId => 'Order ID copy karo';
+
+  @override
+  String get ordReviewImages => 'Review ki photos';
+
+  @override
+  String get ordDeliveryHero => 'Delivery Hero';
+
+  @override
+  String get ordSearchTransactionsHint =>
+      'Order ID ya payment ID se dhoondo...';
+
+  @override
+  String get ordDateAndTime => 'Date aur time';
+
+  @override
+  String get ordPaymentId => 'Payment ID';
+
+  @override
+  String get ordCopy => 'Copy karo';
+
+  @override
+  String get ordPaymentPending => 'Payment baaki hai';
+
+  @override
+  String get ordPaymentReceived => 'Payment mil gaya';
+
+  @override
+  String get ordPaymentAttempted => 'Payment ki koshish hui';
+
+  @override
+  String ordOrderNumber(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String ordTodayAt(String time) {
+    return 'Aaj, $time';
+  }
+
+  @override
+  String ordYesterdayAt(String time) {
+    return 'Kal, $time';
+  }
+
+  @override
+  String get ordUnknown => 'Anjaan';
+
+  @override
+  String get ordPayMethodCard => 'Card';
+
+  @override
+  String get ordPayStatusSuccess => 'Success';
+
+  @override
+  String get ordPayStatusCompleted => 'Poora hua';
+
+  @override
+  String get ordJustNow => 'Abhi abhi';
+
+  @override
+  String get ordYesterday => 'Kal';
+
+  @override
+  String ordMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min pehle',
+      one: '1 min pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ghante pehle',
+      one: '1 ghanta pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count din pehle',
+      one: '1 din pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hafte pehle',
+      one: '1 hafta pehle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ordWalletTransaction => 'Wallet transaction';
+
+  @override
+  String get ordPaymentOptions => 'Payment ke tareeke';
+
+  @override
+  String get ordPaymentCompletedSuccessfully => 'Payment ho gaya';
+
+  @override
+  String get ordPaymentFailedTryAgain =>
+      'Payment nahi ho paya. Dobara try karo.';
+
+  @override
+  String ordUnexpectedError(String error) {
+    return 'Kuch gadbad ho gayi: $error';
+  }
+
+  @override
+  String get ordPaymentMethodNotSupported =>
+      'Yeh payment tareeka abhi chalu nahi hai';
+
+  @override
+  String ordPaymentFailedWithError(String error) {
+    return 'Payment nahi ho paya: $error';
+  }
+
+  @override
+  String get ordRazorpayIntegrationPending => 'Razorpay abhi chalu nahi hai';
+
+  @override
+  String ordRazorpayPaymentFailed(String error) {
+    return 'Razorpay payment nahi ho paya: $error';
+  }
+
+  @override
+  String get ordPaymentCancelledExternalWallet =>
+      'Payment cancel ho gaya - bahari wallet chuna gaya';
+
+  @override
+  String get ordStripeNotConfigured => 'Stripe abhi set nahi hai';
+
+  @override
+  String get ordPaystackNotConfigured => 'Paystack abhi set nahi hai';
+
+  @override
+  String get ordInvalidPaymentResponse => 'Payment ka jawab sahi nahi hai';
+
+  @override
+  String get ordPaymentCancelled => 'Payment cancel ho gaya';
+
+  @override
+  String get ordFailedToCreateOrder => 'Order nahi ban paya';
+
+  @override
+  String get ordAccessCodeNotReceived => 'Server se access code nahi mila';
+
+  @override
+  String ordPaystackPaymentFailed(String error) {
+    return 'Paystack payment nahi ho paya: $error';
+  }
+
+  @override
+  String get ordFailedToAddFeedback => 'Feedback add nahi hua';
+
+  @override
+  String get ordFailedToUpdateFeedback => 'Feedback update nahi hua';
+
+  @override
+  String get ordFailedToDeleteFeedback => 'Feedback delete nahi hua';
+
+  @override
+  String get ordUnknownError => 'Kuch gadbad ho gayi';
+
+  @override
+  String get shopSyncingCart => 'Cart sync ho rahi hai...';
+
+  @override
+  String get shopItem => 'Item';
+
+  @override
+  String shopAttachmentRequiredFor(String products) {
+    return 'Inke liye attachment zaroori hai:\n$products\nZaroori file add karo.';
+  }
+
+  @override
+  String get shopSelectDeliveryAddress => 'Delivery address chuno';
+
+  @override
+  String get shopNoPhone => 'Phone number nahi hai';
+
+  @override
+  String get shopFailedToLoadAddresses => 'Address load nahi hue';
+
+  @override
+  String get shopNoAddressesFound => 'Koi address nahi mila';
+
+  @override
+  String get shopAddNewAddressToContinue =>
+      'Aage badhne ke liye naya address add karo';
+
+  @override
+  String shopDiscountPercentOff(String amount) {
+    return '$amount% OFF';
+  }
+
+  @override
+  String shopDiscountCashback(String amount) {
+    return '$amount CASHBACK';
+  }
+
+  @override
+  String shopDiscountInstant(String amount) {
+    return '$amount INSTANT';
+  }
+
+  @override
+  String shopDiscountOff(String amount) {
+    return '$amount OFF';
+  }
+
+  @override
+  String get shopApplied => 'Lag gaya';
+
+  @override
+  String get shopFastestOption => 'Sabse fast option';
+
+  @override
+  String get shopCurrentlyClosed => 'Abhi band hai';
+
+  @override
+  String shopProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Products',
+      one: '1 Product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopAttachments => 'Attachments';
+
+  @override
+  String get shopAddMoreAttachments => 'Aur attachments add karo';
+
+  @override
+  String get shopViewAttachment => 'Attachment dekho';
+
+  @override
+  String get shopAddAttachment => 'Attachment add karo';
+
+  @override
+  String get shopChooseFileType => 'Upload karne ke liye file ka type chuno';
+
+  @override
+  String get shopCouldNotGetFilePath => 'File ka path nahi mil paya';
+
+  @override
+  String get shopUnknownStore => 'Anjaan dukaan';
+
+  @override
+  String get shopGstInvoiceBusiness => 'GST bill (business purchase ke liye)';
+
+  @override
+  String get shopGstinHint => 'GSTIN (jaise 22AAAAA0000A1Z5)';
+
+  @override
+  String get shopBusinessNameHint =>
+      'Business / legal naam (GSTIN ke hisaab se)';
+
+  @override
+  String get shopInvalidGstin => '15 character ka sahi GSTIN daalo.';
+
+  @override
+  String get shopAddOrderNote => 'Order note add karo';
+
+  @override
+  String get shopOrderNoteHelp =>
+      'Dukaan ke liye koi khaas baat (jaise delivery ka time, nazuk saman, etc.)';
+
+  @override
+  String get shopNotDeliverableHere =>
+      'Is location par delivery nahi ho sakti.';
+
+  @override
+  String shopItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopUnknownProduct => 'Anjaan product';
+
+  @override
+  String get shopUseWalletBalance => 'Wallet balance use karo';
+
+  @override
+  String get shopAvailableBalance => 'Available balance';
+
+  @override
+  String get shopWalletAmountUsed => 'Wallet balance kitna use hua';
+
+  @override
+  String get shopRemainingWalletBalance => 'Wallet mein bacha balance';
+
+  @override
+  String get shopInsufficientWalletBalance => 'Wallet mein balance kam hai';
+
+  @override
+  String get shopPickupOnlyNotAdded =>
+      'Kuch items add nahi hue: jo dukaan sirf self pickup deti hai, uska cart doosri dukaan ke saath nahi chal sakta.';
+
+  @override
+  String get shopFailedToGetCurrentLocation => 'Current location nahi mil payi';
+
+  @override
+  String get shopNoResultFound => 'Kuch nahi mila';
+
+  @override
+  String get shopLocationDataNotAvailable => 'Location ki jaankari nahi mili';
+
+  @override
+  String shopFailedToFetchLocationDetails(int code) {
+    return 'Location ki jaankari load nahi hui (HTTP $code)';
+  }
+
+  @override
+  String shopErrorFetchingDetails(String error) {
+    return 'Jaankari load karne mein gadbad hui: $error';
+  }
+
+  @override
+  String get shopQuickAccess => 'Quick access';
+
+  @override
+  String get shopOpen => 'Khula hai';
+
+  @override
+  String get shopOpenNow => 'Abhi khula hai';
+
+  @override
+  String get shopMarketsNearYou => 'Aapke paas ke markets';
+
+  @override
+  String get shopDiscoverMarketsNearLocation =>
+      'Apni location ke paas ke markets dekho';
+
+  @override
+  String get shopFollowedShops => 'Follow ki hui dukaanein';
+
+  @override
+  String shopSearchTermHint(String term) {
+    return '\"$term\" dhoondo';
+  }
+
+  @override
+  String get shopFailedToSubmitFeedback => 'Feedback bheja nahi ja saka';
+
+  @override
+  String get shopFailedToUpdateFeedback => 'Feedback update nahi ho paya';
+
+  @override
+  String get shopFailedToDeleteFeedback => 'Feedback delete nahi ho paya';
+
+  @override
+  String get shopCustomer => 'Customer';
+
+  @override
+  String get shopProductsPlus120 => '120+ Products';
+
+  @override
+  String shopRatingWithReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reviews',
+      one: '1 Review',
+    );
+    return '$rating ($_temp0)';
+  }
+
+  @override
+  String shopRatingDotReviews(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reviews',
+      one: '1 Review',
+    );
+    return '$rating  •  $_temp0';
+  }
+
+  @override
+  String shopShareStoreText(String storeName, String url) {
+    return '$storeName ko AasYou par dekho — $url';
+  }
+
+  @override
+  String get shopDirections => 'Rasta dekho';
+
+  @override
+  String get shopCall => 'Call karo';
+
+  @override
+  String get shopFilter => 'Filter';
+
+  @override
+  String get shopFollow => 'Follow karo';
+
+  @override
+  String get shopFollowing => 'Follow kar rahe ho';
+
+  @override
+  String get shopReviewsLoadFailed =>
+      'Reviews load nahi hue, thodi der baad dekho.';
+
+  @override
+  String get shopNoAddress => 'Address nahi hai';
+
+  @override
+  String get shopShareProduct => 'Product share karo';
+
+  @override
+  String get shopKeyFeatures => 'Khaas baatein';
+
+  @override
+  String get shopSeller => 'Seller';
+
+  @override
+  String get shopFeature => 'Feature';
+
+  @override
+  String get shopVideo => 'VIDEO';
+
+  @override
+  String shopPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String shopUnitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Units',
+      one: '1 Unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopItemsText(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get shopRecentlyViewed => 'Haal mein dekhe gaye';
 }

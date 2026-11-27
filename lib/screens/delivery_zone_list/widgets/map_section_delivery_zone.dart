@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/helper.dart';
 import '../../../config/theme.dart';
 import '../model/delivery_zone_detail_model.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 Widget buildMapSection({required BuildContext context, required DeliveryZoneDetailData zone}) {
   final theme = Theme.of(context);
@@ -85,8 +86,8 @@ class _MapWidgetState extends State<_MapWidget> {
         position: widget.centerPosition,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
         infoWindow: InfoWindow(
-          title: widget.zone.name ?? 'Zone Center',
-          snippet: 'Delivery Zone Center Point',
+          title: widget.zone.name ?? AppLocales.current.cmnZoneCenter,
+          snippet: AppLocales.current.cmnZoneCenterPoint,
         ),
       ),
     );
@@ -268,8 +269,8 @@ class _FullScreenMapState extends State<_FullScreenMap> {
         position: widget.centerPosition,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
         infoWindow: InfoWindow(
-          title: widget.zone.name ?? 'Zone Center',
-          snippet: 'Delivery Zone Center Point',
+          title: widget.zone.name ?? AppLocales.current.cmnZoneCenter,
+          snippet: AppLocales.current.cmnZoneCenterPoint,
         ),
       ),
     );

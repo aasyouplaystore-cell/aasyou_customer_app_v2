@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/notification_service.dart';
@@ -110,16 +111,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           iso2: userData.iso2 ?? '',
           profileImage: userData.profileImage ?? '',
           referralCode: userData.referralCode ?? '',
-          language: 'en',
+          language: Global.currentLanguage,
           emailVerified: userData.emailVerifiedAt ?? '',
           mobileVerified: userData.mobileVerifiedAt ?? '',
           fcm: fcmToken ?? '',
         )));
 
         emit(
-            AuthSuccess(message: response.first.message ?? 'Login successful'));
+            AuthSuccess(message: response.first.message ?? AppLocales.current.authLoginSuccessful));
       } else {
-        emit(AuthFailed(error: response.first.message ?? 'Login failed'));
+        emit(AuthFailed(error: response.first.message ?? AppLocales.current.authLoginFailed));
       }
     } catch (e) {
       emit(AuthFailed(error: e.toString()));
@@ -168,21 +169,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           iso2: userData.iso2 ?? '',
           profileImage: userData.profileImage ?? '',
           referralCode: userData.referralCode ?? '',
-          language: 'en',
+          language: Global.currentLanguage,
           emailVerified: userData.emailVerifiedAt ?? '',
           mobileVerified: userData.mobileVerifiedAt ?? '',
           fcm: fcmToken ?? '',
         )));
         emit(AuthSuccess(
-            message: response.first.message ?? 'Register successful'));
+            message: response.first.message ?? AppLocales.current.authRegisterSuccessful));
       } else {
-        String errorMessage = response.first.message ?? 'Register failed';
+        String errorMessage = response.first.message ?? AppLocales.current.authRegisterFailed;
 
         if (errorMessage
             .toLowerCase()
             .contains('mobile has already been taken')) {
           errorMessage =
-              'This mobile number is already registered. Please use a different number or login.';
+              AppLocales.current.authMobileAlreadyRegistered;
         }
 
         emit(AuthFailed(error: errorMessage));
@@ -319,7 +320,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             iso2: userData.iso2 ?? '',
             profileImage: userData.profileImage ?? '',
             referralCode: userData.referralCode ?? '',
-            language: 'en',
+            language: Global.currentLanguage,
             emailVerified: userData.emailVerifiedAt ?? '',
             mobileVerified: userData.mobileVerifiedAt ?? '',
             fcm: fcmToken ?? '',
@@ -333,10 +334,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emit(AuthSuccess(
               message: authModel.message ??
                   (isRegister
-                      ? 'Registration successful'
-                      : 'Login successful')));
+                      ? AppLocales.current.authRegisterSuccessful
+                      : AppLocales.current.authLoginSuccessful)));
         } else {
-          emit(AuthFailed(error: response['message'] ?? 'Verification failed'));
+          emit(AuthFailed(error: response['message'] ?? AppLocales.current.authVerificationFailed));
         }
       }
 
@@ -385,7 +386,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           isUpdate: event.isUpdate,
         ));
       } else {
-        emit(OTPVerified(message: 'OTP Verified'));
+        emit(OTPVerified(message: AppLocales.current.otpVerified));
       }
     } catch (e, s) {
       _phoneCredentialInFlight = false; // allow retry after failure
@@ -411,28 +412,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         switch (code) {
           case 'invalid-verification-code':
           case 'ERROR_INVALID_VERIFICATION_CODE':
-            errorMessage = 'The entered OTP is incorrect. Please try again.';
+            errorMessage = AppLocales.current.authOtpIncorrect;
             errorCode = 'invalid-otp';
             break;
           case 'session-expired':
           case 'ERROR_SESSION_EXPIRED':
-            errorMessage = 'The OTP session has expired. Please request a new OTP.';
+            errorMessage = AppLocales.current.authOtpExpired;
             errorCode = 'session-expired';
             break;
           case 'invalid-verification-id':
           case 'ERROR_INVALID_VERIFICATION_ID':
-            errorMessage = 'The verification session is invalid. Please request a new OTP.';
+            errorMessage = AppLocales.current.authSessionInvalid;
             errorCode = 'session-expired';
             break;
           case 'network-request-failed':
-            errorMessage = 'Network error. Please check your connection.';
+            errorMessage = AppLocales.current.authNetworkError;
             errorCode = 'network';
             break;
           case 'too-many-requests':
-            errorMessage = 'Too many requests. Please try again in a few minutes.';
+            errorMessage = AppLocales.current.authTooManyRequestsMinutes;
             break;
           case 'invalid-phone-number':
-            errorMessage = 'Phone number format is invalid.';
+            errorMessage = AppLocales.current.authPhoneFormatInvalid;
             break;
           // Suppress technical Firebase noise. Log it for debugging, show a
           // generic friendly message to the user. App Check, Pigeon, internal
@@ -447,12 +448,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           case 'recaptcha-not-enabled':
           case 'unknown':
             log('Firebase noise [$code]: $rawMessage');
-            errorMessage = 'Verification failed. Please try again.';
+            errorMessage = AppLocales.current.authVerificationFailedTryAgain;
             break;
           default:
             // Anything else also gets a friendly message + technical detail logged.
             log('Firebase auth fail [$code]: $rawMessage');
-            errorMessage = 'Verification failed. Please try again.';
+            errorMessage = AppLocales.current.authVerificationFailedTryAgain;
         }
       }
       emit(AuthFailed(error: errorMessage, errorCode: errorCode));
@@ -473,7 +474,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         isUpdate: event.isUpdate,
       );
     } catch (e) {
-      emit(AuthFailed(error: 'Please wait before resending.'));
+      emit(AuthFailed(error: AppLocales.current.pleaseWaitBeforeResending));
     }
   }
 
@@ -513,20 +514,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // If it's a platform exception or has more details:
           log('Full exception: $e');
           log('Verification failed: ${e.message}');
-          String errorMessage = 'Unable to send OTP right now. Please try again.';
+          String errorMessage = AppLocales.current.authUnableToSendOtp;
 
           switch (e.code) {
             case 'invalid-phone-number':
-              errorMessage = 'The phone number format is incorrect. Please enter a valid number with country code.';
+              errorMessage = AppLocales.current.authPhoneFormatIncorrect;
               break;
             case 'too-many-requests':
-              errorMessage = 'Too many requests. Please try again later.';
+              errorMessage = AppLocales.current.authTooManyRequestsLater;
               break;
             case 'operation-not-allowed':
-              errorMessage = 'Phone authentication is not enabled for this project.';
+              errorMessage = AppLocales.current.authPhoneAuthDisabled;
               break;
             case 'quota-exceeded':
-              errorMessage = 'Daily SMS quota exceeded. Please try again tomorrow.';
+              errorMessage = AppLocales.current.authSmsQuotaExceeded;
               break;
             case 'app-check-token-is-invalid':
             case 'app-not-authorized':
@@ -536,11 +537,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             case 'internal-error':
               // Technical / Firebase-infrastructure failures. Log + show generic.
               log('Firebase verifyPhoneNumber noise [${e.code}]: ${e.message}');
-              errorMessage = 'Unable to send OTP right now. Please try again.';
+              errorMessage = AppLocales.current.authUnableToSendOtp;
               break;
             default:
               log('Firebase verifyPhoneNumber [${e.code}]: ${e.message}');
-              errorMessage = 'Unable to send OTP right now. Please try again.';
+              errorMessage = AppLocales.current.authUnableToSendOtp;
           }
 
           add(AuthFailureEvent(error: errorMessage));
@@ -605,7 +606,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           iso2: user.iso2 ?? '',
           profileImage: user.profileImage ?? '',
           referralCode: user.referralCode ?? '',
-          language: 'en',
+          language: Global.currentLanguage,
           emailVerified: user.emailVerifiedAt ?? '',
           mobileVerified: user.mobileVerifiedAt ?? '',
           fcm: fcmToken ?? '',
@@ -615,7 +616,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           message: authModel.message,
         ));
       } else {
-        emit(AuthFailed(error: response['message']?.toString() ?? 'Social login failed'));
+        emit(AuthFailed(error: response['message']?.toString() ?? AppLocales.current.authSocialLoginFailed));
       }
     } catch (e) {
       emit(AuthFailed(error: e.toString()));
@@ -708,15 +709,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           iso2: user.iso2 ?? '',
           profileImage: user.profileImage ?? '',
           referralCode: user.referralCode ?? '',
-          language: 'en',
+          language: Global.currentLanguage,
           emailVerified: user.emailVerifiedAt ?? '',
           mobileVerified: user.mobileVerifiedAt ?? '',
           fcm: fcmToken ?? '',
         )));
         emit(
-            AuthSuccess(message: userData.first.message ?? 'Login successful'));
+            AuthSuccess(message: userData.first.message ?? AppLocales.current.authLoginSuccessful));
       } else {
-        emit(AuthFailed(error: response['message'] ?? 'Login failed'));
+        emit(AuthFailed(error: response['message'] ?? AppLocales.current.authLoginFailed));
       }
     } catch (e) {
       emit(AuthFailed(error: e.toString()));

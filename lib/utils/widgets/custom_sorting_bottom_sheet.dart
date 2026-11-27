@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
 import '../../model/sorting_model/sorting_model.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class CustomSortBottomSheet extends StatefulWidget {
   final SortType currentSortType;
@@ -100,7 +101,7 @@ class _CustomSortBottomSheetState extends State<CustomSortBottomSheet> {
             child: Row(
               children: [
                 Text(
-                  'Sort by',
+                  AppLocalizations.of(context)?.cmnSortBy ?? 'Sort by',
                   style: TextStyle(
                     fontSize: isTablet(context) ? 24 : 16.sp,
                     fontWeight: FontWeight.w600,
@@ -142,7 +143,7 @@ class _CustomSortBottomSheetState extends State<CustomSortBottomSheet> {
 
                   return RadioListTile<SortType>(
                     title: Text(
-                      sortOption.displayName,
+                      sortOption.localizedName(AppLocalizations.of(context)),
                       style: TextStyle(
                         fontSize: isTablet(context) ? 20 : 14.sp,
                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,

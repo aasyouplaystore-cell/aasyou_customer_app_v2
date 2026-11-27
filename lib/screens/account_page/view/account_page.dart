@@ -377,7 +377,7 @@ class _AccountPageState extends State<AccountPage> {
                                         customDivider(),
                                       ],
                                       SettingsTile(
-                                        title: 'Order Transaction',
+                                        title: l10n?.orderTransaction ?? 'Order transactions',
                                         icon: TablerIcons.transfer_in,
                                         onTap: () => GoRouter.of(context).push(AppRoutes.orderTransactionsPage),
                                       ),
@@ -451,7 +451,7 @@ class _AccountPageState extends State<AccountPage> {
                                       ),
                                     ] else
                                       SettingsTile(
-                                        title: "Sign In",
+                                        title: l10n?.signIn ?? "Sign In",
                                         icon: TablerIcons.login,
                                         isLast: true,
                                         onTap: () => GoRouter.of(context).push(AppRoutes.login),

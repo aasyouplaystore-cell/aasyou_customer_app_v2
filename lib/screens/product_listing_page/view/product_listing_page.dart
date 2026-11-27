@@ -35,6 +35,7 @@ import '../bloc/nested_category/nested_category_bloc.dart';
 import '../bloc/product_listing/product_listing_bloc.dart';
 import '../model/product_listing_type.dart';
 import '../widgets/custom_filter_sort_btn_widget.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 class ProductListingPage extends StatefulWidget {
   final bool isTheirMoreCategory;
@@ -268,7 +269,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
                               fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          '$totalProductsCount items',
+                          AppLocalizations.of(context)?.itemsCount(totalProductsCount) ?? '$totalProductsCount items',
                           style: TextStyle(
                             fontSize: isTablet(context) ? 14 : 10.sp,
                             color: Colors.grey,
@@ -313,7 +314,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
                                 fontFamily: AppTheme.fontFamily),
                           ),
                           Text(
-                            '${widget.totalProduct} items',
+                            AppLocalizations.of(context)?.shopItemsText(widget.totalProduct) ?? '${widget.totalProduct} items',
                             style: TextStyle(
                               fontSize: 10.sp,
                               color: Colors.grey,
@@ -421,13 +422,13 @@ class _ProductListingViewState extends State<_ProductListingView> {
                                               categoryIds: state.categoryIds ?? [],
                                               brandsIds: state.brandIds ?? []
                                           ),
-                                          buttonName: 'Filter',
+                                          buttonName: AppLocalizations.of(context)?.shopFilter ?? 'Filter',
                                           iconData: RemixIcons.equalizer_3_line,
                                         ),
                                         const SizedBox(width: 10),
                                         CustomFilterSortBtnWidget(
                                           onTap: _showSortBottomSheet,
-                                          buttonName: 'Sort',
+                                          buttonName: AppLocalizations.of(context)?.sort ?? 'Sort',
                                           iconData:
                                           HeroiconsOutline.arrowsUpDown,
                                         ),
@@ -853,7 +854,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  "All",
+                  AppLocalizations.of(context)?.all ?? "All",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: isTablet(context) ? 14 : 8.sp,

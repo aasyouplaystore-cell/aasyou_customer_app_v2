@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../config/api_routes.dart';
 import '../../../config/helper.dart';
 import '../../../config/theme.dart';
+import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 /// One store review from GET seller-feedback?store_id= (client 27 Nov:
 /// "(2 Reviews)" on the store page opened nothing).
@@ -30,7 +32,7 @@ class StoreReview {
       description: '${j['description'] ?? ''}'.trim(),
       userName: user is Map && (user['name'] ?? '').toString().trim().isNotEmpty
           ? user['name'].toString().trim()
-          : 'Customer',
+          : AppLocales.current.shopCustomer,
       createdAt: DateTime.tryParse('${j['created_at'] ?? ''}'),
     );
   }
@@ -98,7 +100,7 @@ class _StoreReviewsSheetState extends State<_StoreReviewsSheet> {
                   Row(children: [
                     const Icon(AppTheme.ratingStarIconFilled, size: 16, color: AppTheme.ratingStarColor),
                     const SizedBox(width: 4),
-                    Text('${widget.rating.toStringAsFixed(1)}  •  ${widget.total} Reviews',
+                    Text(AppLocalizations.of(context)?.shopRatingDotReviews(widget.rating.toStringAsFixed(1), widget.total) ?? '${widget.rating.toStringAsFixed(1)}  •  ${widget.total} Reviews',
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                   ]),
                 ]),
@@ -115,11 +117,11 @@ class _StoreReviewsSheetState extends State<_StoreReviewsSheet> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snap.hasError) {
-                  return const Center(child: Text('Reviews load nahi hue, thodi der baad dekhiye'));
+                  return Center(child: Text(AppLocalizations.of(context)?.shopReviewsLoadFailed ?? 'Could not load reviews. Please try again later.'));
                 }
                 final reviews = snap.data ?? const <StoreReview>[];
                 if (reviews.isEmpty) {
-                  return const Center(child: Text('Abhi koi review nahi hai'));
+                  return Center(child: Text(AppLocalizations.of(context)?.noReviewsAvailable ?? 'No reviews available'));
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),

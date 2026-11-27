@@ -13,6 +13,8 @@ import 'package:aasyou/screens/my_orders/bloc/get_my_order/get_my_order_event.da
 import '../../../router/app_routes.dart';
 import '../../cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import '../bloc/get_my_order/get_my_order_bloc.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/my_orders/model/order_labels.dart';
 
 class OrderSuccessPage extends StatefulWidget {
   final String address;
@@ -90,7 +92,7 @@ class _OrderSuccessPageState extends State<OrderSuccessPage> {
                     ),
                     SizedBox(height: 10.h,),
                     Text(
-                      'Order Placed',
+                      AppLocalizations.of(context)!.orderPlaced,
                       style: TextStyle(
                           fontSize: 18.sp
                       ),
@@ -102,7 +104,9 @@ class _OrderSuccessPageState extends State<OrderSuccessPage> {
                           vertical: 00
                       ),
                       child: Text(
-                        'Delivery to ${widget.addressType.toUpperCase()}',
+                        AppLocalizations.of(context)!.ordDeliveryToType(
+                            orderAddressTypeLabel(AppLocalizations.of(context)!,
+                                widget.addressType)),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 16.sp

@@ -157,7 +157,9 @@ class StoreCardInMap extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    store.name ?? "Unknown Store",
+                    store.name ??
+                        AppLocalizations.of(context)?.cmnUnknownStore ??
+                        "Unknown Store",
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold,),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -175,7 +177,9 @@ class StoreCardInMap extends StatelessWidget {
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                store.address ?? "No address",
+                                store.address ??
+                                    AppLocalizations.of(context)?.cmnNoAddress ??
+                                    "No address",
                                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                                 maxLines: 4,
                               ),

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/my_orders/model/re_order_error_model.dart';
 import '../../model/order_detail_model.dart';
 import '../../repo/order_repo.dart';
+import 'package:aasyou/config/app_locales.dart';
 
 part 're_order_event.dart';
 part 're_order_state.dart';
@@ -40,7 +41,7 @@ class ReOrderBloc extends Bloc<ReOrderEvent, ReOrderState> {
 
             final productName = orderItem?.title ??
                 orderItem?.product?.name ??
-                "Unknown Product";
+                AppLocales.current.ordUnknownProduct;
 
             userFriendlyErrors.add("$productName - ${failed.message}");
           }
