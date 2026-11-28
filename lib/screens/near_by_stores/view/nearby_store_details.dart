@@ -103,8 +103,8 @@ class _NearbyStoreDetailsView extends StatefulWidget {
 }
 
 class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
-  /// How far the store info card hangs below the banner; the action row below
-  /// it is padded by the same amount. 56 before the open/closed line moved
+  /// How far the store info card hangs below the banner; the header Stack is
+  /// that much taller than the banner so the whole card takes taps. 56 before the open/closed line moved
   /// into the card, +18 for that line.
   static const double _infoCardDrop = 74;
 
@@ -425,6 +425,10 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        // The Stack is as tall as banner + the card's drop. Flutter only
+        // hit-tests inside a Stack's own size, so when the card hung below a
+        // banner-high Stack its lower half ("5.0 (2 Reviews)") ignored taps.
+        SizedBox(width: double.infinity, height: bannerHeight + _infoCardDrop),
         // Banner image — rounded bottom corners to feel like a card.
         ClipRRect(
           borderRadius: const BorderRadius.only(
@@ -462,11 +466,11 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         // Floating info card overlapping the bottom of the banner. It hangs
         // _infoCardDrop below the banner (the open/closed line made it taller;
         // the extra height goes downward so the card covers no more of the
-        // photo than before). The action row below pads by the same amount.
+        // photo than before); the Stack's spacer above includes that drop.
         Positioned(
           left: 12,
           right: 12,
-          bottom: -_infoCardDrop,
+          bottom: 0,
           child: _buildStoreInfoCard(
             store,
             doubleRating,
@@ -673,7 +677,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final String storeName = store.name ?? (AppLocalizations.of(context)?.store ?? 'Store');
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, _infoCardDrop, 12, 0),
+      // The header Stack already includes the card's drop below the banner.
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       child: Row(
         children: [
           Expanded(
