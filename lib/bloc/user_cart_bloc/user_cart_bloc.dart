@@ -20,6 +20,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   Timer? _debounce;
 
+  /// Cart syncs run one at a time. Bloc handlers run concurrently, so a
+  /// second debounced sync used to start while the first add was still in
+  /// flight, re-send the same not-yet-synced item, and the server added it
+  /// twice (qty 1 became 2, or "Insufficient stock" on a 1-piece item and
+  /// the item vanished from the cart).
+  Future<void> _syncChain = Future.value();
+
   CartBloc(this.localRepo, this.remoteRepo) : super(CartInitial()) {
     on<LoadCart>(_onLoadCart);
     on<AddToCart>(_onAddToCart);
@@ -259,7 +266,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onSyncLocalCart(
     SyncLocalCart event,
     Emitter<CartState> emit,
+  ) {
+    final run = _syncChain.then((_) => _runSyncLocalCart(event, emit));
+    _syncChain = run.catchError((_) {});
+    return run;
+  }
+
+  Future<void> _runSyncLocalCart(
+    SyncLocalCart event,
+    Emitter<CartState> emit,
   ) async {
+    if (emit.isDone) return;
     final pendingItems = localRepo.getPendingSyncItems();
 
     if (pendingItems.isEmpty) {
@@ -301,6 +318,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
                     item.cartKey,
                     serverCartItemId: serverCartItemId,
                   );
+                  // The user may have tapped + / - while this add was in
+                  // flight: keep that change queued as an update instead of
+                  // marking it synced and losing it.
+                  final fresh = localRepo.getItemByKey(item.cartKey);
+                  if (fresh != null && fresh.quantity != item.quantity) {
+                    localRepo.updateQuantity(item.cartKey, fresh.quantity);
+                  }
 
                 } else {
                 }

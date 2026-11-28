@@ -2,7 +2,7 @@ name: aasyou
 description: "AasYou"
 publish_to: 'none'
 
-version: 2.0.34+49
+version: 2.0.35+50
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
