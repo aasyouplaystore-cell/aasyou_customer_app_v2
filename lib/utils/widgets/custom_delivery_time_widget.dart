@@ -4,6 +4,15 @@ import 'package:aasyou/config/helper.dart';
 
 import '../../config/theme.dart';
 
+/// True only for a real, positive minute count. The backend sends null (or 0) when the admin has switched
+/// the estimated delivery time off, and the app stringifies it to "null" / "" / "0".
+bool isValidDeliveryTime(String? time) {
+  final value = time?.trim() ?? '';
+  if (value.isEmpty || value.toLowerCase() == 'null') return false;
+  final minutes = num.tryParse(value);
+  return minutes != null && minutes > 0;
+}
+
 class DeliveryTimeWidget extends StatelessWidget {
   final String time;
   const DeliveryTimeWidget({
@@ -13,6 +22,7 @@ class DeliveryTimeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!isValidDeliveryTime(time)) return const SizedBox.shrink();
     return Container(
       width: 80.h,
       alignment: Alignment.topLeft,

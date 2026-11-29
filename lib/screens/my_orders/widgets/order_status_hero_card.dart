@@ -265,7 +265,7 @@ class OrderStatusHeroCard extends StatelessWidget {
   DateTime? _etaDateTime() {
     final created = order.createdAt;
     final minutes = order.estimatedDeliveryTime;
-    if (created == null || minutes == null) return null;
+    if (created == null || minutes == null || minutes <= 0) return null;
     final base = DateTime.tryParse(created);
     if (base == null) return null;
     return base.add(Duration(minutes: minutes));
