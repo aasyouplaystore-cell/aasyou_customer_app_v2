@@ -13,6 +13,7 @@ import 'package:aasyou/services/auth_guard.dart';
 import 'package:aasyou/utils/widgets/animated_button.dart';
 import 'package:aasyou/utils/widgets/price_utils.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/utils/widgets/custom_delivery_time_widget.dart' show isValidDeliveryTime;
 import 'package:aasyou/utils/widgets/product_indicator.dart';
 import 'package:aasyou/utils/widgets/hero_tags.dart';
 import 'package:aasyou/utils/widgets/sponsored_badge.dart';
@@ -334,23 +335,24 @@ class CustomProductCard extends StatelessWidget {
             SizedBox(height: 4.h),
           ],
 
-          // 5. Delivery time
-          Row(
-            children: [
-              Icon(TablerIcons.bolt_filled, size: 13, color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),),
-              const SizedBox(width: 1,),
-              Text(
-                '$estimatedDeliveryTime mins',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'inter',
-                  color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-                  height: 1.2
+          // 5. Delivery time (hidden when the backend sends no ETA, e.g. switched off by the admin)
+          if (isValidDeliveryTime(estimatedDeliveryTime))
+            Row(
+              children: [
+                Icon(TablerIcons.bolt_filled, size: 13, color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),),
+                const SizedBox(width: 1,),
+                Text(
+                  '$estimatedDeliveryTime mins',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'inter',
+                    color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
+                    height: 1.2
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
           SizedBox(height: 2.h),
         ],
