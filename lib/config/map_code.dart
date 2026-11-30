@@ -30,6 +30,7 @@ import '../screens/home_page/widgets/location_bottom_sheet.dart';
 import '../screens/near_by_stores/bloc/find_stores/find_stores_bloc.dart';
 import '../screens/near_by_stores/model/near_by_store_model.dart';
 import '../services/auth_guard.dart';
+import '../services/location/address_label.dart';
 import '../services/location/location_service.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/widgets/store_card_in_map.dart';
@@ -111,6 +112,10 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
   BitmapDescriptor? _storeMarkerIcon;
 
   List<LocationSuggestion> _placeSuggestions = [];
+  // Address Google Places gave for the last searched place; used if the
+  // device geocoder can't name that spot.
+  String? _placeAddress;
+  LatLng? _placeLatLng;
   bool _isSearchingPlaces = false;
 
 
@@ -316,41 +321,40 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       log('Center Latitude ${_centerLocation.latitude}');
       log('Center Longitude ${_centerLocation.longitude}');
 
-      if (placemarks.isNotEmpty) {
-        Placemark place = placemarks[0];
-        String address = [
-          place.street,
-          place.subLocality,
-          place.locality,
-          place.administrativeArea,
-        ].where((element) => element != null && element.isNotEmpty).join(', ');
-
+      final place = AddressLabel.best(placemarks);
+      final address = AddressLabel.fullAddressOf(place);
+      if (address.isNotEmpty) {
         if (mounted) {
-          setState(() {
-            _currentAddress = address.isNotEmpty
-                ? address
-                : AppLocales.current.unknownLocation;
-          });
+          setState(() => _currentAddress = address);
           _prefillFormFields(place);
         }
       } else {
-        if (mounted) {
-          setState(() {
-            _currentAddress = AppLocales.current.unknownLocation;
-          });
-        }
+        _applyUnnamedLocation();
       }
     } catch (e) {
       log('Error getting address: $e');
-      if (mounted) {
-        setState(() {
-          _currentAddress =
-              AppLocales.current.cmnSampleAddress(
-                  _centerLocation.latitude.toStringAsFixed(4),
-                  _centerLocation.longitude.toStringAsFixed(4));
-        });
-      }
+      _applyUnnamedLocation();
     }
+  }
+
+  /// The geocoder could not name this spot. Never show raw coordinates:
+  /// use the searched place's address if the pin is still there, otherwise
+  /// "Unknown location" with empty fields (the home header retries later).
+  void _applyUnnamedLocation() {
+    if (!mounted) return;
+    final placeLatLng = _placeLatLng;
+    final searched = placeLatLng != null &&
+            (placeLatLng.latitude - _centerLocation.latitude).abs() < 0.0005 &&
+            (placeLatLng.longitude - _centerLocation.longitude).abs() < 0.0005
+        ? AddressLabel.cleanAddress(_placeAddress)
+        : '';
+    setState(() {
+      _currentAddress =
+          searched.isNotEmpty ? searched : AppLocales.current.unknownLocation;
+    });
+    _prefillFormFields(const Placemark());
+    _addressLine1Controller.text = searched;
+    _areaController.text = AddressLabel.cleanTokens(searched).firstOrNull ?? '';
   }
 
   void _prefillFormFields(Placemark place) {
@@ -358,9 +362,10 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     _stateController.text = place.administrativeArea ?? '';
     _cityController.text = place.locality ?? '';
     _zipcodeController.text = place.postalCode ?? '';
-    _landmarkController.text = place.name ?? '';
+    _landmarkController.text =
+        AddressLabel.isJunkToken(place.name) ? '' : place.name!.trim();
     _countryController.text = place.country ?? '';
-    _areaController.text = place.subLocality ?? '';
+    _areaController.text = AddressLabel.areaOf(place);
     countryCode = place.isoCountryCode ?? '';
   }
   void _toggleForm() {
@@ -491,6 +496,8 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
         setState(() {
           _centerLocation = newLatLng;
           _currentAddress = formatted;
+          _placeAddress = formatted;
+          _placeLatLng = newLatLng;
         });
 
         mapController?.animateCamera(

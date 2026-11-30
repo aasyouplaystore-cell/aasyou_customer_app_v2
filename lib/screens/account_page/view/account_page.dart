@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../config/global.dart';
 import '../../../model/selected_address/selected_address_model.dart';
 import '../../../services/address/selected_address_hive.dart';
+import '../../../services/location/address_label.dart';
 import '../../../services/location/location_service.dart';
 import '../../../utils/widgets/animated_button.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
@@ -56,7 +57,7 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> initiateLocation() async {
     final location = LocationService.getStoredLocation();
-    userLocation = location!.fullAddress;
+    userLocation = AddressLabel.cleanAddress(location!.fullAddress);
   }
 
   void loadSelectedAddress() {

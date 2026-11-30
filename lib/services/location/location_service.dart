@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'address_label.dart';
 import 'user_location_hive.dart';
 import '../../model/user_location/user_location_model.dart';
-import 'package:aasyou/config/app_locales.dart';
 
 class LocationService {
   
@@ -46,25 +46,8 @@ class LocationService {
         ),
       );
 
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude, position.longitude,
-      );
-      final p = placemarks.isNotEmpty ? placemarks[0] : const Placemark();
-      final fullAddress = [
-        p.street, p.subLocality, p.locality, p.administrativeArea,
-      ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-      final userLocation = UserLocation(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        fullAddress: fullAddress.isEmpty ? '' : fullAddress,
-        area: p.subLocality ?? '',
-        city: p.locality ?? '',
-        state: p.administrativeArea ?? '',
-        country: p.country ?? '',
-        pincode: p.postalCode ?? '',
-        landmark: p.name ?? '',
-      );
+      final userLocation =
+          await buildLocation(position.latitude, position.longitude);
 
       await HiveLocationHelper.setCurrentUserLocation(userLocation);
       return userLocation;
@@ -109,25 +92,8 @@ class LocationService {
         ),
       );
 
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude, position.longitude,
-      );
-      final p = placemarks.isNotEmpty ? placemarks[0] : const Placemark();
-      final fullAddress = [
-        p.street, p.subLocality, p.locality, p.administrativeArea,
-      ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-      final userLocation = UserLocation(
-        latitude: position.latitude,
-        longitude: position.longitude,
-        fullAddress: fullAddress.isEmpty ? "" : fullAddress,
-        area: p.subLocality ?? '',
-        city: p.locality ?? '',
-        state: p.administrativeArea ?? '',
-        country: p.country ?? '',
-        pincode: p.postalCode ?? '',
-        landmark: p.name ?? '',
-      );
+      final userLocation =
+          await buildLocation(position.latitude, position.longitude);
 
       await HiveLocationHelper.setCurrentUserLocation(userLocation);
       return userLocation;
@@ -143,25 +109,8 @@ class LocationService {
             timeLimit: Duration(seconds: 15),
           ),
         );
-        final placemarks = await placemarkFromCoordinates(
-          position.latitude, position.longitude,
-        );
-        final p = placemarks.isNotEmpty ? placemarks[0] : const Placemark();
-        final fullAddress = [
-          p.street, p.subLocality, p.locality, p.administrativeArea,
-        ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-        final userLocation = UserLocation(
-          latitude: position.latitude,
-          longitude: position.longitude,
-          fullAddress: fullAddress.isEmpty ? "" : fullAddress,
-          area: p.subLocality ?? '',
-          city: p.locality ?? '',
-          state: p.administrativeArea ?? '',
-          country: p.country ?? '',
-          pincode: p.postalCode ?? '',
-          landmark: p.name ?? '',
-        );
+        final userLocation =
+            await buildLocation(position.latitude, position.longitude);
 
         await HiveLocationHelper.setCurrentUserLocation(userLocation);
         return userLocation;
@@ -177,27 +126,8 @@ class LocationService {
       final double lat = double.tryParse(latitude) ?? 0.0;
       final double lng = double.tryParse(longitude) ?? 0.0;
 
-      // Geocoding: Get address details from coordinates
-      final placemarks = await placemarkFromCoordinates(lat, lng);
-      final p = placemarks.isNotEmpty ? placemarks[0] : const Placemark();
-
-      // Combine address parts for fullAddress field
-      final fullAddress = [
-        p.street, p.subLocality, p.locality, p.administrativeArea,
-      ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-      final userLocation = UserLocation(
-        latitude: lat,
-        longitude: lng,
-        fullAddress: fullAddress.isEmpty ? AppLocales.current.cmnDefaultLocation : fullAddress, // Use "Default Location" if geocoding fails to give an address
-        area: p.subLocality ?? '',
-        city: p.locality ?? '',
-        state: p.administrativeArea ?? '',
-        country: p.country ?? '',
-        pincode: p.postalCode ?? '',
-        // Use p.name for a potential landmark, or just leave it empty
-        landmark: p.name ?? '',
-      );
+      // Empty names (geocoding failed) are retried by the home header.
+      final userLocation = await buildLocation(lat, lng);
 
       // Store the determined location
       await HiveLocationHelper.setCurrentUserLocation(userLocation);
@@ -208,6 +138,52 @@ class LocationService {
       log("Error storing location from coordinates: $e");
       return null;
     }
+  }
+
+  /// Reverse-geocodes [lat]/[lng] into a [UserLocation] with readable names
+  /// (area, city, one-line address). Plus codes and coordinates are dropped.
+  /// Never throws: if geocoding fails the names are left empty so the
+  /// coordinates are still kept and the header can retry later.
+  static Future<UserLocation> buildLocation(double lat, double lng) async {
+    Placemark p = const Placemark();
+    try {
+      p = AddressLabel.best(await placemarkFromCoordinates(lat, lng));
+    } catch (e) {
+      log('Reverse geocoding failed: $e');
+    }
+    return UserLocation(
+      latitude: lat,
+      longitude: lng,
+      fullAddress: AddressLabel.fullAddressOf(p),
+      area: AddressLabel.areaOf(p),
+      city: p.locality ?? '',
+      state: p.administrativeArea ?? '',
+      country: p.country ?? '',
+      pincode: p.postalCode ?? '',
+      landmark: AddressLabel.isJunkToken(p.name) ? '' : (p.name ?? ''),
+    );
+  }
+
+  static final Set<String> _renameTried = {};
+
+  /// If the stored location has no readable name (old builds saved plus
+  /// codes / coordinates, or geocoding failed offline), geocode it again
+  /// once per coordinate pair and store the result.
+  static Future<void> refreshNameIfMissing() async {
+    final loc = getStoredLocation();
+    if (!AddressLabel.needsName(loc)) return;
+    final key = '${loc!.latitude},${loc.longitude}';
+    if (!_renameTried.add(key)) return;
+    final fresh = await buildLocation(loc.latitude, loc.longitude);
+    if (AddressLabel.needsName(fresh)) return;
+    final current = getStoredLocation();
+    // User may have picked another place meanwhile.
+    if (current == null ||
+        current.latitude != loc.latitude ||
+        current.longitude != loc.longitude) {
+      return;
+    }
+    await HiveLocationHelper.setCurrentUserLocation(fresh);
   }
 
   /// Get stored location from Hive

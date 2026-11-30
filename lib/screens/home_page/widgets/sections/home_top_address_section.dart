@@ -3,6 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:hive_flutter/adapters.dart';
 
+import '../../../../config/app_locales.dart';
+import '../../../../services/location/address_label.dart';
+import '../../../../services/location/location_service.dart';
 import '../location_bottom_sheet.dart';
 
 
@@ -26,9 +29,15 @@ class HomeTopAddressSection extends StatelessWidget {
             ? null
             : '${storedLocation.latitude}_${storedLocation.longitude}_${storedLocation.fullAddress}_${storedLocation.area}_${storedLocation.city}_${storedLocation.pincode}';
 
+        final label = AddressLabel.forHeader(storedLocation);
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
             onLocationChanged(locationIdentifier);
+          }
+          // Old saves / offline geocoding left no readable name: try again.
+          if (AddressLabel.needsName(storedLocation)) {
+            LocationService.refreshNameIfMissing();
           }
         });
 
@@ -58,9 +67,9 @@ class HomeTopAddressSection extends StatelessWidget {
                           const SizedBox(width: 2),
                           Flexible(
                             child: Text(
-                              storedLocation?.area.isNotEmpty == true
-                                  ? storedLocation!.area
-                                  : '',
+                              label.title.isNotEmpty
+                                  ? label.title
+                                  : AppLocales.current.selectLocation,
                               style: TextStyle(
                                 fontSize: 15,
                                 color: textColor,
@@ -82,9 +91,8 @@ class HomeTopAddressSection extends StatelessWidget {
                     SizedBox(
                       width: 230.w,
                       child: Text(
-                        storedLocation?.fullAddress.isNotEmpty == true
-                            ? storedLocation!.fullAddress
-                            : '',
+                        label.subtitle,
+                        maxLines: 1,
                         style: TextStyle(
                           fontSize: 13,
                           overflow: TextOverflow.ellipsis,

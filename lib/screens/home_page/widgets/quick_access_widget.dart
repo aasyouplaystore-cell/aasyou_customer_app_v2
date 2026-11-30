@@ -6,6 +6,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
+import '../../../services/location/address_label.dart';
 import '../../../services/location/location_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../services/location/user_location_hive.dart';
@@ -104,7 +105,7 @@ class RecentLocationsList extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      location.city,
+                                      AddressLabel.forHeader(location).title,
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
@@ -114,7 +115,7 @@ class RecentLocationsList extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      location.fullAddress,
+                                      AddressLabel.cleanAddress(location.fullAddress),
                                       style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w400,
