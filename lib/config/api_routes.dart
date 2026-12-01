@@ -155,4 +155,9 @@ class ApiRoutes {
       '${AppConstant.baseUrl}stores/$storeId/follow';
   static String followedStoresApi =
       '${AppConstant.baseUrl}user/followed-stores';
+
+  // Store QR referral (G3): POST {"ref": "st123"} → first-touch attribution
+  // plus a follow of that store (sanctum, customer only).
+  static String storeReferralApi =
+      '${AppConstant.baseUrl}user/store-referral';
 }

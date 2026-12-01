@@ -181,6 +181,20 @@ class StoreFollowController extends ChangeNotifier {
     }
   }
 
+  /// The server followed [storeId] for the user without a tap here (store QR
+  /// referral, G3). Flips a card that already shows "Follow"; a store no
+  /// card has seeded yet is left alone, its next load reads the server.
+  void markFollowedByServer(int storeId) {
+    final existing = _byStoreId[storeId];
+    if (existing == null || existing.isFollowed || existing.isPending) return;
+    _byStoreId[storeId] = existing.copyWith(
+      isFollowed: true,
+      followersCount: existing.followersCount + 1,
+    );
+    _userChanged.add(storeId);
+    _notify(storeId);
+  }
+
   void _notify(int storeId) {
     // seedFromStore() runs from card build() methods. Now that whole sections
     // (home "Followed Shops") subscribe to this controller, a synchronous

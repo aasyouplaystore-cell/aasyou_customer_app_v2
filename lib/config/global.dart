@@ -50,6 +50,7 @@ class Global {
       final Box prefsBox = await Hive.openBox(_prefsBoxName);
       _isFirstTime =
           prefsBox.get(_isFirstTimeKey, defaultValue: true) as bool? ?? true;
+      _firstLaunchAtBoot = _isFirstTime!;
       final saved = prefsBox.get(_languageKey);
       _savedLanguage = saved is String && saved.isNotEmpty ? saved : null;
     } catch (e) {
@@ -57,6 +58,14 @@ class Global {
       _isFirstTime = true;
     }
   }
+
+  static bool _firstLaunchAtBoot = false;
+
+  /// True when this run is the app's very first launch on the device.
+  /// Snapshot taken at start-up: the splash clears [isFirstTime] within a
+  /// second, before anything later in the run can ask. False when the prefs
+  /// box could not be read (unknown is treated as "not first").
+  static bool get isFirstLaunchAtBoot => _firstLaunchAtBoot;
 
   /// True once the user has picked a language (first-launch picker or
   /// settings). The first-launch picker shows while this is false.

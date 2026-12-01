@@ -9,6 +9,10 @@ import 'package:aasyou/screens/bill_page/bill_page.dart';
 import 'package:aasyou/screens/parcel_track/parcel_tracking.dart';
 import 'package:aasyou/screens/wishlist_page/model/wishlist_share_model.dart';
 import 'package:aasyou/services/referral_attribution_service.dart';
+import 'package:aasyou/services/store_referral/store_install_referrer.dart';
+import 'package:aasyou/services/store_referral/store_referral_link.dart';
+import 'package:aasyou/services/store_referral/store_referral_service.dart';
+import 'config/global.dart';
 import 'config/global_keys.dart';
 
 class AppLinksDeepLink {
@@ -36,12 +40,13 @@ class AppLinksDeepLink {
       return;
     }
     _isInitialized = true;
+    Uri? initialUri;
 
     try {
       log('NAVIGATOR CONTEXT INITIALIZED');
 
       // Handle initial link if the app was opened via a link
-      final initialUri = await _appLinks.getInitialLink();
+      initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
         log('Initial deep link: $initialUri');
         _hasPendingLink = true;
@@ -69,6 +74,13 @@ class AppLinksDeepLink {
       log('Deep link initialization error: $e');
       log('Stack trace: $stack');
     }
+
+    // Installed from a store QR via Play (G3). Runs in the background; on a
+    // fresh install opened from the Play Store it also opens that store,
+    // unless the app was opened by a link, which wins.
+    unawaited(_openStoreFromInstallReferrer(
+      allowNavigation: initialUri == null && Global.isFirstLaunchAtBoot,
+    ));
   }
 
   Future<void> _handleDeepLink(Uri uri, BuildContext context) async {
@@ -99,10 +111,26 @@ class AppLinksDeepLink {
     }
 
 
+    // Store QR referral: `ref=st{id}` on a store link (G3). Sent now when
+    // logged in, otherwise kept until login. A bad ref is ignored; the store
+    // page opens either way.
+    bool isStoreLink = false;
+    try {
+      final String? linkStoreSlug = _extractStoreSlug(uri);
+      isStoreLink = linkStoreSlug != null && linkStoreSlug.isNotEmpty;
+      if (isStoreLink) {
+        final StoreRef? storeRef = StoreReferralLink.refFromStoreLink(uri);
+        if (storeRef != null) unawaited(_captureStoreRef(storeRef));
+      }
+    } catch (_) {
+      // A link we cannot read still goes through the routing below.
+    }
+
     // Capture any referral code into local storage so it can be auto-applied
     // after the user completes social sign-in. This runs alongside (not
     // instead of) the product-slug routing below.
-    final String? referralCode = _extractReferralCode(uri);
+    final String? referralCode =
+        _extractReferralCode(uri, isStoreLink: isStoreLink);
     if (referralCode != null && referralCode.isNotEmpty) {
       try {
         await GetIt.instance<ReferralAttributionService>().setCode(referralCode);
@@ -188,7 +216,11 @@ class AppLinksDeepLink {
   /// Extracts a referral code from an invite-style deep link.
   /// Supports path forms like `/r/CODE`, `/referral/CODE`, `/invite/CODE`
   /// and query params `?ref=CODE` / `?referral_code=CODE` / `?friends_code=CODE`.
-  String? _extractReferralCode(Uri uri) {
+  ///
+  /// On a store link `ref` is the store's QR referral (`st{id}`), never a
+  /// customer's code, and a `st{id}` value is never a customer's code
+  /// either (those look like `REF-AB12CD34`).
+  static String? _extractReferralCode(Uri uri, {bool isStoreLink = false}) {
     const pathKeys = {'r', 'referral', 'invite'};
     for (final key in pathKeys) {
       if (uri.pathSegments.contains(key)) {
@@ -202,8 +234,11 @@ class AppLinksDeepLink {
 
     const queryKeys = ['ref', 'referral_code', 'friends_code', 'invite_code'];
     for (final key in queryKeys) {
+      if (isStoreLink && key == StoreReferralLink.refParam) continue;
       final value = uri.queryParameters[key]?.trim();
-      if (value != null && value.isNotEmpty) return value;
+      if (value != null && value.isNotEmpty && StoreRef.tryParse(value) == null) {
+        return value;
+      }
     }
 
     return null;
@@ -214,11 +249,11 @@ class AppLinksDeepLink {
   /// serves canonical `/products/{slug}/` (trailingSlash:true), whose last
   /// path segment is an empty string — the old parser saw that empty string
   /// and dropped the link.
-  List<String> _cleanSegments(Uri uri) =>
+  static List<String> _cleanSegments(Uri uri) =>
       uri.pathSegments.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
   /// The segment immediately after the first segment matching any [keys].
-  String? _segmentAfter(List<String> segments, Set<String> keys) {
+  static String? _segmentAfter(List<String> segments, Set<String> keys) {
     for (var i = 0; i < segments.length; i++) {
       if (keys.contains(segments[i].toLowerCase()) && i + 1 < segments.length) {
         final s = segments[i + 1].trim();
@@ -264,7 +299,7 @@ class AppLinksDeepLink {
 
   /// Store slug from:
   ///   /stores/{slug}  ·  /store/{slug}  ·  aasyou://stores?slug=…  ·  ?store_slug=…
-  String? _extractStoreSlug(Uri uri) {
+  static String? _extractStoreSlug(Uri uri) {
     final segments = _cleanSegments(uri);
     final host = uri.host.toLowerCase();
 
@@ -279,6 +314,57 @@ class AppLinksDeepLink {
     }
 
     return null;
+  }
+
+  /// The customer referral code a link would keep for social sign-in
+  /// (same rules as the handler above).
+  @visibleForTesting
+  static String? customerReferralCodeFor(Uri uri) {
+    final String? storeSlug = _extractStoreSlug(uri);
+    return _extractReferralCode(
+      uri,
+      isStoreLink: storeSlug != null && storeSlug.isNotEmpty,
+    );
+  }
+
+  /// The store QR referral a link carries (`ref=st{id}` on a store link).
+  @visibleForTesting
+  static StoreRef? storeRefFor(Uri uri) {
+    final String? storeSlug = _extractStoreSlug(uri);
+    if (storeSlug == null || storeSlug.isEmpty) return null;
+    return StoreReferralLink.refFromStoreLink(uri);
+  }
+
+  Future<void> _captureStoreRef(StoreRef ref) async {
+    try {
+      await GetIt.instance<StoreReferralService>().capture(ref);
+    } catch (_) {
+      // Referral is best effort; the link itself already worked.
+    }
+  }
+
+  /// Reads the Play install referrer once per install. A store QR referral
+  /// in it is kept like a link's `ref`; with [allowNavigation] that store's
+  /// page opens on top of Home. Never throws, never blocks start-up.
+  Future<void> _openStoreFromInstallReferrer({
+    required bool allowNavigation,
+  }) async {
+    try {
+      final target = await GetIt.instance<StoreInstallReferrer>().readOnce();
+      if (target == null) return;
+      await _captureStoreRef(target.ref);
+
+      final String? slug = target.storeSlug;
+      if (!allowNavigation || slug == null) return;
+      final navigatorContext = GlobalKeys.navigatorKey.currentContext;
+      if (navigatorContext == null || !navigatorContext.mounted) return;
+      GoRouter.of(navigatorContext).push(
+        AppRoutes.nearbyStoreDetails,
+        extra: {'store-slug': slug, 'store-name': ''},
+      );
+    } catch (_) {
+      // Best effort: the customer is already on Home.
+    }
   }
 
   void dispose() {

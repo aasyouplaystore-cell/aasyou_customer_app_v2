@@ -79,6 +79,8 @@ import '../screens/wishlist_page/bloc/get_user_wishlist_bloc/get_user_wishlist_b
 import '../services/ad_tracking/ad_tracking_service.dart';
 import '../services/ad_tracking/api_ad_tracking_service.dart';
 import '../services/referral_attribution_service.dart';
+import '../services/store_referral/store_install_referrer.dart';
+import '../services/store_referral/store_referral_service.dart';
 import '../services/user_cart/user_cart_local.dart';
 import '../services/user_cart/user_cart_remote.dart';
 import '../utils/app_update/bloc/app_update_bloc.dart';
@@ -94,6 +96,9 @@ void setupLocator() {
   );
   getIt.registerLazySingleton(() => PaymentRepository());
   getIt.registerLazySingleton(() => ReferralAttributionService());
+  // Store QR referral (G3): pending ref + Play install referrer.
+  getIt.registerLazySingleton(() => StoreReferralService());
+  getIt.registerLazySingleton(() => StoreInstallReferrer());
 
   // ── Core Blocs ──
   getIt.registerLazySingleton(() => UserDataBloc());
