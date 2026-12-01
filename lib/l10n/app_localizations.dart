@@ -7298,6 +7298,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Non-vegetarian'**
   String get a11yNonVeg;
+
+  /// No description provided for @a11yAddToWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {wishlistName}'**
+  String a11yAddToWishlist(String wishlistName);
+
+  /// No description provided for @a11yRemoveFromWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {wishlistName}'**
+  String a11yRemoveFromWishlist(String wishlistName);
 }
 
 class _AppLocalizationsDelegate

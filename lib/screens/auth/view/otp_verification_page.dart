@@ -65,6 +65,15 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
   bool _submitted = false;
   bool _isActive = true;
 
+  /// customer-app-17: last OTP error, shown as text under the boxes until the
+  /// user edits the code (the toast still appears as before).
+  String? _otpError;
+
+  void _setOtpError(String? message) {
+    if (!mounted || _otpError == message) return;
+    setState(() => _otpError = message);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -145,6 +154,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
     final l10n = AppLocalizations.of(context)!;
     final vid = _verificationId;
     if (vid == null || vid.isEmpty) {
+      _setOtpError(l10n.verificationIdNotFound);
       ToastManager.show(
         context: context,
         message: l10n.verificationIdNotFound,
@@ -170,6 +180,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
   void _onVerifyPressed() {
     final otp = _otpController.text.trim();
     if (otp.length < 6) {
+      _setOtpError(AppLocalizations.of(context)!.pleaseEnterCompleteOTP);
       ToastManager.show(
         context: context,
         message: AppLocalizations.of(context)!.pleaseEnterCompleteOTP,
@@ -226,6 +237,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
       // success state win.
       final msg = state.error.trim();
       if (msg.isEmpty || msg.toLowerCase() == 'null') return;
+      _setOtpError(msg);
       ToastManager.show(
         context: context,
         message: msg,
@@ -236,6 +248,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
       if (!_isActive || !mounted) return;
       final msg = state.error.trim();
       if (msg.isEmpty || msg.toLowerCase() == 'null') return;
+      _setOtpError(msg);
       ToastManager.show(
         context: context,
         message: msg,
@@ -300,11 +313,25 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                       controller: _otpController,
                       enabled: !isLoading,
                       onChanged: (c) {
+                        if (_otpError != null) _setOtpError(null);
                         if (c.length == 6) _submitOtp(c);
                       },
                       onCompleted: _submitOtp,
                     ),
                     ),
+                    // customer-app-17: persistent error text, only after a failure.
+                    if (_otpError != null) ...[
+                      SizedBox(height: 8.h),
+                      Text(
+                        _otpError!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppTheme.fontFamily,
+                          fontSize: 13.sp,
+                          color: colorScheme.error,
+                        ),
+                      ),
+                    ],
                     SizedBox(height: 28.h),
                     CustomButton(
                       onPressed: isLoading ? null : _onVerifyPressed,
@@ -554,8 +581,9 @@ class _ResendRow extends StatelessWidget {
             ),
             child: Text(
               l10n.resendOtp,
-              style: const TextStyle(
-                color: AppTheme.primaryColor,
+              // customer-app-04: orange link text needs 4.5:1 on light pages.
+              style: TextStyle(
+                color: AppTheme.primaryTextColor(context),
                 fontWeight: FontWeight.w600,
               ),
             ),

@@ -31,13 +31,42 @@ Widget productIndicator (String indicator) {
       ),
       borderRadius: BorderRadius.circular(4),
     ),
-    child: Container(
-      decoration: BoxDecoration(
-        color: indicator == 'veg' ? Colors.green : Colors.red,
-        shape: BoxShape.circle,
-      ),
+    child: productIndicatorMark(
+      isVeg: indicator == 'veg',
+      color: indicator == 'veg' ? Colors.green : Colors.red,
     ),
   ),
     ),
   ) : const SizedBox.shrink();
+}
+
+/// customer-app-08: the inner mark differs by shape as well as colour, as on
+/// FSSAI packaging: veg = filled circle, non-veg = filled triangle.
+/// Fills whatever size its parent gives it.
+Widget productIndicatorMark({required bool isVeg, required Color color}) {
+  if (isVeg) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+  return CustomPaint(painter: _TrianglePainter(color));
+}
+
+class _TrianglePainter extends CustomPainter {
+  final Color color;
+  const _TrianglePainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width / 2, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_TrianglePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

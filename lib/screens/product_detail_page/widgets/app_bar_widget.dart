@@ -15,6 +15,7 @@ import 'package:aasyou/services/location/location_service.dart';
 import 'package:aasyou/utils/widgets/animated_button.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/hero_tags.dart';
+import 'package:aasyou/utils/widgets/product_indicator.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../config/global.dart';
 import '../../../config/helper.dart';
@@ -475,14 +476,15 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                           borderRadius: BorderRadius.circular(2),
                         ),
                         child: Center(
-                          child: Container(
+                          // customer-app-08: circle (veg) / triangle (non-veg).
+                          child: SizedBox(
                             width: 10.sp,
                             height: 10.sp,
-                            decoration: BoxDecoration(
+                            child: productIndicatorMark(
+                              isVeg: product.indicator == 'veg',
                               color: product.indicator == 'veg'
                                   ? Colors.green
                                   : Colors.red,
-                              shape: BoxShape.circle,
                             ),
                           ),
                         ),

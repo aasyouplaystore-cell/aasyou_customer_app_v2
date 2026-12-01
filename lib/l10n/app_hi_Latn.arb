@@ -1199,5 +1199,7 @@
   "a11yCallDeliveryPartner": "Delivery partner ko call karein",
   "a11yClearText": "Text mitayein",
   "a11yVeg": "Shakahari",
-  "a11yNonVeg": "Maansahari"
+  "a11yNonVeg": "Maansahari",
+  "a11yAddToWishlist": "{wishlistName} mein jodein",
+  "a11yRemoveFromWishlist": "{wishlistName} se hatayein"
 }

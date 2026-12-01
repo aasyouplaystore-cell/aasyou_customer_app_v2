@@ -277,6 +277,12 @@ class AddToWishlistSheetBody extends StatelessWidget {
                                       final isLoading = isAdding || isRemoving;
 
                                       return IconButton(
+                                        // customer-app-07: name the add/remove toggle.
+                                        tooltip: isWishListedForIcon
+                                            ? AppLocalizations.of(context)!
+                                                .a11yRemoveFromWishlist(item.title ?? '')
+                                            : AppLocalizations.of(context)!
+                                                .a11yAddToWishlist(item.title ?? ''),
                                         onPressed: isLoading ? null : () {
                                           if(item.title!.isNotEmpty) {
                                             // Use isWishListedForIcon to determine action (includes cache check)

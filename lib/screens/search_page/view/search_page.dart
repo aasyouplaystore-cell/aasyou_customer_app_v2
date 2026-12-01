@@ -411,16 +411,12 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                   ),
                 ),
-                SizedBox(width: 5.w),
-                Container(
-                  height: 30.h,
-                  width: 30.h,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(
-                          width: 1.0,
-                          color: Theme.of(context).colorScheme.outline)),
+                // customer-app-07: 48dp tap target around the unchanged 30.h
+                // circle and 18dp icon; the 5.w spacers either side were
+                // folded into the target so the text field barely narrows.
+                SizedBox(
+                  width: 48,
+                  height: 48,
                   child: IconButton(
                     tooltip: AppLocalizations.of(context)?.a11yVoiceSearch,
                     padding: EdgeInsets.zero,
@@ -433,13 +429,23 @@ class _SearchPageState extends State<SearchPage> {
                         _stopListening();
                       }
                     },
-                    icon: Icon(
-                      HeroiconsOutline.microphone,
-                      color: Theme.of(context).colorScheme.tertiary,
+                    icon: Container(
+                      height: 30.h,
+                      width: 30.h,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(
+                              width: 1.0,
+                              color: Theme.of(context).colorScheme.outline)),
+                      child: Icon(
+                        HeroiconsOutline.microphone,
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
                     ),
                   ),
                 ),
-                SizedBox(width: 5.w),
               ],
             ),
           ),

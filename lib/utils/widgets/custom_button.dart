@@ -33,7 +33,8 @@ class CustomButton extends StatelessWidget {
       width: width,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.primaryColor,
+          // customer-app-04: white label needs 4.5:1 (was 2.9:1 on #FF6A1F).
+          backgroundColor: AppTheme.primaryColorAA,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),

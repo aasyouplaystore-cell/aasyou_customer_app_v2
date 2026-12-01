@@ -8,6 +8,20 @@ class AppTheme {
   static const Color primaryColor = Color(0xFFFF6A1F);
   static Color primaryVariant = primaryColor.withValues(alpha: 0.8);
 
+  /// customer-app-04: same hue as [primaryColor], darkened only until white
+  /// text on it (and it as text on white) reaches WCAG AA 4.5:1 (4.54:1).
+  /// Used for CTA fills and orange text on light surfaces; [primaryColor]
+  /// stays the brand accent everywhere else.
+  static const Color primaryColorAA = Color(0xFFC65218);
+
+  /// customer-app-04: orange for small text. Light surfaces get
+  /// [primaryColorAA]; dark surfaces keep [primaryColor], which already
+  /// passes there (≈6.8:1 on #0D0D0D).
+  static Color primaryTextColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? primaryColor
+          : primaryColorAA;
+
   /// Brand palette tokens
   static const Color brandPrimaryHover = Color(0xFFA8350A);
   static const Color brandPrimaryPressed = Color(0xFF9A2D0A);
@@ -39,6 +53,16 @@ class AppTheme {
   static Color darkProductCardColor = const Color(0xFF1A1A1A);
   static Color darkOutline = const Color(0x1FFFFFFF);                 // 12% white border
   static Color darkOutlineVariant = const Color(0x0FFFFFFF);          // 6% white divider
+
+  /// customer-app-09: text-field borders need 3:1 against the field fill and
+  /// the page (WCAG 1.4.11). The general outline tokens above stay as they are
+  /// for cards and dividers.
+  static const Color lightInputBorder = Color(0xFF919191);  // was grey.shade200 #EEEEEE
+  static const Color darkInputBorder = Color(0x5AFFFFFF);   // was 0x1FFFFFFF (12% white)
+  static const Color darkInputHint = Color(0xFF828282);     // was #6B6B6B
+
+  /// customer-app-15: dark-mode bottom-nav unselected items (was #6B6B6B).
+  static const Color darkNavUnselected = Color(0xFF7C7C7C);
 
   /// Typography
   static const String fontFamily = 'LexendDeca';
@@ -137,7 +161,7 @@ class AppTheme {
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: Color(0xFF111111),
       selectedItemColor: primaryColor,
-      unselectedItemColor: Color(0xFF6B6B6B),
+      unselectedItemColor: darkNavUnselected,
       elevation: 0,
       type: BottomNavigationBarType.fixed,
     ),
@@ -160,17 +184,17 @@ class AppTheme {
       filled: true,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+        borderSide: const BorderSide(color: darkInputBorder, width: 0.5),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0x1FFFFFFF), width: 0.5),
+        borderSide: const BorderSide(color: darkInputBorder, width: 0.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: primaryColor, width: 1),
       ),
-      hintStyle: const TextStyle(color: Color(0xFF6B6B6B)),
+      hintStyle: const TextStyle(color: darkInputHint),
     ),
     fontFamily: AppTheme.fontFamily,
     textButtonTheme: TextButtonThemeData(

@@ -105,18 +105,24 @@ class ToastManager {
     );
   }
 
+  // customer-app-05: same hues, darkened only until white 16sp text reaches
+  // 4.5:1 (success #28A745 3.1:1 -> 4.52:1, info #17A2B8 3.0:1 -> 4.53:1).
+  static const Color successBackground = Color(0xFF218838);
+  static const Color infoBackground = Color(0xFF128293);
+
   static Color _getBackgroundColor(ToastType? type) {
     switch (type) {
       case ToastType.success:
-        return const Color(0xFF28A745);
+        return successBackground;
       case ToastType.error:
         return const Color(0xFFDC3545);
       case ToastType.warning:
         return const Color(0xFFFFC107);
       case ToastType.info:
-        return const Color(0xFF17A2B8);
+        return infoBackground;
       case ToastType.authGuard:
-        return AppTheme.primaryColor;
+        // customer-app-04: white text on the auth-guard toast.
+        return AppTheme.primaryColorAA;
       default:
         return const Color(0xCC333333);
     }

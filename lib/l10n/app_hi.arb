@@ -1199,5 +1199,7 @@
   "a11yCallDeliveryPartner": "डिलीवरी पार्टनर को कॉल करें",
   "a11yClearText": "टेक्स्ट मिटाएं",
   "a11yVeg": "शाकाहारी",
-  "a11yNonVeg": "मांसाहारी"
+  "a11yNonVeg": "मांसाहारी",
+  "a11yAddToWishlist": "{wishlistName} में जोड़ें",
+  "a11yRemoveFromWishlist": "{wishlistName} से हटाएं"
 }

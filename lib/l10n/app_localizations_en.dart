@@ -4085,4 +4085,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11yNonVeg => 'Non-vegetarian';
+
+  @override
+  String a11yAddToWishlist(String wishlistName) {
+    return 'Add to $wishlistName';
+  }
+
+  @override
+  String a11yRemoveFromWishlist(String wishlistName) {
+    return 'Remove from $wishlistName';
+  }
 }

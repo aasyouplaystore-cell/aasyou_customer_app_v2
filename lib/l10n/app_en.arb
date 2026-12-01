@@ -2078,5 +2078,21 @@
   "a11yCallDeliveryPartner": "Call delivery partner",
   "a11yClearText": "Clear text",
   "a11yVeg": "Vegetarian",
-  "a11yNonVeg": "Non-vegetarian"
+  "a11yNonVeg": "Non-vegetarian",
+  "a11yAddToWishlist": "Add to {wishlistName}",
+  "@a11yAddToWishlist": {
+    "placeholders": {
+      "wishlistName": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yRemoveFromWishlist": "Remove from {wishlistName}",
+  "@a11yRemoveFromWishlist": {
+    "placeholders": {
+      "wishlistName": {
+        "type": "String"
+      }
+    }
+  }
 }

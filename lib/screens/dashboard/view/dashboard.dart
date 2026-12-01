@@ -217,7 +217,7 @@ class _DashboardState extends State<Dashboard>
                   ? AppTheme.primaryColor
                   : Theme.of(context).colorScheme.tertiary,
               unselectedItemColor: isDarkMode(context)
-                  ? const Color(0xFF6B6B6B)
+                  ? AppTheme.darkNavUnselected // customer-app-15
                   : Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
               unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),

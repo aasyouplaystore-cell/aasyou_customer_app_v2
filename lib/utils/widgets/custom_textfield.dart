@@ -86,6 +86,10 @@ class CustomTextFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // customer-app-09: label/hint 50% black is 4.0:1 on white; 55% gives
+    // 4.7:1. Dark mode already passes at 50% (≈5.2:1) and is unchanged.
+    final isDark = theme.brightness == Brightness.dark;
+    final labelAlpha = isDark ? 0.5 : 0.55;
     if (controller != null && initialValue != null && controller!.text.isEmpty) {
       controller!.text = initialValue!;
     }
@@ -117,7 +121,7 @@ class CustomTextFormField extends StatelessWidget {
         helperText: helperText,
         helperStyle: helperStyle,
         labelStyle: labelStyle ?? theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+          color: theme.colorScheme.onSurface.withValues(alpha: labelAlpha),
           fontSize: isTablet(context) ? 20 : 14
         ),
         contentPadding: EdgeInsets.symmetric(
@@ -125,7 +129,7 @@ class CustomTextFormField extends StatelessWidget {
           horizontal: 8.w
         ),
         hintStyle: hintStyle ?? theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+          color: theme.colorScheme.onSurface.withValues(alpha: labelAlpha),
           fontSize: isTablet(context) ? 20 : 14
         ),
         filled: filled,
@@ -149,7 +153,9 @@ class CustomTextFormField extends StatelessWidget {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide(
-            color: borderColor ?? theme.colorScheme.outline,
+            // customer-app-09: field outline needs 3:1 (was #EEEEEE, 1.2:1).
+            color: borderColor ??
+                (isDark ? AppTheme.darkInputBorder : AppTheme.lightInputBorder),
             width: borderWidth,
           ),
         ),

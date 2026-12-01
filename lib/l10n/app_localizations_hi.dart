@@ -4065,6 +4065,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get a11yNonVeg => 'मांसाहारी';
+
+  @override
+  String a11yAddToWishlist(String wishlistName) {
+    return '$wishlistName में जोड़ें';
+  }
+
+  @override
+  String a11yRemoveFromWishlist(String wishlistName) {
+    return '$wishlistName से हटाएं';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8152,4 +8162,14 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get a11yNonVeg => 'Maansahari';
+
+  @override
+  String a11yAddToWishlist(String wishlistName) {
+    return '$wishlistName mein jodein';
+  }
+
+  @override
+  String a11yRemoveFromWishlist(String wishlistName) {
+    return '$wishlistName se hatayein';
+  }
 }

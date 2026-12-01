@@ -106,7 +106,8 @@ class _PaymentOptionsPageState extends State<PaymentOptionsPage> {
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.w600,
-              color: AppTheme.primaryColor,
+              // customer-app-04: 16sp orange text needs 4.5:1 on light pages.
+              color: AppTheme.primaryTextColor(context),
             ),
           ),
         ],

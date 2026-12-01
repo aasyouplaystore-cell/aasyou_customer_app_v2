@@ -518,11 +518,16 @@ class CustomProductCard extends StatelessWidget {
           width: isInCart ? 80 : 28.h,
           height: 26.h,
           decoration: BoxDecoration(
+            // customer-app-04: white count/icons on the in-cart pill need 4.5:1.
             color: isInCart
-                ? AppTheme.primaryColor
+                ? AppTheme.primaryColorAA
                 : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(6.r),
-            border: Border.all(color: AppTheme.primaryColor, width: 1.5),
+            border: Border.all(
+                color: isInCart
+                    ? AppTheme.primaryColorAA
+                    : AppTheme.primaryColor,
+                width: 1.5),
           ),
           alignment: Alignment.center,
           child: AnimatedSwitcher(
