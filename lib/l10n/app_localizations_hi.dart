@@ -4038,6 +4038,33 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shopRecentlyViewed => 'हाल में देखे गए';
+
+  @override
+  String get a11yIncreaseQuantity => 'मात्रा बढ़ाएं';
+
+  @override
+  String get a11yDecreaseQuantity => 'मात्रा घटाएं';
+
+  @override
+  String get a11yShowPassword => 'पासवर्ड दिखाएं';
+
+  @override
+  String get a11yHidePassword => 'पासवर्ड छिपाएं';
+
+  @override
+  String get a11yVoiceSearch => 'बोलकर खोजें';
+
+  @override
+  String get a11yCallDeliveryPartner => 'डिलीवरी पार्टनर को कॉल करें';
+
+  @override
+  String get a11yClearText => 'टेक्स्ट मिटाएं';
+
+  @override
+  String get a11yVeg => 'शाकाहारी';
+
+  @override
+  String get a11yNonVeg => 'मांसाहारी';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8098,4 +8125,31 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get shopRecentlyViewed => 'Haal mein dekhe gaye';
+
+  @override
+  String get a11yIncreaseQuantity => 'Quantity badhayein';
+
+  @override
+  String get a11yDecreaseQuantity => 'Quantity kam karein';
+
+  @override
+  String get a11yShowPassword => 'Password dikhayein';
+
+  @override
+  String get a11yHidePassword => 'Password chhupayein';
+
+  @override
+  String get a11yVoiceSearch => 'Bolkar khojein';
+
+  @override
+  String get a11yCallDeliveryPartner => 'Delivery partner ko call karein';
+
+  @override
+  String get a11yClearText => 'Text mitayein';
+
+  @override
+  String get a11yVeg => 'Shakahari';
+
+  @override
+  String get a11yNonVeg => 'Maansahari';
 }

@@ -97,6 +97,7 @@ class _SubCategoryListViewState extends State<_SubCategoryListView> {
       title: AppLocalizations.of(context)!.subCategories,
       appBarActions: [
         IconButton(
+          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
           onPressed: () {
             GoRouter.of(context).push(AppRoutes.search);
           },

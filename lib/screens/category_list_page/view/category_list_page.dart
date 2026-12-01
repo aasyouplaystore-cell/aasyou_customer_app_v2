@@ -78,6 +78,7 @@ class _CategoryListViewState extends State<_CategoryListView> {
       title: AppLocalizations.of(context)!.categories,
       appBarActions: [
         IconButton(
+          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
           onPressed: () {
             GoRouter.of(context).push(AppRoutes.search);
           },

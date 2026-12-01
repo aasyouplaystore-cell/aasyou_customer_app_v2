@@ -263,6 +263,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
               showViewCart: false,
               appBar: AppBar(
                 leading: IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => GoRouter.of(context).pop(),
                   icon: const Icon(TablerIcons.chevron_left),
                 ),
@@ -291,13 +292,18 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
                     SizedBox(height: 4.h),
                     _PhoneNumberText(phone: widget.phoneNumber),
                     SizedBox(height: 32.h),
-                    _OtpField(
+                    // customer-app-17: accessible name for the 6-box OTP input.
+                    Semantics(
+                      container: true,
+                      label: l10n.otpSentTo(widget.phoneNumber),
+                      child: _OtpField(
                       controller: _otpController,
                       enabled: !isLoading,
                       onChanged: (c) {
                         if (c.length == 6) _submitOtp(c);
                       },
                       onCompleted: _submitOtp,
+                    ),
                     ),
                     SizedBox(height: 28.h),
                     CustomButton(

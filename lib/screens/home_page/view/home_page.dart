@@ -579,6 +579,7 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildNotificationAction() {
     return IconButton(
+      tooltip: AppLocalizations.of(context)?.notifications,
       onPressed: () {
         GoRouter.of(context).push(AppRoutes.notifications);
       },

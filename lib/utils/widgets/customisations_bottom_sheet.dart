@@ -690,7 +690,16 @@ class _StepperIconButton extends StatelessWidget {
     final Color color = enabled
         ? AppTheme.primaryColor
         : AppTheme.primaryColor.withValues(alpha: 0.35);
-    return InkWell(
+    // customer-app-06: give the +/- stepper an accessible name and role.
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      label: icon == Icons.add
+          ? l10n?.a11yIncreaseQuantity
+          : l10n?.a11yDecreaseQuantity,
+      child: InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(4.r),
       child: Padding(
@@ -700,6 +709,7 @@ class _StepperIconButton extends StatelessWidget {
           size: isTablet(context) ? 20 : 16.r,
           color: color,
         ),
+      ),
       ),
     );
   }

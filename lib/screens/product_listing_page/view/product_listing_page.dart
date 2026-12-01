@@ -335,6 +335,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
         actions: [
           if (widget.type != ProductListingType.search)
             IconButton(
+              tooltip: MaterialLocalizations.of(context).searchFieldLabel,
               icon: const Icon(HeroiconsOutline.magnifyingGlass),
               onPressed: () {
                 GoRouter.of(context).push(AppRoutes.search);

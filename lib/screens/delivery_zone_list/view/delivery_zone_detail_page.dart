@@ -38,6 +38,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.tertiary),
           onPressed: () => Navigator.pop(context),
         ),

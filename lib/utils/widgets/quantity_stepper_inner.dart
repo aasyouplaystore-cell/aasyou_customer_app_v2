@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../config/helper.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services/user_cart/cart_validation.dart';
 import 'custom_toast.dart';
 
@@ -32,28 +33,54 @@ class QuantityStepperInner extends StatelessWidget {
     this.color
   }) : super(key: key);
 
+  // customer-app-06: transparent hit area around the 16dp icon. Centred in
+  // the same slot, so with spaceEvenly the icon positions do not move.
+  static const Size _hitArea = Size(32, 40);
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        GestureDetector(
-          onTap: onDecrement,
-          child: Icon(
-            TablerIcons.minus,
-            size: 16.r,
-            color: color ?? Colors.white,
+        Semantics(
+          container: true,
+          button: true,
+          label: l10n?.a11yDecreaseQuantity,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onDecrement,
+            child: SizedBox.fromSize(
+              size: _hitArea,
+              child: Center(
+                child: Icon(
+                  TablerIcons.minus,
+                  size: 16.r,
+                  color: color ?? Colors.white,
+                ),
+              ),
+            ),
           ),
         ),
-        Text(
-          quantity.toString(),
-          style: TextStyle(
-            fontSize: isTablet(context) ? 18 : 12.sp,
-            fontWeight: FontWeight.bold,
-            color: color ?? Colors.white,
+        Semantics(
+          liveRegion: true,
+          label: l10n?.qtyShort(quantity),
+          excludeSemantics: l10n != null,
+          child: Text(
+            quantity.toString(),
+            style: TextStyle(
+              fontSize: isTablet(context) ? 18 : 12.sp,
+              fontWeight: FontWeight.bold,
+              color: color ?? Colors.white,
+            ),
           ),
         ),
-        GestureDetector(
+        Semantics(
+          container: true,
+          button: true,
+          label: l10n?.a11yIncreaseQuantity,
+          child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () {
             final error = CartValidation.validateProductAddToCart(
               context: context,
@@ -71,11 +98,17 @@ class QuantityStepperInner extends StatelessWidget {
               onIncrement();
             }
           },
-          child: Icon(
-            TablerIcons.plus,
-            size: 16.r,
-            color: color ?? Colors.white,
+          child: SizedBox.fromSize(
+            size: _hitArea,
+            child: Center(
+              child: Icon(
+                TablerIcons.plus,
+                size: 16.r,
+                color: color ?? Colors.white,
+              ),
+            ),
           ),
+        ),
         ),
       ],
     );

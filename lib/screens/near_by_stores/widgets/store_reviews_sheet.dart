@@ -105,7 +105,9 @@ class _StoreReviewsSheetState extends State<_StoreReviewsSheet> {
                   ]),
                 ]),
               ),
-              IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+              IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
             ]),
           ),
           const Divider(height: 1),

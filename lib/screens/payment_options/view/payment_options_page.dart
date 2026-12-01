@@ -36,6 +36,7 @@ class _PaymentOptionsPageState extends State<PaymentOptionsPage> {
         ),
         elevation: 0,
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: Icon(
             Icons.arrow_back_ios,
             size: 20.sp,

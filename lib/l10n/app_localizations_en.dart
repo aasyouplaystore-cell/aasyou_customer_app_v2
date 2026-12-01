@@ -4058,4 +4058,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopRecentlyViewed => 'Recently Viewed';
+
+  @override
+  String get a11yIncreaseQuantity => 'Increase quantity';
+
+  @override
+  String get a11yDecreaseQuantity => 'Decrease quantity';
+
+  @override
+  String get a11yShowPassword => 'Show password';
+
+  @override
+  String get a11yHidePassword => 'Hide password';
+
+  @override
+  String get a11yVoiceSearch => 'Voice search';
+
+  @override
+  String get a11yCallDeliveryPartner => 'Call delivery partner';
+
+  @override
+  String get a11yClearText => 'Clear text';
+
+  @override
+  String get a11yVeg => 'Vegetarian';
+
+  @override
+  String get a11yNonVeg => 'Non-vegetarian';
 }

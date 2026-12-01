@@ -97,8 +97,9 @@ class ApiBaseHelper {
           headers: headers,
         ),
       );
-      log(
-          'response api****$url***************${response.statusCode}*********${response.data}');
+      // customer-app-11: never log response bodies (login/OTP responses carry
+      // the API token and customer PII). Status + URL only.
+      log('response api****$url***************${response.statusCode}');
 
       responseJson = response;
     } on dio_.DioException catch (e) {
@@ -144,8 +145,8 @@ class ApiBaseHelper {
           headers: headers,
         ),
       );
-      log(
-          'response api****$url***************${response.statusCode}*********${response.data}');
+      // customer-app-11: status + URL only, no response body.
+      log('response api****$url***************${response.statusCode}');
 
       responseJson = response;
     } on dio_.DioException catch (e) {

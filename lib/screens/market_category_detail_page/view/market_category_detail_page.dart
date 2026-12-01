@@ -139,6 +139,7 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
           },
           appBarActions: [
             IconButton(
+              tooltip: MaterialLocalizations.of(context).searchFieldLabel,
               onPressed: () {
                 GoRouter.of(context).push(AppRoutes.search);
               },

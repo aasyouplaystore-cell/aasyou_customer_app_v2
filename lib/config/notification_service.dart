@@ -122,7 +122,7 @@ class NotificationService {
     });
 
     _firebaseMessaging.onTokenRefresh.listen((String newToken) {
-      log('New FCM Token: $newToken');
+      log('New FCM Token received');
       if (Global.userData != null && Global.userData!.token.isNotEmpty) {
         getIt<DeviceSyncBloc>().add(SyncDevice(
           deviceType: Platform.isAndroid ? 'android' : 'ios',
@@ -357,7 +357,7 @@ Future<String?> getFCMToken() async {
       }
 
       final fcmToken = await FirebaseMessaging.instance.getToken();
-      log('FCM Token: $fcmToken');
+      log('FCM Token received: ${fcmToken != null}');
       return fcmToken;
     } else {
       log('User declined notification permissions');

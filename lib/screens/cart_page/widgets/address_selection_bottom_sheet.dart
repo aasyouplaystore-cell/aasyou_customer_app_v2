@@ -77,6 +77,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                 ),
                 const Spacer(),
                 IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(
                     Icons.close,

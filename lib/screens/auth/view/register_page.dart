@@ -550,6 +550,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     suffixIcon: _isPasswordVisible
                         ? Icons.visibility_off
                         : Icons.visibility,
+                    suffixIconSemanticLabel: _isPasswordVisible
+                        ? l10n.a11yHidePassword
+                        : l10n.a11yShowPassword,
                     onSuffixIconTap: () => setState(
                         () => _isPasswordVisible = !_isPasswordVisible),
                     obscureText: !_isPasswordVisible,
@@ -572,6 +575,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     suffixIcon: _isConfirmPasswordVisible
                         ? Icons.visibility_off
                         : Icons.visibility,
+                    suffixIconSemanticLabel: _isConfirmPasswordVisible
+                        ? l10n.a11yHidePassword
+                        : l10n.a11yShowPassword,
                     onSuffixIconTap: () => setState(() =>
                         _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
                     obscureText: !_isConfirmPasswordVisible,

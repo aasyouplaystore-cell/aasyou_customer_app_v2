@@ -373,6 +373,7 @@ class _QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.primaryColor,
@@ -381,7 +382,11 @@ class _QuantityStepper extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          GestureDetector(
+          Semantics(
+          container: true,
+          button: true,
+          label: l10n?.a11yDecreaseQuantity,
+          child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () async {
               await HapticFeedback.lightImpact();
@@ -421,15 +426,25 @@ class _QuantityStepper extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            cartItem.quantity.toString(),
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+          ),
+          Semantics(
+            liveRegion: true,
+            label: l10n?.qtyShort(cartItem.quantity),
+            excludeSemantics: l10n != null,
+            child: Text(
+              cartItem.quantity.toString(),
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
-          GestureDetector(
+          Semantics(
+          container: true,
+          button: true,
+          label: l10n?.a11yIncreaseQuantity,
+          child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () async {
               await HapticFeedback.lightImpact();
@@ -477,6 +492,7 @@ class _QuantityStepper extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
+          ),
           ),
         ],
       ),

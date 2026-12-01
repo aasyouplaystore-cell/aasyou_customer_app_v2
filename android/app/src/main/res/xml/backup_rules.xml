@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- customer-app-02: Android 11 and lower (android:fullBackupContent).
+     The Hive box "UserDataBox" holds the API bearer token, email and phone
+     in plain text. Keep it out of Google cloud backup so the token cannot be
+     recovered from a backup. Hive lower-cases box file names and stores them
+     in getApplicationDocumentsDirectory() = <data dir>/app_flutter. Everything
+     else is still backed up as before. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/userdatabox.hive" />
+    <exclude domain="root" path="app_flutter/userdatabox.lock" />
+</full-backup-content>

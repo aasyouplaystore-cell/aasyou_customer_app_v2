@@ -360,6 +360,7 @@ class _FullScreenMapState extends State<_FullScreenMap> {
                       ],
                     ),
                     child: IconButton(
+                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                       icon: Icon(Icons.close, color: theme.colorScheme.tertiary),
                       onPressed: () => Navigator.pop(context),
                     ),

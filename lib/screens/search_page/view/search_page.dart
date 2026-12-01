@@ -422,6 +422,7 @@ class _SearchPageState extends State<SearchPage> {
                           width: 1.0,
                           color: Theme.of(context).colorScheme.outline)),
                   child: IconButton(
+                    tooltip: AppLocalizations.of(context)?.a11yVoiceSearch,
                     padding: EdgeInsets.zero,
                     iconSize: 18,
                     onPressed: () {
@@ -486,6 +487,7 @@ class _SearchPageState extends State<SearchPage> {
                                   ),
                                 ),
                                 IconButton(
+                                  tooltip: AppLocalizations.of(context)?.ordClearAll,
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                   onPressed: () async {

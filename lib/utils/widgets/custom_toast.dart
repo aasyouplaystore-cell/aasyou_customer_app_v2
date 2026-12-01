@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_styled_toast/flutter_styled_toast.dart';
 import 'package:go_router/go_router.dart';
@@ -31,8 +33,22 @@ class ToastManager {
 
     final router = GoRouter.of(context);
 
+    // customer-app-05: screen readers must hear the toast. The overlay is a
+    // live region (TalkBack); iOS VoiceOver does not announce newly inserted
+    // live regions, so announce there explicitly.
+    final textDirection =
+        Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final accessibleNavigation =
+        MediaQuery.maybeOf(context)?.accessibleNavigation ?? false;
+    if (accessibleNavigation && defaultTargetPlatform == TargetPlatform.iOS) {
+      SemanticsService.announce(message, textDirection);
+    }
+
     showToastWidget(
-      Padding(
+      Semantics(
+        container: true,
+        liveRegion: true,
+        child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         child: Material(
           color: Colors.transparent,
@@ -70,9 +86,16 @@ class ToastManager {
           ),
         ),
       ),
+      ),
       context: context,
       position: position,
-      duration: type == ToastType.error ? const Duration(seconds: 5) : duration,
+      // customer-app-05: a screen-reader user needs time to reach the
+      // "Sign In" action; only lengthened while TalkBack/VoiceOver is on.
+      duration: fromAuthGuard && accessibleNavigation
+          ? const Duration(seconds: 15)
+          : type == ToastType.error
+              ? const Duration(seconds: 5)
+              : duration,
       animation: StyledToastAnimation.fade,
       reverseAnimation: StyledToastAnimation.fade,
       animDuration: Duration(milliseconds: fromAuthGuard ? 400 : 200),

@@ -72,6 +72,7 @@ class DeliveryPartnerSection extends StatelessWidget {
                     border: Border.all(
                         color: Theme.of(context).colorScheme.outline)),
                 child: IconButton(
+                  tooltip: AppLocalizations.of(context)?.a11yCallDeliveryPartner,
                   icon: const Icon(Icons.phone_in_talk,
                       color: AppTheme.primaryColor),
                   onPressed: () =>

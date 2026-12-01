@@ -109,6 +109,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
               showViewCart: false,
               appBar: AppBar(
                 leading: IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   icon: Icon(Icons.arrow_back_ios_new, size: 20.sp),
                   onPressed: () => GoRouter.of(context).pop(),
                 ),

@@ -110,9 +110,7 @@ class _MobileVerificationPageState extends State<MobileVerificationPage> {
   String get _initialPhone => (Global.userData?.mobile ?? '').trim();
 
   void _onSendPressed() {
-    log('Complete Number : $_completePhoneNumber');
-    log('Phone Number : $_phoneNumber');
-    log('Country Code : $_countryCode');
+    // customer-app-11: phone number is no longer logged.
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context)!;
 

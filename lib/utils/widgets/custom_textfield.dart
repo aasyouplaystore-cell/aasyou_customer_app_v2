@@ -11,6 +11,8 @@ class CustomTextFormField extends StatelessWidget {
   final String? helperText;
   final IconData? prefixIcon;
   final IconData? suffixIcon;
+  /// Accessible name for [suffixIcon] when it is tappable.
+  final String? suffixIconSemanticLabel;
   final Widget? suffix;
   final VoidCallback? onSuffixIconTap;
   final bool obscureText;
@@ -49,6 +51,7 @@ class CustomTextFormField extends StatelessWidget {
     this.helperText,
     this.prefixIcon,
     this.suffixIcon,
+    this.suffixIconSemanticLabel,
     this.suffix,
     this.onSuffixIconTap,
     this.obscureText = false,
@@ -131,9 +134,15 @@ class CustomTextFormField extends StatelessWidget {
             ? Icon(prefixIcon, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))
             : null,
         suffixIcon: suffixIcon != null
-            ? GestureDetector(
+            // customer-app-07: name + button role for the suffix action
+            // (e.g. show/hide password). Same widget, so no visual change.
+            ? Semantics(
+          button: onSuffixIconTap != null,
+          label: suffixIconSemanticLabel,
+          child: GestureDetector(
           onTap: onSuffixIconTap,
           child: Icon(suffixIcon, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+          ),
         )
             : null,
         suffix: suffix ?? const SizedBox.shrink(),

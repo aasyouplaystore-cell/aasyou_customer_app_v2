@@ -65,6 +65,7 @@ class _OrderItemsBottomSheetContent extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
+                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                       icon: const Icon(Icons.close),
                       iconSize: 20.sp,
                       color: scheme.onSurfaceVariant,

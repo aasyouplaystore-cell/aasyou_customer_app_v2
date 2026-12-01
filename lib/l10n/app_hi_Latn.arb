@@ -1190,5 +1190,14 @@
   "shopPercentOff": "{percent}% off",
   "shopUnitCount": "{count, plural, =1{1 Unit} other{{count} Units}}",
   "shopItemsText": "{count} items",
-  "shopRecentlyViewed": "Haal mein dekhe gaye"
+  "shopRecentlyViewed": "Haal mein dekhe gaye",
+  "a11yIncreaseQuantity": "Quantity badhayein",
+  "a11yDecreaseQuantity": "Quantity kam karein",
+  "a11yShowPassword": "Password dikhayein",
+  "a11yHidePassword": "Password chhupayein",
+  "a11yVoiceSearch": "Bolkar khojein",
+  "a11yCallDeliveryPartner": "Delivery partner ko call karein",
+  "a11yClearText": "Text mitayein",
+  "a11yVeg": "Shakahari",
+  "a11yNonVeg": "Maansahari"
 }

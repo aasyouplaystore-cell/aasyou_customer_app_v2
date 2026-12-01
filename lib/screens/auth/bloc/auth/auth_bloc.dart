@@ -374,7 +374,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           await FirebaseAuth.instance.signInWithCredential(credential);
       final token = await userCredential.user?.getIdToken(true);
 
-      log('Phone Auth Success | Token: $token | Number: ${event.number}');
+      log('Phone Auth Success');
 
       if (event.isLogin) {
         // Handle Mobile OTP Login flow
@@ -489,7 +489,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     String? referralCode,
   }) async {
     final fullNumber = countryCode + phoneNumber;
-    log('Verifying phone: $fullNumber | ISO: $isoCode | isUpdate: $isUpdate');
+    log('Verifying phone | ISO: $isoCode | isUpdate: $isUpdate');
     _phoneCredentialInFlight = false; // fresh code => allow one sign-in again
     if (AppHelpers.smsGatewayIsFirebase) {
       await FirebaseAuth.instance.verifyPhoneNumber(
@@ -560,7 +560,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         forceResendingToken: resendToken,
       );
     } else {
-      log('Sending Custom OTP to: $fullNumber');
+      log('Sending Custom OTP');
       try {
         await _repository.sendCustomOTP(
           mobile: fullNumber,
@@ -630,7 +630,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       String firebaseUserToken = await _repository.googleLogin();
-      log('Firebase token via google  $firebaseUserToken');
+      log('Firebase token via google received: ${firebaseUserToken.isNotEmpty}');
       if (firebaseUserToken.isEmpty) {
         // User cancelled OR silent failure — reset to initial WITHOUT
         // dispatching SocialAuthRequest (empty token would 401 on backend).
@@ -651,7 +651,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       String firebaseUserToken = await _repository.appleLogin();
-      log('Firebase token via apple  $firebaseUserToken');
+      log('Firebase token via apple received: ${firebaseUserToken.isNotEmpty}');
       if (firebaseUserToken.isEmpty) {
         emit(AuthInitial());
         return;

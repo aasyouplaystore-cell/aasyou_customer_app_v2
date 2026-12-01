@@ -242,6 +242,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
             ),
           ),
           IconButton(
+            tooltip: AppLocalizations.of(context)?.add,
             icon: const Icon(Icons.add, size: 24),
             onPressed: _submitItem,
             color: AppTheme.primaryColor,
@@ -282,6 +283,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
             ),
           ),
           IconButton(
+            tooltip: AppLocalizations.of(context)?.removeItem,
             icon: const Icon(Icons.close, size: 20),
             onPressed: () => _removeItem(index),
           ),

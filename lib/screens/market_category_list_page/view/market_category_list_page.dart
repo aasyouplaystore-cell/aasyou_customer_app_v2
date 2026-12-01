@@ -101,6 +101,7 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
       title: l10n?.marketCategories ?? 'Market Categories',
       appBarActions: [
         IconButton(
+          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
           onPressed: () {
             GoRouter.of(context).push(AppRoutes.search);
           },

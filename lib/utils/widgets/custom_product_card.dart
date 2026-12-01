@@ -1594,36 +1594,52 @@ class _QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onDecrement,
-            child: SizedBox(
-              height: 26.h,
-              child: Icon(TablerIcons.minus, size: 14.r, color: Colors.white),
+          child: Semantics(
+            container: true,
+            button: true,
+            label: l10n?.a11yDecreaseQuantity,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onDecrement,
+              child: SizedBox(
+                height: 26.h,
+                child: Icon(TablerIcons.minus, size: 14.r, color: Colors.white),
+              ),
             ),
           ),
         ),
-        Text(
-          quantity.toString(),
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontFamily: AppTheme.fontFamily,
+        Semantics(
+          liveRegion: true,
+          label: l10n?.qtyShort(quantity),
+          excludeSemantics: l10n != null,
+          child: Text(
+            quantity.toString(),
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              fontFamily: AppTheme.fontFamily,
+            ),
           ),
         ),
         Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onIncrement,
-            child: SizedBox(
-              height: 26.h,
-              child: Icon(TablerIcons.plus, size: 14.r, color: Colors.white),
+          child: Semantics(
+            container: true,
+            button: true,
+            label: l10n?.a11yIncreaseQuantity,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onIncrement,
+              child: SizedBox(
+                height: 26.h,
+                child: Icon(TablerIcons.plus, size: 14.r, color: Colors.white),
+              ),
             ),
           ),
         ),

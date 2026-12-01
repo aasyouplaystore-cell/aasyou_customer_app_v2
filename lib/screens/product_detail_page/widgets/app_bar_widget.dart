@@ -451,7 +451,12 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                   PositionedDirectional(
                     bottom: 15, // Adjusted to not overlap with dots
                     end: 15,
-                    child: Container(
+                    // customer-app-08: text alternative for the colour-only marker.
+                    child: Semantics(
+                      label: product.indicator == 'veg'
+                          ? AppLocalizations.of(context)?.a11yVeg
+                          : AppLocalizations.of(context)?.a11yNonVeg,
+                      child: Container(
                       width: 24.sp,
                       height: 24.sp,
                       padding: EdgeInsets.all(4.sp),
@@ -482,6 +487,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                           ),
                         ),
                       ),
+                    ),
                     ),
                   ),
                 if (product != null &&

@@ -1190,5 +1190,14 @@
   "shopPercentOff": "{percent}% छूट",
   "shopUnitCount": "{count, plural, =1{1 यूनिट} other{{count} यूनिट}}",
   "shopItemsText": "{count} आइटम",
-  "shopRecentlyViewed": "हाल में देखे गए"
+  "shopRecentlyViewed": "हाल में देखे गए",
+  "a11yIncreaseQuantity": "मात्रा बढ़ाएं",
+  "a11yDecreaseQuantity": "मात्रा घटाएं",
+  "a11yShowPassword": "पासवर्ड दिखाएं",
+  "a11yHidePassword": "पासवर्ड छिपाएं",
+  "a11yVoiceSearch": "बोलकर खोजें",
+  "a11yCallDeliveryPartner": "डिलीवरी पार्टनर को कॉल करें",
+  "a11yClearText": "टेक्स्ट मिटाएं",
+  "a11yVeg": "शाकाहारी",
+  "a11yNonVeg": "मांसाहारी"
 }

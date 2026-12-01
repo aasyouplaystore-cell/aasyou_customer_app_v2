@@ -148,6 +148,7 @@ class _WebViewPaymentPageState extends State<WebViewPaymentPage> {
             style: const TextStyle(color: Colors.white),
           ),
           leading: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             icon: const Icon(Icons.arrow_back, color: Colors.white),
             onPressed: () {
               // Handle manual back button press

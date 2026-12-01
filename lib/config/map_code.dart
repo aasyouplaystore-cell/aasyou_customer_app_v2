@@ -1265,6 +1265,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                               ],
                             ),
                             child: IconButton(
+                              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                               icon: const Icon(Icons.arrow_back),
                               onPressed: () => Navigator.pop(context),
                             ),
@@ -1305,6 +1306,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                     )
                                         : _searchController.text.isNotEmpty
                                         ? IconButton(
+                                      tooltip: AppLocalizations.of(context)?.a11yClearText,
                                       icon: Icon(Icons.clear, color: Colors.grey[700]),
                                       onPressed: () {
                                         _searchController.clear();

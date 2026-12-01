@@ -478,6 +478,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
               )
                   : _searchController.text.isNotEmpty
                   ? IconButton(
+                tooltip: AppLocalizations.of(context)?.a11yClearText,
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(

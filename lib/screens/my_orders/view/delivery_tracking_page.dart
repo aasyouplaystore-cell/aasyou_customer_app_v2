@@ -137,6 +137,7 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
           style: const TextStyle(fontSize: 15, color: Colors.white),
         ),
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => context.pop(),
           icon: const Icon(
             TablerIcons.arrow_narrow_left,

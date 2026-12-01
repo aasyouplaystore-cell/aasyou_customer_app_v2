@@ -2069,5 +2069,14 @@
       }
     }
   },
-  "shopRecentlyViewed": "Recently Viewed"
+  "shopRecentlyViewed": "Recently Viewed",
+  "a11yIncreaseQuantity": "Increase quantity",
+  "a11yDecreaseQuantity": "Decrease quantity",
+  "a11yShowPassword": "Show password",
+  "a11yHidePassword": "Hide password",
+  "a11yVoiceSearch": "Voice search",
+  "a11yCallDeliveryPartner": "Call delivery partner",
+  "a11yClearText": "Clear text",
+  "a11yVeg": "Vegetarian",
+  "a11yNonVeg": "Non-vegetarian"
 }

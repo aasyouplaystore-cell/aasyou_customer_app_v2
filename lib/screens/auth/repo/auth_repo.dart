@@ -447,21 +447,8 @@ class AuthRepository {
         ],
       );
 
-      final String appleName = appleCredential.familyName.toString();
-      final String appleEmail = appleCredential.email.toString();
-      final String appleState = appleCredential.state.toString();
-      final String appleGivenName = appleCredential.givenName.toString();
-      final String appleIdToken = appleCredential.identityToken.toString();
-      final String appleUserId = appleCredential.userIdentifier.toString();
-      final String appleAuthCode = appleCredential.authorizationCode.toString();
-
-      log('Apple Name : $appleName');
-      log('Apple Email : $appleEmail');
-      log('Apple State : $appleState');
-      log('Apple Given Name : $appleGivenName');
-      log('Apple ID TOKEN : $appleIdToken');
-      log('Apple User ID : $appleUserId');
-      log('Apple Auth Code : $appleAuthCode');
+      // customer-app-11: Apple name, email, identity token and auth code are
+      // no longer logged.
 
       // Create Firebase credential from Apple
       final oauthCredential = OAuthProvider("apple.com").credential(

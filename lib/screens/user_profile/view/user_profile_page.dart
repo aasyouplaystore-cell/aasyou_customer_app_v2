@@ -580,6 +580,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
             trailing
           else if (showCopyButton)
             IconButton(
+              tooltip: MaterialLocalizations.of(context).copyButtonLabel,
               onPressed: () {
                 _showSnack(AppLocalizations.of(context)!
                     .labelCopiedToClipboard(label));

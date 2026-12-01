@@ -7244,6 +7244,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recently Viewed'**
   String get shopRecentlyViewed;
+
+  /// No description provided for @a11yIncreaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get a11yIncreaseQuantity;
+
+  /// No description provided for @a11yDecreaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get a11yDecreaseQuantity;
+
+  /// No description provided for @a11yShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get a11yShowPassword;
+
+  /// No description provided for @a11yHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get a11yHidePassword;
+
+  /// No description provided for @a11yVoiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get a11yVoiceSearch;
+
+  /// No description provided for @a11yCallDeliveryPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Call delivery partner'**
+  String get a11yCallDeliveryPartner;
+
+  /// No description provided for @a11yClearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get a11yClearText;
+
+  /// No description provided for @a11yVeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get a11yVeg;
+
+  /// No description provided for @a11yNonVeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-vegetarian'**
+  String get a11yNonVeg;
 }
 
 class _AppLocalizationsDelegate

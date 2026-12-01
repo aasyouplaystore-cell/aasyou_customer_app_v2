@@ -351,6 +351,7 @@ class _SheetHeader extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: onClose,
             icon: const Icon(Icons.close),
             iconSize: 20.r,

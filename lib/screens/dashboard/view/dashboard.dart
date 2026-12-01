@@ -81,10 +81,8 @@ class _DashboardState extends State<Dashboard>
     // Debug: Print stored location
     final storedLocation = LocationService.getStoredLocation();
     if (storedLocation != null) {
-      log('Stored Location: ${storedLocation.fullAddress}');
-      log('Area: ${storedLocation.area}');
-      log('City: ${storedLocation.city}');
-      log('State: ${storedLocation.state}');
+      // customer-app-11: do not log the customer's stored address.
+      log('Stored location present');
     } else {
       log('No location stored in Hive');
     }
