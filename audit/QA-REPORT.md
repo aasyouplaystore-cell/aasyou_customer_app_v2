@@ -121,3 +121,43 @@ Not rendered: the add-ons edit sheet footer. It loads its catalogue over the net
 - Other bright-orange fills with white content remain outside the in-cart steppers. A scan found 14 files, for example `custom_scaffold_cart_button.dart`, `bill_summary_widget.dart` and `introduction_page.dart`. They were not in this batch's scope or in the review, and changing them is a design change. They are left for the owner or a later design batch.
 - The orange text and icons on white in the variant-sheet stepper (`bottom_variant_selector_with_addons.dart`) are 2.86:1, also out of scope.
 - Everything listed under "Could not fix / open" above still applies.
+
+## Review round 2
+
+Input: `audit/CROSS-REVIEW-2.md` (verdict FIX FIRST, 2 findings; it confirms the 4 round-1 fixes). I checked both findings in the code. Both are real and both are fixed. None rejected. Base for this round: `5de1f57`. Code commit: **f8ac0bf**.
+
+### Fixed
+
+1. **Explicit `onPrimary` labels on the `#C65218` CustomButton fill: FIXED.** Confirmed at `addon_edit_bottom_sheet.dart:717,734` ("Save Changes" label and price) and `customisations_bottom_sheet.dart:665` ("Confirm"). `onPrimary` is `#F5F5F5` (light, `Colors.grey.shade100`) and `#1A1A1A` (dark). Recomputed ratios on `#C65218`: 4.17:1 and 3.83:1, both below 4.5. The dark label was 6.08:1 on the old `#FF6A1F`, so round 1 did introduce a dark-mode regression, as the review says. Fix: the three `color: theme.colorScheme.onPrimary` lines are removed, so the labels inherit the button's white foreground (4.54:1). This matches the variant-sheet "Add" footer, which already had no explicit colour. I scanned every `CustomButton(...)` call in `lib/` for explicit label colours: these three were the only non-white ones.
+2. **Light-mode focused border `#FF6A1F` (2.86:1 on white): FIXED.** `CustomTextFormField` now uses `focusedBorderColor ?? (isDark ? primaryColor : primaryColorAA)`. Light: 4.54 on white, 4.34 on `#F7FAFC`, 3.92 on `#EEEEEE`. Dark keeps `#FF6A1F` (6.79 on `#0D0D0D`, 6.08 on `#1A1A1A`). Callers that pass `focusedBorderColor` are unchanged. The theme-level `inputDecorationTheme` focused border with `primaryColor` exists only in `darkTheme`, so it needs no change.
+
+Test: new `test/cross_review_2_contrast_test.dart` (7 cases). It renders a `CustomButton` under the real light and dark themes and checks that the effective `RenderParagraph` colour of an uncoloured label is white. It shows that `onPrimary` fails on the AA fill in both themes, and it scans every `CustomButton(...)` call in `lib/` for `colorScheme.onPrimary`. It also focuses a real `CustomTextFormField` and reads the focused border in light mode (AA, at least 3:1 on the three light fills) and dark mode (brand orange, at least 3:1 on the dark fills), and checks that an explicit `focusedBorderColor` still wins. With the `lib/` changes stashed (= `5de1f57`), 2 cases fail: the source scan and the light focused border. All 7 pass now. The real sheet footers cannot be rendered in a test: both load data through blocs/network. So the label check runs on `CustomButton` with the same label style, plus the source scan.
+
+FIXLOG-DESIGN.md is updated (customer-app-04 and -09) with both changes.
+
+### Commands and results (this round)
+
+| Command | Round 1 (`5de1f57`) | Now |
+| --- | --- | --- |
+| `flutter analyze` | 14 infos | **14 infos**, 0 warnings, 0 errors (same 14 lines; 4 `prefer_const` infos in the new test were fixed) |
+| `flutter test` | 164 passed | **171 passed, 0 failed** (+7 in `cross_review_2_contrast_test.dart`) |
+| `flutter build apk --debug` | Built | **Built** `build/app/outputs/flutter-apk/app-debug.apk`, with the same temporary `android/key.properties` (public debug keystore) as before. The file was deleted afterwards. |
+
+Generated plugin registrants (linux/macos/windows) rewritten by `pub get` were restored and are not committed.
+
+### Visual check (this round)
+
+Temporary harness `test/_qa_visual_round3_test.dart` (not committed, now deleted): real LexendDeca and Material icon fonts, 390 dp wide at 2x, light and dark. It renders an unfocused and a focused `CustomTextFormField`, a plain-text `CustomButton`, and a `CustomButton` with an uncoloured bold label. It ran with the `lib/` changes stashed (= `5de1f57`) and then with them. Output is in `visual/shots/app-customer/r3-{before,after,diff}`. Tool: `visual/diff.mjs`.
+
+| Shot | Light | Dark | What changed | Expected |
+| --- | --- | --- | --- | --- |
+| r3_fields | 0.56 % | 0.00 % | Light: only the focused outline, `#FF6A1F` → `#C65218` (diff mask shows the border ring only). Unfocused field and both buttons are pixel-identical. Dark: nothing. | yes (#2) |
+
+Not rendered: the two sheet footers (network/bloc data). Their change is computed: light label `#F5F5F5` → `#FFFFFF` (barely visible), dark label `#1A1A1A` → `#FFFFFF` (dark text becomes white, as in every other CTA).
+
+### Still open
+
+- The text cursor in `CustomTextFormField` is still `#FF6A1F` in light mode. It was not in the review, and WCAG 1.4.11 does not cover the caret in practice. It is left unchanged.
+- Everything under the earlier "Could not fix / open" and "Still open" lists still applies.
+
+Final commit: the commit that adds this section, on top of code commit `f8ac0bf` (see `git log -1`).
