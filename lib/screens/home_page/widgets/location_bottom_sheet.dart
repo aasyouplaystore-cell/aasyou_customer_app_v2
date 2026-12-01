@@ -16,6 +16,7 @@ import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/home_page/widgets/saved_address_list_widget.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../config/constant.dart';
+import '../../../services/location/places_search_session.dart';
 import '../../../utils/widgets/custom_toast.dart';
 import '../../address_list_page/bloc/get_address_list_bloc/get_address_list_bloc.dart';
 import 'package:aasyou/config/app_locales.dart';
@@ -34,6 +35,8 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
 
   List<dynamic> _locationSuggestions = [];
   bool _isSearching = false;
+  // One Places session per search + typing debounce (map bill).
+  final PlacesSearchSession _placesSession = PlacesSearchSession();
   bool _isLoadingCurrentLocation = false;
   String? _currentLocationAddress;
   LatLng? _currentLocation;
@@ -79,6 +82,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   @override
   void dispose() {
     _searchController.dispose();
+    _placesSession.dispose();
     _searchFocusNode.dispose();
     _animationController.dispose();
     super.dispose();
@@ -165,9 +169,28 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
     }
   }
 
-  Future<void> _searchPlaces(String query) async {
-    if (query.isEmpty) return;
+  /// Search field typing: the spinner shows and old suggestions go at once,
+  /// as before, but the request waits until typing pauses.
+  void _onSearchChanged(String value) {
+    if (value.length < PlacesSearchSession.minChars) {
+      _placesSession.cancel();
+      setState(() {
+        _locationSuggestions.clear();
+        _isSearching = false;
+      });
+      return;
+    }
+    setState(() {
+      _isSearching = true;
+      _locationSuggestions.clear();
+    });
+    _placesSession.debounced(() => _searchPlaces(value));
+  }
 
+  Future<void> _searchPlaces(String query) async {
+    if (query.isEmpty || !mounted) return;
+
+    final ticket = _placesSession.startRequest();
     setState(() {
       _isSearching = true;
       _locationSuggestions.clear();
@@ -180,6 +203,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
         'https://places.googleapis.com/v1/places:autocomplete',
         data: {
           'input': query,
+          'sessionToken': _placesSession.autocompleteToken,
           "includeQueryPredictions": true,
           if(AppHelpers.countryValidationEnable)
             "locationRestriction": {
@@ -198,6 +222,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
           },
         ),
       );
+
+      // A newer request (or a cleared field) owns the list now.
+      if (!mounted || !_placesSession.isCurrent(ticket)) return;
 
       if (response.statusCode == 200) {
         final data = response.data as Map<String, dynamic>;
@@ -238,6 +265,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
       }
     } catch (e) {
       log('No Result Found ${e.toString()}');
+      if (!mounted || !_placesSession.isCurrent(ticket)) return;
       setState(() {
         _isSearching = false;
       });
@@ -246,6 +274,10 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   }
 
   Future<void> _getPlaceDetails(String placeId, String fallbackAddress) async {
+    // This pick ends the Places session: no more suggestions for it, and its
+    // token goes on the details call, then a new search starts a new one.
+    _placesSession.cancel();
+    final String? sessionToken = _placesSession.takeDetailsToken();
     setState(() {
       _isSearching = true;
     });
@@ -255,6 +287,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
 
       final response = await dio.get(
         'https://places.googleapis.com/v1/places/$placeId',  // ← modern endpoint + placeId in path
+        queryParameters: {
+          if (sessionToken != null) 'sessionToken': sessionToken,
+        },
         options: Options(
           headers: {
             'X-Goog-Api-Key': Platform.isAndroid
@@ -493,6 +528,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
                 ),
                 onPressed: () {
                   _searchController.clear();
+                  _placesSession.cancel();
                   setState(() {
                     _locationSuggestions.clear();
                   });
@@ -516,15 +552,7 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
                 borderSide: BorderSide.none
               ),
             ),
-            onChanged: (value) {
-              if (value.length > 2) {
-                _searchPlaces(value);
-              } else {
-                setState(() {
-                  _locationSuggestions.clear();
-                });
-              }
-            },
+            onChanged: _onSearchChanged,
           ),
         ),
       ),

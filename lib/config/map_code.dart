@@ -32,6 +32,7 @@ import '../screens/near_by_stores/model/near_by_store_model.dart';
 import '../services/auth_guard.dart';
 import '../services/location/address_label.dart';
 import '../services/location/location_service.dart';
+import '../services/location/places_search_session.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/widgets/store_card_in_map.dart';
 import 'constant.dart';
@@ -117,6 +118,8 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
   String? _placeAddress;
   LatLng? _placeLatLng;
   bool _isSearchingPlaces = false;
+  // One Places session per search + typing debounce (map bill).
+  final PlacesSearchSession _placesSession = PlacesSearchSession();
 
 
   @override
@@ -216,6 +219,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     _formScrollController.dispose();
     _mobileFocusNode.dispose();
     _searchController.dispose();
+    _placesSession.dispose();
     _addressLine1Controller.dispose();
     _addressLine2Controller.dispose();
     _stateController.dispose();
@@ -376,13 +380,33 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
 
   // ── Places Autocomplete ────────────────────────────────────────────────
 
+  /// Search field typing: the spinner shows and old suggestions go at once,
+  /// as before, but the request waits until typing pauses.
+  void _onPlaceQueryChanged(String query) {
+    if (query.trim().length < PlacesSearchSession.minChars) {
+      _placesSession.cancel();
+      setState(() {
+        _placeSuggestions.clear();
+        _isSearchingPlaces = false;
+      });
+      return;
+    }
+    setState(() {
+      _isSearchingPlaces = true;
+      _placeSuggestions.clear();
+    });
+    _placesSession.debounced(() => _fetchPlaceSuggestions(query));
+  }
+
   Future<void> _fetchPlaceSuggestions(String query) async {
+    if (!mounted) return;
     final trimmed = query.trim();
-    if (trimmed.length < 3) {
+    if (trimmed.length < PlacesSearchSession.minChars) {
       setState(() => _placeSuggestions.clear());
       return;
     }
 
+    final ticket = _placesSession.startRequest();
     setState(() {
       _isSearchingPlaces = true;
       _placeSuggestions.clear();
@@ -395,6 +419,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
         'https://places.googleapis.com/v1/places:autocomplete',
         data: {
           'input': trimmed,
+          'sessionToken': _placesSession.autocompleteToken,
           'includeQueryPredictions': false,
           'languageCode':
               AppLocales.apiLanguageCode(Localizations.localeOf(context)),
@@ -411,6 +436,9 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
           },
         ),
       );
+
+      // A newer request (or a cleared field) owns the list now.
+      if (!mounted || !_placesSession.isCurrent(ticket)) return;
 
       if (response.statusCode == 200) {
         final data = response.data as Map<String, dynamic>;
@@ -447,7 +475,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     } catch (e) {
       log('Places autocomplete (New) error: $e');
     } finally {
-      if (mounted) {
+      if (mounted && _placesSession.isCurrent(ticket)) {
         setState(() => _isSearchingPlaces = false);
       }
     }
@@ -457,6 +485,10 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     final placeId = suggestion.placeId;
     if (placeId == null || placeId.isEmpty) return;
 
+    // This pick ends the Places session: no more suggestions for it, and its
+    // token goes on the details call, then a new search starts a new one.
+    _placesSession.cancel();
+    final String? sessionToken = _placesSession.takeDetailsToken();
     setState(() => _isSearchingPlaces = true);
 
     try {
@@ -467,6 +499,9 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
 
       final response = await dio.get(
         'https://places.googleapis.com/v1/$normalizedPlace',
+        queryParameters: {
+          if (sessionToken != null) 'sessionToken': sessionToken,
+        },
         options: Options(
           headers: {
             'X-Goog-Api-Key': Platform.isAndroid
@@ -1289,7 +1324,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                 ),
                                 child: TextField(
                                   controller: _searchController,
-                                  onChanged: _fetchPlaceSuggestions,
+                                  onChanged: _onPlaceQueryChanged,
                                   cursorColor: Theme.of(context).colorScheme.tertiary,
                                   decoration: InputDecoration(
                                     hintText: AppLocalizations.of(context)!.searchAnAreaOrAddress,
@@ -1310,6 +1345,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                       icon: Icon(Icons.clear, color: Colors.grey[700]),
                                       onPressed: () {
                                         _searchController.clear();
+                                        _placesSession.cancel();
                                         setState(() => _placeSuggestions.clear());
                                       },
                                     )
