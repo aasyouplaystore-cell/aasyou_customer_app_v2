@@ -5,6 +5,7 @@ import '../../../config/helper.dart';
 import '../../../config/theme.dart';
 import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 /// One store review from GET seller-feedback?store_id= (client 27 Nov:
 /// "(2 Reviews)" on the store page opened nothing).
@@ -95,7 +96,7 @@ class _StoreReviewsSheetState extends State<_StoreReviewsSheet> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.storeName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(widget.storeName.toStoreDisplayName(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
                   Row(children: [
                     const Icon(AppTheme.ratingStarIconFilled, size: 16, color: AppTheme.ratingStarColor),

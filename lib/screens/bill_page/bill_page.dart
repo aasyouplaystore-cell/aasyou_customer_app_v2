@@ -8,6 +8,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 /// A counter (POS) bill a shop shared on WhatsApp (#76, client 2026-11-19: the
 /// link `aasyou.com/bill/<uuid>/` should open in the app when it is installed).
@@ -202,7 +203,7 @@ class _PosBillPageState extends State<PosBillPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          bill?.storeName.isNotEmpty == true ? bill!.storeName : (l10n?.billTitle ?? 'Bill'),
+          bill?.storeName.isNotEmpty == true ? bill!.storeName.toStoreDisplayName() : (l10n?.billTitle ?? 'Bill'),
         ),
       ),
       body: body,

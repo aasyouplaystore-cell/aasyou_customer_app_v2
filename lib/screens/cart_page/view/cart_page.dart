@@ -66,6 +66,7 @@ import '../widgets/gst_invoice_widget.dart';
 import '../widgets/removed_items_widget.dart';
 import '../widgets/wallet_usage_widget.dart';
 import '../widgets/you_might_also_like_product_widget.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -1480,7 +1481,8 @@ class _CartPageState extends State<CartPage> {
 
   String _noFulfilmentMessage(CartFulfilmentOptions options) {
     final l10n = AppLocalizations.of(context);
-    final String store = options.pickupOnlyStoreName ?? (l10n?.store ?? 'Store');
+    final String store =
+        options.pickupOnlyStoreName?.toStoreDisplayName() ?? (l10n?.store ?? 'Store');
     return l10n?.cartPickupOnlyMixed(store) ??
         '$store only offers self pickup, and self pickup needs every item '
             'from one shop. Remove the other shops\' items to place this order.';
@@ -1527,7 +1529,8 @@ class _CartPageState extends State<CartPage> {
         store = items.first.store;
       }
     }
-    final String storeName = store?.name ?? (l10n?.store ?? 'Store');
+    final String storeName =
+        store?.name?.toStoreDisplayName() ?? (l10n?.store ?? 'Store');
     final String pickupAddress = store?.pickupAddress ??
         (l10n?.pickupAddressNotAvailable ?? 'Pickup address not available');
     final double? storeLat = store?.latitude;

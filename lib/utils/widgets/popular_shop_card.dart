@@ -7,6 +7,7 @@ import '../../config/image_aspects.dart';
 import '../../router/app_routes.dart';
 import '../../screens/near_by_stores/model/near_by_store_model.dart';
 import '../../screens/store_follow/bloc/store_follow_bloc.dart';
+import '../store_name_display.dart';
 import 'cache_manager.dart';
 import 'store_follow_heart.dart';
 
@@ -55,9 +56,10 @@ int popularShopNameLines(
   for (final name in names) {
     final painter = TextPainter(
       text: TextSpan(
+        // Measure exactly what the card renders: capitals run wider.
         text: (name == null || name.isEmpty)
             ? (AppLocalizations.of(context)?.cmnUnknownStore ?? 'Unknown Store')
-            : name,
+            : name.toStoreDisplayName(),
         style: const TextStyle(
           fontSize: _kNameFontSize,
           fontWeight: FontWeight.w600,
@@ -227,7 +229,7 @@ class PopularShopCard extends StatelessWidget {
                         nameLines,
                     width: double.infinity,
                     child: Text(
-                      store.name ??
+                      store.name?.toStoreDisplayName() ??
                           AppLocalizations.of(context)?.cmnUnknownStore ??
                           'Unknown Store',
                       maxLines: nameLines,

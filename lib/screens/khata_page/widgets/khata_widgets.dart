@@ -4,6 +4,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
 import '../model/khata_models.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 const Color _oweColor = Color(0xFFD32F2F);
 const Color _advanceColor = Color(0xFF2E7D32);
@@ -99,7 +100,7 @@ class KhataSummaryView extends StatelessWidget {
                       : '?',
                 ),
               ),
-              title: Text(account.storeName,
+              title: Text(account.storeName.toStoreDisplayName(),
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
                 khataBalanceLabel(l10n, account.balance),

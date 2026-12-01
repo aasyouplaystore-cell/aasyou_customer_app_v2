@@ -32,6 +32,7 @@ import '../../../l10n/app_localizations.dart';
 import 'addon_edit_bottom_sheet.dart';
 import 'package:path/path.dart' as path;
 import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 
 class CartItemAttachment {
@@ -331,7 +332,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
         children: [
           Expanded(
             child: Text(
-              AppHelpers.systemVendorTypeIsSingle ? AppLocalizations.of(context)!.items : widget.storeName,
+              AppHelpers.systemVendorTypeIsSingle ? AppLocalizations.of(context)!.items : widget.storeName.toStoreDisplayName(),
               overflow: TextOverflow.ellipsis,
               maxLines: 3,
               style: widget.headerTextStyle ??

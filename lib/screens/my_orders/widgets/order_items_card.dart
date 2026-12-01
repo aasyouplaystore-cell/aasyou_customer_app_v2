@@ -14,6 +14,7 @@ import '../../product_detail_page/view/product_detail_page.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import '../model/order_detail_model.dart';
 import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 ({String label, Color bg, Color fg})? _itemPillConfig(
     AppLocalizations l10n, String? status, bool dark) {
@@ -183,7 +184,7 @@ class StoreCartSection extends StatelessWidget {
               Text(
                 AppHelpers.systemVendorTypeIsSingle
                     ? AppLocalizations.of(context)!.totalItems
-                    : storeName,
+                    : storeName.toStoreDisplayName(),
                 style: TextStyle(
                   fontSize: isTablet(context) ? 24 : 16.sp,
                   fontWeight: FontWeight.w600,

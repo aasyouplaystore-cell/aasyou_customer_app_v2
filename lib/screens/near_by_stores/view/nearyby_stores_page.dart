@@ -21,6 +21,7 @@ import '../../../config/helper.dart';
 import '../../../config/image_aspects.dart';
 import '../../../config/theme.dart';
 import '../../../screens/store_follow/bloc/store_follow_bloc.dart';
+import '../../../utils/store_name_display.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 import '../../../utils/widgets/custom_textfield.dart';
 
@@ -462,7 +463,7 @@ class StoreCardBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    store.name ?? (AppLocalizations.of(context)?.shopUnknownStore ?? "Unknown Store"),
+                    store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? "Unknown Store"),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

@@ -10,6 +10,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
 import 'parcel_tracking.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 /// Loads the raw GET /api/parcels/track/{token} body. Injectable for tests.
 typedef ParcelTrackLoader = Future<dynamic> Function(String token);
@@ -150,9 +151,10 @@ class _ParcelDetails extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7);
+    final storeName = parcel.storeName.toStoreDisplayName();
     final headline = parcel.isReceive
-        ? (l10n?.parcelForStore(parcel.storeName) ?? parcel.storeName)
-        : (l10n?.parcelSentBy(parcel.storeName) ?? parcel.storeName);
+        ? (l10n?.parcelForStore(storeName) ?? storeName)
+        : (l10n?.parcelSentBy(storeName) ?? storeName);
     final steps = parcel.visibleSteps;
     final current = steps.indexOf(parcel.status);
     final cod = parcel.codAmount;

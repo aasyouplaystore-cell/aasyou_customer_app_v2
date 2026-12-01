@@ -12,6 +12,7 @@ import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import '../model/wishlist_share_model.dart';
 import '../repo/wishlist_repo.dart';
 import '../widgets/wishlist_cart_actions.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 /// #133: a wishlist someone shared (`aasyou.com/share/wishlist/<token>`).
 /// Read-only: the list name and its items. "Add all to cart" puts the items
@@ -190,7 +191,7 @@ class _SharedWishlistPageState extends State<SharedWishlistPage> {
                     ),
                     if (item.variantTitle != null || item.storeName.isNotEmpty)
                       Text(
-                        [item.variantTitle, item.storeName].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                        [item.variantTitle, item.storeName.toStoreDisplayName()].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600, fontFamily: AppTheme.fontFamily),

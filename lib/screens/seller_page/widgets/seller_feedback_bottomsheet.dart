@@ -10,6 +10,7 @@ import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class SellerFeedbackSheet extends StatefulWidget {
   final String orderSlug;
@@ -250,7 +251,7 @@ class _HeaderSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)!.rateStoreName(storeName),
+                AppLocalizations.of(context)!.rateStoreName(storeName.toStoreDisplayName()),
                 style: TextStyle(fontSize: isTablet(context) ? 24 : 18.sp, fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 4.h),

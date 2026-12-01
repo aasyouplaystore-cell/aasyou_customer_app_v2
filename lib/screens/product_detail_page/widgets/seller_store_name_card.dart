@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class SellerStoreNameCard extends StatelessWidget {
   final String storeName;
@@ -51,7 +52,7 @@ class SellerStoreNameCard extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  storeName,
+                  storeName.toStoreDisplayName(),
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: isTablet(context) ? 20 : 14.sp,

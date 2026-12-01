@@ -5,6 +5,7 @@ import '../../config/theme.dart';
 import '../../screens/near_by_stores/model/near_by_store_model.dart';
 import '../../config/image_aspects.dart';
 import '../../screens/store_follow/bloc/store_follow_bloc.dart';
+import '../store_name_display.dart';
 import 'custom_image_container.dart';
 import 'store_follow_heart.dart';
 
@@ -157,7 +158,7 @@ class StoreCardInMap extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    store.name ??
+                    store.name?.toStoreDisplayName() ??
                         AppLocalizations.of(context)?.cmnUnknownStore ??
                         "Unknown Store",
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold,),

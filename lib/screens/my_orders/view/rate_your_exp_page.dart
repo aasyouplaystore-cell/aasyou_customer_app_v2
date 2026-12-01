@@ -22,6 +22,7 @@ import '../../../config/helper.dart';
 import '../../product_detail_page/view/product_detail_page.dart';
 import '../widgets/product_not_found_widget.dart';
 import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class RateYourExpPage extends StatefulWidget {
   final String orderSlug;
@@ -370,7 +371,7 @@ class StoreCartSection extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    storeName,
+                    storeName.toStoreDisplayName(),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w500,

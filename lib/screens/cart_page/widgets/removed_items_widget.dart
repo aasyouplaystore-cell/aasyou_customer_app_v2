@@ -5,6 +5,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/utils/widgets/custom_dotted_divider.dart';
 import '../model/get_cart_model.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class RemovedItemsWidget extends StatelessWidget {
   final List<RemovedItem> removedItems;
@@ -126,7 +127,7 @@ class RemovedItemsWidget extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    item.storeName ?? '',
+                    item.storeName?.toStoreDisplayName() ?? '',
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: Colors.grey[600],

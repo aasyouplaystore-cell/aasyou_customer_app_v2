@@ -138,7 +138,7 @@ void main() {
         return payload();
       });
       expect(asked, token);
-      expect(find.text('BRD Super Mart has sent you a parcel'), findsOneWidget);
+      expect(find.text('BRD SUPER MART has sent you a parcel'), findsOneWidget);
       expect(find.text('Finding a rider'), findsOneWidget);
       expect(find.text('On the way'), findsOneWidget);
       expect(find.text('Delivered'), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
 
     testWidgets('Hinglish shows the same screen in Roman Hindi', (tester) async {
       await pumpPage(tester, (_) async => payload(), locale: AppLocales.hinglishLocale);
-      expect(find.text('BRD Super Mart ne aapke liye parcel bheja hai'), findsOneWidget);
+      expect(find.text('BRD SUPER MART ne aapke liye parcel bheja hai'), findsOneWidget);
       expect(find.text('Rider dhoondh rahe hain'), findsOneWidget);
       expect(find.text('Raste mein'), findsOneWidget);
       expect(find.text('Deliver ho gaya'), findsOneWidget);
@@ -162,7 +162,7 @@ void main() {
 
     testWidgets('Hindi shows the screen in Devanagari', (tester) async {
       await pumpPage(tester, (_) async => payload(), locale: const Locale('hi'));
-      expect(find.text('BRD Super Mart ने आपके लिए पार्सल भेजा है'), findsOneWidget);
+      expect(find.text('BRD SUPER MART ने आपके लिए पार्सल भेजा है'), findsOneWidget);
       expect(find.text('राइडर ढूँढ रहे हैं'), findsOneWidget);
       expect(find.text('डिलीवरी पर ₹250 देना है'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -176,7 +176,7 @@ void main() {
 
     testWidgets('a receive parcel for the store', (tester) async {
       await pumpPage(tester, (_) async => payload(status: 'delivered', direction: 'receive', cod: null, eta: null));
-      expect(find.text('Parcel for BRD Super Mart'), findsOneWidget);
+      expect(find.text('Parcel for BRD SUPER MART'), findsOneWidget);
       expect(find.textContaining('on delivery'), findsNothing);
     });
   });

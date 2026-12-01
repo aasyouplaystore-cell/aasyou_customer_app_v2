@@ -29,6 +29,7 @@ import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/my_orders/bloc/pickup_otp/pickup_otp_bloc.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 // PickupOtpData is canonical in pickup_otp_bloc.dart (imported above).
 // The previous duplicate class + toDouble/toStr helpers were removed to
@@ -286,7 +287,7 @@ class _LoadedView extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  data.storeName!,
+                  data.storeName!.toStoreDisplayName(),
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,

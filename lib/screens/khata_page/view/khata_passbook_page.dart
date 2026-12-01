@@ -6,6 +6,7 @@ import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../model/khata_models.dart';
 import '../repo/khata_repository.dart';
 import '../widgets/khata_widgets.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 /// One store's khata as a passbook, newest entry first.
 class KhataPassbookPage extends StatefulWidget {
@@ -47,7 +48,9 @@ class _KhataPassbookPageState extends State<KhataPassbookPage> {
     return CustomScaffold(
       showViewCart: false,
       showAppBar: true,
-      title: widget.storeName.isNotEmpty ? widget.storeName : l10n.meraKhata,
+      title: widget.storeName.isNotEmpty
+          ? widget.storeName.toStoreDisplayName()
+          : l10n.meraKhata,
       body: RefreshIndicator(
         onRefresh: _reload,
         child: FutureBuilder<KhataPassbook>(

@@ -51,6 +51,7 @@ import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../ad_campaign/widgets/ad_visibility_observer.dart';
 import '../widgets/store_reviews_sheet.dart';
 import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/utils/store_name_display.dart';
 
 class NearbyStoreDetails extends StatelessWidget {
   final String storeSlug;
@@ -259,7 +260,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
       margin: const EdgeInsetsGeometry.directional(end: 12),
       child: CustomTextFormField(
         controller: _searchController,
-        hintText: AppLocalizations.of(context)?.searchInStore(widget.storeName) ?? 'Search in ${widget.storeName}',
+        hintText: AppLocalizations.of(context)?.searchInStore(widget.storeName.toStoreDisplayName()) ?? 'Search in ${widget.storeName.toStoreDisplayName()}',
 
         suffixIcon: _searchController.text.isNotEmpty ? Icons.close : Icons.search,
         // Named after what a tap does (see onSuffixIconTap): clear a
@@ -555,7 +556,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  store.name ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
+                  store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

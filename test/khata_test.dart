@@ -79,7 +79,10 @@ void main() {
     expect(find.text('You owe ₹10,000'), findsOneWidget);
     expect(find.text('You owe ₹44,500'), findsOneWidget);
 
-    await tester.tap(find.text('new test'));
+    // Store names show in capitals (client, 2 Dec 2026); the data keeps
+    // the seller's spelling.
+    expect(find.text('new test'), findsNothing);
+    await tester.tap(find.text('NEW TEST'));
     expect(opened?.id, 3);
   });
 
