@@ -52,6 +52,35 @@ void main() {
       expect(src.contains(RegExp(r'log\([^;]*\$fcmToken')), isFalse);
       expect(src.contains(RegExp(r'log\([^;]*\$newToken')), isFalse);
     });
+
+    // audit/CROSS-REVIEW.md #1: names, verification IDs, payment URLs and
+    // notification payloads stay out of the logs too.
+    test('no name, verification ID, payment URL or payload is logged', () {
+      final bloc = read('lib/screens/auth/bloc/auth/auth_bloc.dart');
+      expect(bloc.contains(RegExp(r"log\([^;]*\['name'\]")), isFalse);
+      expect(bloc.contains(RegExp(r'log\([^;]*[vV]erificationId')), isFalse);
+
+      final webview =
+          read('lib/screens/payment_options/widgets/webview_payment.dart');
+      expect(webview.contains(RegExp(r'log\([^;]*\burl\b')), isFalse);
+
+      for (final path in [
+        'lib/config/notification_service.dart',
+        'lib/screens/dashboard/view/dashboard.dart',
+      ]) {
+        final src = read(path);
+        expect(src.contains(RegExp(r'log\([^;]*\.payload')), isFalse,
+            reason: path);
+        // jsonDecode's FormatException message quotes the payload.
+        expect(src.contains(RegExp(r"log\('Error parsing notification payload: \$e'")),
+            isFalse,
+            reason: path);
+      }
+
+      final mobile = read(
+          'lib/screens/mobile_verification/view/mobile_verification_page.dart');
+      expect(mobile.contains('Hello Hello'), isFalse);
+    });
   });
 
   group('customer-app-12 / 13: iOS link handling', () {

@@ -176,6 +176,8 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
                 'Search Delivery Zone',
             prefixIcon: Icons.search,
             suffixIcon: value.text.isNotEmpty ? Icons.close : null,
+            suffixIconSemanticLabel:
+                AppLocalizations.of(context)?.a11yClearText ?? 'Clear text',
             onSuffixIconTap: () {
               if (_searchController.text.isNotEmpty) {
                 _clearSearch();

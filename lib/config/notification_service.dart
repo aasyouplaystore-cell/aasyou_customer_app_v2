@@ -94,13 +94,13 @@ class NotificationService {
     await _flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        log('Notification tapped: ${response.payload}');
+        log('Notification tapped');
         if (response.payload != null) {
           try {
             final Map<String, dynamic> data = jsonDecode(response.payload!);
             handleNotificationNavigation(data);
           } catch (e) {
-            log('Error parsing notification payload: $e');
+            log('Error parsing notification payload: ${e.runtimeType}');
           }
         }
       },

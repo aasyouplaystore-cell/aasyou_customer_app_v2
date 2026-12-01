@@ -133,6 +133,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
   void _onResendPressed() {
     if (!_canResend) return;
     _submitted = false; // allow a fresh submit after resend
+    // The old code and its error belong to the previous verification ID.
+    _otpController.clear();
+    _setOtpError(null);
     _startResendTimer();
     context.read<AuthBloc>().add(SendOtpToPhoneEvent(
           number: widget.number,
@@ -197,7 +200,10 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
     final l10n = AppLocalizations.of(context)!;
 
     if (state is LoginPhoneCodeSentState) {
-      setState(() => _verificationId = state.verificationId);
+      setState(() {
+        _verificationId = state.verificationId;
+        _otpError = null;
+      });
       ToastManager.show(
         context: context,
         message: l10n.otpSentTo(widget.phoneNumber),

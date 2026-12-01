@@ -262,6 +262,11 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         hintText: AppLocalizations.of(context)?.searchInStore(widget.storeName) ?? 'Search in ${widget.storeName}',
 
         suffixIcon: _searchController.text.isNotEmpty ? Icons.close : Icons.search,
+        // Named after what a tap does (see onSuffixIconTap): clear a
+        // submitted search, otherwise run the search.
+        suffixIconSemanticLabel: isSubmitted
+            ? (AppLocalizations.of(context)?.a11yClearText ?? 'Clear text')
+            : (AppLocalizations.of(context)?.search ?? 'Search'),
         onSuffixIconTap: () {
           setState(() {
             if (isSubmitted) {

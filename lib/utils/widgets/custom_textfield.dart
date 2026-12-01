@@ -81,7 +81,13 @@ class CustomTextFormField extends StatelessWidget {
     this.helperStyle,
     this.filled = true,
     this.initialValue,
-  });
+  }) : assert(
+          suffixIcon == null ||
+              onSuffixIconTap == null ||
+              (suffixIconSemanticLabel != null && suffixIconSemanticLabel != ''),
+          'A tappable suffixIcon needs a suffixIconSemanticLabel '
+          '(screen readers would announce an unnamed button).',
+        );
 
   @override
   Widget build(BuildContext context) {

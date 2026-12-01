@@ -65,14 +65,14 @@ class _DashboardState extends State<Dashboard>
     flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        log('Notification response received: ${response.payload}');
+        log('Notification response received');
         if (response.payload != null) {
           try {
             log('User navigating from foreground notification tap');
             final Map<String, dynamic> data = jsonDecode(response.payload!);
             NotificationService.handleNotificationNavigation(data);
           } catch (e) {
-            log('Error parsing notification payload: $e');
+            log('Error parsing notification payload: ${e.runtimeType}');
           }
         }
       },

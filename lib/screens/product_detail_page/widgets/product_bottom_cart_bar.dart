@@ -245,8 +245,9 @@ class ProductBottomCartBar extends StatelessWidget {
                                   height: 45,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
+                                    // customer-app-04: same AA fill as the stepper inside it.
                                     color: isInCart
-                                        ? AppTheme.primaryColor
+                                        ? AppTheme.primaryColorAA
                                         : Theme.of(context).colorScheme.surface,
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
@@ -376,7 +377,8 @@ class _QuantityStepper extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor,
+        // customer-app-04: white −/qty/+ on this stepper need 4.5:1.
+        color: AppTheme.primaryColorAA,
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(

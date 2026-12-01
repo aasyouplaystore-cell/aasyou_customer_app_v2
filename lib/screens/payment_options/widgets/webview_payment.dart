@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -65,7 +63,6 @@ class _WebViewPaymentPageState extends State<WebViewPaymentPage> {
   }
 
   void _checkForRedirection(String url) {
-    log('Redirection URL $url');
     if (hasRedirected) return;
     if (url.contains('success') ||
         url.contains('payment_intent=succeeded') ||

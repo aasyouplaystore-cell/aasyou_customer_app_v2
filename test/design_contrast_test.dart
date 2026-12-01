@@ -52,6 +52,29 @@ void main() {
           File('lib/utils/widgets/custom_toast.dart').readAsStringSync();
       expect(toast, contains('return AppTheme.primaryColorAA;'));
     });
+
+    // audit/CROSS-REVIEW.md #2: every in-cart −/qty/+ stepper has white
+    // controls, so none of them may be filled with the bright brand orange.
+    test('no in-cart stepper is filled with the bright orange', () {
+      final brightFill = RegExp(
+          r'BoxDecoration\(\s*(//[^\n]*\n\s*)?color: (isInCart\s*\?\s*)?'
+          r'AppTheme\.primaryColor\b(?!AA|\.with)');
+      const steppers = {
+        // product-card pill + store-grid stepper
+        'lib/utils/widgets/custom_product_card.dart': 2,
+        // product-detail bottom bar: outer container + stepper
+        'lib/screens/product_detail_page/widgets/product_bottom_cart_bar.dart': 2,
+        // cart "edit add-ons" sheet footer
+        'lib/screens/cart_page/widgets/addon_edit_bottom_sheet.dart': 1,
+      };
+      steppers.forEach((path, aaFills) {
+        final src = File(path).readAsStringSync();
+        expect(brightFill.hasMatch(src), isFalse, reason: path);
+        expect('AppTheme.primaryColorAA'.allMatches(src).length,
+            greaterThanOrEqualTo(aaFills),
+            reason: path);
+      });
+    });
   });
 
   group('customer-app-05: toast backgrounds with white text', () {

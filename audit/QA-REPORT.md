@@ -71,3 +71,53 @@ Each change is the minimum needed, a darker or lighter shade of the same hue. `t
 - Residual (already logged): a light #919191 field border on a #EEEEEE page gives 2.72:1. No screen with that combination was confirmed.
 - Debug APK signing needs `android/key.properties` (customer-app-10, owner).
 - Owner items are untouched: 01, 14, and 08 value normalisation.
+
+## Review round
+
+Input: `audit/CROSS-REVIEW.md` (verdict FIX FIRST, 4 findings). I checked every finding in the code. All four are real, and all four are fixed. One part of finding 1 is overstated; see below. Base for this round: `ad0d094` (round-1 code).
+
+### Findings
+
+1. **Sensitive data in logs: FIXED (severity overstated).** Every cited line existed. One correction: these calls use `dart:developer` `log()`, not `print`/`debugPrint`. In a release build, `log()` writes only to the VM service, which release builds do not have, so nothing reaches logcat or the device log. The values were still visible in DevTools on debug and profile builds, and they defeated the goal of customer-app-11, so I removed them all:
+   - `auth_bloc.dart`: removed the customer name from the custom-SMS log, and the verification ID from the "code sent", "emitting state" and "auto-retrieval timeout" logs. The last of these was not in the review.
+   - `webview_payment.dart`: removed the log of the full Paystack redirect URL, and the `dart:developer` import that was then unused.
+   - `notification_service.dart` and `dashboard.dart`: the payload is no longer logged. The parse-error log now prints only `e.runtimeType`, because the `FormatException` message from `jsonDecode` quotes the payload. The review missed this second leak.
+   - `mobile_verification_page.dart`: removed both debug logs from `build()`, and the unused import. One of them also force-unwrapped `Global.userData!` on every rebuild, which could crash when the user data was null.
+   - Test: a new case in `test/security_hardening_test.dart` checks the source for each of these patterns.
+2. **Contrast gaps in other in-cart steppers: FIXED.** Both steppers the review cited used #FF6A1F behind white controls (2.86:1). The product-detail bar's outer `AnimatedContainer` (`product_bottom_cart_bar.dart:249`) had the same fill, and I found a third stepper the review missed: the footer of the cart "edit add-ons" sheet (`addon_edit_bottom_sheet.dart:672`). All of them now use `AppTheme.primaryColorAA` (#C65218, 4.54:1). `design_contrast_test.dart` gained a test that scans all three stepper files for a bright-orange `BoxDecoration` fill and checks that the AA token is present. FIXLOG-DESIGN.md (customer-app-04) now lists these steppers.
+3. **The OTP error survived a resend: FIXED.** `_onResendPressed` now clears `_otpController` and `_otpError`. The `LoginPhoneCodeSentState` handler clears `_otpError` again. Test: the new `test/otp_resend_clears_error_test.dart` renders the real page with fake Auth and Cart blocs. It has two cases: the error and the old code are gone after a resend, and the error is gone after a new code is sent. Both cases fail on `ad0d094` and pass now.
+4. **Unnamed suffix buttons: FIXED.** `CustomTextFormField` now asserts that a tappable `suffixIcon` comes with a non-empty `suffixIconSemanticLabel`. The two clear buttons, in the delivery-zone list and the nearby-stores page, now pass `a11yClearText`. The store-detail search bar gets a label for what a tap does: "Clear text" after a search is submitted, otherwise "Search" (the existing `l10n.search`). Test: the new `test/custom_textfield_suffix_semantics_test.dart` checks the button role and label in both states, the assert, and that every caller in `lib/` that passes `onSuffixIconTap` also passes a label.
+
+Left as it was (not in the review; changing it alters behaviour or design): in store details, the icon shows ✕ whenever the field has text, but before a submit a tap runs the search. The label follows the action, not the icon.
+
+### Commands and results (this round)
+
+| Command | Round 1 (`ad0d094`) | Now |
+| --- | --- | --- |
+| `flutter analyze` | 14 infos | **14 infos**, 0 warnings, 0 errors (same 14 lines) |
+| `flutter test` | 157 passed | **164 passed, 0 failed** (+2 OTP, +3 semantics, +1 stepper, +1 logging) |
+| `flutter build apk --debug` | Built | **Built** `build/app/outputs/flutter-apk/app-debug.apk`, with the same temporary `android/key.properties` (public debug keystore) as round 1. The file was deleted afterwards. |
+
+Generated plugin registrants (linux/macos/windows) rewritten by a `pub get` were restored again and are not committed.
+
+### Visual check (this round)
+
+The round-1 harness was deleted, so I wrote a new temporary one (`test/_qa_visual_round2_test.dart`, not committed and now deleted). It renders with the real LexendDeca, Material and Tabler icon fonts at 390 dp wide and 2× pixel ratio, light and dark. The connectivity channel was mocked as offline, so no network was used, and the offline banner appears in both runs. It ran once with the `lib/` changes stashed (= `ad0d094`) and once with them. Output is in `visual/shots/app-customer/r2-{before,after,diff}`. Tool: `visual/diff.mjs`.
+
+| Shot | Light | Dark | What changed | Expected |
+| --- | --- | --- | --- | --- |
+| r01_store_grid | 2.63 % | 2.63 % | Only the in-cart −/2/+ pill: #FF6A1F → #C65218. The "Add" outline pill is unchanged. | yes (#2) |
+| r02_product_cards | 0.00 % | 0.00 % | none | yes |
+| r03_detail_cart_bar | 11.28 % | 11.28 % | Only the in-cart −/3/+ stepper block: → #C65218. The price row and the "Add" CTA are unchanged. | yes (#2) |
+| r04_text_fields | 0.00 % | 0.00 % | none (the label is semantics-only) | yes (#4) |
+| r05_otp_error | 0.00 % | 0.00 % | none (the error state is unchanged) | yes |
+| r05_otp_after_resend | 6.61 % | 6.76 % | Before: the old code "123456" and "Invalid OTP…" are still shown after a resend. After: empty boxes and no error. | yes (#3) |
+| r05_otp_code_resent | 6.61 % | 6.76 % | Same as above, after the new code arrives. | yes (#3) |
+
+Not rendered: the add-ons edit sheet footer. It loads its catalogue over the network, so it cannot be rendered offline. The change is the same token swap as r03 and is covered by the stepper test.
+
+### Still open
+
+- Other bright-orange fills with white content remain outside the in-cart steppers. A scan found 14 files, for example `custom_scaffold_cart_button.dart`, `bill_summary_widget.dart` and `introduction_page.dart`. They were not in this batch's scope or in the review, and changing them is a design change. They are left for the owner or a later design batch.
+- The orange text and icons on white in the variant-sheet stepper (`bottom_variant_selector_with_addons.dart`) are 2.86:1, also out of scope.
+- Everything listed under "Could not fix / open" above still applies.

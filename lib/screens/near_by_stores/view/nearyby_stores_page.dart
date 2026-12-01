@@ -256,6 +256,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
             hintText: AppLocalizations.of(context)!.searchForStore,
             prefixIcon: Icons.search,
             suffixIcon: value.text.isNotEmpty ? Icons.close : null,
+            suffixIconSemanticLabel: AppLocalizations.of(context)!.a11yClearText,
             onSuffixIconTap: () {
               if (_searchController.text.isNotEmpty) {
                 _clearSearch();

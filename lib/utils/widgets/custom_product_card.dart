@@ -1139,7 +1139,8 @@ class CustomProductCard extends StatelessWidget {
           return Container(
             height: 32,
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor,
+              // customer-app-04: white −/qty/+ on this pill need 4.5:1.
+              color: AppTheme.primaryColorAA,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(

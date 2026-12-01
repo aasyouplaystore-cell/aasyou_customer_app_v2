@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -164,8 +163,6 @@ class _MobileVerificationPageState extends State<MobileVerificationPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    log('Hello Hello $_alreadyVerified');
-    log('Mobile verified ${Global.userData!.mobileVerified}');
     return CustomScaffold(
       title: l10n.mobileVerification,
       showAppBar: true,

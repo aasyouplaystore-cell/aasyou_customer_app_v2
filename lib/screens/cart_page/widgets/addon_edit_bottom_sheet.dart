@@ -669,10 +669,11 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
               width: 110.w,
               height: isTablet(context) ? 40.h : 48,
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor,
+                // customer-app-04: white −/qty/+ on this stepper need 4.5:1.
+                color: AppTheme.primaryColorAA,
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                  color: AppTheme.primaryColor,
+                  color: AppTheme.primaryColorAA,
                   width: 1.5,
                 ),
               ),

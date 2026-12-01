@@ -285,7 +285,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final bool isRegister = !event.isLogin;
         final regData = event.data;
 
-        log('Using Custom SMS Verification for: ${regData?['name']} | isRegister: $isRegister');
+        log('Using Custom SMS Verification | isRegister: $isRegister');
 
         final response = await _repository.verifyCustomOTP(
             mobile: event.phoneNumber?.replaceAll(' ', '') ?? '',
@@ -348,7 +348,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   void _onPhoneOtpSent(OnPhoneOtpSend event, Emitter<AuthState> emit) {
     _lastResendToken = event.resendToken;
-    log('📱 Emitting LoginPhoneCodeSentState with ID: ${event.verificationId}');
+    log('📱 Emitting LoginPhoneCodeSentState');
     emit(LoginPhoneCodeSentState(
       verificationId: event.verificationId,
       registrationData: _pendingRegistrationData,
@@ -547,14 +547,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           add(AuthFailureEvent(error: errorMessage));
         },
         codeSent: (String verificationId, int? newResendToken) {
-          log('✅ OTP Code Sent! VerificationId: $verificationId');
+          log('✅ OTP Code Sent!');
           add(OnPhoneOtpSend(
               verificationId: verificationId,
               resendToken: newResendToken,
               isLogin: isLogin));
         },
         codeAutoRetrievalTimeout: (String verificationId) {
-          log('Auto retrieval timeout: $verificationId');
+          log('Auto retrieval timeout');
         },
         timeout: const Duration(seconds: 120),
         forceResendingToken: resendToken,
