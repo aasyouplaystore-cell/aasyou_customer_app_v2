@@ -659,10 +659,10 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
                   onPressed: _onConfirm,
                   child: Text(
                     l10n?.confirm ?? 'Confirm',
+                    // CROSS-REVIEW-2 #1: inherit CustomButton's white label.
                     style: TextStyle(
                       fontSize: isTablet(context) ? 16 : 14.sp,
                       fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onPrimary,
                       fontFamily: AppTheme.fontFamily,
                     ),
                   ),

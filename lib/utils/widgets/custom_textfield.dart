@@ -168,7 +168,10 @@ class CustomTextFormField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
           borderSide: BorderSide(
-            color: focusedBorderColor ?? AppTheme.primaryColor,
+            // CROSS-REVIEW-2 #2: #FF6A1F is 2.86:1 on white; light mode
+            // uses the AA shade, dark mode keeps the brand orange (6:1+).
+            color: focusedBorderColor ??
+                (isDark ? AppTheme.primaryColor : AppTheme.primaryColorAA),
             width: borderWidth + 0.5,
           ),
         ),

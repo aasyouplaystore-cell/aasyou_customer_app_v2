@@ -711,10 +711,11 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                         l10n?.saveChanges ?? 'Save Changes',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        // CROSS-REVIEW-2 #1: no explicit colour, so the label
+                        // inherits CustomButton's white (4.54:1 on #C65218).
                         style: TextStyle(
                           fontSize: isTablet(context) ? 16 : 13.sp,
                           fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onPrimary,
                           fontFamily: AppTheme.fontFamily,
                         ),
                       ),
@@ -731,7 +732,6 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                       style: TextStyle(
                         fontSize: isTablet(context) ? 16 : 13.sp,
                         fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onPrimary,
                         fontFamily: AppTheme.fontFamily,
                       ),
                     ),
