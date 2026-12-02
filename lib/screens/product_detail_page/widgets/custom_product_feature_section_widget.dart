@@ -1,17 +1,11 @@
-//
-
-
-
-
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// The seller's highlight sections ("Why you will love it"): a white card per section, a round picture, a
+/// bold line and a short description for every feature.
 class CustomProductFeatureSectionWidget extends StatelessWidget {
   final List<CustomProductFeaturedSections> sections;
 
@@ -22,78 +16,58 @@ class CustomProductFeatureSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-      log('BIBGRG');
     if (sections.isEmpty) {
       return const SizedBox.shrink();
     }
+    final ds = context.ds;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: sections.asMap().entries.map((entry) {
-        final index = entry.key;
-        final section = entry.value;
-
+      children: sections.map((section) {
         final fields = section.fields ?? [];
 
         if (fields.isEmpty) return const SizedBox.shrink();
 
-        final bool isLast = index == sections.length - 1;
-
-        return Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(0.r),
-          ),
-          margin: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 12,
-              right: 12,
-              top: 12,
-              bottom: isLast ? 0.h : 32.h,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Section title (e.g. "Say Yes to fresh!", "Why Choose Us", etc.)
-                if (section.title?.isNotEmpty == true)
-                  Text(
-                    section.title!,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+        return Padding(
+          padding: const EdgeInsets.only(top: DsSpace.sm),
+          child: DsCard(
+            padding: const EdgeInsets.all(DsSpace.lg),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Section title (e.g. "Say Yes to fresh!", "Why Choose Us", etc.)
+                  if (section.title?.isNotEmpty == true)
+                    Semantics(
+                      header: true,
+                      child: Text(section.title!, style: DsText.sectionTitle(ds)),
                     ),
-                  ),
 
-                // Optional section description/subtitle
-                if (section.description?.isNotEmpty == true) ...[
-                  SizedBox(height: 4.h),
-                  Text(
-                    section.description!,
-                    style: TextStyle(
-                      fontSize: 14  ,
-                      color: Colors.grey.shade700,
-                      height: 1.3,
+                  // Optional section description/subtitle
+                  if (section.description?.isNotEmpty == true) ...[
+                    const SizedBox(height: DsSpace.xs),
+                    Text(section.description!, style: DsText.subtitle(ds)),
+                  ],
+
+                  SizedBox(
+                      height: section.title != null || section.description != null
+                          ? DsSpace.lg
+                          : 0),
+
+                  // All feature items (fields) of this section
+                  for (var i = 0; i < fields.length; i++) ...[
+                    if (i > 0) const SizedBox(height: DsSpace.lg),
+                    _buildFeatureItem(
+                      context,
+                      image: fields[i].image ?? '',
+                      title: fields[i].title ??
+                          (AppLocalizations.of(context)?.shopFeature ?? 'Feature'),
+                      description: fields[i].description ?? '',
                     ),
-                  ),
+                  ],
                 ],
-
-                SizedBox(height: section.title != null || section.description != null ? 20.h : 0.h),
-
-                // All feature items (fields) of this section
-                ...fields.map((field) {
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 20.h),
-                    child: _buildFeatureItem(
-                      image: field.image ?? '',
-                      icon: _mapIcon(field.title ?? ''),
-                      color: _mapColor(field.title ?? ''),
-                      title: field.title ?? (AppLocalizations.of(context)?.shopFeature ?? 'Feature'),
-                      description: field.description ?? '',
-                    ),
-                  );
-                }),
-              ],
+              ),
             ),
           ),
         );
@@ -101,24 +75,21 @@ class CustomProductFeatureSectionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildFeatureItem({
-    required IconData icon,
+  Widget _buildFeatureItem(
+    BuildContext context, {
     required String image,
-    required Color color,
     required String title,
     required String description,
   }) {
+    final ds = context.ds;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipOval(
           child: Container(
-            width: 55.w,
-            height: 55.h,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
+            width: 56,
+            height: 56,
+            color: ds.brandSoft,
             alignment: Alignment.center,
             child: CustomImageContainer(
               imagePath: image,
@@ -126,64 +97,20 @@ class CustomProductFeatureSectionWidget extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: 16.w),
+        const SizedBox(width: DsSpace.lg),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              Text(title, style: DsText.cardTitle(ds)),
               if (description.trim().isNotEmpty) ...[
-                SizedBox(height: 6.h),
-                Text(
-                  description,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    height: 1.45,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
+                const SizedBox(height: DsSpace.xs),
+                Text(description, style: DsText.body(ds)),
               ],
             ],
           ),
         ),
       ],
     );
-  }
-
-  // Simple heuristic-based icon & color mapping
-  IconData _mapIcon(String title) {
-    final t = title.toLowerCase();
-    if (t.contains('fresh') || t.contains('sourced') || t.contains('daily')) {
-      return Icons.eco_outlined;
-    }
-    if (t.contains('expert') || t.contains('team')) {
-      return Icons.people_alt_outlined;
-    }
-    if (t.contains('quality') || t.contains('check') || t.contains('audit')) {
-      return Icons.verified_outlined;
-    }
-    if (t.contains('pack') || t.contains('hygiene')) {
-      return Icons.inventory_2_outlined;
-    }
-    if (t.contains('store') || t.contains('assurance') || t.contains('shop')) {
-      return Icons.storefront_outlined;
-    }
-    return Icons.check_circle_outline_rounded;
-  }
-
-  Color _mapColor(String title) {
-    final t = title.toLowerCase();
-    if (t.contains('fresh') || t.contains('sourced')) return Colors.green.shade600;
-    if (t.contains('expert')) return Colors.teal.shade600;
-    if (t.contains('quality') || t.contains('check')) return Colors.blue.shade600;
-    if (t.contains('pack') || t.contains('hygiene')) return Colors.green.shade700;
-    if (t.contains('store') || t.contains('assurance')) return Colors.orange.shade700;
-    return AppTheme.primaryColor;
   }
 }

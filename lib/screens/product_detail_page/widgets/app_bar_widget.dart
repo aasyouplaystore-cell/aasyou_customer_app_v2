@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/gallery_images.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/image_slider_page.dart';
@@ -98,17 +98,11 @@ class _AppBarWidgetState extends State<AppBarWidget> {
         if (state is! ProductDetailLoaded) {
           return AnimatedButton(
             onTap: () {},
-            child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surface
-                      .withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(100.r),
-                ),
-                child: Icon(AppHelpers.notWishListedIcon,
-                    color: Theme.of(context).colorScheme.tertiary)),
+            child: _circle(
+              context,
+              Icon(AppHelpers.notWishListedIcon, color: context.ds.textStrong),
+              AppLocalizations.of(context)!.wishlist,
+            ),
           );
         }
 
@@ -174,21 +168,17 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                   await AuthGuard.ensureLoggedIn(context);
                 }
               },
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surface
-                      .withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(100.r),
-                ),
-                child: Icon(
+              child: _circle(
+                context,
+                Icon(
                   finalIsWishListed
                       ? AppHelpers.wishListedIcon
                       : AppHelpers.notWishListedIcon,
-                  color: finalIsWishListed ? AppTheme.primaryColor : null,
+                  color: finalIsWishListed
+                      ? context.ds.brandText
+                      : context.ds.textStrong,
                 ),
+                AppLocalizations.of(context)!.wishlist,
               ),
             );
           },
@@ -234,24 +224,53 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           debugPrint('No URL to share');
         }
       },
-      child: Container(
-          padding: const EdgeInsets.all(6),
+      child: _circle(
+        context,
+        Icon(TablerIcons.share_2, color: context.ds.textStrong),
+        AppLocalizations.of(context)!.shopShareProduct,
+      ),
+    );
+  }
+
+  /// The round white action button over the photo (back, search, wishlist, share): 48dp, soft shadow, with a
+  /// spoken name since it only holds an icon.
+  Widget _circle(BuildContext context, Widget icon, String label) {
+    final ds = context.ds;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Theme.of(context)
-                .colorScheme
-                .surface
-                .withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(100.r),
+            color: ds.surface.withValues(alpha: 0.94),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: ds.isDark ? const Color(0x66000000) : const Color(0x24101828),
+                blurRadius: 6,
+                offset: const Offset(0, 1),
+              ),
+            ],
           ),
-        child: const Icon(TablerIcons.share_2)
+          child: icon,
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
     return SliverAppBar(
       expandedHeight: 400,
+      leadingWidth: 64,
       title: BlocBuilder<ProductDetailBloc, ProductDetailState>(
         builder: (BuildContext context, ProductDetailState state) {
           if (state is ProductDetailLoaded) {
@@ -263,9 +282,10 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                 scrollDirection: Axis.horizontal,
                 child: Text(
                   product.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    color: ds.textStrong,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -277,34 +297,29 @@ class _AppBarWidgetState extends State<AppBarWidget> {
         },
       ),
       leading: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsetsDirectional.only(start: DsSpace.md),
         child: AnimatedButton(
           onTap: () {
             GoRouter.of(context).pop();
           },
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(100.r),
+          child: _circle(
+            context,
+            Icon(
+              Directionality.of(context) == TextDirection.ltr
+                  ? TablerIcons.chevron_left
+                  : TablerIcons.chevron_right,
+              size: 24,
+              color: ds.textStrong,
             ),
-            child: Directionality.of(context) == TextDirection.ltr
-                ? const Icon(
-                    TablerIcons.chevron_left,
-                    size: 25,
-                  )
-                : const Icon(
-                    TablerIcons.chevron_right,
-                    size: 25,
-                  ),
+            MaterialLocalizations.of(context).backButtonTooltip,
           ),
         ),
       ),
       pinned: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: ds.surface,
+      surfaceTintColor: Colors.transparent,
       elevation: widget.showTitle ? 1 : 0,
-      shadowColor: Colors.grey.withValues(alpha: 0.3),
+      shadowColor: Colors.black.withValues(alpha: 0.2),
       actions: [
         // Wishlist and share sit under the photo now, like Amazon (client
         // 2026-11-18, #57: "Amzon ka achha lag rha tha"); search stays here.
@@ -312,19 +327,13 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           onTap: () {
             GoRouter.of(context).push(AppRoutes.search);
           },
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(100.r),
-            ),
-            child: const Icon(TablerIcons.zoom),
+          child: _circle(
+            context,
+            Icon(TablerIcons.zoom, color: ds.textStrong),
+            l10n.search,
           ),
         ),
-        const SizedBox(
-          width: 10,
-        ),
+        const SizedBox(width: DsSpace.md),
       ],
       flexibleSpace: FlexibleSpaceBar(
         background: Builder(
@@ -425,7 +434,12 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                     bottom: 20,
                     left: 0,
                     right: 0,
-                    child: Row(
+                    child: Semantics(
+                      liveRegion: true,
+                      label: AppLocalizations.of(context)!
+                          .pdpPhotoOf(_currentPage + 1, totalItems),
+                      excludeSemantics: true,
+                      child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(totalItems, (i) {
                         final isActive = _currentPage == i;
@@ -438,11 +452,12 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(4),
                             color: isActive
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.45),
+                                ? context.ds.brand
+                                : context.ds.fieldBorder,
                           ),
                         );
                       }),
+                    ),
                     ),
                   ),
                 if (product != null &&
@@ -450,8 +465,8 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                         (product.indicator == 'veg' ||
                             product.indicator == 'non-veg')))
                   PositionedDirectional(
-                    bottom: 15, // Adjusted to not overlap with dots
-                    end: 15,
+                    bottom: 20, // start side: the end corner holds wishlist + share
+                    start: 16,
                     // customer-app-08: text alternative for the colour-only marker.
                     child: Semantics(
                       label: product.indicator == 'veg'
@@ -794,25 +809,41 @@ class _DrawerOverlayState extends State<DrawerOverlay>
                 ? TextDirection.rtl
                 : TextDirection.ltr,
             position: _buttonAnimation,
-            child: GestureDetector(
+            child: Semantics(
+              button: true,
+              label: AppLocalizations.of(context)?.shopKeyFeatures ?? 'Key features',
+              excludeSemantics: true,
               onTap: toggleDrawer,
-              child: Container(
-                height: 60,
-                width: 25,
-                decoration: const BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadiusDirectional.only(
-                    topEnd: Radius.circular(10),
-                    bottomEnd: Radius.circular(10),
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Directionality.of(context) == TextDirection.ltr
-                        ? TablerIcons.chevron_right
-                        : TablerIcons.chevron_left,
-                    color: Colors.white,
-                    size: 20,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: toggleDrawer,
+                // 48dp-wide touch area, the visible tab is 28dp.
+                child: SizedBox(
+                  height: 64,
+                  width: 48,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      height: 60,
+                      width: 28,
+                      decoration: BoxDecoration(
+                        color: context.ds.surface.withValues(alpha: 0.94),
+                        border: Border.all(color: context.ds.divider),
+                        borderRadius: const BorderRadiusDirectional.only(
+                          topEnd: Radius.circular(12),
+                          bottomEnd: Radius.circular(12),
+                        ),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Directionality.of(context) == TextDirection.ltr
+                              ? TablerIcons.chevron_right
+                              : TablerIcons.chevron_left,
+                          color: context.ds.textStrong,
+                          size: 20,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

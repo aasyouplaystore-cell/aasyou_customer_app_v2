@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/price_utils.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../utils/widgets/custom_image_container.dart';
 import '../../../utils/widgets/dominant_colors.dart';
 
@@ -102,23 +101,34 @@ class ProductVariantSelector extends StatelessWidget {
             productAttributes
                 .any((sw) => variantForSwatch(sw)?.image.isNotEmpty ?? false));
 
+    final ds = context.ds;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: isTablet(context) ? 20 : 14.sp,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.8),
-          ),
+        Semantics(
+          header: true,
+          child: Text(label, style: DsText.cardTitle(ds)),
         ),
-        SizedBox(height: 10.h),
+        const SizedBox(height: DsSpace.md),
         isColor ? _buildColorSwatches(context) : _buildTextVariantCards(context),
-        SizedBox(height: 5.h),
       ],
     );
   }
+
+  /// One spoken line per option: "5 kg, ₹265, 7% off, Out of stock".
+  String _optionLabel(
+    AppLocalizations l10n,
+    String name,
+    String displayPrice,
+    int discountPct,
+    bool isOutOfStock,
+  ) =>
+      [
+        name,
+        if (displayPrice.isNotEmpty) displayPrice,
+        if (discountPct > 0) l10n.dsPercentOff(discountPct),
+        if (isOutOfStock) l10n.outOfStock,
+      ].join(', ');
 
   /// Colour options as photo cards (owner ask, 2026-08-10, from the client's
   /// Amazon screenshots): each colour shows ITS VARIANT'S photo with the
@@ -129,12 +139,13 @@ class ProductVariantSelector extends StatelessWidget {
   /// else a block of the swatch colour — so products whose sellers never
   /// uploaded variant photos still get a sensible card.
   Widget _buildColorSwatches(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final l10n = AppLocalizations.of(context)!;
-    final double cardW = isTablet(context) ? 120 : 92.w;
+    final double cardW = isTablet(context) ? 120 : 92;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: productAttributes.map((currentValue) {
@@ -155,117 +166,120 @@ class ProductVariantSelector extends StatelessWidget {
           final bool hasDiscount = price != null &&
               salePrice != null &&
               PriceUtils.hasDiscount(price, salePrice);
+          final int discountPct = hasDiscount
+              ? PriceUtils.calculateDiscountPercentage(price, salePrice)
+              : 0;
           final String displayPrice = salePrice != null && salePrice > 0
               ? PriceUtils.formatPrice(salePrice)
               : (price != null && price > 0
                   ? PriceUtils.formatPrice(price)
                   : '');
 
-          return GestureDetector(
-            onTap: isOutOfStock ? null : () => onSelected(currentValue),
-            child: Container(
-              width: cardW,
-              margin: EdgeInsets.only(right: 10.w),
-              padding: EdgeInsets.all(6.w),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppTheme.primaryColor.withValues(alpha: 0.06)
-                    : theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: isSelected
-                      ? AppTheme.primaryColor
-                      : theme.colorScheme.outline.withValues(alpha: 0.5),
-                  width: isSelected ? 2 : 1,
-                ),
-              ),
-              child: Opacity(
-                opacity: isOutOfStock ? 0.45 : 1.0,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: SizedBox(
-                        width: cardW,
-                        height: cardW,
-                        child: art.isNotEmpty
-                            ? CustomImageContainer(
-                                imagePath: art,
-                                fit: BoxFit.contain,
-                                memCacheWidth: 300,
-                              )
-                            : Container(
-                                color: color ??
-                                    theme.colorScheme.surfaceContainerHighest,
-                                child: color == null
-                                    ? Icon(
-                                        Icons.image_outlined,
-                                        size: 24.sp,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.4),
-                                      )
-                                    : null,
-                              ),
-                      ),
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: DsSpace.md),
+            child: Semantics(
+              button: true,
+              selected: isSelected,
+              enabled: !isOutOfStock,
+              label: _optionLabel(l10n, currentValue.value, displayPrice,
+                  discountPct, isOutOfStock),
+              excludeSemantics: true,
+              onTap: isOutOfStock ? null : () => onSelected(currentValue),
+              child: GestureDetector(
+                onTap: isOutOfStock ? null : () => onSelected(currentValue),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: cardW,
+                  padding: const EdgeInsets.all(DsSpace.sm - 2),
+                  decoration: BoxDecoration(
+                    color: isSelected ? ds.brandSoft : ds.surface,
+                    borderRadius: DsRadius.cardAll,
+                    border: Border.all(
+                      color: isSelected ? ds.brandText : ds.divider,
+                      width: isSelected ? 2 : 1,
                     ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      currentValue.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: isTablet(context) ? 14 : 12.sp,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected
-                            ? AppTheme.primaryColor
-                            : theme.colorScheme.tertiary,
-                      ),
-                    ),
-                    if (displayPrice.isNotEmpty) ...[
-                      SizedBox(height: 2.h),
-                      Text(
-                        displayPrice,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 13 : 11.sp,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? AppTheme.primaryColor
-                              : theme.colorScheme.tertiary,
-                        ),
-                      ),
-                      if (hasDiscount)
-                        Text(
-                          PriceUtils.formatPrice(price),
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: isTablet(context) ? 11 : 9.sp,
-                            color: theme.colorScheme.onSurfaceVariant,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor:
-                                theme.colorScheme.onSurfaceVariant,
+                  ),
+                  child: Opacity(
+                    opacity: isOutOfStock ? 0.5 : 1.0,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRRect(
+                          borderRadius: DsRadius.tileAll,
+                          child: SizedBox(
+                            width: cardW,
+                            height: cardW - 14,
+                            child: art.isNotEmpty
+                                ? ColoredBox(
+                                    color: ds.isDark ? ds.surfaceMuted : ds.bg,
+                                    child: CustomImageContainer(
+                                      imagePath: art,
+                                      fit: BoxFit.contain,
+                                      memCacheWidth: 300,
+                                    ),
+                                  )
+                                : Container(
+                                    color: color ?? ds.surfaceMuted,
+                                    child: color == null
+                                        ? Icon(Icons.image_outlined,
+                                            size: 24, color: ds.textMuted)
+                                        : null,
+                                  ),
                           ),
                         ),
-                    ],
-                    if (isOutOfStock) ...[
-                      SizedBox(height: 2.h),
-                      Text(
-                        l10n.outOfStock,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 9.sp,
-                          fontWeight: FontWeight.w500,
-                          color:
-                              theme.colorScheme.error.withValues(alpha: 0.8),
+                        const SizedBox(height: DsSpace.sm - 2),
+                        Text(
+                          currentValue.value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
+                            color: isSelected ? ds.onBrandSoft : ds.textStrong,
+                          ),
                         ),
-                      ),
-                    ],
-                  ],
+                        if (displayPrice.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            displayPrice,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: ds.textStrong,
+                            ),
+                          ),
+                          if (hasDiscount)
+                            Text(
+                              PriceUtils.formatPrice(price),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: ds.textMuted,
+                                decoration: TextDecoration.lineThrough,
+                                decorationColor: ds.textMuted,
+                              ),
+                            ),
+                        ],
+                        if (isOutOfStock) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.outOfStock,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: ds.error,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -276,12 +290,12 @@ class ProductVariantSelector extends StatelessWidget {
   }
 
   Widget _buildTextVariantCards(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final l10n = AppLocalizations.of(context)!;
 
     return Wrap(
-      spacing: 10.w,
-      runSpacing: 10.h,
+      spacing: DsSpace.sm + 2,
+      runSpacing: DsSpace.sm + 2,
       children: productAttributes.map((currentValue) {
         final isSelected = selectedValue == currentValue;
         final matchedVariant = variantForSwatch(currentValue);
@@ -290,105 +304,110 @@ class ProductVariantSelector extends StatelessWidget {
 
         final double? price = matchedVariant?.price.toDouble();
         final double? salePrice = matchedVariant?.specialPrice.toDouble();
-        final bool hasDiscount =
-            price != null && salePrice != null && PriceUtils.hasDiscount(price, salePrice);
+        final bool hasDiscount = price != null &&
+            salePrice != null &&
+            PriceUtils.hasDiscount(price, salePrice);
         final int discountPct = hasDiscount
             ? PriceUtils.calculateDiscountPercentage(price, salePrice)
             : 0;
         final String displayPrice = salePrice != null && salePrice > 0
             ? PriceUtils.formatPrice(salePrice)
             : (price != null ? PriceUtils.formatPrice(price) : '');
+        final bool active = isSelected && !isOutOfStock;
 
-
-        return GestureDetector(
+        return Semantics(
+          button: true,
+          selected: isSelected,
+          enabled: !isOutOfStock,
+          label: _optionLabel(
+              l10n, currentValue.value, displayPrice, discountPct, isOutOfStock),
+          excludeSemantics: true,
           onTap: isOutOfStock ? null : () => onSelected(currentValue),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
-            constraints: BoxConstraints(minWidth: 80.w),
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              color: isOutOfStock
-                  ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)
-                  : isSelected
-                      ? AppTheme.primaryColor.withValues(alpha: 0.08)
-                      : theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(
+          child: GestureDetector(
+            onTap: isOutOfStock ? null : () => onSelected(currentValue),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              constraints: const BoxConstraints(
+                  minWidth: 88, minHeight: DsSize.tapTarget),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DsSpace.md, vertical: DsSpace.sm),
+              decoration: BoxDecoration(
                 color: isOutOfStock
-                    ? theme.colorScheme.outline.withValues(alpha: 0.3)
+                    ? ds.surfaceMuted
                     : isSelected
-                        ? AppTheme.primaryColor
-                        : theme.colorScheme.outline.withValues(alpha: 0.6),
-                width: isSelected ? 1.5 : 1,
+                        ? ds.brandSoft
+                        : ds.surface,
+                borderRadius: DsRadius.inputAll,
+                border: Border.all(
+                  color: active ? ds.brandText : ds.divider,
+                  width: active ? 2 : 1,
+                ),
               ),
-            ),
-            child: Opacity(
-              opacity: isOutOfStock ? 0.5 : 1.0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    currentValue.value,
-                    style: TextStyle(
-                      fontSize: isTablet(context) ? 16 : 13.sp,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected
-                          ? AppTheme.primaryColor
-                          : theme.colorScheme.tertiary,
-                    ),
-                  ),
-                  if (displayPrice.isNotEmpty) ...[
-                    SizedBox(height: 4.h),
+              child: Opacity(
+                opacity: isOutOfStock ? 0.6 : 1.0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      displayPrice,
+                      currentValue.value,
                       style: TextStyle(
-                        fontSize: isTablet(context) ? 14 : 12.sp,
-                        fontWeight: FontWeight.w700,
-                        color: isSelected
-                            ? AppTheme.primaryColor
-                            : theme.colorScheme.tertiary,
+                        fontSize: 14,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: active ? ds.onBrandSoft : ds.textStrong,
                       ),
                     ),
-                    if (hasDiscount) ...[
-                      SizedBox(height: 2.h),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            PriceUtils.formatPrice(price),
-                            style: TextStyle(
-                              fontSize: isTablet(context) ? 11 : 9.sp,
-                              color: theme.colorScheme.onSurfaceVariant,
-                              decoration: TextDecoration.lineThrough,
-                              decorationColor: theme.colorScheme.onSurfaceVariant,
+                    if (displayPrice.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        displayPrice,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: ds.textStrong,
+                        ),
+                      ),
+                      if (hasDiscount) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              PriceUtils.formatPrice(price),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: ds.textMuted,
+                                decoration: TextDecoration.lineThrough,
+                                decorationColor: ds.textMuted,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            l10n.shopPercentOff('$discountPct'),
-                            style: TextStyle(
-                              fontSize: isTablet(context) ? 11 : 9.sp,
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.error,
+                            const SizedBox(width: DsSpace.xs),
+                            Text(
+                              l10n.dsPercentOff(discountPct),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: ds.success,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ],
+                    ],
+                    if (isOutOfStock) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.outOfStock,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: ds.error,
+                        ),
                       ),
                     ],
                   ],
-                  if (isOutOfStock) ...[
-                    SizedBox(height: 4.h),
-                    Text(
-                      l10n.outOfStock,
-                      style: TextStyle(
-                        fontSize: 9.sp,
-                        fontWeight: FontWeight.w500,
-                        color: theme.colorScheme.error.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

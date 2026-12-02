@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// One full question and answer (the FAQ list page).
 class QaCard extends StatelessWidget {
   final String question;
   final String answer;
@@ -8,57 +9,21 @@ class QaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 12.w),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1,
-        ),
-      ),
+    final ds = context.ds;
+    return DsCard(
+      margin: const EdgeInsets.symmetric(vertical: DsSpace.xs + 2, horizontal: DsSpace.md),
+      padding: const EdgeInsets.all(DsSpace.lg),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Question Section (Top Partition)
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(11.r),
-                topRight: Radius.circular(11.r),
-              ),
-            ),
-            child: Text(
-              question,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.black54,
-                height: 1.3,
-              ),
-            ),
+          Text(
+            question,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.35),
           ),
-          // Divider
-          Container(
-            width: double.infinity,
-            height: 1,
-            color: Colors.grey.shade300,
-          ),
-          // Answer Section (Bottom Partition)
-          Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Text(
-              answer,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w400,
-                height: 1.4,
-                overflow: TextOverflow.ellipsis,
-              ),
-              maxLines: 20,
-            ),
+          const SizedBox(height: DsSpace.sm),
+          Text(
+            answer,
+            style: TextStyle(fontSize: 14, color: ds.text, height: 1.45),
           ),
         ],
       ),
