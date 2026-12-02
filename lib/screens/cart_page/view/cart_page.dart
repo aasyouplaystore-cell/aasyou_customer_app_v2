@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,6 +60,7 @@ import '../bloc/clear_cart/clear_cart_state.dart';
 import '../model/cart_fulfilment_options.dart';
 import '../model/get_cart_model.dart';
 import '../widgets/cart_product_item.dart';
+import '../widgets/cart_shops_note.dart';
 import '../widgets/delivery_type_widget.dart';
 import '../widgets/fulfillment_toggle_widget.dart';
 import '../widgets/order_note_widget.dart';
@@ -105,7 +107,16 @@ class _CartPageState extends State<CartPage> {
     _isInitialFetch = true;
     _userWantsWallet = false;
     // context.read<GetUserCartBloc>().add(SyncCart());
-    context.read<GetUserCartBloc>().add(FetchUserCart());
+    final cartBloc = context.read<CartBloc>();
+    if (cartBloc.hasPendingSync) {
+      // A cart change still only on the phone (an item added a moment before "View cart"): send it first
+      // and load the cart after, so this page never shows the server cart without it (client, order #133).
+      cartBloc.syncPendingNow(context: context).whenComplete(() {
+        if (mounted) context.read<GetUserCartBloc>().add(FetchUserCart());
+      });
+    } else {
+      context.read<GetUserCartBloc>().add(FetchUserCart());
+    }
     context.read<SettingsBloc>().add(FetchSettingsData(context: context));
     context.read<SimilarProductBloc>().add(FetchSimilarProduct(
         excludeProductSlug: context.read<GetUserCartBloc>().productSlug)
@@ -121,6 +132,47 @@ class _CartPageState extends State<CartPage> {
         (SettingsData.instance.payment?.wallet ?? false);
   }
   bool get effectiveUseWallet => canUseWallet && _userWantsWallet;
+
+  /// Unsynced cart rows the customer was already told about after a retry; tapping again goes ahead with
+  /// the cart as the server has it, so one item that keeps failing can never block checkout for good.
+  Set<String> _unsyncedKeysShown = const {};
+
+  /// Sends cart changes that are still only on the phone (an item added a moment ago, a quantity just
+  /// changed) before checkout, so the order never goes out without them: the server places the order
+  /// from its own cart. Returns true when the customer has to look at the refreshed cart first.
+  Future<bool> _holdCheckoutForUnsyncedCart() async {
+    final cartBloc = context.read<CartBloc>();
+    final pending = cartBloc.pendingSyncItems;
+    if (pending.isEmpty) return false;
+    if (setEquals({for (final i in pending) i.cartKey}, _unsyncedKeysShown)) return false;
+
+    setState(() => isCartLoading = true);
+    await cartBloc.syncPendingNow(
+      context: context,
+      addressId: selectedAddress?.id,
+      promoCode: promoCode,
+      rushDelivery: selectedDeliveryType == DeliveryType.rush,
+      useWallet: effectiveUseWallet,
+      isFromCartPage: true,
+    );
+    if (!mounted) return true;
+    final stillPending = cartBloc.pendingSyncItems;
+    _unsyncedKeysShown = {for (final i in stillPending) i.cartKey};
+    _refreshCart();
+    final l10n = AppLocalizations.of(context);
+    final names = stillPending.map((i) => i.name).where((n) => n.trim().isNotEmpty).join(', ');
+    ToastManager.show(
+      context: context,
+      message: stillPending.isEmpty
+          ? (l10n?.cartUpdatedCheckBeforeOrder ??
+              'Your cart was just updated. Check it, then tap again to continue.')
+          : (l10n?.cartItemsNotAddedYet(names) ??
+              "$names couldn't be added to your cart yet. Check your internet, or tap again to continue without it."),
+      type: stillPending.isEmpty ? ToastType.info : ToastType.error,
+      duration: const Duration(seconds: 5),
+    );
+    return true;
+  }
 
   void _refreshCart({bool resetWalletPreference = false}) {
     if (resetWalletPreference) {
@@ -834,6 +886,9 @@ class _CartPageState extends State<CartPage> {
                             child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              // Which shop(s) the order goes to, right above the pay button (#133).
+                              if (!AppHelpers.systemVendorTypeIsSingle)
+                                CartShopsNote(shops: cartShopNames(cartItems)),
                               if (isSelfPickup)
                                 _buildPickupCard()
                               else if (selectedAddress != null)
@@ -1072,6 +1127,9 @@ class _CartPageState extends State<CartPage> {
       AppRoutes.paymentOptions,
       extra: {
         'totalAmount': totalAmount,
+        // Shown on the payment page ("Ordering from ..."), so the customer sees the shop(s) before paying.
+        if (!AppHelpers.systemVendorTypeIsSingle && stateData.isNotEmpty)
+          'shopNames': cartShopNames(stateData.first.data?.items ?? const []),
       },
     );
 
@@ -1256,7 +1314,11 @@ class _CartPageState extends State<CartPage> {
               child: CustomButton(
                 onPressed: isCartLoading
                     ? () {}
-                    : () {
+                    : () async {
+                  // An item added a moment ago may still be only on the phone: send it and let the
+                  // customer see the updated cart before paying or placing the order.
+                  if (await _holdCheckoutForUnsyncedCart()) return;
+                  if (!mounted) return;
                   // A pickup-only shop mixed with another shop can be neither
                   // delivered nor collected (#94): say why instead of letting
                   // the order fail.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:aasyou/config/payment_config.dart';
+import 'package:aasyou/screens/cart_page/widgets/cart_shops_note.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/widgets/ds/ds_l10n.dart';
@@ -9,10 +10,15 @@ class PaymentOptionsPage extends StatefulWidget {
   final double totalAmount;
   final bool? isFromAddMoney;
 
+  /// The shops the order goes to (checkout only): shown under the amount so the customer sees them
+  /// before paying.
+  final List<String> shopNames;
+
   const PaymentOptionsPage({
     super.key,
     required this.totalAmount,
-    this.isFromAddMoney = false
+    this.isFromAddMoney = false,
+    this.shopNames = const [],
   });
 
   @override
@@ -38,6 +44,10 @@ class _PaymentOptionsPageState extends State<PaymentOptionsPage> {
         children: [
           // Payment Summary
           _buildPaymentSummary(),
+          if (widget.shopNames.isNotEmpty && widget.isFromAddMoney != true) ...[
+            const SizedBox(height: DsSpace.md),
+            CartShopsNote(shops: widget.shopNames, boxed: true),
+          ],
           const SizedBox(height: DsSpace.xl),
           // Payment Options
           Padding(

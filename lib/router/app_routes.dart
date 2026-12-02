@@ -539,6 +539,7 @@ class MyAppRoute {
                 PaymentOptionsPage(
                   totalAmount: extra['totalAmount']?.toDouble() ?? 0.0,
                   isFromAddMoney: extra['isFromAddMoney'] as bool? ?? false,
+                  shopNames: (extra['shopNames'] as List?)?.whereType<String>().toList() ?? const [],
                 ),
                 context: context,
                 state: state

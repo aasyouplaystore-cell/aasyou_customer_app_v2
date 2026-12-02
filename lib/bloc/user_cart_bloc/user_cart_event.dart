@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -247,6 +249,10 @@ class SyncLocalCart extends CartEvent {
   final bool? isFromCartPage;
   final bool? replaceQty;
 
+  /// Completed once this sync has run (whether or not every change made it), for callers that must wait
+  /// for it ([CartBloc.syncPendingNow]).
+  final Completer<void>? onDone;
+
   SyncLocalCart({
     required this.context,
     this.addressId,
@@ -254,7 +260,8 @@ class SyncLocalCart extends CartEvent {
     this.rushDelivery,
     this.useWallet,
     this.isFromCartPage = false,
-    this.replaceQty = false
+    this.replaceQty = false,
+    this.onDone,
   });
   @override
   List<Object?> get props =>
