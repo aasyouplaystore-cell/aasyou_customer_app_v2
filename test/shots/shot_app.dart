@@ -41,7 +41,6 @@ import 'package:aasyou/model/user_data_model/user_data_model.dart';
 import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
-import 'package:aasyou/screens/my_orders/view/my_orders_page.dart';
 import 'package:aasyou/services/address/selected_address_hive.dart';
 import 'package:aasyou/services/location/user_location_hive.dart';
 import 'package:aasyou/utils/theme_switcher_provider.dart';
@@ -94,7 +93,7 @@ enum ShotScreen {
     'isoCode': 'IN',
     'isLogin': true,
   }),
-  orders('orders', kShotMyOrdersRoute),
+  orders('orders', AppRoutes.myOrders),
   orderDetails('order-details', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30512'}),
   store('store', AppRoutes.nearbyStoreDetails,
       extra: {'store-slug': 'sharma-kirana-store', 'store-name': 'Sharma Kirana Store'}),
@@ -106,7 +105,17 @@ enum ShotScreen {
     'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
     'addressType': 'home',
     'orderSlug': 'ord-30512',
-  });
+  }),
+  // B3 (orders and tracking)
+  orderDetailsFull('order-details-full', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30512'}, size: kShotTallSize),
+  orderDetailsDelivered('order-details-delivered', AppRoutes.orderDetail,
+      extra: {'order-slug': 'ord-30488'}, size: kShotTallSize),
+  orderDetailsCancelled('order-details-cancelled', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30390'}),
+  deliveryTracking('delivery-tracking', AppRoutes.deliveryTracking, extra: {'order-slug': 'ord-30512'}),
+  deliveryTrackingFull('delivery-tracking-full', AppRoutes.deliveryTracking,
+      extra: {'order-slug': 'ord-30512'}, size: kShotTallSize),
+  rateExperience('rate-experience', AppRoutes.rateYourExp, extra: {'orderSlug': 'ord-30488', 'orderId': 30488}),
+  parcelTrack('parcel-track', AppRoutes.parcelTrack, extra: {'token': 'shotparceltoken1'});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize});
 
@@ -116,17 +125,6 @@ enum ShotScreen {
   final Object? extra;
   final Size size;
 }
-
-/// My Orders without the Dashboard shell (see [_shotOnlyRoutes]).
-const String kShotMyOrdersRoute = '/shot/my-orders';
-
-/// Harness-only routes, in front of the app's own. My Orders: in multi-vendor mode the Account page pushes
-/// `/my-orders`, the 5th shell branch, but the bottom nav has only 4 items, so Dashboard builds
-/// `BottomNavigationBar(currentIndex: 4)` and a debug build fails its range assert (a release build
-/// throws a RangeError there instead). The shot shows the real page on its own.
-final List<RouteBase> _shotOnlyRoutes = [
-  GoRoute(path: kShotMyOrdersRoute, builder: (_, __) => const MyOrdersPage()),
-];
 
 /// Process-wide test state: temp dir, fake network, pictures. Set up once per test file.
 class ShotWorld {
@@ -257,7 +255,7 @@ class _ShotAppState extends State<ShotApp> {
     navigatorKey: GlobalKeys.navigatorKey,
     initialLocation: widget.screen.location,
     initialExtra: widget.screen.extra,
-    routes: [..._shotOnlyRoutes, ...MyAppRoute.router.configuration.routes],
+    routes: MyAppRoute.router.configuration.routes,
   );
 
   @override

@@ -7,6 +7,7 @@
 // are listed in reports/.../shots/_http-<shot>.txt), add a builder here and register it in
 // [registerShotFixtures].
 import '../support/shot_http.dart';
+import 'fixtures_b3.dart';
 import 'fixtures_catalog.dart';
 
 // ---------------------------------------------------------------------------
@@ -1047,6 +1048,9 @@ Map<String, Object?> _orderJson(ShotOrder o, {bool detail = false}) {
   };
 }
 
+/// One order as the orders API sends it (public for fixtures_b3.dart's tracking response).
+Map<String, Object?> shotOrderJson(ShotOrder o, {bool detail = false}) => _orderJson(o, detail: detail);
+
 Map<String, Object?> _ordersJson() => _ok({
       'current_page': 1,
       'last_page': 1,
@@ -1162,6 +1166,7 @@ void registerShotFixtures(ShotBackend backend) {
             'coordinates': {'latitude': 26.9124, 'longitude': 75.7873},
           }));
   backend.getJson(r'user/orders/[^/]+/delivery-otp', () => _ok({'delivery_otp': '4821'}));
+  registerB3Fixtures(backend);
   backend.on('POST', 'ads/bulk-(impressions|clicks)', (_) => ShotResponse.json({'success': true}));
   backend.on('POST', 'devices/sync', (_) => ShotResponse.json({'success': true}));
 }
