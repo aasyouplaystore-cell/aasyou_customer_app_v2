@@ -67,6 +67,7 @@ import '../widgets/removed_items_widget.dart';
 import '../widgets/wallet_usage_widget.dart';
 import '../widgets/you_might_also_like_product_widget.dart';
 import 'package:aasyou/utils/store_name_display.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -145,7 +146,8 @@ class _CartPageState extends State<CartPage> {
           children: [
             CustomScaffold(
                 showViewCart: false,
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                // Customer redesign: grey page, one white card per shop and per section.
+                backgroundColor: context.ds.bg,
                 title: l10n?.cart ?? 'Cart',
                 appBarActions: [
                   BlocBuilder<GetUserCartBloc, GetUserCartState>(
@@ -181,8 +183,9 @@ class _CartPageState extends State<CartPage> {
 
                               child: Text(
                                 AppLocalizations.of(context)!.clearCart,
-                                style: const TextStyle(
-                                    color: AppTheme.primaryColor,
+                                style: TextStyle(
+                                    color: context.ds.brandText,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 14
                                 ),
                               )
@@ -605,8 +608,8 @@ class _CartPageState extends State<CartPage> {
                                       onRemoveItem: _handleRemoveItem,
                                       onAddMoreItems: _handleAddMoreItems,
                                       // Customization options
-                                      backgroundColor: Theme.of(context).colorScheme.surface,
-                                      quantityButtonColor: AppTheme.primaryColor,
+                                      backgroundColor: context.ds.surface,
+                                      quantityButtonColor: context.ds.brand,
                                       priceColor: Colors.black,
                                       originalPriceColor: Colors.grey[500],
                                       totalItem: cartData.first.data!.totalQuantity,
@@ -822,7 +825,13 @@ class _CartPageState extends State<CartPage> {
                           final bool isSelfPickup =
                               _effectiveFulfilmentMode(uiState.selectedFulfillmentMode) ==
                                   FulfillmentMode.selfPickup;
-                          return Column(
+                          // Customer redesign: one white bottom bar (address row + pay button).
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: context.ds.surface,
+                              border: Border(top: BorderSide(color: context.ds.divider)),
+                            ),
+                            child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isSelfPickup)
@@ -836,6 +845,7 @@ class _CartPageState extends State<CartPage> {
                                 ),
                               _buildCheckoutSection(isSelfPickup: isSelfPickup),
                             ],
+                          ),
                           );
                         },
                       );
@@ -953,32 +963,37 @@ class _CartPageState extends State<CartPage> {
         }
       },
       child: Container(
-        height: 60,
+        height: 64,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(16.r),
+          color: context.ds.surface,
+          borderRadius: DsRadius.cardAll,
+          boxShadow: DsShadow.card(context.ds),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Icon(
-                  TablerIcons.rosette_discount_filled, color: const Color(0xFF149400),
-                  size: isTablet(context) ? 18.r : 26.r,
-                ),
-                SizedBox(width: 5.w,),
-                Text(
-                  l10n?.viewCouponOffers ?? 'View Coupon & Offers',
-                  style: TextStyle(
-                      fontSize: isTablet(context) ? 22 : 15.sp,
-                      fontWeight: FontWeight.w600
-                  ),
-                ),
-              ],
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: context.ds.successSoft, shape: BoxShape.circle),
+              child: Icon(
+                TablerIcons.rosette_discount_filled,
+                color: context.ds.success,
+                size: isTablet(context) ? 18.r : 22,
+              ),
             ),
-            const Icon(Icons.chevron_right)
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n?.viewCouponOffers ?? 'View Coupon & Offers',
+                style: TextStyle(
+                    fontSize: isTablet(context) ? 22 : 15,
+                    fontWeight: FontWeight.w600,
+                    color: context.ds.textStrong,
+                ),
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.ds.textMuted)
           ],
         ),
       ),
@@ -1182,7 +1197,7 @@ class _CartPageState extends State<CartPage> {
   Widget _buildCheckoutSection({bool isSelfPickup = false}) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.only(top: 16, left: 16, right: 16, bottom: 20),
+      padding: const EdgeInsets.only(top: 8, left: 16, right: 16, bottom: 16),
       // Self pickup still needs the customer's address: it goes on the bill and
       // the server requires it, so both modes ask for one first.
       child: (selectedAddress != null)

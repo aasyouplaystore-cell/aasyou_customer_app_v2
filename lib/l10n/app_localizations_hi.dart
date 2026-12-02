@@ -4190,6 +4190,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String dsSoldBy(String store) {
     return '$store द्वारा बेचा गया';
   }
+
+  @override
+  String get cartAddMoreItems => 'और सामान जोड़ें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8402,4 +8405,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String dsSoldBy(String store) {
     return '$store bech raha hai';
   }
+
+  @override
+  String get cartAddMoreItems => 'Aur items jodein';
 }

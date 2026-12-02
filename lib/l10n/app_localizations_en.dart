@@ -4210,4 +4210,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String dsSoldBy(String store) {
     return 'Sold by $store';
   }
+
+  @override
+  String get cartAddMoreItems => 'Add more items';
 }

@@ -7,6 +7,7 @@ import 'package:aasyou/screens/wallet_page/bloc/user_wallet/user_wallet_bloc.dar
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class WalletUsageWidget extends StatefulWidget {
   final bool isWalletEnabled;
@@ -38,8 +39,9 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
           bottom: 12.h
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        color: context.ds.surface,
+        borderRadius: DsRadius.cardAll,
+        boxShadow: DsShadow.card(context.ds),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1230,5 +1230,6 @@
   "dsBillTotal": "Bill ka total",
   "dsItemsTotal": "Items ka total",
   "dsProceedToPay": "Payment karein",
-  "dsSoldBy": "{store} bech raha hai"
+  "dsSoldBy": "{store} bech raha hai",
+  "cartAddMoreItems": "Aur items jodein"
 }

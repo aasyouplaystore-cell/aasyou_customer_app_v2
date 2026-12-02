@@ -7484,6 +7484,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sold by {store}'**
   String dsSoldBy(String store);
+
+  /// No description provided for @cartAddMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more items'**
+  String get cartAddMoreItems;
 }
 
 class _AppLocalizationsDelegate

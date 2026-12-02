@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:aasyou/config/theme.dart';
-import '../../../config/helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../address_list_page/model/get_address_list_model.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class DeliveryAddressWidget extends StatefulWidget {
   final VoidCallback? onTap;
@@ -29,70 +26,22 @@ class _DeliveryAddressWidgetState extends State<DeliveryAddressWidget> {
         ? formatAddressFromModel(widget.selectedAddress!)
         : null;
     
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? null : Theme.of(context).colorScheme.primary,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Row(
-          children: [
-            // Location pin icon
-            Icon(
-              TablerIcons.map_pin_filled,
-              color: AppTheme.primaryColor,
-              size: 25.r,
-            ),
-            const SizedBox(width: 12),
-            // Address content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n?.deliverTo ?? 'Deliver to',
-                    style: TextStyle(
-                      fontSize: isTablet(context) ? 20 : 13.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    displayAddress ??'',
-                    style: TextStyle(
-                      fontSize: isTablet(context) ? 16 : 12.sp,
-                      color: Colors.grey[600],
-                      height: 1,
-                    ),
-                    maxLines: 1,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 12),
-            // Change button
-            GestureDetector(
-              onTap: widget.onTap,
-              child: Text(
-                l10n?.change ?? 'Change',
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 22 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-            ),
-          ],
+    final type = (widget.selectedAddress?.addressType ?? '').trim();
+    final icon = switch (type.toLowerCase()) {
+      'home' => Icons.home_outlined,
+      'work' => Icons.work_outline_rounded,
+      _ => Icons.location_on_outlined,
+    };
+    // Customer redesign: "Deliver to HOME / address / Change" (DsAddressChip); the whole row opens the sheet.
+    return InkWell(
+      onTap: widget.onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 4, 4),
+        child: DsAddressChip(
+          label: type.toUpperCase(),
+          address: displayAddress ?? (l10n?.deliverTo ?? ''),
+          icon: icon,
+          onChange: widget.onTap ?? () {},
         ),
       ),
     );

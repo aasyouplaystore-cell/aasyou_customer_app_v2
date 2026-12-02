@@ -1230,5 +1230,6 @@
   "dsBillTotal": "बिल का कुल",
   "dsItemsTotal": "सामान का कुल",
   "dsProceedToPay": "भुगतान करें",
-  "dsSoldBy": "{store} द्वारा बेचा गया"
+  "dsSoldBy": "{store} द्वारा बेचा गया",
+  "cartAddMoreItems": "और सामान जोड़ें"
 }

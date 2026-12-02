@@ -2203,5 +2203,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cartAddMoreItems": "Add more items"
 }
