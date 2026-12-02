@@ -513,7 +513,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                             ],
                           ),
                         ),
-                        const SizedBox(height: DsSpace.sm),
+                        const SizedBox(height: DsSpace.md),
                         AuthHero(tagline: l10n.authTagline),
                         const SizedBox(height: DsSpace.xxl),
                         _buildFormContainer(),
