@@ -4,7 +4,6 @@
 //
 // writes <tag>-intro-2 / -3 / -4 (light and dark) next to the other shots. Skipped without the define.
 import 'package:aasyou/l10n/app_localizations_en.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shot_harness.dart';

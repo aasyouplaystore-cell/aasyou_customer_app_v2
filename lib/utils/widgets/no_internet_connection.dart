@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/connectivity_service.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class NoInternetConnection extends StatefulWidget {
   const NoInternetConnection({super.key});
@@ -60,67 +59,63 @@ class _NoInternetConnectionState extends State<NoInternetConnection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: ds.surface,
       body: SafeArea(
         child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
+          child: SingleChildScrollView(
+            padding: DsLayout.pageInsets(context, top: DsSpace.xxl, bottom: DsSpace.xxl),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.wifi_off, color: AppTheme.primaryColor, size: 100),
-                const SizedBox(height: 30),
-                Text(
-                  l10n?.noInternetConnection ?? 'No Internet Connection',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                  textAlign: TextAlign.center,
+                ExcludeSemantics(
+                  child: Image.asset(
+                    'assets/images/empty-states/no-internet-connection.png',
+                    height: 190,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                      child: Icon(Icons.wifi_off_rounded, color: ds.brandText, size: 56),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DsSpace.xxl),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n?.noInternetConnection ?? 'No Internet Connection',
+                    style: DsText.stat(ds),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: DsSpace.sm),
                 Text(
                   l10n?.cmnOfflineDescription ??
                       'It seems you’re offline. Please check your network and try again.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  style: DsText.body(ds).copyWith(color: ds.textMuted, height: 1.5),
                   textAlign: TextAlign.center,
                 ),
                 if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _errorMessage!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                          fontWeight: FontWeight.w600,
-                        ),
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: DsSpace.lg),
+                  DsStatusCard(
+                    icon: Icons.wifi_off_rounded,
+                    title: _errorMessage!,
+                    tone: DsTone.error,
                   ),
                 ],
-                const SizedBox(height: 30),
-                CustomButton(
-                  onPressed: _handleRetry,
-                  isDisabled: _isChecking,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_isChecking)
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      else
-                        const Icon(Icons.refresh),
-                      const SizedBox(width: 8),
-                      Text(_isChecking
-                          ? (l10n?.cmnChecking ?? 'Checking…')
-                          : (l10n?.retry ?? 'Retry')),
-                    ],
-                  ),
+                const SizedBox(height: DsSpace.xxl),
+                DsButton(
+                  height: 52,
+                  expand: false,
+                  icon: _isChecking ? null : Icons.refresh_rounded,
+                  loading: _isChecking,
+                  label: _isChecking
+                      ? (l10n?.cmnChecking ?? 'Checking…')
+                      : (l10n?.retry ?? 'Retry'),
+                  onPressed: _isChecking ? null : _handleRetry,
                 ),
               ],
             ),
