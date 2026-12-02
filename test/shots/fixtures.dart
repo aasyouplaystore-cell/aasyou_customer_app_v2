@@ -13,6 +13,7 @@ import 'fixtures_b2.dart';
 import 'fixtures_b3.dart';
 import 'fixtures_b4.dart';
 import 'fixtures_catalog.dart';
+import 'fixtures_home.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -1184,4 +1185,5 @@ void registerShotFixtures(ShotBackend backend) {
   registerB5Fixtures(backend);
   registerB2Fixtures(backend);
   registerB4Fixtures(backend);
+  registerHomeFixtures(backend); // home redesign: local markets + home data variants
 }

@@ -193,7 +193,12 @@ enum ShotScreen {
   emailVerification('email-verification', AppRoutes.emailVerification),
   mobileVerification('mobile-verification', AppRoutes.mobileVerification),
   noInternet('no-internet', AppRoutes.noInternet),
-  maintenance('maintenance', AppRoutes.maintenancePage, extra: {'message': 'We are upgrading our servers to serve you faster. Please check back in about 30 minutes.'});
+  maintenance('maintenance', AppRoutes.maintenancePage, extra: {'message': 'We are upgrading our servers to serve you faster. Please check back in about 30 minutes.'}),
+
+  // Home redesign (Dec 2026): data variants of the home page (fixtures_home.dart answers by screen).
+  homeFewCategories('home-few-categories', AppRoutes.home, size: kShotTallSize),
+  homeOneCategory('home-one-category', AppRoutes.home),
+  homeEmptySections('home-empty-sections', AppRoutes.home, size: kShotTallSize);
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize, this.settleRounds = 0});
 
@@ -214,6 +219,9 @@ class ShotWorld {
   static late Directory dir;
   static final ShotBackend backend = ShotBackend();
   static late ShotAssetBundle bundle;
+
+  /// The screen being shot (set when its [ShotApp] mounts), so fixtures can vary data per shot.
+  static ShotScreen? currentScreen;
 
   /// Call from setUpAll (outside the fake-async zone: it does real file and image work).
   static Future<void> setUp() async {
@@ -332,6 +340,12 @@ class ShotApp extends StatefulWidget {
 }
 
 class _ShotAppState extends State<ShotApp> {
+  @override
+  void initState() {
+    super.initState();
+    ShotWorld.currentScreen = widget.screen;
+  }
+
   late final GoRouter _router = GoRouter(
     navigatorKey: GlobalKeys.navigatorKey,
     initialLocation: widget.screen.location,
