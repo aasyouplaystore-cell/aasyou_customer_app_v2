@@ -11,8 +11,12 @@ import 'home_market_categories_section.dart';
 import 'home_picks.dart';
 import 'home_section_frame.dart';
 
-/// Home "Popular Markets" (customer redesign, Dec 2026): a horizontal rail of the local markets inside
-/// the market categories (Bapu Bazaar, Raja Park Market …), the ones with the most shops first.
+import 'package:aasyou/widgets/ds/ds.dart';
+
+/// Home "Popular Markets" (customer redesign, Dec 2026): the local markets inside the market categories
+/// (Bapu Bazaar, Raja Park Market …), the ones with the most shops first, as a 2-column grid of horizontal
+/// cards - square picture left, name and shop count right, a › (owner's home reference, 2 Dec 2026). Four
+/// at most; "View all" lists every market.
 ///
 /// Data: [HomeMarketCategoriesLoaded.subMarkets] (`GET market-categories/sub-categories`, zone-filtered,
 /// only markets with shops) — see [homePopularMarkets]. Replaces the old "Markets Near You" strip, which
@@ -35,14 +39,15 @@ class HomePopularMarketsSection extends StatelessWidget {
   }
 }
 
-/// The rail itself; draws nothing for an empty list.
+/// The section itself; draws nothing for an empty list.
 class HomePopularMarketsRail extends StatelessWidget {
   const HomePopularMarketsRail({super.key, required this.markets, required this.onOpen});
 
   final List<MarketCategoryData> markets;
   final ValueChanged<MarketCategoryData> onOpen;
 
-  static const double _tileWidth = 128;
+  /// Two rows of two; "View all" lists the rest.
+  static const int maxShown = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +55,68 @@ class HomePopularMarketsRail extends StatelessWidget {
     return HomeSection(
       title: AppLocalizations.of(context)?.homePopularMarkets ?? 'Popular Markets',
       onViewAll: () => GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
-      child: HomeRail(
-        itemWidth: _tileWidth,
+      child: HomeTwoColumnGrid(
         children: [
-          for (final market in markets)
-            HomeMarketTile(market: market, pictureAspect: 1, onTap: () => onOpen(market)),
+          for (final market in markets.take(maxShown))
+            HomePopularMarketCard(market: market, onTap: () => onOpen(market)),
         ],
+      ),
+    );
+  }
+}
+
+/// One popular market: white card, square picture on the left, the name (2 lines) and shop count, a ›.
+class HomePopularMarketCard extends StatelessWidget {
+  const HomePopularMarketCard({super.key, required this.market, required this.onTap});
+
+  final MarketCategoryData market;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final title = market.title ?? '';
+    final caption = homeStoreCountLabel(context, market.storeCount);
+    return Semantics(
+      container: true,
+      button: true,
+      label: [title, if (caption != null) caption].join(', '),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: DsCard(
+        padding: const EdgeInsets.all(DsSpace.sm),
+        onTap: onTap,
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: 64,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DsRadius.tile),
+                child: HomeMarketPicture(path: market.image ?? market.banner ?? '', title: title),
+              ),
+            ),
+            const SizedBox(width: DsSpace.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.25),
+                  ),
+                  if (caption != null) ...[
+                    const SizedBox(height: 2),
+                    Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
+                  ],
+                ],
+              ),
+            ),
+            const HomeChevron(size: 20),
+          ],
+        ),
       ),
     );
   }

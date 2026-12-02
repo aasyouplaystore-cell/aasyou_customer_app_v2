@@ -5,12 +5,16 @@ import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/home_page/widgets/sections/home_top_address_section.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Home search box. It finds shops, by name or by type, not products (client 2026-11-19: "Home page par
 /// product nhi store search"); products are searched inside a store. Opens the Stores tab with its search box
 /// focused.
+///
+/// Owner's home reference (2 Dec 2026): a white rounded field, "Search markets, stores, products…" and a
+/// location pin at its right end (opens the location sheet, like the header).
 class CustomAnimatedTextField extends StatelessWidget {
   /// Admin "search labels" (home settings); when empty the shop-type examples below are shown.
   final List<String>? searchHintTextList;
@@ -27,14 +31,15 @@ class CustomAnimatedTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final String hint = l10n?.searchShopsHint ?? 'Search shops by name or type';
-    final List<String> labels = (searchHintTextList ?? const <String>[]).isNotEmpty
-        ? searchHintTextList!
-        : [
-            hint,
-            for (final term in const ['mobile', 'kirana', 'medical', 'electronics'])
-              l10n?.shopSearchTermHint(term) ?? 'Search "$term"',
-          ];
+    final ds = context.ds;
+    final String hint = l10n?.homeSearchPlaceholder ?? 'Search markets, stores, products…';
+    // The placeholder first; the admin "search labels" (home settings), when set, take turns after it.
+    final List<String> labels = [hint, ...?searchHintTextList];
+    final fill = isDarkMode(context) ? ds.surfaceMuted : ds.surface;
+    final border = OutlineInputBorder(
+      borderRadius: DsRadius.cardAll,
+      borderSide: BorderSide(color: ds.divider),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 16.0,
@@ -49,7 +54,9 @@ class CustomAnimatedTextField extends StatelessWidget {
                 textDirection: Localizations.localeOf(context).languageCode == 'ar'
                 ? TextDirection.rtl
                 : TextDirection.ltr,
-                child: AnimatedTextField(
+                child: labels.length == 1
+                    ? _StaticSearchField(hint: hint, fill: fill, border: border)
+                    : AnimatedTextField(
                   animationDuration: const Duration(milliseconds: 500),
                   animationType: Animationtype.typer,
                   showCursor: false,
@@ -74,31 +81,71 @@ class CustomAnimatedTextField extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: context.ds.textMuted,
                     ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DsRadius.pill),
-                        borderSide: BorderSide.none
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DsRadius.pill),
-                        borderSide: BorderSide.none
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(DsRadius.pill),
-                        borderSide: BorderSide.none
-                    ),
-                    // Customer redesign: grey search pill on the white header.
-                    fillColor: isDarkMode(context) ? context.ds.surfaceMuted : context.ds.bg,
+                    border: border,
+                    enabledBorder: border,
+                    disabledBorder: border,
+                    fillColor: fill,
                     filled: true,
                     prefixIcon: Icon(
                       HeroiconsOutline.magnifyingGlass,
                       color: context.ds.textStrong,
                       size: 22,
                     ),
+                    // Room for the location pin on top of the field's right end.
+                    suffixIcon: const SizedBox(width: 48),
                   ),
+                ),
+              ),
+              PositionedDirectional(
+                end: 0,
+                top: 0,
+                bottom: 0,
+                child: IconButton(
+                  tooltip: l10n?.changeLocation ?? 'Change Location',
+                  onPressed: () => showHomeLocationBottomSheet(context, verticalPadding: 50),
+                  icon: Icon(Icons.location_on_outlined, color: ds.textMuted, size: 24),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The field without the animated hints (no admin search labels): the reference's still placeholder.
+class _StaticSearchField extends StatelessWidget {
+  const _StaticSearchField({required this.hint, required this.fill, required this.border});
+
+  final String hint;
+  final Color fill;
+  final OutlineInputBorder border;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Semantics(
+      button: true,
+      label: hint,
+      excludeSemantics: true,
+      child: Container(
+        height: 48,
+        decoration: ShapeDecoration(color: fill, shape: border),
+        padding: const EdgeInsetsDirectional.only(start: 13, end: 48),
+        child: Row(
+          children: [
+            Icon(HeroiconsOutline.magnifyingGlass, color: ds.textStrong, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                hint,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: ds.textMuted),
+              ),
+            ),
+          ],
         ),
       ),
     );

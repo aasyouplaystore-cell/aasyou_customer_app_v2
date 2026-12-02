@@ -14,9 +14,11 @@ import 'home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
-/// Home "Featured Stores" (customer redesign, Dec 2026): a horizontal rail of shop cards (picture, name in
-/// capitals, rating, distance, open / closed, pickup-only tag) — the shops the admin marked "recommended"
-/// first, then open shops (see [homeFeaturedStores]). Following stays on the shop page and the Stores tab.
+/// Home "Featured Stores" (customer redesign, Dec 2026): a 2-column grid of shop cards - picture on top,
+/// name in capitals, distance, open / closed pill and a small rating badge, pickup-only tag on the picture
+/// (owner's home reference, 2 Dec 2026) - the shops the admin marked "recommended" first, then open shops
+/// (see [homeFeaturedStores]). Four at most; "View all" opens the Stores tab. Following stays on the shop
+/// page and the Stores tab.
 ///
 /// Data: the nearby shops the home page already loads ([NearByStoreBloc], `GET delivery-zone/stores`,
 /// followed first then nearest). Multi-vendor only; hidden while loading, on failure and when empty.
@@ -35,13 +37,14 @@ class HomeFeaturedStoresSection extends StatelessWidget {
   }
 }
 
-/// The rail itself; draws nothing for an empty list.
+/// The section itself; draws nothing for an empty list.
 class HomeFeaturedStoresRail extends StatelessWidget {
   const HomeFeaturedStoresRail({super.key, required this.stores});
 
   final List<StoreData> stores;
 
-  static const double _cardWidth = 220;
+  /// Two rows of two; "View all" opens the Stores tab.
+  static const int maxShown = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +52,8 @@ class HomeFeaturedStoresRail extends StatelessWidget {
     return HomeSection(
       title: AppLocalizations.of(context)?.homeFeaturedStores ?? 'Featured Stores',
       onViewAll: () => GoRouter.of(context).push(AppRoutes.nearbyStores),
-      child: HomeRail(
-        itemWidth: _cardWidth,
-        children: [for (final store in stores) _FeaturedStoreCard(store: store)],
+      child: HomeTwoColumnGrid(
+        children: [for (final store in stores.take(maxShown)) _FeaturedStoreCard(store: store)],
       ),
     );
   }
@@ -65,35 +67,135 @@ class _FeaturedStoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     final distance = store.distance ?? 0;
+    final distanceText = distance > 0 ? '${distance.toStringAsFixed(1)} km' : null;
     final rating = double.tryParse(store.avgStoreRating ?? '') ?? 0;
+    final isOpen = store.status?.isOpen;
     final banner = store.banner ?? '';
-    return DsStoreCard(
-      layout: DsStoreCardLayout.tile,
-      image: Stack(
-        fit: StackFit.expand,
-        children: [
-          DsNetImage(
-            path: banner.isNotEmpty ? banner : store.logo,
-            fallbackText: store.name ?? '',
-            fit: BoxFit.cover,
-            borderRadius: BorderRadius.zero,
-            memCacheWidth: 600,
-          ),
-          if (store.isPickupOnly)
-            const PositionedDirectional(start: DsSpace.sm, bottom: DsSpace.sm, child: PickupOnlyTag()),
-        ],
+    final name = store.name?.toStoreDisplayName() ?? (l10n?.shopUnknownStore ?? 'Unknown Store');
+    void open() => GoRouter.of(context).push(
+          AppRoutes.nearbyStoreDetails,
+          extra: {
+            'store-slug': store.slug,
+            'store-name': store.name,
+          },
+        );
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: [
+        name,
+        if (rating > 0) l10n?.dsRatingA11y(rating.toStringAsFixed(1)) ?? rating.toStringAsFixed(1),
+        if (distanceText != null) distanceText,
+        if (isOpen != null) isOpen ? (l10n?.dsOpenNow ?? 'Open') : (l10n?.storeClosed ?? 'Closed'),
+      ].join(', '),
+      onTap: open,
+      excludeSemantics: true,
+      child: DsCard(
+        padding: EdgeInsets.zero,
+        onTap: open,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Opacity(
+                    opacity: isOpen == false ? 0.55 : 1,
+                    child: DsNetImage(
+                      path: banner.isNotEmpty ? banner : store.logo,
+                      fallbackText: store.name ?? '',
+                      fit: BoxFit.cover,
+                      borderRadius: BorderRadius.zero,
+                      memCacheWidth: 600,
+                    ),
+                  ),
+                  if (store.isPickupOnly)
+                    const PositionedDirectional(start: DsSpace.sm, bottom: DsSpace.sm, child: PickupOnlyTag()),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm + 2, DsSpace.md, DsSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: ds.textStrong,
+                      height: 1.25,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: DsSpace.sm - 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (distanceText != null) ...[
+                              Icon(Icons.location_on_outlined, size: 13, color: ds.textMuted),
+                              const SizedBox(width: 2),
+                              Flexible(
+                                child: Text(
+                                  distanceText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DsText.caption(ds).copyWith(fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              const SizedBox(width: DsSpace.xs + 2),
+                            ],
+                            // Shrinks (ellipsis) on a narrow phone instead of overflowing the card.
+                            if (isOpen != null) Flexible(child: _OpenPill(open: isOpen)),
+                          ],
+                        ),
+                      ),
+                      if (rating > 0) ...[
+                        const SizedBox(width: DsSpace.xs),
+                        DsRating(rating: rating, pill: true),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-      name: store.name?.toStoreDisplayName() ?? (l10n?.shopUnknownStore ?? 'Unknown Store'),
-      rating: rating > 0 ? rating : null,
-      distance: distance > 0 ? '${distance.toStringAsFixed(1)} km' : null,
-      isOpen: store.status?.isOpen,
-      onTap: () => GoRouter.of(context).push(
-        AppRoutes.nearbyStoreDetails,
-        extra: {
-          'store-slug': store.slug,
-          'store-name': store.name,
-        },
+    );
+  }
+}
+
+/// Green "Open" / red "Closed" pill (as on the shop cards of the ds kit).
+class _OpenPill extends StatelessWidget {
+  const _OpenPill({required this.open});
+
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context);
+    final fg = open ? ds.success : ds.error;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: open ? ds.successSoft : ds.errorSoft, borderRadius: BorderRadius.circular(6)),
+      child: Text(
+        open ? (l10n?.dsOpenNow ?? 'Open') : (l10n?.storeClosed ?? 'Closed'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: DsText.pill(fg).copyWith(fontSize: 11),
       ),
     );
   }

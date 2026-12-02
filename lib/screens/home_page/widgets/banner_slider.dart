@@ -24,11 +24,11 @@ import 'package:aasyou/widgets/ds/ds.dart';
 ///                                    ideal artwork 1200 x 600 px)
 ///       * tablet  (600w - 1024w)  -> 3:1
 ///       * desktop (>=1024w)       -> 4:1
-///   - One banner fills the width inside 16dp margins and stays still; with
-///     several, the next one peeks in by 8dp and the slider auto-plays.
-///     Desktop shows two banners side by side.
-///   - A small page indicator (max 5 dots) floats on the banner's bottom edge
-///     (hidden for a single banner).
+///   - Every banner is a full-width rounded card inside the page's 16dp margins
+///     (owner's home reference, 2 Dec 2026: no neighbour peeking in); several
+///     auto-play. Desktop shows two banners side by side.
+///   - A small page indicator (max 5 dots, the current one a brand pill) sits
+///     centred under the banner (hidden for a single banner).
 ///   - Rounded 16dp card, no border or shadow (a hairline in dark mode).
 ///   - On tap, [BannerData.customUrl] (the cta link) wins when present:
 ///     internal URLs are routed via [GoRouter] (path-only segment), and
@@ -67,14 +67,12 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
   double _viewportFractionForWidth(double width, int count) {
     // Desktop: show 2 banners side-by-side.
     if (width >= _desktopBreakpoint) return 0.5;
-    // Phone / tablet with more than one banner: the next banner peeks in by a few dp (a quiet "there is
-    // more" cue) while the current one keeps the page's 16dp side margins.
-    if (count > 1 && width > 0) return 1 - (2 * (DsSpace.lg - _slideGap)) / width;
+    // Phone / tablet: one full-width card at a time (the dots under it say there is more).
     return 1.0;
   }
 
-  /// Space on each side of a slide (8dp between two banners).
-  static const double _slideGap = 4;
+  /// Height of the dots row under the banner (8dp gap + 6dp dots + 4dp).
+  static const double _dotsHeight = 18;
 
   @override
   Widget build(BuildContext context) {
@@ -91,8 +89,8 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
             : MediaQuery.of(context).size.width;
         final double aspect = _aspectRatioForWidth(width);
         final double viewportFraction = _viewportFractionForWidth(width, count);
-        // One banner: the page's 16dp margins; several: [_slideGap] each side inside the peeking viewport.
-        final double sidePad = count > 1 && width < _desktopBreakpoint ? _slideGap : DsSpace.lg;
+        // The page's 16dp margins (desktop: 8dp between the two side-by-side banners).
+        final double sidePad = width >= _desktopBreakpoint && count > 1 ? DsSpace.sm : DsSpace.lg;
         final double slideWidth = width * viewportFraction;
         final double sliderHeight = (slideWidth - 2 * sidePad) / aspect;
 
@@ -100,90 +98,81 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
         final int dotCount = count < 5 ? count : 5;
 
         // Customer redesign: a clean rounded card (no border / shadow; a hairline in dark mode), the
-        // server artwork shown whole, and a small page indicator floating on the picture's bottom edge
-        // instead of a row under it.
+        // server artwork shown whole, and a small page indicator centred under it.
         return SizedBox(
-          height: sliderHeight,
-          child: Stack(
+          height: sliderHeight + (dotCount > 1 ? _dotsHeight : 0),
+          child: Column(
             children: [
-              CarouselSlider.builder(
-                carouselController: _carouselController,
-                itemCount: count,
-                itemBuilder: (context, index, realIndex) {
-                  final banner = widget.banners[index];
-                  return Semantics(
-                    button: true,
-                    label: banner.title,
-                    child: GestureDetector(
-                      onTap: () => _handleBannerTap(banner, context),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: sidePad),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: ds.surfaceMuted,
-                            borderRadius: DsRadius.cardAll,
-                            border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          // Admin banner: full art visible. The admin form crops it to 2:1, which fills
-                          // the phone slot exactly; older art of another shape gets a blurred fill, never
-                          // grey bands or a crop.
-                          child: HomeBlurFillImage(
-                            path: banner.bannerImage ?? '',
-                            memCacheWidth: 1200,
+              SizedBox(
+                height: sliderHeight,
+                child: CarouselSlider.builder(
+                  carouselController: _carouselController,
+                  itemCount: count,
+                  itemBuilder: (context, index, realIndex) {
+                    final banner = widget.banners[index];
+                    return Semantics(
+                      button: true,
+                      label: banner.title,
+                      child: GestureDetector(
+                        onTap: () => _handleBannerTap(banner, context),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: sidePad),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: ds.surfaceMuted,
+                              borderRadius: DsRadius.cardAll,
+                              border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            // Admin banner: full art visible. The admin form crops it to 2:1, which fills
+                            // the phone slot exactly; older art of another shape gets a blurred fill, never
+                            // grey bands or a crop.
+                            child: HomeBlurFillImage(
+                              path: banner.bannerImage ?? '',
+                              memCacheWidth: 1200,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
-                options: CarouselOptions(
-                  height: sliderHeight,
-                  viewportFraction: viewportFraction,
-                  enlargeCenterPage: false,
-                  // One banner stays still (auto-play would slide it onto itself).
-                  autoPlay: count > 1,
-                  enableInfiniteScroll: count > 1,
-                  autoPlayInterval: widget.autoPlayInterval,
-                  autoPlayAnimationDuration: const Duration(milliseconds: 600),
-                  autoPlayCurve: Curves.easeInOut,
-                  onPageChanged: (index, reason) {
-                    setState(() {
-                      _currentIndex = index;
-                    });
+                    );
                   },
+                  options: CarouselOptions(
+                    height: sliderHeight,
+                    viewportFraction: viewportFraction,
+                    enlargeCenterPage: false,
+                    // One banner stays still (auto-play would slide it onto itself).
+                    autoPlay: count > 1,
+                    enableInfiniteScroll: count > 1,
+                    autoPlayInterval: widget.autoPlayInterval,
+                    autoPlayAnimationDuration: const Duration(milliseconds: 600),
+                    autoPlayCurve: Curves.easeInOut,
+                    onPageChanged: (index, reason) {
+                      setState(() {
+                        _currentIndex = index;
+                      });
+                    },
+                  ),
                 ),
               ),
               if (dotCount > 1)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: DsSpace.sm,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.32),
-                          borderRadius: DsRadius.pillAll,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(dotCount, (index) {
-                            final bool isActive = _currentIndex == index;
-                            return AnimatedContainer(
-                              duration: DsMotion.fast,
-                              margin: const EdgeInsets.symmetric(horizontal: 2),
-                              height: 5,
-                              width: isActive ? 14 : 5,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: isActive ? 1 : 0.6),
-                                borderRadius: DsRadius.pillAll,
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: DsSpace.sm),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(dotCount, (index) {
+                        final bool isActive = _currentIndex == index;
+                        return AnimatedContainer(
+                          duration: DsMotion.fast,
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          height: 6,
+                          width: isActive ? 18 : 6,
+                          decoration: BoxDecoration(
+                            color: isActive ? ds.brand : ds.divider,
+                            borderRadius: DsRadius.pillAll,
+                          ),
+                        );
+                      }),
                     ),
                   ),
                 ),

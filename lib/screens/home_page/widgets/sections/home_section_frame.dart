@@ -12,10 +12,13 @@ const double kHomeGutter = DsSpace.lg;
 /// A home section heading: 18/w700 title on the page gutter with an optional "View all →" link (48dp).
 /// Always 48dp tall, so every section's title sits at the same distance from its content.
 class HomeSectionHeader extends StatelessWidget {
-  const HomeSectionHeader({super.key, required this.title, this.onViewAll});
+  const HomeSectionHeader({super.key, required this.title, this.onViewAll, this.subtitle});
 
   final String title;
   final VoidCallback? onViewAll;
+
+  /// Small muted line under the title.
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +28,7 @@ class HomeSectionHeader extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: DsSectionHeader(
           title: title,
+          subtitle: subtitle,
           onViewAll: onViewAll,
           padding: const EdgeInsetsDirectional.only(start: kHomeGutter, end: DsSpace.xs),
         ),
@@ -36,11 +40,14 @@ class HomeSectionHeader extends StatelessWidget {
 /// One home section: [kHomeSectionGap] above, the [HomeSectionHeader], then [child] (which brings its own
 /// horizontal padding, so rails can scroll edge to edge).
 class HomeSection extends StatelessWidget {
-  const HomeSection({super.key, required this.title, required this.child, this.onViewAll});
+  const HomeSection({super.key, required this.title, required this.child, this.onViewAll, this.subtitle});
 
   final String title;
   final VoidCallback? onViewAll;
   final Widget child;
+
+  /// Small muted line under the title.
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +57,7 @@ class HomeSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          HomeSectionHeader(title: title, onViewAll: onViewAll),
+          HomeSectionHeader(title: title, onViewAll: onViewAll, subtitle: subtitle),
           child,
         ],
       ),
@@ -84,6 +91,45 @@ class HomeRail extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Cards in rows of two on the page gutter (owner's home reference, 2 Dec 2026), the two cards of a row
+/// equally tall (the taller one's height, measured); a lone last card keeps a half width, a single card
+/// spans the row.
+class HomeTwoColumnGrid extends StatelessWidget {
+  const HomeTwoColumnGrid({super.key, required this.children, this.gap = DsSpace.md});
+
+  final List<Widget> children;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      // 4dp below: room for the cards' shadow.
+      padding: const EdgeInsets.fromLTRB(kHomeGutter, 0, kHomeGutter, DsSpace.xs),
+      child: children.length == 1
+          ? children.single
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < children.length; i += 2) ...[
+                  if (i > 0) SizedBox(height: gap),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: children[i]),
+                        SizedBox(width: gap),
+                        Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }

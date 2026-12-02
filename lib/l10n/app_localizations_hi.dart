@@ -4447,6 +4447,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String cartItemsNotAddedYet(String items) {
     return '$items अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।';
   }
+
+  @override
+  String get homeSearchPlaceholder => 'मार्केट, दुकानें, प्रोडक्ट खोजें…';
+
+  @override
+  String get homeMarketCategoriesSubtitle => 'अपने पास के मार्केट देखें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8917,4 +8923,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String cartItemsNotAddedYet(String items) {
     return '$items abhi cart mein nahi jud paaya. Internet check karo, ya iske bina aage badhne ke liye dobara tap karo.';
   }
+
+  @override
+  String get homeSearchPlaceholder => 'Market, dukaan, product search karo…';
+
+  @override
+  String get homeMarketCategoriesSubtitle => 'Apne paas ke market dekho';
 }

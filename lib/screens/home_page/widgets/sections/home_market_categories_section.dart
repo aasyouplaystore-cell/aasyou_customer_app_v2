@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -39,6 +40,7 @@ class HomeMarketCategoriesSection extends StatelessWidget {
           if (roots.isEmpty) return const SizedBox.shrink();
           return HomeSection(
             title: AppLocalizations.of(context)?.marketCategories ?? 'Market Categories',
+            subtitle: AppLocalizations.of(context)?.homeMarketCategoriesSubtitle ?? 'Browse markets near you',
             onViewAll: () => GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
             child: HomeMarketCategoriesGrid(
               categories: roots,
@@ -139,8 +141,9 @@ class HomeMarketCategoriesGrid extends StatelessWidget {
   }
 }
 
-/// One market (category or local market) as a white card: picture on a soft tint, name (2 lines) and the
-/// number of shops. [wide] = the full-width tile (prefers the market's wide banner art). One button.
+/// One market category as a card (owner's home reference, 2 Dec 2026): the picture on top, then a white
+/// strip with a small brand badge on the picture's edge, the name (2 lines), the number of shops and a ›.
+/// [wide] = the full-width tile (prefers the market's wide banner art). One button.
 class HomeMarketTile extends StatelessWidget {
   const HomeMarketTile({
     super.key,
@@ -186,31 +189,47 @@ class HomeMarketTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AspectRatio(
-                  aspectRatio: pictureAspect ?? (wide ? 2.4 : 3 / 2),
-                  child: HomeMarketPicture(path: picture, title: title),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: pictureAspect ?? (wide ? 2.4 : 3 / 2),
+                      child: HomeMarketPicture(path: picture, title: title),
+                    ),
+                    // The small brand badge sitting on the picture's bottom edge.
+                    const PositionedDirectional(start: DsSpace.md, bottom: -_badgeSize / 2, child: _MarketBadge()),
+                  ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm + 2, DsSpace.md, DsSpace.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      DsSpace.md, _badgeSize / 2 + DsSpace.sm - 2, DsSpace.sm, DsSpace.md),
+                  child: Row(
                     children: [
-                      Text(
-                        title,
-                        maxLines: wide ? 1 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: wide ? 16 : 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: ds.textStrong,
-                          height: 1.25,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: wide ? 16 : 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: ds.textStrong,
+                                height: 1.25,
+                              ),
+                            ),
+                            if (caption != null) ...[
+                              const SizedBox(height: 2),
+                              Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
+                            ],
+                          ],
                         ),
                       ),
-                      if (caption != null) ...[
-                        const SizedBox(height: 2),
-                        Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
-                      ],
+                      const SizedBox(width: DsSpace.xs),
+                      const HomeChevron(),
                     ],
                   ),
                 ),
@@ -219,6 +238,45 @@ class HomeMarketTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+const double _badgeSize = 28;
+
+/// Brand square with a white shop icon (decorative).
+class _MarketBadge extends StatelessWidget {
+  const _MarketBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Container(
+      width: _badgeSize,
+      height: _badgeSize,
+      decoration: BoxDecoration(
+        color: ds.brand,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ds.surface, width: 2),
+      ),
+      child: Icon(TablerIcons.building_store, size: 15, color: ds.onBrand),
+    );
+  }
+}
+
+/// The brand "›" at the end of a home card (decorative: the whole card is the button).
+class HomeChevron extends StatelessWidget {
+  const HomeChevron({super.key, this.size = 22});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    return Icon(
+      isLtr ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+      size: size,
+      color: context.ds.brandText,
     );
   }
 }

@@ -4466,4 +4466,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String cartItemsNotAddedYet(String items) {
     return '$items couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.';
   }
+
+  @override
+  String get homeSearchPlaceholder => 'Search markets, stores, products…';
+
+  @override
+  String get homeMarketCategoriesSubtitle => 'Browse markets near you';
 }

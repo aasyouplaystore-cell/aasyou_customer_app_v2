@@ -99,6 +99,7 @@ void main() {
       final saved = _savedHomeWithPhone();
       final label = HomeDeliveryLabel.resolve(_locFromSaved(saved), [saved]);
       expect(label.addressType, 'home');
+      expect(label.cityLine, 'Jaipur, Rajasthan');
       expect(label.address, 'Shanti Nagar, C-Scheme, Jaipur, Rajasthan');
       expect(label.address, isNot(contains('97995')));
       expect(label.place, isNot(contains('97995')));
@@ -111,6 +112,7 @@ void main() {
       );
       expect(label.addressType, isNull);
       expect(label.place, 'C-Scheme');
+      expect(label.cityLine, 'Jaipur, Rajasthan');
       expect(label.address, 'B-42, Shanti Nagar, Jaipur');
     });
 
@@ -123,7 +125,8 @@ void main() {
     final mode = b == Brightness.dark ? 'dark' : 'light';
 
     group('home header ($mode)', () {
-      testWidgets('shows "Deliver to HOME" + the locality, never the phone number', (tester) async {
+      // Owner's home reference (2 Dec 2026): a small first line over the bold "City, State ▾".
+      testWidgets('shows "HOME" over the bold "Jaipur, Rajasthan", never the phone number', (tester) async {
         final saved = _savedHomeWithPhone();
         var taps = 0;
         await pumpKit(tester, b,
@@ -131,11 +134,15 @@ void main() {
               label: HomeDeliveryLabel.resolve(_locFromSaved(saved), [saved]),
               onTap: () => taps++,
             ));
-        expect(find.text('Deliver to HOME'), findsOneWidget);
-        expect(find.text('Shanti Nagar, C-Scheme, Jaipur, Rajasthan'), findsOneWidget);
+        expect(find.text('HOME'), findsOneWidget);
+        expect(find.text('Jaipur, Rajasthan'), findsOneWidget);
+        final top = tester.widget<Text>(find.text('HOME')).style!;
+        final main = tester.widget<Text>(find.text('Jaipur, Rajasthan')).style!;
+        expect(main.fontWeight, FontWeight.w800);
+        expect(main.fontSize!, greaterThan(top.fontSize!), reason: 'the city line is the bold, bigger one');
         expect(_allText(tester), isNot(contains('97995')));
         expect(_allText(tester), isNot(contains('98290')));
-        await tester.tap(find.text('Deliver to HOME'));
+        await tester.tap(find.text('Jaipur, Rajasthan'));
         expect(taps, 1);
         await expectKitAccessible(tester);
       });
@@ -150,8 +157,10 @@ void main() {
               ),
               HomeDeliveryHeader(label: HomeDeliveryLabel.resolve(null, const []), onTap: () {}),
             ]));
-        expect(find.text('Deliver to C-Scheme'), findsOneWidget);
+        expect(find.text('C-Scheme'), findsOneWidget);
+        expect(find.text('Jaipur, Rajasthan'), findsOneWidget);
         expect(find.text('Select Location'), findsOneWidget);
+        expect(find.text('Deliver to'), findsOneWidget, reason: 'over "Select Location"');
         expect(_allText(tester), isNot(contains('97995')));
       });
     });
@@ -236,6 +245,52 @@ void main() {
         expect(find.text('Open'), findsOneWidget);
         await tester.tap(find.text('Bapu Bazaar'));
         expect(opened, ['bapu-bazaar']);
+      });
+
+      // Owner's home reference (2 Dec 2026): Popular Markets and Featured Stores are 2-column grids (four at
+      // most, "View all" for the rest); a market card has its picture left of the name, a store card on top.
+      testWidgets('Popular Markets and Featured Stores: two columns, two rows at most', (tester) async {
+        final locals = kShotMarkets.where((m) => m.parentId != null).map(_market).toList();
+        final stores = [kSharmaKirana, kGuptaGeneral, kJaipurFresh, kAgarwalMart, kShreeRamDairy].map(_store).toList();
+        await pumpKit(tester, b,
+            child: Column(children: [
+              HomePopularMarketsRail(markets: [...locals, ...locals], onOpen: _noop),
+              HomeFeaturedStoresRail(stores: stores),
+            ]));
+        final marketCards = [
+          for (final e in find.byType(HomePopularMarketCard).evaluate()) tester.getRect(find.byWidget(e.widget)),
+        ];
+        expect(marketCards, hasLength(HomePopularMarketsRail.maxShown));
+        expect(marketCards[0].top, marketCards[1].top);
+        expect(marketCards[0].width, closeTo(marketCards[1].width, 0.01));
+        final gridWidth = tester.getSize(find.byType(HomeTwoColumnGrid).first).width;
+        expect(marketCards[0].width * 2 + 12, closeTo(gridWidth - 32, 0.5), reason: '16dp gutters, 12dp gap');
+        expect(marketCards[2].top, greaterThan(marketCards[0].bottom));
+        // Picture on the left, the name to its right.
+        final firstName = tester.getRect(find.text(locals.first.title!).first);
+        expect(firstName.left, greaterThan(marketCards[0].left + 60));
+
+        expect(find.text('SHARMA KIRANA STORE'), findsOneWidget);
+        expect(find.text('AGARWAL SUPERMART'), findsOneWidget);
+        expect(find.text('SHREE RAM DAIRY'), findsNothing, reason: 'the fifth store is behind "View all"');
+        final sharma = tester.getRect(find.text('SHARMA KIRANA STORE'));
+        final gupta = tester.getRect(find.text('GUPTA GENERAL STORE'));
+        expect(sharma.top, closeTo(gupta.top, 0.5), reason: 'side by side');
+        await expectKitAccessible(tester);
+      });
+
+      testWidgets('a market category card has the brand badge, a two-line name and a chevron', (tester) async {
+        await pumpKit(tester, b,
+            scroll: false,
+            child: SingleChildScrollView(
+              child: HomeMarketCategoriesGrid(
+                categories: kShotMarkets.where((m) => m.parentId == null).take(2).map(_market).toList(),
+                onOpen: (_) {},
+              ),
+            ));
+        expect(find.byType(HomeChevron), findsNWidgets(2));
+        final name = tester.widget<Text>(find.text('Grocery & Kirana'));
+        expect(name.maxLines, 2);
       });
     });
   }

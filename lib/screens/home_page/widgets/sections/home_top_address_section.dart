@@ -73,8 +73,9 @@ class HomeTopAddressSection extends StatelessWidget {
   }
 }
 
-/// The header's look for a resolved [HomeDeliveryLabel]: brand pin, "Deliver to" (muted) + the address type
-/// or area (bold) + a brand chevron, the address line under it. "Select Location" when nothing is stored.
+/// The header's look for a resolved [HomeDeliveryLabel] (owner's home reference, 2 Dec 2026): brand pin, a
+/// small first line - the saved address's type ("HOME") or the area - and the bold "City, State ▾" under it.
+/// "Select Location" when nothing is stored. One button (opens the location sheet).
 class HomeDeliveryHeader extends StatelessWidget {
   const HomeDeliveryHeader({
     super.key,
@@ -89,23 +90,87 @@ class HomeDeliveryHeader extends StatelessWidget {
   /// Admin header text colour; null = the design tokens.
   final Color? foreground;
 
+  /// (small first line, bold second line) for [label].
+  static ({String top, String main}) linesFor(BuildContext context, HomeDeliveryLabel label) {
+    final l10n = AppLocalizations.of(context);
+    final deliverTo = l10n?.deliverTo ?? 'Deliver to';
+    if (!label.hasLocation) {
+      return (top: deliverTo, main: l10n?.selectLocation ?? AppLocales.current.selectLocation);
+    }
+    final main = label.cityLine.isNotEmpty ? label.cityLine : label.place;
+    var top = label.addressType != null ? addressKindLabel(context, label.addressType) : label.place;
+    // Nothing more specific than the city (or the place IS the bold line): say what the line is for.
+    final lowerMain = main.toLowerCase();
+    final lowerTop = top.toLowerCase();
+    if (top.isEmpty || lowerTop == lowerMain || lowerMain.startsWith('$lowerTop,')) top = deliverTo;
+    return (top: top, main: main);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!label.hasLocation) {
-      return DsAddressHeader(
-        place: l10n?.selectLocation ?? AppLocales.current.selectLocation,
-        address: label.address,
-        foreground: foreground,
-        onTap: onTap,
-      );
-    }
-    return DsAddressHeader(
-      label: l10n?.deliverTo ?? 'Deliver to',
-      place: label.addressType != null ? addressKindLabel(context, label.addressType) : label.place,
-      address: label.address,
-      foreground: foreground,
+    final ds = context.ds;
+    final lines = linesFor(context, label);
+    final strong = foreground ?? ds.textStrong;
+    final muted = foreground ?? ds.textMuted;
+    return Semantics(
+      container: true,
+      button: true,
+      label: [
+        l10n?.deliverTo ?? 'Deliver to',
+        if (lines.top != (l10n?.deliverTo ?? 'Deliver to')) lines.top,
+        lines.main,
+        if (label.address.isNotEmpty) label.address,
+        l10n?.change ?? 'Change',
+      ].join(', '),
       onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: DsRadius.tileAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: DsSpace.xs),
+            child: Row(
+              children: [
+                Icon(Icons.location_on_rounded, color: foreground ?? ds.brandText, size: 28),
+                const SizedBox(width: DsSpace.sm - 2),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        lines.top,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: muted, height: 1.25),
+                      ),
+                      const SizedBox(height: 1),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              lines.main,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: strong, height: 1.2),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(Icons.keyboard_arrow_down_rounded, color: muted, size: 22),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

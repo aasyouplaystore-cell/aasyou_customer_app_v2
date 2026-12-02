@@ -125,7 +125,8 @@ class HomeAppBarSection extends StatelessWidget {
                 height: 1.0,
               ),
             ),
-            backgroundColor: context.ds.errorFill,
+            // Owner's home reference: a brand badge on the cart.
+            backgroundColor: context.ds.brand,
             textColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(HeroiconsOutline.shoppingCart, color: textColor),

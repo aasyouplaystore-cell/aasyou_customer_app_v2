@@ -1303,5 +1303,7 @@
   "cartOrderingFromShop": "{shop} से ऑर्डर कर रहे हैं",
   "cartOrderingFromShops": "आप {count} दुकानों से ऑर्डर कर रहे हैं",
   "cartUpdatedCheckBeforeOrder": "आपका कार्ट अभी अपडेट हुआ है। एक बार देख लें, फिर आगे बढ़ने के लिए दोबारा टैप करें।",
-  "cartItemsNotAddedYet": "{items} अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।"
+  "cartItemsNotAddedYet": "{items} अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।",
+  "homeSearchPlaceholder": "मार्केट, दुकानें, प्रोडक्ट खोजें…",
+  "homeMarketCategoriesSubtitle": "अपने पास के मार्केट देखें"
 }

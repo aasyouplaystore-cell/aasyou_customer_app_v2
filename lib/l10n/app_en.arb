@@ -2369,5 +2369,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeSearchPlaceholder": "Search markets, stores, products…",
+  "homeMarketCategoriesSubtitle": "Browse markets near you"
 }

@@ -7922,6 +7922,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{items} couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.'**
   String cartItemsNotAddedYet(String items);
+
+  /// No description provided for @homeSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search markets, stores, products…'**
+  String get homeSearchPlaceholder;
+
+  /// No description provided for @homeMarketCategoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse markets near you'**
+  String get homeMarketCategoriesSubtitle;
 }
 
 class _AppLocalizationsDelegate
