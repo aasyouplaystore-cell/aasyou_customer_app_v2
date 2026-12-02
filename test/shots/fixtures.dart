@@ -7,6 +7,7 @@
 // are listed in reports/.../shots/_http-<shot>.txt), add a builder here and register it in
 // [registerShotFixtures].
 import '../support/shot_http.dart';
+import 'fixtures_b2.dart';
 import 'fixtures_catalog.dart';
 
 // ---------------------------------------------------------------------------
@@ -676,6 +677,12 @@ List<ShotProduct> _productsFor(Map<String, String> q) {
   return products;
 }
 
+List<String> _keywordsFor(String search) {
+  final q = search.trim().toLowerCase();
+  if (q.isEmpty) return const [];
+  return ['$q 5 kg', '$q 10 kg', 'aashirvaad $q', 'fortune chakki fresh $q'];
+}
+
 Map<String, Object?> _productListJson(ShotRequest r) {
   final products = _productsFor(r.uri.queryParameters);
   return _ok({
@@ -686,7 +693,8 @@ Map<String, Object?> _productListJson(ShotRequest r) {
     'data': [for (final p in products) productJson(p)],
     'category_ids': {for (final p in products) shotCategoryBySlug(p.categorySlug).id}.toList(),
     'brand_ids': {for (final p in products) 60 + p.id % 8}.toList(),
-    'keywords': <String>[],
+    // A search also answers the suggestion keywords (the search page lists them above the products).
+    'keywords': _keywordsFor(r.uri.queryParameters['search'] ?? ''),
   }, 'Products retrieved successfully');
 }
 
@@ -1164,4 +1172,5 @@ void registerShotFixtures(ShotBackend backend) {
   backend.getJson(r'user/orders/[^/]+/delivery-otp', () => _ok({'delivery_otp': '4821'}));
   backend.on('POST', 'ads/bulk-(impressions|clicks)', (_) => ShotResponse.json({'success': true}));
   backend.on('POST', 'devices/sync', (_) => ShotResponse.json({'success': true}));
+  registerB2Fixtures(backend);
 }
