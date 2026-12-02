@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
@@ -47,12 +45,14 @@ class _SupportPageState extends State<SupportPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return CustomScaffold(
       showViewCart: false,
-      title: AppLocalizations.of(context)!.support,
-      showAppBar: true,
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(title: l10n.support),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
+        padding: DsLayout.pageInsets(context,
+            top: DsSpace.lg, bottom: DsSpace.xxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -60,24 +60,24 @@ class _SupportPageState extends State<SupportPage> {
             // Phone Card
             _buildContactCard(
               context: context,
-              icon: Icons.phone,
-              title: AppLocalizations.of(context)!.callUs,
+              icon: Icons.phone_outlined,
+              title: l10n.callUs,
               subtitle: phoneNumber,
               onTap: () => _launchUrl('tel:$phoneNumber'),
-              onLongPress: () => _copyToClipboard(context, phoneNumber, AppLocalizations.of(context)!.phoneNumberCopied),
+              onLongPress: () => _copyToClipboard(context, phoneNumber, l10n.phoneNumberCopied),
             ),
 
-            SizedBox(height: 16.h),
+            const SizedBox(height: DsSpace.md),
 
             // Email Card
             _buildContactCard(
               context: context,
-              icon: Icons.email,
-              title: AppLocalizations.of(context)!.emailUs,
+              icon: Icons.email_outlined,
+              title: l10n.emailUs,
               subtitle: email,
               onTap: () => _launchUrl(
-                  'mailto:$email?subject=${Uri.encodeComponent(AppLocalizations.of(context)!.cmnSupportRequestSubject)}'),
-              onLongPress: () => _copyToClipboard(context, email, AppLocalizations.of(context)!.emailCopied),
+                  'mailto:$email?subject=${Uri.encodeComponent(l10n.cmnSupportRequestSubject)}'),
+              onLongPress: () => _copyToClipboard(context, email, l10n.emailCopied),
             ),
           ],
         ),
@@ -93,59 +93,33 @@ class _SupportPageState extends State<SupportPage> {
     required VoidCallback onTap,
     required VoidCallback onLongPress,
   }) {
+    final ds = context.ds;
     return GestureDetector(
-      onTap: onTap,
       onLongPress: onLongPress,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: EdgeInsets.all(15.h),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant
-          ),
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+      child: DsCard(
+        onTap: onTap,
+        semanticLabel: '$title, $subtitle',
         child: Row(
           children: [
-            CircleAvatar(
-              radius: isTablet(context) ? 18.r : 22.r,
-              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-              child: Icon(icon, color: AppTheme.primaryColor, size: isTablet(context) ? 22.r : 22.sp),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+              child: Icon(icon, color: ds.onBrandSoft, size: 24),
             ),
-            SizedBox(width: 16.w),
+            const SizedBox(width: DsSpace.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(fontSize: isTablet(context) ? 20 : 14.sp, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: isTablet(context) ? 18 : 12.sp, color: Colors.grey.shade700),
-                  ),
+                  Text(title, style: DsText.cardTitle(ds)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: DsText.subtitle(ds)),
                 ],
               ),
             ),
-            Column(
-              children: [
-                Icon(Icons.touch_app, size: isTablet(context) ? 14.r : 15.sp, color: Colors.grey.shade400),
-                SizedBox(height: 4.h),
-                Text(
-                  AppLocalizations.of(context)!.tapToContact,
-                  style: TextStyle(fontSize: isTablet(context) ? 14 : 8.sp, color: Colors.grey.shade500),
-                ),
-              ],
-            ),
+            const SizedBox(width: DsSpace.sm),
+            Icon(Icons.chevron_right_rounded, color: ds.textMuted),
           ],
         ),
       ),
