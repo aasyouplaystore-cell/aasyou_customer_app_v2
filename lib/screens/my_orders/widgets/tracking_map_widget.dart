@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:latlong2/latlong.dart';
 import '../model/delivery_tracking_model.dart';
 import '../utils/delivery_icon_painter.dart';
@@ -515,17 +517,27 @@ class _RefreshButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 35,
-        width: 35,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          shape: BoxShape.circle,
-          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+    final ds = context.ds;
+    return Tooltip(
+      message: AppLocalizations.of(context)?.ordRdRefreshTracking ?? 'Refresh location',
+      child: Semantics(
+        button: true,
+        label: AppLocalizations.of(context)?.ordRdRefreshTracking ?? 'Refresh location',
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            height: DsSize.tapTarget,
+            width: DsSize.tapTarget,
+            decoration: BoxDecoration(
+              color: ds.surface,
+              shape: BoxShape.circle,
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+            ),
+            child: Icon(Icons.refresh, color: ds.brandText),
+          ),
         ),
-        child: const Icon(Icons.refresh, color: AppTheme.primaryColor),
       ),
     );
   }

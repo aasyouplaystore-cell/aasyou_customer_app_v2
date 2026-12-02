@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../../config/helper.dart';
 
+/// Rider card of the tracking page: picture, name, "Delivery partner" and the call button.
 class DeliveryPartnerSection extends StatelessWidget {
   final String name;
   final String? phone;
@@ -17,76 +18,63 @@ class DeliveryPartnerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasPhone =
-        phone != null && phone!.trim().isNotEmpty && phone != 'null';
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    final hasPhone = phone != null && phone!.trim().isNotEmpty && phone != 'null';
+    final hasPicture = deliveryBoyProfile?.isNotEmpty ?? false;
 
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: 12,
-        left: 12,
-        right: 12,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.circular(16)),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            ClipOval(
-              child: Container(
-                width: 60,
-                height: 60,
-                color: Theme.of(context).colorScheme.secondary,
-                child: Transform.translate(
-                  offset: const Offset(0, 7), // pixels down — adjust 4–12
-                  child: Image(
-                    height: 45,
-                    width: 45,
-                    image: (deliveryBoyProfile?.isNotEmpty ?? false)
-                        ? NetworkImage(deliveryBoyProfile!)
-                        : const AssetImage('assets/images/delivery-man.png') as ImageProvider,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
+    return DsCard(
+      child: Row(
+        children: [
+          ClipOval(
+            child: Container(
+              width: 56,
+              height: 56,
+              color: ds.surfaceMuted,
+              child: hasPicture
+                  ? Image.network(
+                      deliveryBoyProfile!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _fallback(),
+                    )
+                  : _fallback(),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name,
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text(AppLocalizations.of(context)!.deliveryPartner,
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600])),
-                ],
-              ),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.cardTitle(ds)),
+                const SizedBox(height: 2),
+                Text(l10n.deliveryPartner, style: DsText.subtitle(ds)),
+              ],
             ),
-            if (hasPhone)
-              Container(
-                decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: Theme.of(context).colorScheme.outline)),
-                child: IconButton(
-                  tooltip: AppLocalizations.of(context)?.a11yCallDeliveryPartner,
-                  icon: const Icon(Icons.phone_in_talk,
-                      color: AppTheme.primaryColor),
-                  onPressed: () =>
-                      makePhoneCall(phoneNumber: phone!, context: context),
-                ),
-              )
-            else
-              Container(
-                padding: const EdgeInsets.all(12),
-                child: Icon(Icons.phone_disabled, color: Colors.grey[400]),
+          ),
+          if (hasPhone)
+            IconButton.filled(
+              tooltip: l10n.a11yCallDeliveryPartner,
+              style: IconButton.styleFrom(
+                backgroundColor: ds.brand,
+                foregroundColor: ds.onBrand,
+                minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
               ),
-          ],
-        ),
+              icon: const Icon(Icons.call_rounded, size: 22),
+              onPressed: () => makePhoneCall(phoneNumber: phone!, context: context),
+            )
+          else
+            SizedBox(
+              width: DsSize.tapTarget,
+              height: DsSize.tapTarget,
+              child: Icon(Icons.phone_disabled, color: ds.textMuted),
+            ),
+        ],
       ),
     );
   }
+
+  Widget _fallback() => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Image.asset('assets/images/delivery-man.png', fit: BoxFit.contain),
+      );
 }

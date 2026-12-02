@@ -7550,6 +7550,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{first} + {count} more'**
   String ordRdAndMore(String first, int count);
+
+  /// No description provided for @ordRdContinueShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue shopping'**
+  String get ordRdContinueShopping;
+
+  /// No description provided for @ordRdRefreshTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh location'**
+  String get ordRdRefreshTracking;
 }
 
 class _AppLocalizationsDelegate

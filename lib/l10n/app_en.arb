@@ -2231,5 +2231,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ordRdContinueShopping": "Continue shopping",
+  "ordRdRefreshTracking": "Refresh location"
 }

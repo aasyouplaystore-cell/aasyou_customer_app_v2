@@ -1241,5 +1241,7 @@
   "ordRdStepPickedUp": "ले लिया गया",
   "ordRdOrderNo": "ऑर्डर #{id}",
   "ordRdTotalLabel": "कुल",
-  "ordRdAndMore": "{first} + {count} और"
+  "ordRdAndMore": "{first} + {count} और",
+  "ordRdContinueShopping": "खरीदारी जारी रखें",
+  "ordRdRefreshTracking": "लोकेशन रिफ्रेश करें"
 }

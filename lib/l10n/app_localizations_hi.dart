@@ -4227,6 +4227,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String ordRdAndMore(String first, int count) {
     return '$first + $count और';
   }
+
+  @override
+  String get ordRdContinueShopping => 'खरीदारी जारी रखें';
+
+  @override
+  String get ordRdRefreshTracking => 'लोकेशन रिफ्रेश करें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8476,4 +8482,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String ordRdAndMore(String first, int count) {
     return '$first + $count aur';
   }
+
+  @override
+  String get ordRdContinueShopping => 'Shopping jaari rakhein';
+
+  @override
+  String get ordRdRefreshTracking => 'Location refresh karein';
 }

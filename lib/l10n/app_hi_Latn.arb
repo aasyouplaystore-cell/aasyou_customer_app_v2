@@ -1241,5 +1241,7 @@
   "ordRdStepPickedUp": "Le liya gaya",
   "ordRdOrderNo": "Order #{id}",
   "ordRdTotalLabel": "Total",
-  "ordRdAndMore": "{first} + {count} aur"
+  "ordRdAndMore": "{first} + {count} aur",
+  "ordRdContinueShopping": "Shopping jaari rakhein",
+  "ordRdRefreshTracking": "Location refresh karein"
 }

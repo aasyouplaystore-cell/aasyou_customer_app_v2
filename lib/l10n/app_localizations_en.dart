@@ -4247,4 +4247,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String ordRdAndMore(String first, int count) {
     return '$first + $count more';
   }
+
+  @override
+  String get ordRdContinueShopping => 'Continue shopping';
+
+  @override
+  String get ordRdRefreshTracking => 'Refresh location';
 }
