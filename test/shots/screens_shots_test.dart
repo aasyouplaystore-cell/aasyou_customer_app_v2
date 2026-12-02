@@ -37,6 +37,7 @@ void main() {
         (_) => ShotApp(screen: screen),
         before: ShotWorld.beforePump,
         size: screen.size,
+        prepare: screen.settleRounds == 0 ? null : (t) => settleShot(t, rounds: screen.settleRounds),
       );
       if (_log) _writeLog(screen.shotName, result);
       for (final f in result.files) {

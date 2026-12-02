@@ -4213,4 +4213,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'Add more items';
+
+  @override
+  String get acctSignInHint => 'Log in to see your orders, wallet and more';
+
+  @override
+  String get acctGroupShopping => 'Shopping and payments';
+
+  @override
+  String get acctGroupPreferences => 'Preferences';
+
+  @override
+  String get acctGroupHelp => 'Help and policies';
+
+  @override
+  String get acctWalletSub => 'Balance and add money';
+
+  @override
+  String get acctReferSub => 'Invite friends and earn rewards';
+
+  @override
+  String get acctOrderTxnSub => 'Payments made for your orders';
+
+  @override
+  String get acctSupportSub => 'Call or email us';
+
+  @override
+  String get acctRefreshBalance => 'Refresh balance';
+
+  @override
+  String get acctWalletBalanceHint => 'Use your balance to pay for orders';
+
+  @override
+  String get acctQuickAmounts => 'Quick amounts';
+
+  @override
+  String acctCouponSaveFlat(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String acctCouponPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String acctCouponPercentUpTo(String percent, String amount) {
+    return '$percent% off up to $amount';
+  }
+
+  @override
+  String acctCouponMinOrder(String amount) {
+    return 'Min. order $amount';
+  }
+
+  @override
+  String acctCouponValidTill(String date) {
+    return 'Valid till $date';
+  }
+
+  @override
+  String get acctCopyCode => 'Copy code';
+
+  @override
+  String get acctReferFriendsJoined => 'Friends joined';
+
+  @override
+  String get acctReferTotalEarned => 'You earned';
+
+  @override
+  String get acctReferYourCode => 'Your referral code';
+
+  @override
+  String get acctPaymentSelectHint => 'Choose how you want to pay';
+
+  @override
+  String get acctPaymentAddMoneyFor => 'Adding to wallet';
 }

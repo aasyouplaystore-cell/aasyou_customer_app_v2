@@ -2204,5 +2204,65 @@
       }
     }
   },
-  "cartAddMoreItems": "Add more items"
+  "cartAddMoreItems": "Add more items",
+  "acctSignInHint": "Log in to see your orders, wallet and more",
+  "acctGroupShopping": "Shopping and payments",
+  "acctGroupPreferences": "Preferences",
+  "acctGroupHelp": "Help and policies",
+  "acctWalletSub": "Balance and add money",
+  "acctReferSub": "Invite friends and earn rewards",
+  "acctOrderTxnSub": "Payments made for your orders",
+  "acctSupportSub": "Call or email us",
+  "acctRefreshBalance": "Refresh balance",
+  "acctWalletBalanceHint": "Use your balance to pay for orders",
+  "acctQuickAmounts": "Quick amounts",
+  "acctCouponSaveFlat": "Save {amount}",
+  "@acctCouponSaveFlat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponPercentOff": "{percent}% off",
+  "@acctCouponPercentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponPercentUpTo": "{percent}% off up to {amount}",
+  "@acctCouponPercentUpTo": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponMinOrder": "Min. order {amount}",
+  "@acctCouponMinOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponValidTill": "Valid till {date}",
+  "@acctCouponValidTill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCopyCode": "Copy code",
+  "acctReferFriendsJoined": "Friends joined",
+  "acctReferTotalEarned": "You earned",
+  "acctReferYourCode": "Your referral code",
+  "acctPaymentSelectHint": "Choose how you want to pay",
+  "acctPaymentAddMoneyFor": "Adding to wallet"
 }

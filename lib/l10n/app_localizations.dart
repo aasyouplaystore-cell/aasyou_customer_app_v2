@@ -7490,6 +7490,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more items'**
   String get cartAddMoreItems;
+
+  /// No description provided for @acctSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to see your orders, wallet and more'**
+  String get acctSignInHint;
+
+  /// No description provided for @acctGroupShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping and payments'**
+  String get acctGroupShopping;
+
+  /// No description provided for @acctGroupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get acctGroupPreferences;
+
+  /// No description provided for @acctGroupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and policies'**
+  String get acctGroupHelp;
+
+  /// No description provided for @acctWalletSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance and add money'**
+  String get acctWalletSub;
+
+  /// No description provided for @acctReferSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends and earn rewards'**
+  String get acctReferSub;
+
+  /// No description provided for @acctOrderTxnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments made for your orders'**
+  String get acctOrderTxnSub;
+
+  /// No description provided for @acctSupportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Call or email us'**
+  String get acctSupportSub;
+
+  /// No description provided for @acctRefreshBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh balance'**
+  String get acctRefreshBalance;
+
+  /// No description provided for @acctWalletBalanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your balance to pay for orders'**
+  String get acctWalletBalanceHint;
+
+  /// No description provided for @acctQuickAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick amounts'**
+  String get acctQuickAmounts;
+
+  /// No description provided for @acctCouponSaveFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String acctCouponSaveFlat(String amount);
+
+  /// No description provided for @acctCouponPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String acctCouponPercentOff(String percent);
+
+  /// No description provided for @acctCouponPercentUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off up to {amount}'**
+  String acctCouponPercentUpTo(String percent, String amount);
+
+  /// No description provided for @acctCouponMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. order {amount}'**
+  String acctCouponMinOrder(String amount);
+
+  /// No description provided for @acctCouponValidTill.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid till {date}'**
+  String acctCouponValidTill(String date);
+
+  /// No description provided for @acctCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get acctCopyCode;
+
+  /// No description provided for @acctReferFriendsJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends joined'**
+  String get acctReferFriendsJoined;
+
+  /// No description provided for @acctReferTotalEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned'**
+  String get acctReferTotalEarned;
+
+  /// No description provided for @acctReferYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your referral code'**
+  String get acctReferYourCode;
+
+  /// No description provided for @acctPaymentSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to pay'**
+  String get acctPaymentSelectHint;
+
+  /// No description provided for @acctPaymentAddMoneyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding to wallet'**
+  String get acctPaymentAddMoneyFor;
 }
 
 class _AppLocalizationsDelegate

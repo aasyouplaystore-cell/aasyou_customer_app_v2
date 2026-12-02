@@ -7,6 +7,7 @@
 // are listed in reports/.../shots/_http-<shot>.txt), add a builder here and register it in
 // [registerShotFixtures].
 import '../support/shot_http.dart';
+import 'fixtures_b5.dart';
 import 'fixtures_catalog.dart';
 
 // ---------------------------------------------------------------------------
@@ -1164,4 +1165,5 @@ void registerShotFixtures(ShotBackend backend) {
   backend.getJson(r'user/orders/[^/]+/delivery-otp', () => _ok({'delivery_otp': '4821'}));
   backend.on('POST', 'ads/bulk-(impressions|clicks)', (_) => ShotResponse.json({'success': true}));
   backend.on('POST', 'devices/sync', (_) => ShotResponse.json({'success': true}));
+  registerB5Fixtures(backend);
 }

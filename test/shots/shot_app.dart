@@ -42,6 +42,7 @@ import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
 import 'package:aasyou/screens/my_orders/view/my_orders_page.dart';
+import 'package:aasyou/screens/policies/view/app_policies_page.dart';
 import 'package:aasyou/services/address/selected_address_hive.dart';
 import 'package:aasyou/services/location/user_location_hive.dart';
 import 'package:aasyou/utils/theme_switcher_provider.dart';
@@ -106,15 +107,31 @@ enum ShotScreen {
     'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
     'addressType': 'home',
     'orderSlug': 'ord-30512',
-  });
+  }),
+  // B5 (account, wallet, payment, promo)
+  accountFull('account-full', AppRoutes.account, size: kShotTallSize),
+  userProfile('user-profile', AppRoutes.userProfile, settleRounds: 12),
+  addMoney('add-money', AppRoutes.addMoney),
+  transactions('transactions', AppRoutes.transactions),
+  orderTransactions('order-transactions', AppRoutes.orderTransactionsPage),
+  referAndEarn('refer', AppRoutes.referAndEarnPage),
+  khata('khata', AppRoutes.meraKhata),
+  khataPassbook('khata-passbook', AppRoutes.khataPassbook, extra: {'id': 1, 'storeName': 'Sharma Kirana Store'}),
+  notifications('notifications', AppRoutes.notifications),
+  promoCodes('promo-codes', AppRoutes.promoCode, extra: {'cartAmount': 695.0, 'deliveryCharges': 20.0}),
+  support('support', AppRoutes.supportPage),
+  policy('policy', AppRoutes.policyPage, extra: {'policy-type': PolicyType.privacyPolicy});
 
-  const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize});
+  const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize, this.settleRounds = 0});
 
   /// `<tag>-<shotName>-<light|dark>.png`.
   final String shotName;
   final String location;
   final Object? extra;
   final Size size;
+
+  /// Extra settle rounds after the first one (screens whose bloc chains Hive writes inside the fake-async zone).
+  final int settleRounds;
 }
 
 /// My Orders without the Dashboard shell (see [_shotOnlyRoutes]).
