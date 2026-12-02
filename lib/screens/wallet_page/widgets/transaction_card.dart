@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:intl/intl.dart';
 
 import '../model/prepare_wallet_recharge_model.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
+/// One wallet transaction: arrow tile (green for money in, grey for money out), description, "time · method",
+/// the amount (credits green with "+", debits dark with "−") and a status pill unless it is completed.
 class TransactionCard extends StatelessWidget {
   final Transaction transaction;
 
@@ -18,146 +19,75 @@ class TransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDeposit = transaction.transactionType?.toLowerCase() == 'deposit';
-    final isWithdrawal = transaction.transactionType?.toLowerCase() == 'withdrawal';
-    final isRefund = transaction.transactionType?.toLowerCase() == 'refund';
+    final ds = context.ds;
+    final type = transaction.transactionType?.toLowerCase();
+    final isCredit = type == 'deposit' || type == 'refund';
+    final status = transaction.status?.toLowerCase() ?? '';
+    final showStatus = transaction.status != null &&
+        status != 'completed' &&
+        status != 'success';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? AppTheme.darkProductCardColor : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final subtitle = [
+      _formatDate(l10n, transaction.createdAt),
+      if (transaction.paymentMethod != null)
+        _formatPaymentMethod(l10n, transaction.paymentMethod),
+    ].join(' · ');
+
+    return DsCard(
+      margin: const EdgeInsets.only(bottom: DsSpace.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.lg, vertical: DsSpace.md),
       child: Row(
         children: [
-          // Icon Container
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: _getIconBackgroundColor(isDeposit, isWithdrawal, isRefund),
-              borderRadius: BorderRadius.circular(12),
+              color: isCredit ? ds.successSoft : ds.surfaceMuted,
+              shape: BoxShape.circle,
             ),
             child: Icon(
-              _getTransactionIcon(isDeposit, isWithdrawal, isRefund),
-              color: _getIconColor(isDeposit, isWithdrawal, isRefund),
-              size: 24,
+              isCredit ? Icons.south_west_rounded : Icons.north_east_rounded,
+              size: 22,
+              color: isCredit ? ds.success : ds.textStrong,
             ),
           ),
-
-          const SizedBox(width: 14),
-
-          // Transaction Details
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Description
                 Text(
                   _formatDescription(l10n, transaction.description),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
+                  style: DsText.cardTitle(ds).copyWith(fontSize: 15),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-
-                const SizedBox(height: 5),
-
-                // Date and Payment Method
-                Row(
-                  children: [
-                    Icon(
-                      TablerIcons.clock,
-                      size: 13,
-                      color: Colors.grey.shade500,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _formatDate(l10n, transaction.createdAt),
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 3),
-
-                // Payment Method
-                if (transaction.paymentMethod != null)
-                  Row(
-                    children: [
-                      Icon(
-                        _getPaymentMethodIcon(transaction.paymentMethod),
-                        size: 13,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _formatPaymentMethod(l10n, transaction.paymentMethod),
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    style: DsText.caption(ds),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
-
-          const SizedBox(width: 12),
-
-          // Amount and Status
+          const SizedBox(width: DsSpace.md),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Amount
-              Text(
-                '${isDeposit || isRefund ? '+' : '-'} ${_formatAmount(transaction.amount, transaction.currencyCode)}',
-                style: TextStyle(
-                  color: isDeposit || isRefund ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+              DsAmountText(
+                amount: double.tryParse(transaction.amount ?? '') ?? 0,
+                isCredit: isCredit,
+                currencySymbol: AppHelpers.currency,
               ),
-
-              const SizedBox(height: 6),
-
-              // Status Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getStatusBackgroundColor(transaction.status),
-                  borderRadius: BorderRadius.circular(12),
+              if (showStatus) ...[
+                const SizedBox(height: DsSpace.xs),
+                DsStatusPill(
+                  label: _formatStatus(
+                      l10n, removeUnderscores(transaction.status!)),
+                  tone: _statusTone(status),
                 ),
-                child: Text(
-                  _formatStatus(l10n, removeUnderscores(transaction.status!)),
-                  style: TextStyle(
-                    color: _getStatusTextColor(transaction.status),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         ],
@@ -165,53 +95,15 @@ class TransactionCard extends StatelessWidget {
     );
   }
 
-  // Helper methods
-  IconData _getTransactionIcon(bool isDeposit, bool isWithdrawal, bool isRefund) {
-    if (isDeposit) return TablerIcons.coins;
-    if (isWithdrawal) return TablerIcons.coins;
-    if (isRefund) return TablerIcons.coins;
-    return TablerIcons.coins;
-  }
-
-  Color _getIconColor(bool isDeposit, bool isWithdrawal, bool isRefund) {
-    if (isDeposit || isRefund) return const Color(0xFF10B981);
-    if (isWithdrawal) return const Color(0xFFEF4444);
-    return const Color(0xFF6B7280);
-  }
-
-  Color _getIconBackgroundColor(bool isDeposit, bool isWithdrawal, bool isRefund) {
-    if (isDeposit || isRefund) return const Color(0xFF10B981).withValues(alpha: 0.1);
-    if (isWithdrawal) return const Color(0xFFEF4444).withValues(alpha: 0.1);
-    return const Color(0xFF6B7280).withValues(alpha: 0.1);
-  }
-
-  Color _getStatusBackgroundColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-      case 'success':
-        return const Color(0xFF10B981).withValues(alpha: 0.15);
+  DsTone _statusTone(String status) {
+    switch (status) {
       case 'pending':
-        return const Color(0xFFF59E0B).withValues(alpha: 0.15);
+        return DsTone.warning;
       case 'failed':
       case 'cancelled':
-        return const Color(0xFFEF4444).withValues(alpha: 0.15);
+        return DsTone.error;
       default:
-        return Colors.grey.withValues(alpha: 0.15);
-    }
-  }
-
-  Color _getStatusTextColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'completed':
-      case 'success':
-        return const Color(0xFF059669);
-      case 'pending':
-        return const Color(0xFFD97706);
-      case 'failed':
-      case 'cancelled':
-        return const Color(0xFFDC2626);
-      default:
-        return Colors.grey.shade700;
+        return DsTone.neutral;
     }
   }
 
@@ -261,28 +153,6 @@ class TransactionCard extends StatelessWidget {
         .join(' ')
         .trim();
   }
-
-  IconData _getPaymentMethodIcon(String? method) {
-    if (method == null) return TablerIcons.credit_card;
-
-    final lowercaseMethod = method.toLowerCase();
-    if (lowercaseMethod.contains('razorpay')) return TablerIcons.brand_stripe;
-    if (lowercaseMethod.contains('upi')) return TablerIcons.qrcode;
-    if (lowercaseMethod.contains('card')) return TablerIcons.credit_card;
-    if (lowercaseMethod.contains('wallet')) return TablerIcons.wallet;
-
-    return TablerIcons.credit_card;
-  }
-
-  String _formatAmount(String? amount, String? currencyCode) {
-    if (amount == null) return '0';
-
-    final double amountValue = double.tryParse(amount) ?? 0;
-
-
-    return '${AppHelpers.currency}${amountValue.toStringAsFixed(2)}';
-  }
-
 
   String _formatDate(AppLocalizations l10n, String? dateStr) {
     if (dateStr == null) return l10n.na;
