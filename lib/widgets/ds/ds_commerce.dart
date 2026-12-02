@@ -192,64 +192,67 @@ class DsCartStepper extends StatelessWidget {
     final l10n = context.l10n;
     if (quantity <= 0) {
       final active = enabled && onAdd != null;
-      final add = Semantics(
-        container: true,
-        button: true,
-        enabled: active,
-        label: [
-          productName != null ? l10n.dsAddToCart(productName!) : (addLabel ?? l10n.add),
-          if (optionsLabel != null) optionsLabel!,
-        ].join(', '),
-        onTap: active && !loading ? onAdd : null,
-        excludeSemantics: true,
-        child: SizedBox(
-          width: addWidth,
-          height: DsSize.tapTarget,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: active && !loading ? onAdd : null,
-              borderRadius: DsRadius.pillAll,
-              child: Center(
-                child: Container(
-                  width: addWidth - 8,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: ds.surface,
-                    borderRadius: DsRadius.pillAll,
-                    border: Border.all(color: active ? ds.brandText : ds.divider, width: 1.5),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        addLabel ?? l10n.add,
-                        style: TextStyle(
-                          fontSize: optionsLabel == null ? 14 : 13,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                          color: active ? ds.brandText : ds.textMuted,
-                        ),
-                      ),
-                      // "2 options" inside the pill, so the control keeps one 48dp footprint on a card corner.
-                      if (optionsLabel != null)
+      // Narrow places (3-column grids) get a narrower pill.
+      return LayoutBuilder(builder: (context, constraints) {
+        final w = constraints.maxWidth.isFinite ? (constraints.maxWidth * 0.72).clamp(64.0, addWidth) : addWidth;
+        return Semantics(
+          container: true,
+          button: true,
+          enabled: active,
+          label: [
+            productName != null ? l10n.dsAddToCart(productName!) : (addLabel ?? l10n.add),
+            if (optionsLabel != null) optionsLabel!,
+          ].join(', '),
+          onTap: active && !loading ? onAdd : null,
+          excludeSemantics: true,
+          child: SizedBox(
+            width: w,
+            height: DsSize.tapTarget,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: active && !loading ? onAdd : null,
+                borderRadius: DsRadius.pillAll,
+                child: Center(
+                  child: Container(
+                    width: w - 8,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: ds.surface,
+                      borderRadius: DsRadius.pillAll,
+                      border: Border.all(color: active ? ds.brandText : ds.divider, width: 1.5),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          optionsLabel!,
-                          style: TextStyle(fontSize: 9.5, height: 1.1, color: active ? ds.brandText : ds.textMuted),
+                          addLabel ?? l10n.add,
+                          style: TextStyle(
+                            fontSize: optionsLabel == null ? 14 : 13,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                            color: active ? ds.brandText : ds.textMuted,
+                          ),
                         ),
-                    ],
+                        // "2 options" inside the pill, so the control keeps one 48dp footprint on a card corner.
+                        if (optionsLabel != null)
+                          Text(
+                            optionsLabel!,
+                            style: TextStyle(fontSize: 9.5, height: 1.1, color: active ? ds.brandText : ds.textMuted),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      return add;
+        );
+      });
     }
 
-    Widget button(IconData icon, String tooltip, VoidCallback? onTap) => Tooltip(
+    Widget button(IconData icon, String tooltip, VoidCallback? onTap, double width) => Tooltip(
           message: tooltip,
           excludeFromSemantics: true,
           child: Semantics(
@@ -260,7 +263,7 @@ class DsCartStepper extends StatelessWidget {
             onTap: onTap != null && !loading ? onTap : null,
             excludeSemantics: true,
             child: SizedBox(
-              width: 48,
+              width: width,
               height: DsSize.tapTarget,
               child: Material(
                 type: MaterialType.transparency,
@@ -274,48 +277,55 @@ class DsCartStepper extends StatelessWidget {
           ),
         );
 
-    return SizedBox(
-      width: stepperWidth,
-      height: DsSize.tapTarget,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // The visual pill (36dp) under the 48dp tap areas.
-          Container(
-            width: stepperWidth - 12,
-            height: 36,
-            decoration: BoxDecoration(color: ds.brand, borderRadius: DsRadius.pillAll),
-          ),
-          Row(
-            children: [
-              button(Icons.remove_rounded, l10n.a11yDecreaseQuantity, enabled ? onDecrement : null),
-              Expanded(
-                child: Semantics(
-                  container: true,
-                  liveRegion: true,
-                  label: l10n.dsInCart(quantity),
-                  excludeSemantics: true,
-                  child: loading
-                      ? Center(
-                          child: SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: ds.onBrand),
+    // Narrow places (3-column grids) get a narrower stepper: the buttons shrink to fit, never below 36dp
+    // wide (still 48dp tall; WCAG 2.5.8 asks 24).
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.maxWidth.isFinite ? constraints.maxWidth.clamp(80.0, stepperWidth) : stepperWidth;
+      final buttonWidth = ((width - 20) / 2).clamp(30.0, 48.0);
+      return SizedBox(
+        width: width,
+        height: DsSize.tapTarget,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // The visual pill (36dp) under the 48dp tap areas.
+            Container(
+              width: width - 12,
+              height: 36,
+              decoration: BoxDecoration(color: ds.brand, borderRadius: DsRadius.pillAll),
+            ),
+            Row(
+              children: [
+                button(Icons.remove_rounded, l10n.a11yDecreaseQuantity, enabled ? onDecrement : null, buttonWidth),
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: l10n.dsInCart(quantity),
+                    excludeSemantics: true,
+                    child: loading
+                        ? Center(
+                            child: SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: ds.onBrand),
+                            ),
+                          )
+                        : Text(
+                            '$quantity',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ds.onBrand),
                           ),
-                        )
-                      : Text(
-                          '$quantity',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ds.onBrand),
-                        ),
+                  ),
                 ),
-              ),
-              button(Icons.add_rounded, l10n.a11yIncreaseQuantity, enabled && canIncrement ? onIncrement : null),
-            ],
-          ),
-        ],
-      ),
-    );
+                button(Icons.add_rounded, l10n.a11yIncreaseQuantity, enabled && canIncrement ? onIncrement : null,
+                    buttonWidth),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 

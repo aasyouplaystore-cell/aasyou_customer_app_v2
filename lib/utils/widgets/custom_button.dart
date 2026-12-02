@@ -36,9 +36,8 @@ class CustomButton extends StatelessWidget {
           // customer-app-04: white label needs 4.5:1 (was 2.9:1 on #FF6A1F).
           backgroundColor: AppTheme.primaryColorAA,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          // Customer redesign: brand pill, like every primary action of the ds kit.
+          shape: const StadiumBorder(),
           elevation: 0,
           disabledBackgroundColor: AppTheme.primaryColor.withValues(alpha: 0.5),
         ),

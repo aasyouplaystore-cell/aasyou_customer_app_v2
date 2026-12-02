@@ -8,7 +8,9 @@ import 'package:aasyou/utils/widgets/animated_button.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
 import '../../../bloc/user_cart_bloc/user_cart_state.dart';
-import '../../../config/theme.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../widgets/ds/ds.dart';
+import '../price_utils.dart';
 
 class CustomScaffoldCartButton extends StatelessWidget {
   final Animation<double> widthAnimation;
@@ -41,104 +43,93 @@ class CustomScaffoldCartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cartItems = _getCartItems();
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    final count = l10n.dsItemCount(stableItemCount);
+    final total = cartState is CartLoaded ? PriceUtils.formatPrice((cartState as CartLoaded).totalAmount) : null;
+    final expanded = widthAnimation.value > 48.0.w;
 
-    return AnimatedButton(
-      animationType: TapAnimationType.scale,
-      onTap: () {
-        if (Global.userData != null) {
-          GoRouter.of(context).push(AppRoutes.cart);
-        } else {
-          GoRouter.of(context).push(AppRoutes.login);
-        }
-      },
-      child: Container(
-        width: widthAnimation.value,
-        height: 40.h,
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor,
-          borderRadius: BorderRadius.circular(100),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 15,
-              spreadRadius: 5,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            if (cartItems.isNotEmpty)
-              Positioned(
-                left: widthAnimation.value < 48.0.w ? 5.2.w : 22.w,
-                top: 5.h,
-                bottom: 5.h,
-                child: Center(
-                  child: Transform.translate(
-                    offset: widthAnimation.value < 48.0.w
-                        ? Offset.zero
-                        : imageSlideAnimation.value * 20.w,
-                    child: widthAnimation.value < 48.0.w
-                        ? SingleProductImage(imageUrl: cartItems.first)
-                        : AnimatedFacePile(cartItems: cartItems),
+    void open() {
+      if (Global.userData != null) {
+        GoRouter.of(context).push(AppRoutes.cart);
+      } else {
+        GoRouter.of(context).push(AppRoutes.login);
+      }
+    }
+
+    // Customer redesign: the sticky "View cart" bar (DsCartBar look) - brand fill, item pictures, count and
+    // total, "View cart >". The grow-from-a-circle animation of CustomScaffold is unchanged.
+    return Semantics(
+      container: true,
+      button: true,
+      label: [l10n.dsViewCart, count, if (total != null) total].join(', '),
+      onTap: open,
+      excludeSemantics: true,
+      child: AnimatedButton(
+        animationType: TapAnimationType.scale,
+        onTap: open,
+        child: Container(
+          width: widthAnimation.value,
+          height: 56,
+          decoration: BoxDecoration(
+            color: ds.brand,
+            borderRadius: BorderRadius.circular(expanded ? DsRadius.card : 28),
+            boxShadow: DsShadow.floating(ds),
+          ),
+          child: Stack(
+            children: [
+              if (cartItems.isNotEmpty)
+                Positioned(
+                  // Slides 16dp left while the bar opens, ending 12dp from its edge.
+                  left: expanded ? 12 + 0.8 * 20.w : 5.2.w,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Transform.translate(
+                      offset: expanded ? imageSlideAnimation.value * 20.w : Offset.zero,
+                      child: expanded
+                          ? AnimatedFacePile(cartItems: cartItems)
+                          : SingleProductImage(imageUrl: cartItems.first),
+                    ),
                   ),
                 ),
-              ),
-            if (widthAnimation.value > 48.0.w)
-              Center(
-                child: Opacity(
-                  opacity: contentOpacityAnimation.value,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(width: 53.w),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$stableItemCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+              if (expanded)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: contentOpacityAnimation.value,
+                    child: Row(
+                      children: [
+                        // Room for the pictures: the face pile is 75.w wide, a single picture 30.w.
+                        SizedBox(width: 12 + (cartItems.length > 1 ? 75.w : 30.w) + 10),
+                        Expanded(
+                          child: Text(
+                            total == null ? count : '$count · $total',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: ds.onBrand,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              stableItemCount > 1 ? 'items' : 'item',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_forward_ios,
-                            color: Colors.white,
-                            size: 14,
                           ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          l10n.dsViewCart,
+                          style: TextStyle(color: ds.onBrand, fontSize: 15, fontWeight: FontWeight.w700),
+                        ),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 2, right: 10),
+                            child: Icon(Icons.chevron_right_rounded, color: ds.onBrand, size: 24),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

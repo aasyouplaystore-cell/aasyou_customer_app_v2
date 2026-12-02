@@ -23,7 +23,8 @@ import 'package:flutter/material.dart';
 ///   onTap: openDetails,
 /// )
 /// ```
-/// [outOfStock] dims the picture and shows the "Out of stock" label (pass a disabled [action] or none).
+/// [outOfStock] dims the picture and shows the "Out of stock" (or [unavailableLabel]) label. In a fixed-height
+/// grid cell the picture takes the height left after [infoReserve] and the price sits at the bottom.
 /// [badge] sits above the name (sponsored / recommended / veg mark row).
 class DsProductCard extends StatelessWidget {
   const DsProductCard({
@@ -41,6 +42,7 @@ class DsProductCard extends StatelessWidget {
     this.badge,
     this.storeName,
     this.outOfStock = false,
+    this.unavailableLabel,
     this.onTap,
     this.semanticLabel,
   });
@@ -56,53 +58,73 @@ class DsProductCard extends StatelessWidget {
   final double? rating;
   final String? ratingCount;
 
-  /// Usually a [DsCartStepper]; drawn on the picture's bottom-right corner.
+  /// Usually a [DsCartStepper]; drawn on the picture's bottom-right corner (48dp box, 36dp pill).
   final Widget? action;
 
   /// Top-right of the picture (wishlist toggle). Must bring its own 48dp tap area and label.
   final Widget? topEnd;
 
-  /// A row above the name (veg mark, "Ad", "Recommended").
+  /// A row above the name (veg mark, "Ad", a server badge).
   final Widget? badge;
 
   /// Shop name (already in capitals, see toStoreDisplayName) under the unit, for multi-store lists.
   final String? storeName;
+
+  /// Dims the picture and shows [unavailableLabel] (default "Out of stock") instead of the discount tag.
   final bool outOfStock;
+
+  /// "Closed" for a closed shop's product.
+  final String? unavailableLabel;
   final VoidCallback? onTap;
 
-  /// Screen-reader name of the card's tap target; defaults to the title.
+  /// Screen-reader name of the card; defaults to the visible texts.
   final String? semanticLabel;
+
+  /// Height the text block needs below the picture in a fixed-height grid cell (ETA + 2-line name + unit +
+  /// rating + price). Cells shorter than picture + this shrink the picture, never the text.
+  static const double infoReserve = 136;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
     final l10n = context.l10n;
     const pad = DsSpace.sm;
-    final info = Padding(
-      padding: const EdgeInsets.all(pad),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Stack(
-              children: [
-                Positioned.fill(child: Opacity(opacity: outOfStock ? 0.45 : 1, child: ExcludeSemantics(child: image))),
-                if (percentOff > 0 && !outOfStock)
-                  Positioned(top: 6, left: 6, child: DsDiscountTag(percentOff: percentOff)),
-                if (outOfStock) Positioned(top: 6, left: 6, child: _StockLabel(label: l10n.outOfStock)),
-              ],
-            ),
+
+    final picture = Stack(
+      children: [
+        Positioned.fill(
+          child: InkWell(
+            onTap: onTap,
+            excludeFromSemantics: true,
+            borderRadius: DsRadius.tileAll,
+            child: ExcludeSemantics(child: Opacity(opacity: outOfStock ? 0.45 : 1, child: image)),
           ),
+        ),
+        if (percentOff > 0 && !outOfStock) Positioned(top: 6, left: 6, child: DsDiscountTag(percentOff: percentOff)),
+        if (outOfStock) Positioned(top: 6, left: 6, child: _StockLabel(label: unavailableLabel ?? l10n.outOfStock)),
+        if (topEnd != null) Positioned(top: 0, right: 0, child: topEnd!),
+        // left: 0 + Align: the add control gets the picture width as its max (it narrows in 3-column grids).
+        if (action != null)
+          Positioned(left: 0, right: 0, bottom: 0, child: Align(alignment: Alignment.centerRight, child: action!)),
+      ],
+    );
+
+    List<Widget> texts(bool fill) => [
           const SizedBox(height: DsSpace.sm),
-          if (eta != null) ...[
-            DsEtaChip(label: eta!),
+          // ETA and the badge row (veg mark, "Ad", server badge) share one line.
+          if (eta != null || badge != null) ...[
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [if (eta != null) DsEtaChip(label: eta!), if (badge != null) badge!],
+            ),
             const SizedBox(height: DsSpace.xs + 2),
           ],
-          if (badge != null) ...[badge!, const SizedBox(height: DsSpace.xs)],
           Text(
             title,
-            maxLines: 2,
+            // A fixed-height cell has room for a third line; free-height cards stay at two.
+            maxLines: fill ? 3 : 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ds.textStrong, height: 1.3),
           ),
@@ -121,15 +143,36 @@ class DsProductCard extends StatelessWidget {
           ],
           if (rating != null && rating! > 0) ...[
             const SizedBox(height: DsSpace.xs),
-            DsRating(rating: rating!, count: ratingCount),
+            DsRating(rating: rating!, count: ratingCount)
           ],
-          const SizedBox(height: DsSpace.sm - 2),
-          price,
-        ],
-      ),
-    );
+        ];
+
+    // The text block is one button (name, unit, rating, price read together); the picture's Add / wishlist stay
+    // their own buttons on top of the picture.
+    Widget info(bool fill) => MergeSemantics(
+          child: Semantics(
+            button: onTap != null,
+            label: semanticLabel,
+            onTap: onTap,
+            child: InkWell(
+              onTap: onTap,
+              excludeFromSemantics: true,
+              borderRadius: DsRadius.tileAll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  ...texts(fill),
+                  if (fill) const Spacer() else const SizedBox(height: DsSpace.sm - 2),
+                  price,
+                ],
+              ),
+            ),
+          ),
+        );
 
     return Container(
+      padding: const EdgeInsets.all(pad),
       decoration: BoxDecoration(
         color: ds.surface,
         borderRadius: DsRadius.cardAll,
@@ -138,34 +181,22 @@ class DsProductCard extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // The picture is a square (card width - 2 x pad); controls sit on its corners, outside the merged
-          // card node so they stay their own buttons.
-          final picture = constraints.maxWidth - pad * 2;
-          return Stack(
+          final width = constraints.maxWidth;
+          if (!constraints.hasBoundedHeight) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [AspectRatio(aspectRatio: 1, child: picture), info(false)],
+            );
+          }
+          // Fixed-height grid cell: same picture height in every card of a row, prices aligned at the bottom.
+          // Spare height goes to the picture (up to 1.25 x its width) rather than to a gap above the price.
+          final side = (constraints.maxHeight - infoReserve).clamp(48.0, width * 1.25);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MergeSemantics(
-                child: Semantics(
-                  button: onTap != null,
-                  label: semanticLabel,
-                  onTap: onTap,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      onTap: onTap,
-                      excludeFromSemantics: true,
-                      borderRadius: DsRadius.cardAll,
-                      child: info,
-                    ),
-                  ),
-                ),
-              ),
-              if (topEnd != null) Positioned(top: 2, right: 2, child: Semantics(container: true, child: topEnd!)),
-              if (action != null)
-                Positioned(
-                  top: pad + picture - DsSize.tapTarget + 4,
-                  right: 2,
-                  child: Semantics(container: true, child: action!),
-                ),
+              SizedBox(height: side, width: width, child: picture),
+              Expanded(child: info(true)),
             ],
           );
         },

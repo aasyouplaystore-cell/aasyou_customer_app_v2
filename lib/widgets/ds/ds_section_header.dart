@@ -15,9 +15,13 @@ class DsSectionHeader extends StatelessWidget {
     this.onViewAll,
     this.viewAllLabel,
     this.padding = EdgeInsets.zero,
+    this.subtitle,
   });
 
   final String title;
+
+  /// Optional muted line under the title (customer home: "Browse markets near you").
+  final String? subtitle;
 
   /// Shows the "View All" link when set.
   final VoidCallback? onViewAll;
@@ -35,10 +39,23 @@ class DsSectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(title, style: DsText.sectionTitle(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
-            ),
+            child: subtitle == null
+                ? Semantics(
+                    header: true,
+                    child: Text(title, style: DsText.sectionTitle(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: DsText.sectionTitle(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: DsText.caption(ds), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
           ),
           if (onViewAll != null)
             Semantics(
