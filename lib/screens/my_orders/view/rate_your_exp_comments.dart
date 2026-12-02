@@ -8,6 +8,7 @@ import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/bloc/product_feedback/product_feedback_bloc.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/my_orders/widgets/feedback_sheet_parts.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -394,7 +395,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                             itemCount: 5,
                             itemSize: 18,
                             itemBuilder: (context, _) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B)),
-                            unratedColor: ds.fieldBorder,
+                            unratedColor: unratedStarColor(ds),
                           ),
                           const SizedBox(width: DsSpace.sm),
                           Text(
@@ -510,7 +511,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                         itemCount: 5,
                         itemSize: 30,
                         itemPadding: const EdgeInsets.symmetric(horizontal: 2),
-                        unratedColor: ds.fieldBorder,
+                        unratedColor: unratedStarColor(ds),
                         itemBuilder: (context, _) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B)),
                         onRatingUpdate: (newRating) {
                           setState(() => _ratings[orderItemId] = newRating);

@@ -4,6 +4,9 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
+/// Colour of an unrated star: 3:1 on the card in both themes (graphic contrast), unlike the page's hairline grey.
+Color unratedStarColor(DsPalette ds) => ds.isDark ? const Color(0xFF6B7280) : const Color(0xFF8B93A1);
+
 /// Shared body of the seller and delivery-partner feedback sheets: header, star rating, title and
 /// description fields, submit and (when editing) delete buttons, in the ds sheet frame. The sheets keep
 /// their own bloc and validation logic and only hand their state over.
@@ -106,7 +109,7 @@ class FeedbackSheetBody extends StatelessWidget {
                       itemPadding: const EdgeInsets.symmetric(horizontal: 4),
                       glow: false,
                       itemBuilder: (_, __) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B)),
-                      unratedColor: ds.fieldBorder,
+                      unratedColor: unratedStarColor(ds),
                       onRatingUpdate: (r) {
                         HapticFeedback.lightImpact();
                         onRatingChanged(r);

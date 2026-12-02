@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/my_orders/widgets/feedback_sheet_parts.dart';
 
 /// "Rate your experience" card with the average star rating so far; opens the rating page.
 class RateExperienceTile extends StatelessWidget {
@@ -50,7 +51,7 @@ class RateExperienceTile extends StatelessWidget {
                 color = amber;
               } else {
                 icon = TablerIcons.star;
-                color = ds.fieldBorder;
+                color = unratedStarColor(ds);
               }
               return Padding(
                 padding: const EdgeInsets.only(left: DsSpace.xs),
