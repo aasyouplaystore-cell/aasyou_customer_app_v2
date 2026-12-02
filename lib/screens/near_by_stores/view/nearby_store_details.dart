@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' as material show Badge;
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_top_address_section.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heroicons_flutter/heroicons_flutter.dart';
@@ -10,12 +11,19 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:aasyou/model/sorting_model/sorting_model.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/store_detail/store_detail_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
+import 'package:aasyou/screens/near_by_stores/utils/store_page_info.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/pickup_only_tag.dart';
-import 'package:aasyou/screens/near_by_stores/widgets/store_open_status.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_category_tabs.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_header_parts.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_voice_search.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter/filter_bloc.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter/filter_event.dart';
+import 'package:aasyou/screens/product_listing_page/bloc/filter_product/filter_product_bloc.dart';
+import 'package:aasyou/screens/product_listing_page/bloc/filter_product/filter_product_event.dart';
+import 'package:aasyou/screens/product_listing_page/bloc/filter_product/filter_product_state.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/product_listing/product_listing_bloc.dart';
+import 'package:aasyou/screens/product_listing_page/model/filter_product_model.dart';
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
 import 'package:aasyou/screens/product_listing_page/widgets/custom_filter_sort_btn_widget.dart';
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
@@ -32,7 +40,6 @@ import 'package:aasyou/config/settings_data_instance.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/custom_sorting_bottom_sheet.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
@@ -42,7 +49,6 @@ import '../../../bloc/user_cart_bloc/user_cart_event.dart';
 import '../../../bloc/user_cart_bloc/user_cart_state.dart';
 import 'dart:math' as math;
 import '../../../config/helper.dart';
-import '../../../config/image_aspects.dart';
 import '../../../model/user_cart_model/cart_sync_action.dart';
 import '../../../model/user_cart_model/user_cart.dart';
 import '../../../utils/widgets/custom_filter_bottom_sheet.dart';
@@ -52,6 +58,10 @@ import '../widgets/store_reviews_sheet.dart';
 import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/utils/store_name_display.dart';
 
+/// The store (shop) page, laid out like the client's "dukan" mockup (Dec 2026): search-in-store top bar with
+/// voice search and the cart, cover photo with the store card over it, Call / WhatsApp / Share / Follow, then
+/// the shop's category tabs (pinned while the products scroll; a left / right swipe on the products moves
+/// between them) and the product grid with the View cart bar.
 class NearbyStoreDetails extends StatelessWidget {
   final String storeSlug;
   final String storeName;
@@ -80,6 +90,12 @@ class NearbyStoreDetails extends StatelessWidget {
               ),
             ),
         ),
+        // The shop's categories for the tabs: the same `products/sidebar-filters?type=store` answer the
+        // filter sheet lists. Page-local, so the sheet's own (global) bloc is untouched.
+        BlocProvider(
+          create: (ctx) => FilterProductBloc()
+            ..add(FetchFilterData(context: ctx, filterType: ProductListingType.store, value: storeSlug)),
+        ),
       ],
       child: _NearbyStoreDetailsView(
         storeSlug: storeSlug,
@@ -103,15 +119,20 @@ class _NearbyStoreDetailsView extends StatefulWidget {
 }
 
 class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
-  /// How far the store info card hangs below the banner; the header Stack is
-  /// that much taller than the banner so the whole card takes taps. 56 before the open/closed line moved
-  /// into the card, +18 for that line.
-  static const double _infoCardDrop = 96;
+  /// How far the store card reaches up over the cover photo.
+  static const double _cardOverlap = 44;
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _headerKey = GlobalKey();
+  final GlobalKey _tabsKey = GlobalKey();
+  late final StoreVoiceSearch _voiceSearch = StoreVoiceSearch(onResult: _onVoiceResult);
   bool isSearchInStore = false;
   bool isSubmitted = false;
+
+  /// Selected category tab: 0 = All products, i = the i-th store category, -1 = several categories picked in
+  /// the filter sheet (no tab underlined).
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -136,9 +157,13 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         final categorySlugs = category.map((e) => e.slug ?? '').toList();
         final brandSlugs = brands.map((e) => e.slug ?? '').toList();
         final attributeIds = attribute.map((e) => e.id!).toList();
+        _syncTabWithSheet(categorySlugs);
+        _clearSearchField();
         context.read<ProductListingBloc>().add(FetchFilteredListingProducts(
           type: ProductListingType.store,
           identifier: widget.storeSlug,
+          // Without the store the zone-wide product endpoint filtered every shop's products.
+          storeSlug: widget.storeSlug,
           categorySlugs: categorySlugs,
           brandSlugs: brandSlugs,
           attributeIds: attributeIds,
@@ -149,6 +174,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
 
   @override
   void dispose() {
+    _voiceSearch.dispose();
     _searchController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
@@ -187,6 +213,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   void _performSearch() {
     final query = _searchController.text.trim();
     isSearchInStore = query.isNotEmpty;
+    // A search starts from the whole shop (the listing bloc drops its filters for it).
+    if (_selectedTab != 0) setState(() => _selectedTab = 0);
+    context.read<FilterBloc>().add(ClearAllFilters());
 
     context.read<ProductListingBloc>().add(
       FetchListingProducts(
@@ -198,6 +227,108 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
+  void _onVoiceResult(String words) {
+    if (!mounted) return;
+    _searchController.text = words;
+    setState(() {
+      isSearchInStore = true;
+      isSubmitted = true;
+    });
+    _performSearch();
+  }
+
+  /// Empties the search field without fetching (a tab or the filter sheet replaces the search results).
+  void _clearSearchField() {
+    if (_searchController.text.isEmpty && !isSubmitted && !isSearchInStore) return;
+    setState(() {
+      _searchController.clear();
+      isSearchInStore = false;
+      isSubmitted = false;
+    });
+  }
+
+  // ── Category tabs ─────────────────────────────────────────────────────────
+
+  /// The shop's categories from the page-local sidebar-filters answer (title + slug, server order).
+  List<FilterCategories> _categoriesOf(FilterProductState state) {
+    if (state is! FilterProductLoaded) return const [];
+    return state.filterCategories
+        .where((c) => c.enabled != false && (c.slug ?? '').isNotEmpty && (c.title ?? '').trim().isNotEmpty)
+        .toList();
+  }
+
+  List<FilterCategories> get _categories => _categoriesOf(context.read<FilterProductBloc>().state);
+
+  void _selectTab(int index) {
+    final categories = _categories;
+    if (index < 0 || index > categories.length || index == _selectedTab) return;
+    final String? slug = index == 0 ? null : categories[index - 1].slug;
+    setState(() => _selectedTab = index);
+    _clearSearchField();
+    _syncSheetWithTab(slug);
+    final listing = context.read<ProductListingBloc>();
+    listing.add(storeCategoryFilterEvent(
+      storeSlug: widget.storeSlug,
+      categorySlug: slug,
+      brandSlugs: listing.appliedBrandSlugs,
+      attributeIds: listing.appliedAttributeIds,
+    ));
+    _scrollProductsToTop();
+  }
+
+  void _onSwipe(int direction) {
+    final count = _categories.length + 1;
+    if (count < 2) return;
+    final target = storeSwipeTarget(_selectedTab, count, next: direction > 0);
+    if (target == _selectedTab) return;
+    HapticFeedback.selectionClick();
+    _selectTab(target);
+  }
+
+  /// The filter sheet ticks the tab's category (and only it), so the sheet and the tabs agree.
+  void _syncSheetWithTab(String? slug) {
+    final filter = context.read<FilterBloc>();
+    final picked = Set<String>.of(filter.state.selectedCategorySlugs);
+    for (final s in picked) {
+      if (s != slug) filter.add(ToggleCategorySelection(s));
+    }
+    if (slug != null && !picked.contains(slug)) filter.add(ToggleCategorySelection(slug));
+    filter.add(ApplyFilters());
+  }
+
+  /// After the filter sheet: underline the one category it picked, "All products" for none, no tab for several.
+  void _syncTabWithSheet(List<String> categorySlugs) {
+    final slugs = categorySlugs.where((s) => s.isNotEmpty).toList();
+    int tab;
+    if (slugs.isEmpty) {
+      tab = 0;
+    } else if (slugs.length == 1) {
+      final i = _categories.indexWhere((c) => c.slug == slugs.first);
+      tab = i < 0 ? -1 : i + 1;
+    } else {
+      tab = -1;
+    }
+    if (tab != _selectedTab) setState(() => _selectedTab = tab);
+  }
+
+  /// A new category starts at its first products: if the page is scrolled past the header, go back to where
+  /// the tabs pin.
+  void _scrollProductsToTop() {
+    final header = _headerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (header == null || !header.hasSize || !_scrollController.hasClients) return;
+    final pinAt = header.size.height;
+    if (_scrollController.offset > pinAt) _scrollController.jumpTo(pinAt);
+  }
+
+  /// A swipe counts only when it starts on the products (below the tab row), not on the header.
+  bool _startsOnProducts(Offset globalPosition) {
+    final tabs = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
+    if (tabs == null || !tabs.attached || !tabs.hasSize) return false;
+    return globalPosition.dy >= tabs.localToGlobal(Offset(0, tabs.size.height)).dy;
+  }
+
+  // ── Page ──────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
@@ -207,6 +338,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        leading: _buildBackButton(),
+        leadingWidth: DsSize.tapTarget + DsSpace.xs,
         title: _buildSearchBar(),
         titleSpacing: 0,
         backgroundColor: ds.surface,
@@ -216,6 +350,26 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         ],
       ),
       body: _buildBody(),
+    );
+  }
+
+  /// Back to the previous page; a store opened as the first page (nothing under it) goes home instead.
+  Widget _buildBackButton() {
+    final ds = context.ds;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: DsSpace.xs),
+      child: IconButton(
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: ds.textStrong),
+        onPressed: () {
+          final router = GoRouter.of(context);
+          if (router.canPop()) {
+            router.pop();
+          } else {
+            router.go(AppRoutes.home);
+          }
+        },
+      ),
     );
   }
 
@@ -256,51 +410,69 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
 
   Widget _buildSearchBar() {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      margin: const EdgeInsetsGeometry.directional(end: 4),
-      child: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: _searchController,
-        builder: (context, value, _) {
-          return DsSearchField(
-            controller: _searchController,
-            fillColor: context.ds.bg,
-            hint: l10n?.searchInStore(widget.storeName.toStoreDisplayName()) ??
-                'Search in ${widget.storeName.toStoreDisplayName()}',
-            trailing: value.text.isEmpty
-                ? null
-                : IconButton(
-                    // Named after what a tap does: clear a submitted search, otherwise run the search.
-                    tooltip: isSubmitted
-                        ? (l10n?.a11yClearText ?? 'Clear text')
-                        : (l10n?.search ?? 'Search'),
-                    icon: Icon(isSubmitted ? Icons.close : Icons.arrow_forward_rounded,
-                        color: context.ds.textMuted),
-                    onPressed: () {
-                      setState(() {
-                        if (isSubmitted) {
-                          isSubmitted = false;
-                          isSearchInStore = false;
-                          _searchController.clear();
-                          _performSearch();
-                        } else if (_searchController.text.isNotEmpty) {
-                          isSearchInStore = true;
-                          isSubmitted = true;
-                          _performSearch();
-                        }
-                      });
-                      FocusScope.of(context).unfocus();
-                    },
-                  ),
-            onSubmitted: (_) {
-              setState(() {
-                isSearchInStore = _searchController.text.trim().isNotEmpty;
-                isSubmitted = true;
-              });
-              _performSearch();
+    final ds = context.ds;
+    return BlocBuilder<StoreDetailBloc, StoreDetailState>(
+      buildWhen: (a, b) => b is StoreDetailLoaded,
+      builder: (context, storeState) {
+        // Deep links and notifications open the page without a name; use the loaded store's.
+        final loadedName = storeState is StoreDetailLoaded ? (storeState.storeData.name ?? '') : '';
+        final name = (widget.storeName.trim().isNotEmpty ? widget.storeName : loadedName).toStoreDisplayName();
+        final hint = name.isEmpty
+            ? (l10n?.search ?? 'Search')
+            : (l10n?.searchInStore(name) ?? 'Search in $name');
+        return Container(
+          margin: const EdgeInsetsGeometry.directional(end: 4),
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _searchController,
+            builder: (context, value, _) {
+              return DsSearchField(
+                controller: _searchController,
+                fillColor: ds.bg,
+                hint: hint,
+                trailing: value.text.isEmpty
+                    ? IconButton(
+                        tooltip: l10n?.a11yVoiceSearch ?? 'Voice search',
+                        icon: Icon(HeroiconsOutline.microphone, size: 22, color: ds.textStrong),
+                        onPressed: () {
+                          HapticFeedback.mediumImpact();
+                          _voiceSearch.start(context);
+                        },
+                      )
+                    : IconButton(
+                        // Named after what a tap does: clear a submitted search, otherwise run the search.
+                        tooltip: isSubmitted
+                            ? (l10n?.a11yClearText ?? 'Clear text')
+                            : (l10n?.search ?? 'Search'),
+                        icon: Icon(isSubmitted ? Icons.close : Icons.arrow_forward_rounded,
+                            color: ds.textMuted),
+                        onPressed: () {
+                          setState(() {
+                            if (isSubmitted) {
+                              isSubmitted = false;
+                              isSearchInStore = false;
+                              _searchController.clear();
+                              _performSearch();
+                            } else if (_searchController.text.isNotEmpty) {
+                              isSearchInStore = true;
+                              isSubmitted = true;
+                              _performSearch();
+                            }
+                          });
+                          FocusScope.of(context).unfocus();
+                        },
+                      ),
+                onSubmitted: (_) {
+                  setState(() {
+                    isSearchInStore = _searchController.text.trim().isNotEmpty;
+                    isSubmitted = true;
+                  });
+                  _performSearch();
+                },
+              );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -312,10 +484,16 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           return const CustomCircularProgressIndicator();
         }
         if (storeState is StoreDetailFailed) {
-          return NoProductPage(onRetry: _performSearch);
+          return NoProductPage(onRetry: () {
+            context.read<StoreDetailBloc>().add(FetchStoreDetail(storeSlug: widget.storeSlug));
+            _performSearch();
+          });
         }
         if (storeState is StoreDetailLoaded) {
-          return _buildScrollableContent(storeState.storeData);
+          return BlocBuilder<FilterProductBloc, FilterProductState>(
+            builder: (context, filterState) =>
+                _buildScrollableContent(storeState.storeData, _categoriesOf(filterState)),
+          );
         }
         return const SizedBox.shrink();
       },
@@ -367,7 +545,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
-  Widget _buildScrollableContent(StoreData store) {
+  Widget _buildScrollableContent(StoreData store, List<FilterCategories> categories) {
     // Seed the Shop-Follow controller with the server snapshot so the
     // header heart and follower count stay in sync with every other card
     // (popular shop strip, listing banner, map popup, browse strip).
@@ -379,37 +557,62 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         followersCount: store.followersCount,
       );
     }
+    final l10n = AppLocalizations.of(context);
+    final showTabs = categories.isNotEmpty;
+    final int selectedTab = _selectedTab > categories.length ? 0 : _selectedTab;
+    final String categoriesLine = storeCategoriesLine(categories.map((c) => c.title));
 
-    return CustomRefreshIndicator(
-      onRefresh: () async {
-        context.read<ProductListingBloc>().add(
-          FetchMoreListingProducts(
-            type: ProductListingType.store,
-            storeSlug: widget.storeSlug,
-            identifier: _searchController.text.trim(),
-            isSearchInStore: isSearchInStore,
-          ),
-        );
-      },
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Browse-only shared link: viewer's location is outside this
-            // store's delivery zones — page stays viewable, ordering gated.
-            if (store.sameLocation == false) _buildDeliveryUnavailableBanner(),
-            _buildStoreHero(
-              store,
-              store.avgStoreRating ?? '0.0',
-              store.totalStoreFeedback ?? 0,
+    return StoreCategorySwipe(
+      enabled: showTabs,
+      allowStart: _startsOnProducts,
+      onSwipe: _onSwipe,
+      child: CustomRefreshIndicator(
+        onRefresh: () async {
+          context.read<ProductListingBloc>().add(
+            FetchMoreListingProducts(
+              type: ProductListingType.store,
+              storeSlug: widget.storeSlug,
+              identifier: _searchController.text.trim(),
+              isSearchInStore: isSearchInStore,
             ),
-            const SizedBox(height: DsSpace.md),
-            _buildActionButtonsRow(store),
-            const SizedBox(height: DsSpace.lg),
+          );
+        },
+        child: CustomScrollView(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                key: _headerKey,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Browse-only shared link: viewer's location is outside this
+                  // store's delivery zones — page stays viewable, ordering gated.
+                  if (store.sameLocation == false) _buildDeliveryUnavailableBanner(),
+                  _buildStoreHero(store, categoriesLine),
+                  const SizedBox(height: DsSpace.md),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                    child: _buildActionButtonsRow(store),
+                  ),
+                  const SizedBox(height: DsSpace.md),
+                ],
+              ),
+            ),
+            if (showTabs)
+              PinnedHeaderSliver(
+                child: StoreCategoryTabs(
+                  key: _tabsKey,
+                  labels: [
+                    l10n?.storeAllProducts ?? 'All products',
+                    for (final c in categories) c.title!.trim(),
+                  ],
+                  selectedIndex: selectedTab,
+                  onSelected: _selectTab,
+                ),
+              ),
             BlocBuilder<ProductListingBloc, ProductListingState>(
-              builder: (context, state) => _buildProductsSection(state),
+              builder: (context, state) => SliverMainAxisGroup(slivers: _buildProductSlivers(state)),
             ),
           ],
         ),
@@ -417,105 +620,73 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
-  /// Banner with the recommended badge, then a white card overlapping the bottom of it with logo / name /
-  /// address, rating + reviews, distance, product count and the open / pickup-only pills.
-  Widget _buildStoreHero(
-    StoreData store,
-    String rating,
-    int totalStoreFeedback,
-  ) {
-    final bool isOpen = store.status?.isOpen == true;
-    // Track WIDTH at the canonical 2:1 banner shape instead of pinning a
-    // pixel height. The old fixed 180 only happened to be 2:1 on a 360-wide
-    // phone; every wider device drifted off-ratio and grew grey bars down
-    // both sides of the hero. Tablets cap the height so the hero doesn't eat
-    // the fold — `cover` crops there rather than letterboxing.
-    final double bannerHeight = isTablet(context)
-        ? math.min(MediaQuery.sizeOf(context).width / ImageAspects.storeBanner, 300)
-        : MediaQuery.sizeOf(context).width / ImageAspects.storeBanner;
-    final double doubleRating = double.tryParse(rating) ?? 0;
+  /// Cover photo with the recommended badge, and the store card over its lower edge.
+  Widget _buildStoreHero(StoreData store, String categoriesLine) {
     final ds = context.ds;
+    final double width = MediaQuery.sizeOf(context).width - DsSpace.lg * 2;
+    // A wide 3:1 cover keeps the products near the fold (the mockup's); tablets cap it. `cover` crops the
+    // seller's 2:1 banner to its middle.
+    final double coverHeight = math.min(width / 3, isTablet(context) ? 240.0 : 180.0);
 
     return Stack(
-      clipBehavior: Clip.none,
       children: [
-        // The Stack is as tall as banner + the card's drop. Flutter only
-        // hit-tests inside a Stack's own size, so when the card hung below a
-        // banner-high Stack its lower half ignored taps.
-        SizedBox(width: double.infinity, height: bannerHeight + _infoCardDrop),
-        SizedBox(
-          height: bannerHeight,
-          width: double.infinity,
-          child: ColoredBox(
-            color: ds.surfaceMuted,
-            child: store.banner?.isNotEmpty == true
-                ? CustomImageContainer(
-                    imagePath: store.banner!,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 1200,
-                  )
-                : ColoredBox(
-                    color: ds.brandSoft,
-                    child: Center(
-                      child: Icon(Icons.storefront_rounded, size: 56, color: ds.brandText),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, 0),
+          child: ClipRRect(
+            borderRadius: DsRadius.cardAll,
+            child: SizedBox(
+              height: coverHeight,
+              width: double.infinity,
+              child: store.banner?.isNotEmpty == true
+                  ? CustomImageContainer(
+                      imagePath: store.banner!,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 1200,
+                    )
+                  : ColoredBox(
+                      color: ds.brandSoft,
+                      child: Center(
+                        child: Icon(Icons.storefront_rounded, size: 48, color: ds.brandText),
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
-
-        // Open/closed status lives in the info card below (StoreOpenStatus):
-        // a pill on the banner covered the shop's own photo and name.
         if (store.isRecommended ?? false)
           const PositionedDirectional(
-            top: 12,
-            end: 16,
+            top: DsSpace.sm + 10,
+            end: DsSpace.lg + 10,
             child: RecommendBadge(),
           ),
-
-        // Floating info card overlapping the bottom of the banner; the Stack's spacer above includes
-        // its drop below the banner.
-        Positioned(
-          left: DsSpace.lg,
-          right: DsSpace.lg,
-          bottom: 0,
-          child: _buildStoreInfoCard(
-            store,
-            doubleRating,
-            totalStoreFeedback,
-            isOpen: isOpen,
-          ),
+        // The card is laid out (not positioned) under the cover's lower edge, so the Stack is as tall as
+        // cover + card and the whole card takes taps.
+        Padding(
+          padding: EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm + coverHeight - _cardOverlap, DsSpace.lg, 0),
+          child: _buildStoreInfoCard(store, categoriesLine),
         ),
       ],
     );
   }
 
-  Widget _buildStoreInfoCard(
-    StoreData store,
-    double rating,
-    int totalStoreFeedback, {
-    required bool isOpen,
-  }) {
+  Widget _buildStoreInfoCard(StoreData store, String categoriesLine) {
     final ds = context.ds;
-    final int? storeId = store.id;
-    final int productCount = store.productCount ?? 0;
-    final double distance = store.distance ?? 0;
     final l10n = AppLocalizations.of(context);
-    final String productCountLabel = productCount >= 120
-        ? (l10n?.shopProductsPlus120 ?? '120+ Products')
-        : (l10n?.shopProductCount(productCount) ?? '$productCount Products');
-    final bool canOpenReviews = storeId != null && totalStoreFeedback > 0;
-    final String reviewsLabel = l10n?.shopRatingWithReviews(rating.toStringAsFixed(1), totalStoreFeedback) ??
-        '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)';
-    void openReviews() => showStoreReviewsSheet(
-          context,
-          storeId: storeId!,
-          storeName: store.name ?? '',
-          rating: rating,
-          total: totalStoreFeedback,
-        );
+    final int? storeId = store.id;
+    final double rating = double.tryParse(store.avgStoreRating ?? '') ?? 0;
+    final int totalStoreFeedback = store.totalStoreFeedback ?? 0;
+    final double distance = store.distance ?? 0;
+    final bool isOpen = store.status?.isOpen == true;
+    final String name = store.name?.toStoreDisplayName() ?? (l10n?.shopUnknownStore ?? 'Unknown Store');
+    // The categories the shop sells; the shop's own description when the categories are not known.
+    final String subtitle = categoriesLine.isNotEmpty ? categoriesLine : (store.description ?? '').trim();
+    final String address = (store.address ?? '').trim();
+    final String distanceText = distance > 0 ? '${distance.toStringAsFixed(1)} km' : '';
+    final String? lat = store.latitude;
+    final String? lng = store.longitude;
+    final bool canDirect = lat != null && lng != null && lat.isNotEmpty && lng.isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.xs),
+      padding: const EdgeInsets.fromLTRB(DsSpace.md + 2, DsSpace.md + 2, DsSpace.md + 2, DsSpace.sm),
       decoration: BoxDecoration(
         color: ds.surface,
         borderRadius: DsRadius.cardAll,
@@ -523,8 +694,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 14,
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -536,37 +707,32 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Logo
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ds.surface,
-                  border: Border.all(color: ds.divider, width: 1),
-                ),
-                child: ClipOval(
-                  child: store.logo?.isNotEmpty == true
-                      ? CustomImageContainer(
-                          imagePath: store.logo!,
-                          fit: BoxFit.cover,
-                        )
-                      : ColoredBox(
-                          color: ds.brandSoft,
-                          child: Icon(Icons.storefront_rounded, size: 28, color: ds.brandText),
-                        ),
-                ),
-              ),
+              _StoreLogo(logo: store.logo),
               const SizedBox(width: DsSpace.md),
-              // Name + address
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const SizedBox(height: 2),
                     Semantics(
                       header: true,
-                      child: Text(
-                        store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: name),
+                            if (isStoreVerified(store.verificationStatus))
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(start: DsSpace.xs + 2),
+                                  child: Tooltip(
+                                    message: l10n?.storeVerifiedShop ?? 'Verified shop',
+                                    child: Icon(Icons.verified_rounded, size: 19, color: ds.info),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -578,83 +744,56 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                         ),
                       ),
                     ),
-                    if ((store.address ?? '').isNotEmpty) ...[
-                      const SizedBox(height: DsSpace.xs),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 1),
-                            child: Icon(Icons.location_on_outlined, size: 14, color: ds.textMuted),
-                          ),
-                          const SizedBox(width: 2),
-                          Expanded(
-                            child: Text(
-                              store.address!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: DsText.caption(ds),
-                            ),
-                          ),
-                        ],
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DsText.caption(ds).copyWith(fontSize: 13),
                       ),
                     ],
+                    if (address.isNotEmpty || distanceText.isNotEmpty)
+                      _PlaceRow(
+                        address: address,
+                        distance: distanceText,
+                        directionsLabel: l10n?.shopDirections ?? 'Directions',
+                        onTap: canDirect ? () => _openDirections(lat, lng, store.name ?? '') : null,
+                      ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: DsSpace.xs),
-          Wrap(
-            spacing: DsSpace.md,
-            runSpacing: 0,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // Tap opens the store's reviews (client 27 Nov: it opened nothing).
-              Semantics(
-                button: canOpenReviews,
-                label: reviewsLabel,
-                excludeSemantics: true,
-                onTap: canOpenReviews ? openReviews : null,
-                child: InkWell(
-                  borderRadius: DsRadius.tileAll,
-                  onTap: canOpenReviews ? openReviews : null,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (rating > 0) ...[
-                          DsRating(rating: rating, pill: true),
-                          const SizedBox(width: DsSpace.xs + 2),
-                        ],
-                        Text(
-                          reviewsLabel,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: canOpenReviews ? ds.brandText : ds.text,
-                            decoration: canOpenReviews ? TextDecoration.underline : null,
-                            decorationColor: ds.brandText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (distance > 0) _MetaItem(icon: Icons.near_me_outlined, text: '${distance.toStringAsFixed(1)} km'),
-              _MetaItem(icon: Icons.shopping_bag_outlined, text: productCountLabel),
-            ],
-          ),
           Padding(
-            padding: const EdgeInsets.only(bottom: DsSpace.md),
+            padding: const EdgeInsets.only(bottom: DsSpace.xs),
             child: Wrap(
-              spacing: DsSpace.sm,
+              spacing: DsSpace.md,
               runSpacing: DsSpace.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StoreOpenStatus(isOpen: isOpen),
+                if (rating > 0 || totalStoreFeedback > 0)
+                  _RatingChip(
+                    rating: rating,
+                    count: totalStoreFeedback,
+                    onTap: storeId != null && totalStoreFeedback > 0
+                        ? () => showStoreReviewsSheet(
+                              context,
+                              storeId: storeId,
+                              storeName: store.name ?? '',
+                              rating: rating,
+                              total: totalStoreFeedback,
+                            )
+                        : null,
+                  ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: 1,
+                    child: StoreStatusLine(isOpen: isOpen, timing: store.timing),
+                  ),
+                ),
                 if (store.isPickupOnly) const PickupOnlyTag(),
               ],
             ),
@@ -664,59 +803,28 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
-  /// Row of 4 pill buttons: Follow, Directions, Share, Call. Lives below the floating info card.
+  /// Call, WhatsApp (Directions when the shop has no WhatsApp-able number), Share, Follow.
   Widget _buildActionButtonsRow(StoreData store) {
     final String? lat = store.latitude;
     final String? lng = store.longitude;
-    final String? phone = store.contactNumber;
     final String? slug = store.slug;
     final String storeName = store.name ?? (AppLocalizations.of(context)?.store ?? 'Store');
     final int? storeId = store.id;
+    final bool canDirect = lat != null && lng != null && lat.isNotEmpty && lng.isNotEmpty;
 
-    return Padding(
-      // The header Stack already includes the card's drop below the banner.
-      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
-      child: Row(
-        children: [
-          if (storeId != null) ...[
-            Expanded(
-              child: _FollowPill(
-                storeId: storeId,
-                fallbackIsFollowed: store.isFollowed ?? false,
-                fallbackFollowersCount: store.followersCount ?? 0,
-              ),
+    return StoreActionsRow(
+      phone: store.contactNumber,
+      onCall: _callStore,
+      onWhatsApp: _whatsAppStore,
+      onShare: () => _shareStore(storeName, slug),
+      onDirections: canDirect ? () => _openDirections(lat, lng, storeName) : null,
+      follow: storeId == null
+          ? null
+          : _FollowPill(
+              storeId: storeId,
+              fallbackIsFollowed: store.isFollowed ?? false,
+              fallbackFollowersCount: store.followersCount ?? 0,
             ),
-            const SizedBox(width: DsSpace.sm),
-          ],
-          Expanded(
-            child: _ActionPillButton(
-              icon: Icons.directions_outlined,
-              label: AppLocalizations.of(context)?.shopDirections ?? 'Directions',
-              onTap: (lat != null && lng != null && lat.isNotEmpty && lng.isNotEmpty)
-                  ? () => _openDirections(lat, lng, storeName)
-                  : null,
-            ),
-          ),
-          const SizedBox(width: DsSpace.sm),
-          Expanded(
-            child: _ActionPillButton(
-              icon: Icons.share_outlined,
-              label: AppLocalizations.of(context)?.share ?? 'Share',
-              onTap: () => _shareStore(storeName, slug),
-            ),
-          ),
-          const SizedBox(width: DsSpace.sm),
-          Expanded(
-            child: _ActionPillButton(
-              icon: Icons.phone_outlined,
-              label: AppLocalizations.of(context)?.shopCall ?? 'Call',
-              onTap: (phone != null && phone.isNotEmpty)
-                  ? () => _callStore(phone)
-                  : null,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -730,6 +838,12 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   Future<void> _callStore(String number) async {
     final uri = Uri(scheme: 'tel', path: number);
     await launchUrl(uri);
+  }
+
+  /// Opens a WhatsApp chat with the shop ([number] from [storeWhatsAppNumber]).
+  Future<void> _whatsAppStore(String number) async {
+    final uri = Uri.parse('https://wa.me/$number');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Future<void> _shareStore(String storeName, String? slug) async {
@@ -754,80 +868,113 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
-  Widget _buildProductsSection(ProductListingState state) {
-    if (state is ProductListingFailed) {
-      return SizedBox(
-        height: isTablet(context) ? 1000 : 500,
-        child: const Center(child: NoProductPage())
-      );
-    }
+  // ── Products ──────────────────────────────────────────────────────────────
 
+  /// Filter / sort row and the product grid (or its loading / empty state), as slivers below the tabs.
+  List<Widget> _buildProductSlivers(ProductListingState state) {
+    final emptyHeight = isTablet(context) ? 700.0 : 420.0;
+    if (state is ProductListingFailed) {
+      return [
+        SliverToBoxAdapter(
+          child: SizedBox(height: emptyHeight, child: const Center(child: NoProductPage())),
+        ),
+      ];
+    }
+    if (state is! ProductListingLoaded) {
+      return [
+        SliverToBoxAdapter(
+          child: SizedBox(height: emptyHeight, child: const Center(child: CustomCircularProgressIndicator())),
+        ),
+      ];
+    }
+    final slivers = <Widget>[SliverToBoxAdapter(child: _buildFilterSortRow(state))];
+    if (state.isFilterLoading && state.productList.isEmpty) {
+      slivers.add(SliverToBoxAdapter(
+        child: SizedBox(height: emptyHeight, child: const Center(child: CustomCircularProgressIndicator())),
+      ));
+    } else if (state.productList.isEmpty) {
+      slivers.add(SliverToBoxAdapter(
+        child: SizedBox(height: emptyHeight, child: NoProductPage(onRetry: _performSearch)),
+      ));
+    } else {
+      // A new tab keeps the old products on screen, faded, until its own arrive.
+      slivers.add(SliverAnimatedOpacity(
+        opacity: state.isFilterLoading ? 0.4 : 1,
+        duration: const Duration(milliseconds: 150),
+        sliver: _buildProductGrid(state.productList, state.hasReachedMax || state.isFilterLoading),
+      ));
+    }
+    // Room for the View cart bar over the last row.
+    slivers.add(const SliverToBoxAdapter(child: SizedBox(height: DsCartBar.reservedHeight)));
+    return slivers;
+  }
+
+  Widget _buildFilterSortRow(ProductListingLoaded state) {
     final ds = context.ds;
-    return Container(
-      decoration: BoxDecoration(
-        color: ds.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(DsRadius.sheet)),
-      ),
-      child: Column(
+    final l10n = AppLocalizations.of(context);
+    final listing = context.read<ProductListingBloc>();
+    final int count = state.totalProducts;
+    final String countLabel = count <= 0
+        ? ''
+        : count >= 120
+            ? (l10n?.shopProductsPlus120 ?? '120+ Products')
+            : (l10n?.shopProductCount(count) ?? '$count Products');
+    final bool filtered =
+        _selectedTab < 0 || listing.appliedBrandSlugs.isNotEmpty || listing.appliedAttributeIds.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.md, 0),
+      child: Row(
         children: [
-          const SizedBox(height: DsSpace.md),
-          if(state is ProductListingLoaded)
-            Padding(
-            padding: const EdgeInsets.only(left: 12.0, right: 12.0),
-            child: Row(
-              children: [
-                CustomFilterSortBtnWidget(
-                  onTap: () => _showFilterBottomSheet(
-                      categoryIds: state.categoryIds ?? [],
-                      brandsIds: state.brandIds ?? []
-                  ),
-                  buttonName: AppLocalizations.of(context)?.shopFilter ?? 'Filter',
-                  iconData: RemixIcons.equalizer_3_line,
-                ),
-                const SizedBox(width: 10),
-                CustomFilterSortBtnWidget(
-                  onTap: _showSortBottomSheet,
-                  buttonName: AppLocalizations.of(context)?.sort ?? 'Sort',
-                  iconData: HeroiconsOutline.arrowsUpDown,
-                ),
-              ],
+          Expanded(
+            child: Text(
+              countLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ds.text),
             ),
           ),
-          const SizedBox(height: 10),
-          if (state is ProductListingLoading) SizedBox(height: isTablet(context) ? 1000 : 500, child: const Center(child: CustomCircularProgressIndicator())),
-          if (state is ProductListingLoaded)
-            _buildProductContent(state.productList, state.isFilterLoading, state.hasReachedMax),
+          CustomFilterSortBtnWidget(
+            onTap: () => _showFilterBottomSheet(
+                categoryIds: state.categoryIds ?? [],
+                brandsIds: state.brandIds ?? []
+            ),
+            buttonName: l10n?.shopFilter ?? 'Filter',
+            iconData: RemixIcons.equalizer_3_line,
+            selected: filtered,
+          ),
+          const SizedBox(width: DsSpace.sm),
+          CustomFilterSortBtnWidget(
+            onTap: _showSortBottomSheet,
+            buttonName: l10n?.sort ?? 'Sort',
+            iconData: HeroiconsOutline.arrowsUpDown,
+            selected: state.currentSortType != SortType.relevance,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildProductContent(List<ProductData> productData, bool isFilterLoading, bool hasReachedMax) {
-    if (isFilterLoading) {
-      return SizedBox(height: isTablet(context) ? 1000 : 500, child: const Center(child: CustomCircularProgressIndicator()));
-    }
-    if (productData.isEmpty) {
-      return NoProductPage(onRetry: _performSearch);
-    }
-    return _buildProductGrid(productData, hasReachedMax);
-  }
-
   Widget _buildProductGrid(List<ProductData> productData, bool hasReachedMax) {
-    return Padding(
-      padding: EdgeInsets.only(left: 14.w, right: 7.w, top: 8.h, bottom: 8.h),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+    final int columns = isTablet(context) ? 3 : 2;
+    const double gap = DsSpace.md;
+    final double width = MediaQuery.sizeOf(context).width - DsSpace.lg * 2;
+    final double cellWidth = (width - gap * (columns - 1)) / columns;
+    // Picture 4:5 of the card's inner width, then the card's text block (ETA, name, rating, price).
+    final double extent = (cellWidth - DsSpace.sm * 2) * 0.8 + DsProductCard.infoReserve + DsSpace.sm * 2;
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, DsSpace.sm),
+      sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isTablet(context) ? 3 : 2,
-          crossAxisSpacing: 12.w,
-          mainAxisSpacing: 12.h,
-          childAspectRatio: 0.74,
-          // Sized for the storeGrid card layout: image + name + price + Add button.
-          mainAxisExtent: 250.h,
+          crossAxisCount: columns,
+          crossAxisSpacing: gap,
+          mainAxisSpacing: gap,
+          mainAxisExtent: extent,
         ),
-        itemCount: hasReachedMax ? productData.length : productData.length + 3,
-        itemBuilder: (context, index) => _buildGridItem(productData, index, hasReachedMax),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => _buildGridItem(productData, index, hasReachedMax),
+          // One row of placeholders while the next page loads.
+          childCount: hasReachedMax ? productData.length : productData.length + columns,
+        ),
       ),
     );
   }
@@ -946,35 +1093,127 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   }
 }
 
-/// One quiet "icon + text" fact of the store card (distance, product count).
-class _MetaItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
+/// Round shop logo (64dp) with a hairline ring; the storefront mark when the shop has none.
+class _StoreLogo extends StatelessWidget {
+  const _StoreLogo({required this.logo});
 
-  const _MetaItem({required this.icon, required this.text});
+  final String? logo;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: ds.textMuted),
-        const SizedBox(width: 3),
-        Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: ds.text),
-          ),
-        ),
-      ],
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ds.surface,
+        border: Border.all(color: ds.divider, width: 1),
+      ),
+      child: ClipOval(
+        child: logo?.isNotEmpty == true
+            ? CustomImageContainer(imagePath: logo!, fit: BoxFit.cover)
+            : ColoredBox(
+                color: ds.brandSoft,
+                child: Icon(Icons.storefront_rounded, size: 30, color: ds.brandText),
+              ),
+      ),
     );
   }
 }
 
-/// "Follow" / "Following" pill. Wraps the shared [StoreFollowController] toggle flow used everywhere else
+/// "📍 Shop 14, Gandhi Market, Jaipur · 0.6 km" with a directions arrow: one line, the address shortened
+/// before the distance is. The whole line opens Google Maps directions (the old Directions button) when the
+/// shop has a location; it is a 48dp tap target.
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({required this.address, required this.distance, required this.directionsLabel, this.onTap});
+
+  final String address;
+  final String distance;
+  final String directionsLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final style = TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: ds.text, height: 1.3);
+    return Semantics(
+      button: onTap != null,
+      label: [address, distance].where((s) => s.isNotEmpty).join(', '),
+      hint: onTap != null ? directionsLabel : null,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: DsRadius.tileAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          child: Row(
+            children: [
+              Icon(Icons.location_on_outlined, size: 15, color: ds.textMuted),
+              const SizedBox(width: 3),
+              if (address.isNotEmpty)
+                Flexible(child: Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)),
+              if (distance.isNotEmpty) Text(address.isEmpty ? distance : '  ·  $distance', maxLines: 1, style: style),
+              if (onTap != null) ...[
+                const SizedBox(width: DsSpace.xs),
+                Icon(Icons.directions_outlined, size: 18, color: ds.brandText),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "★ 4.6 (87)" on a soft green chip; opens the store's reviews when it has any.
+class _RatingChip extends StatelessWidget {
+  const _RatingChip({required this.rating, required this.count, this.onTap});
+
+  final double rating;
+  final int count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final value = rating.toStringAsFixed(1);
+    final label = AppLocalizations.of(context)?.shopRatingWithReviews(value, count) ?? '$value ($count Reviews)';
+    return Semantics(
+      button: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: DsRadius.tileAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          child: Align(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm, vertical: DsSpace.xs),
+              decoration: BoxDecoration(color: ds.successSoft, borderRadius: BorderRadius.circular(8)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.star_rounded, size: 16, color: ds.success),
+                  const SizedBox(width: 3),
+                  Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ds.textStrong)),
+                  const SizedBox(width: DsSpace.xs),
+                  Text('($count)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: ds.textMuted)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Follow" / "Following" button. Wraps the shared [StoreFollowController] toggle flow used everywhere else
 /// so the header stays in sync with every other heart on the app.
 class _FollowPill extends StatelessWidget {
   final int storeId;
@@ -1008,104 +1247,21 @@ class _FollowPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = StoreFollowController.instance;
-    final ds = context.ds;
     return ListenableBuilder(
       listenable: controller.listenableFor(storeId),
       builder: (context, _) {
         final state = controller.stateOf(storeId);
         final bool isFollowed = state?.isFollowed ?? fallbackIsFollowed;
         final bool isPending = state?.isPending ?? false;
-        return _PillShell(
+        return StoreActionButton(
           icon: isFollowed ? Icons.favorite : Icons.favorite_border,
           label: isFollowed
               ? (AppLocalizations.of(context)?.shopFollowing ?? 'Following')
               : (AppLocalizations.of(context)?.shopFollow ?? 'Follow'),
           selected: isFollowed,
-          iconColor: isFollowed ? ds.error : null,
           onTap: isPending ? null : () => _handleTap(context),
         );
       },
-    );
-  }
-}
-
-/// Pill-shaped button used in the Follow / Directions / Share / Call action row.
-class _ActionPillButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  const _ActionPillButton({
-    required this.icon,
-    required this.label,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => _PillShell(icon: icon, label: label, onTap: onTap);
-}
-
-/// The look of one action button: outlined, 60dp tall, brand icon over its label (soft brand fill when selected).
-class _PillShell extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final Color? iconColor;
-  final VoidCallback? onTap;
-
-  const _PillShell({
-    required this.icon,
-    required this.label,
-    this.selected = false,
-    this.iconColor,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ds = context.ds;
-    final bool enabled = onTap != null;
-    final Color fg = selected ? ds.onBrandSoft : ds.brandText;
-    final Color tint = enabled ? fg : ds.textMuted;
-    final radius = BorderRadius.circular(DsRadius.card);
-    final shape = RoundedRectangleBorder(
-      borderRadius: radius,
-      side: BorderSide(color: selected ? ds.brandText : ds.divider),
-    );
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: selected ? ds.brandSoft : ds.surface,
-        shape: shape,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: shape,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 60),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs, vertical: DsSpace.sm),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 22, color: enabled ? (iconColor ?? fg) : tint),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tint),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
