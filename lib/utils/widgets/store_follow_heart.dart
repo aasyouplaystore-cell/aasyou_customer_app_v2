@@ -58,6 +58,9 @@ class StoreFollowHeart extends StatelessWidget {
   /// `onSurface.withValues(alpha: 0.75)`.
   final Color? inactiveColor;
 
+  /// Tap-target size; defaults to `iconSize + 10`. The redesigned store cards pass 48.
+  final double? hitSize;
+
   const StoreFollowHeart({
     super.key,
     required this.storeId,
@@ -67,6 +70,7 @@ class StoreFollowHeart extends StatelessWidget {
     this.onTapOverride,
     this.circularSurface = false,
     this.inactiveColor,
+    this.hitSize,
   });
 
   @override
@@ -81,7 +85,7 @@ class StoreFollowHeart extends StatelessWidget {
         final isFollowed = state?.isFollowed ?? fallbackIsFollowed;
         final isPending = state?.isPending ?? false;
 
-        final double hit = iconSize + 10;
+        final double hit = hitSize ?? iconSize + 10;
 
         final button = SizedBox(
           height: hit,

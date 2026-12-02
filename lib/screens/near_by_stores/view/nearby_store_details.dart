@@ -2,11 +2,11 @@ import 'package:flutter/material.dart' as material show Badge;
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_top_address_section.dart';
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/model/sorting_model/sorting_model.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/store_detail/store_detail_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
@@ -35,7 +35,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/custom_sorting_bottom_sheet.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
@@ -107,7 +106,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   /// How far the store info card hangs below the banner; the header Stack is
   /// that much taller than the banner so the whole card takes taps. 56 before the open/closed line moved
   /// into the card, +18 for that line.
-  static const double _infoCardDrop = 74;
+  static const double _infoCardDrop = 96;
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -201,26 +200,27 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
+      backgroundColor: ds.bg,
       appBar: AppBar(
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: _buildSearchBar(),
         titleSpacing: 0,
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: ds.surface,
         actions: [
           _buildCartAction(),
           const SizedBox(width: 6),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: isDarkMode(context) ? Colors.grey.shade800 : Colors.grey.shade300, height: 1),
-        ),
       ),
       body: _buildBody(),
     );
   }
 
   Widget _buildCartAction() {
+    final ds = context.ds;
     return IconButton(
       tooltip: AppLocalizations.of(context)?.cart ?? 'Cart',
       onPressed: () => GoRouter.of(context).push(AppRoutes.cart),
@@ -241,12 +241,12 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                 height: 1.0,
               ),
             ),
-            backgroundColor: Colors.red.shade600,
+            backgroundColor: ds.errorFill,
             textColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(
               HeroiconsOutline.shoppingCart,
-              color: Theme.of(context).colorScheme.onSurface,
+              color: ds.textStrong,
             ),
           );
         },
@@ -255,40 +255,50 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   }
 
   Widget _buildSearchBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
-      height: 45,
-      margin: const EdgeInsetsGeometry.directional(end: 12),
-      child: CustomTextFormField(
-        controller: _searchController,
-        hintText: AppLocalizations.of(context)?.searchInStore(widget.storeName.toStoreDisplayName()) ?? 'Search in ${widget.storeName.toStoreDisplayName()}',
-
-        suffixIcon: _searchController.text.isNotEmpty ? Icons.close : Icons.search,
-        // Named after what a tap does (see onSuffixIconTap): clear a
-        // submitted search, otherwise run the search.
-        suffixIconSemanticLabel: isSubmitted
-            ? (AppLocalizations.of(context)?.a11yClearText ?? 'Clear text')
-            : (AppLocalizations.of(context)?.search ?? 'Search'),
-        onSuffixIconTap: () {
-          setState(() {
-            if (isSubmitted) {
-              isSubmitted = false;
-              isSearchInStore = false;
-              _searchController.clear();
+      margin: const EdgeInsetsGeometry.directional(end: 4),
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _searchController,
+        builder: (context, value, _) {
+          return DsSearchField(
+            controller: _searchController,
+            fillColor: context.ds.bg,
+            hint: l10n?.searchInStore(widget.storeName.toStoreDisplayName()) ??
+                'Search in ${widget.storeName.toStoreDisplayName()}',
+            trailing: value.text.isEmpty
+                ? null
+                : IconButton(
+                    // Named after what a tap does: clear a submitted search, otherwise run the search.
+                    tooltip: isSubmitted
+                        ? (l10n?.a11yClearText ?? 'Clear text')
+                        : (l10n?.search ?? 'Search'),
+                    icon: Icon(isSubmitted ? Icons.close : Icons.arrow_forward_rounded,
+                        color: context.ds.textMuted),
+                    onPressed: () {
+                      setState(() {
+                        if (isSubmitted) {
+                          isSubmitted = false;
+                          isSearchInStore = false;
+                          _searchController.clear();
+                          _performSearch();
+                        } else if (_searchController.text.isNotEmpty) {
+                          isSearchInStore = true;
+                          isSubmitted = true;
+                          _performSearch();
+                        }
+                      });
+                      FocusScope.of(context).unfocus();
+                    },
+                  ),
+            onSubmitted: (_) {
+              setState(() {
+                isSearchInStore = _searchController.text.trim().isNotEmpty;
+                isSubmitted = true;
+              });
               _performSearch();
-            } else if (_searchController.text.isNotEmpty) {
-              isSearchInStore = true;
-              isSubmitted = true;
-              _performSearch();
-            }
-          });
-          FocusScope.of(context).unfocus();
-        },
-        onFieldSubmitted: (_) {
-          setState(() {
-            isSearchInStore = _searchController.text.trim().isNotEmpty;
-            isSubmitted = true;
-          });
-          _performSearch();
+            },
+          );
         },
       ),
     );
@@ -317,36 +327,39 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   /// viewable (grid falls back to the location-free store-wise API).
   Widget _buildDeliveryUnavailableBanner() {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
+      padding: const EdgeInsets.only(left: DsSpace.md, top: DsSpace.xs, bottom: DsSpace.xs),
       decoration: BoxDecoration(
-        color: scheme.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.error.withValues(alpha: 0.25)),
+        color: ds.errorSoft,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Row(
         children: [
-          Icon(Icons.location_off_outlined, color: scheme.error, size: 20),
-          const SizedBox(width: 8),
+          Icon(Icons.location_off_outlined, color: ds.error, size: 20),
+          const SizedBox(width: DsSpace.sm),
           Expanded(
             child: Text(
               l10n.deliveryNotAvailableAtThisLocation,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: scheme.error,
+                color: ds.error,
+                height: 1.3,
               ),
             ),
           ),
           TextButton(
             onPressed: () => showHomeLocationBottomSheet(context),
+            style: TextButton.styleFrom(
+              foregroundColor: ds.error,
+              minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+            ),
             child: Text(
               l10n.changeLocation,
-              style:
-                  const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -392,14 +405,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
               store.avgStoreRating ?? '0.0',
               store.totalStoreFeedback ?? 0,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsSpace.md),
             _buildActionButtonsRow(store),
-            const SizedBox(height: 14),
-            Container(
-              height: 5,
-              color: Theme.of(context).colorScheme.surfaceContainer,
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: DsSpace.lg),
             BlocBuilder<ProductListingBloc, ProductListingState>(
               builder: (context, state) => _buildProductsSection(state),
             ),
@@ -409,9 +417,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     );
   }
 
-  /// Mockup-style hero: banner with "Open Now" pill, then a floating white
-  /// card overlapping the bottom of the banner with logo / name / location /
-  /// rating + product count, and the Follow button on the right edge.
+  /// Banner with the recommended badge, then a white card overlapping the bottom of it with logo / name /
+  /// address, rating + reviews, distance, product count and the open / pickup-only pills.
   Widget _buildStoreHero(
     StoreData store,
     String rating,
@@ -427,34 +434,30 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         ? math.min(MediaQuery.sizeOf(context).width / ImageAspects.storeBanner, 300)
         : MediaQuery.sizeOf(context).width / ImageAspects.storeBanner;
     final double doubleRating = double.tryParse(rating) ?? 0;
+    final ds = context.ds;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         // The Stack is as tall as banner + the card's drop. Flutter only
         // hit-tests inside a Stack's own size, so when the card hung below a
-        // banner-high Stack its lower half ("5.0 (2 Reviews)") ignored taps.
+        // banner-high Stack its lower half ignored taps.
         SizedBox(width: double.infinity, height: bannerHeight + _infoCardDrop),
-        // Banner image — rounded bottom corners to feel like a card.
-        ClipRRect(
-          borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(20),
-            bottomRight: Radius.circular(20),
-          ),
-          child: Container(
-            height: bannerHeight,
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        SizedBox(
+          height: bannerHeight,
+          width: double.infinity,
+          child: ColoredBox(
+            color: ds.surfaceMuted,
             child: store.banner?.isNotEmpty == true
                 ? CustomImageContainer(
                     imagePath: store.banner!,
                     fit: BoxFit.cover,
                     memCacheWidth: 1200,
                   )
-                : Container(
-                    decoration: const BoxDecoration(color: AppTheme.primaryColor),
-                    child: const Center(
-                      child: Icon(Icons.store, size: 50, color: Colors.white70),
+                : ColoredBox(
+                    color: ds.brandSoft,
+                    child: Center(
+                      child: Icon(Icons.storefront_rounded, size: 56, color: ds.brandText),
                     ),
                   ),
           ),
@@ -469,13 +472,11 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
             child: RecommendBadge(),
           ),
 
-        // Floating info card overlapping the bottom of the banner. It hangs
-        // _infoCardDrop below the banner (the open/closed line made it taller;
-        // the extra height goes downward so the card covers no more of the
-        // photo than before); the Stack's spacer above includes that drop.
+        // Floating info card overlapping the bottom of the banner; the Stack's spacer above includes
+        // its drop below the banner.
         Positioned(
-          left: 12,
-          right: 12,
+          left: DsSpace.lg,
+          right: DsSpace.lg,
           bottom: 0,
           child: _buildStoreInfoCard(
             store,
@@ -494,224 +495,221 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     int totalStoreFeedback, {
     required bool isOpen,
   }) {
+    final ds = context.ds;
     final int? storeId = store.id;
     final int productCount = store.productCount ?? 0;
+    final double distance = store.distance ?? 0;
     final l10n = AppLocalizations.of(context);
     final String productCountLabel = productCount >= 120
         ? (l10n?.shopProductsPlus120 ?? '120+ Products')
         : (l10n?.shopProductCount(productCount) ?? '$productCount Products');
+    final bool canOpenReviews = storeId != null && totalStoreFeedback > 0;
+    final String reviewsLabel = l10n?.shopRatingWithReviews(rating.toStringAsFixed(1), totalStoreFeedback) ??
+        '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)';
+    void openReviews() => showStoreReviewsSheet(
+          context,
+          storeId: storeId!,
+          storeName: store.name ?? '',
+          rating: rating,
+          total: totalStoreFeedback,
+        );
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.xs),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: ds.surface,
+        borderRadius: DsRadius.cardAll,
+        boxShadow: ds.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.10),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+        border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Logo
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFEFEFEF), width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Logo
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: ds.surface,
+                  border: Border.all(color: ds.divider, width: 1),
                 ),
-              ],
-            ),
-            child: ClipOval(
-              child: store.logo?.isNotEmpty == true
-                  ? CustomImageContainer(
-                      imagePath: store.logo!,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      color: Colors.blue.shade50,
-                      child: const Icon(
-                        Icons.store,
-                        size: 28,
-                        color: AppTheme.primaryColor,
+                child: ClipOval(
+                  child: store.logo?.isNotEmpty == true
+                      ? CustomImageContainer(
+                          imagePath: store.logo!,
+                          fit: BoxFit.cover,
+                        )
+                      : ColoredBox(
+                          color: ds.brandSoft,
+                          child: Icon(Icons.storefront_rounded, size: 28, color: ds.brandText),
+                        ),
+                ),
+              ),
+              const SizedBox(width: DsSpace.md),
+              // Name + address
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: ds.textStrong,
+                          height: 1.2,
+                          letterSpacing: 0.2,
+                        ),
                       ),
                     ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Name + meta
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1F1F1F),
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                if ((store.address ?? '').isNotEmpty)
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 13,
-                        color: Color(0xFF7A7A7A),
+                    if ((store.address ?? '').isNotEmpty) ...[
+                      const SizedBox(height: DsSpace.xs),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Icon(Icons.location_on_outlined, size: 14, color: ds.textMuted),
+                          ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: Text(
+                              store.address!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: DsText.caption(ds),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 2),
-                      Expanded(
-                        child: Text(
-                          store.address!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            color: Color(0xFF7A7A7A),
-                            fontWeight: FontWeight.w500,
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DsSpace.xs),
+          Wrap(
+            spacing: DsSpace.md,
+            runSpacing: 0,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Tap opens the store's reviews (client 27 Nov: it opened nothing).
+              Semantics(
+                button: canOpenReviews,
+                label: reviewsLabel,
+                excludeSemantics: true,
+                onTap: canOpenReviews ? openReviews : null,
+                child: InkWell(
+                  borderRadius: DsRadius.tileAll,
+                  onTap: canOpenReviews ? openReviews : null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (rating > 0) ...[
+                          DsRating(rating: rating, pill: true),
+                          const SizedBox(width: DsSpace.xs + 2),
+                        ],
+                        Text(
+                          reviewsLabel,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: canOpenReviews ? ds.brandText : ds.text,
+                            decoration: canOpenReviews ? TextDecoration.underline : null,
+                            decorationColor: ds.brandText,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    const Icon(
-                      AppTheme.ratingStarIconFilled,
-                      size: 14,
-                      color: AppTheme.ratingStarColor,
-                    ),
-                    const SizedBox(width: 3),
-                    // Tap opens the store's reviews (client 27 Nov: it opened nothing).
-                    GestureDetector(
-                      onTap: (storeId == null || totalStoreFeedback == 0)
-                          ? null
-                          : () => showStoreReviewsSheet(
-                                context,
-                                storeId: storeId,
-                                storeName: store.name ?? '',
-                                rating: rating,
-                                total: totalStoreFeedback,
-                              ),
-                      child: Text(
-                        AppLocalizations.of(context)?.shopRatingWithReviews(rating.toStringAsFixed(1), totalStoreFeedback) ?? '${rating.toStringAsFixed(1)} ($totalStoreFeedback Reviews)',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F1F1F),
-                          decoration: totalStoreFeedback > 0 ? TextDecoration.underline : null,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 1,
-                      height: 12,
-                      color: const Color(0xFFE0E0E0),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 13,
-                      color: Colors.grey[600],
-                    ),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(
-                        productCountLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F1F1F),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    StoreOpenStatus(isOpen: isOpen),
-                    if (store.isPickupOnly) ...[
-                      const SizedBox(width: 8),
-                      const Flexible(child: PickupOnlyTag()),
-                    ],
-                  ],
-                ),
+              ),
+              if (distance > 0) _MetaItem(icon: Icons.near_me_outlined, text: '${distance.toStringAsFixed(1)} km'),
+              _MetaItem(icon: Icons.shopping_bag_outlined, text: productCountLabel),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: DsSpace.md),
+            child: Wrap(
+              spacing: DsSpace.sm,
+              runSpacing: DsSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                StoreOpenStatus(isOpen: isOpen),
+                if (store.isPickupOnly) const PickupOnlyTag(),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          // Follow button — white pill with heart, mirroring the mockup.
-          if (storeId != null)
-            _MockupFollowButton(
-              storeId: storeId,
-              fallbackIsFollowed: store.isFollowed ?? false,
-              fallbackFollowersCount: store.followersCount ?? 0,
-            ),
         ],
       ),
     );
   }
 
-  /// Row of 3 pill-shaped action buttons: Directions, Share, Call.
-  /// Lives below the floating info card.
+  /// Row of 4 pill buttons: Follow, Directions, Share, Call. Lives below the floating info card.
   Widget _buildActionButtonsRow(StoreData store) {
     final String? lat = store.latitude;
     final String? lng = store.longitude;
     final String? phone = store.contactNumber;
     final String? slug = store.slug;
     final String storeName = store.name ?? (AppLocalizations.of(context)?.store ?? 'Store');
+    final int? storeId = store.id;
 
     return Padding(
       // The header Stack already includes the card's drop below the banner.
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
       child: Row(
         children: [
+          if (storeId != null) ...[
+            Expanded(
+              child: _FollowPill(
+                storeId: storeId,
+                fallbackIsFollowed: store.isFollowed ?? false,
+                fallbackFollowersCount: store.followersCount ?? 0,
+              ),
+            ),
+            const SizedBox(width: DsSpace.sm),
+          ],
           Expanded(
             child: _ActionPillButton(
               icon: Icons.directions_outlined,
               label: AppLocalizations.of(context)?.shopDirections ?? 'Directions',
-              color: AppTheme.primaryColor,
               onTap: (lat != null && lng != null && lat.isNotEmpty && lng.isNotEmpty)
                   ? () => _openDirections(lat, lng, storeName)
                   : null,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: DsSpace.sm),
           Expanded(
             child: _ActionPillButton(
               icon: Icons.share_outlined,
               label: AppLocalizations.of(context)?.share ?? 'Share',
-              color: AppTheme.primaryColor,
               onTap: () => _shareStore(storeName, slug),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: DsSpace.sm),
           Expanded(
             child: _ActionPillButton(
               icon: Icons.phone_outlined,
               label: AppLocalizations.of(context)?.shopCall ?? 'Call',
-              color: AppTheme.primaryColor,
               onTap: (phone != null && phone.isNotEmpty)
                   ? () => _callStore(phone)
                   : null,
@@ -764,11 +762,15 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
       );
     }
 
+    final ds = context.ds;
     return Container(
-      color: Theme.of(context).colorScheme.surface,
+      decoration: BoxDecoration(
+        color: ds.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(DsRadius.sheet)),
+      ),
       child: Column(
         children: [
-          const SizedBox(height: 10),
+          const SizedBox(height: DsSpace.md),
           if(state is ProductListingLoaded)
             Padding(
             padding: const EdgeInsets.only(left: 12.0, right: 12.0),
@@ -944,15 +946,42 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   }
 }
 
-/// White-pill "Follow"/"Following" button matching the mockup. Wraps the
-/// shared [StoreFollowController] toggle flow used everywhere else so the
-/// header stays in sync with every other heart on the app.
-class _MockupFollowButton extends StatelessWidget {
+/// One quiet "icon + text" fact of the store card (distance, product count).
+class _MetaItem extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _MetaItem({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: ds.textMuted),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: ds.text),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Follow" / "Following" pill. Wraps the shared [StoreFollowController] toggle flow used everywhere else
+/// so the header stays in sync with every other heart on the app.
+class _FollowPill extends StatelessWidget {
   final int storeId;
   final bool fallbackIsFollowed;
   final int fallbackFollowersCount;
 
-  const _MockupFollowButton({
+  const _FollowPill({
     required this.storeId,
     required this.fallbackIsFollowed,
     required this.fallbackFollowersCount,
@@ -979,112 +1008,101 @@ class _MockupFollowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = StoreFollowController.instance;
+    final ds = context.ds;
     return ListenableBuilder(
       listenable: controller.listenableFor(storeId),
       builder: (context, _) {
         final state = controller.stateOf(storeId);
         final bool isFollowed = state?.isFollowed ?? fallbackIsFollowed;
         final bool isPending = state?.isPending ?? false;
-        final Color border = isFollowed
-            ? AppTheme.primaryColor
-            : const Color(0xFFE5E5E5);
-        final Color bg = isFollowed
-            ? AppTheme.primaryColor.withValues(alpha: 0.08)
-            : Colors.white;
-
-        return Material(
-          color: bg,
-          borderRadius: BorderRadius.circular(24),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(24),
-            onTap: isPending ? null : () => _handleTap(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: border, width: 1.2),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isFollowed ? Icons.favorite : Icons.favorite_border,
-                    size: 16,
-                    color: AppTheme.primaryColor,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isFollowed
-                        ? (AppLocalizations.of(context)?.shopFollowing ?? 'Following')
-                        : (AppLocalizations.of(context)?.shopFollow ?? 'Follow'),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        return _PillShell(
+          icon: isFollowed ? Icons.favorite : Icons.favorite_border,
+          label: isFollowed
+              ? (AppLocalizations.of(context)?.shopFollowing ?? 'Following')
+              : (AppLocalizations.of(context)?.shopFollow ?? 'Follow'),
+          selected: isFollowed,
+          iconColor: isFollowed ? ds.error : null,
+          onTap: isPending ? null : () => _handleTap(context),
         );
       },
     );
   }
 }
 
-/// Pill-shaped button used in the Directions / Share / Call action row.
+/// Pill-shaped button used in the Follow / Directions / Share / Call action row.
 class _ActionPillButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
   final VoidCallback? onTap;
 
   const _ActionPillButton({
     required this.icon,
     required this.label,
-    required this.color,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => _PillShell(icon: icon, label: label, onTap: onTap);
+}
+
+/// The look of one action button: outlined, 60dp tall, brand icon over its label (soft brand fill when selected).
+class _PillShell extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color? iconColor;
+  final VoidCallback? onTap;
+
+  const _PillShell({
+    required this.icon,
+    required this.label,
+    this.selected = false,
+    this.iconColor,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     final bool enabled = onTap != null;
-    final Color tint = enabled ? color : color.withValues(alpha: 0.4);
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(28),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFFEFEFEF), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+    final Color fg = selected ? ds.onBrandSoft : ds.brandText;
+    final Color tint = enabled ? fg : ds.textMuted;
+    final radius = BorderRadius.circular(DsRadius.card);
+    final shape = RoundedRectangleBorder(
+      borderRadius: radius,
+      side: BorderSide(color: selected ? ds.brandText : ds.divider),
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: selected ? ds.brandSoft : ds.surface,
+        shape: shape,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs, vertical: DsSpace.sm),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 22, color: enabled ? (iconColor ?? fg) : tint),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tint),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: tint),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: tint,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
