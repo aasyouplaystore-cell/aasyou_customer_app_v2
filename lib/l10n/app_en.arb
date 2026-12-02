@@ -2205,5 +2205,6 @@
     }
   },
   "cartAddMoreItems": "Add more items",
-  "addrSelected": "Selected"
+  "addrSelected": "Selected",
+  "addrFullScreenMap": "Open full screen map"
 }

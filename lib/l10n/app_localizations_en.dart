@@ -4216,4 +4216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addrSelected => 'Selected';
+
+  @override
+  String get addrFullScreenMap => 'Open full screen map';
 }

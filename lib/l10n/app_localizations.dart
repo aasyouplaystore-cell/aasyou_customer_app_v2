@@ -7496,6 +7496,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected'**
   String get addrSelected;
+
+  /// No description provided for @addrFullScreenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen map'**
+  String get addrFullScreenMap;
 }
 
 class _AppLocalizationsDelegate

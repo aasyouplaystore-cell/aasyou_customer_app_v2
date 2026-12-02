@@ -3,6 +3,7 @@
 // open, dialog open).
 import 'dart:math' as math;
 
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,7 +271,8 @@ final List<B4Shot> kB4Shots = [
   const B4Shot('location-picker', ShotScreen.locationPicker),
   const B4Shot('address-add', ShotScreen.addressAdd),
   B4Shot('address-form', ShotScreen.addressAdd, prepare: (tester) async {
-    await tester.tap(find.byType(ElevatedButton).first, warnIfMissed: false);
+    final redesigned = find.byType(DsButton);
+    await tester.tap((redesigned.evaluate().isNotEmpty ? redesigned : find.byType(ElevatedButton)).first, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 1000));
   }),
   const B4Shot('delivery-zones', ShotScreen.deliveryZones),

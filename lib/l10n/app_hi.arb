@@ -1232,5 +1232,6 @@
   "dsProceedToPay": "भुगतान करें",
   "dsSoldBy": "{store} द्वारा बेचा गया",
   "cartAddMoreItems": "और सामान जोड़ें",
-  "addrSelected": "चुना हुआ"
+  "addrSelected": "चुना हुआ",
+  "addrFullScreenMap": "फुल स्क्रीन मैप खोलें"
 }

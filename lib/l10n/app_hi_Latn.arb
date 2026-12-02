@@ -1232,5 +1232,6 @@
   "dsProceedToPay": "Payment karein",
   "dsSoldBy": "{store} bech raha hai",
   "cartAddMoreItems": "Aur items jodein",
-  "addrSelected": "Selected"
+  "addrSelected": "Selected",
+  "addrFullScreenMap": "Full screen map kholo"
 }
