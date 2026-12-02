@@ -4,12 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../bloc/user_details_bloc/user_details_bloc.dart';
 import '../../../bloc/user_details_bloc/user_details_event.dart';
 import '../../../config/api_base_helper.dart';
-import '../../../utils/widgets/language_bottom_sheet.dart';
 import '../../../config/global.dart';
 import '../../../config/helper.dart';
 import '../../../config/notification_service.dart';
@@ -18,8 +16,7 @@ import '../../../config/theme.dart';
 import '../../../model/user_data_model/user_data_model.dart';
 import '../../../router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../utils/widgets/custom_button.dart';
-import '../../../utils/widgets/custom_textfield.dart';
+import '../../../widgets/ds/ds.dart';
 import '../../../utils/widgets/custom_toast.dart';
 import '../../../utils/widgets/shake_widget.dart';
 import '../../../utils/widgets/whole_page_progress.dart';
@@ -32,6 +29,7 @@ import '../bloc/user_verification/user_verification_event.dart';
 import '../bloc/user_verification/user_verification_state.dart';
 import '../model/auth_model.dart';
 import '../repo/auth_repo.dart';
+import '../widgets/auth_widgets.dart';
 
 /// Pair of (ShakeWidget key, FocusNode) used to highlight the first invalid.
 typedef _FieldHandle = ({
@@ -400,412 +398,286 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
   }
 
   Widget _buildScaffold(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: SafeArea(
-        bottom: true,
-        top: false,
-        child: Scaffold(
-          resizeToAvoidBottomInset: false,
-          body: BlocConsumer<AuthBloc, AuthState>(
-            listener: (context, state) {
-              if (state is LoginPhoneCodeSentState) {
-                // Navigate to OTP verification page
-                GoRouter.of(context).push(
-                  AppRoutes.otpVerification,
-                  extra: {
-                    'phoneNumber': _completePhoneNumber,
-                    'registrationData': <String, dynamic>{},
-                    'verificationId': state.verificationId,
-                    'userNumber': _phoneNumber,
-                    'countryCode': _countryCode,
-                    'isoCode': _countryIso2,
-                    'isLogin': true,
-                    'userName': _userNameController.text,
-                    'referralCode': _referralCodeController.text,
-                    'isUpdate': widget.isUpdate,
-                  },
-                );
-              } else if (state is AuthSuccess) {
-                // Firebase Android instant-verification path: verifyPhoneNumber
-                // fired verificationCompleted directly (no OTP entry), the
-                // bloc auto-completed the backend exchange and emitted
-                // AuthSuccess here. Route the user to splash so it can decide
-                // home vs profile-completion, matching the OTP entry page.
-                context.read<AuthBloc>().add(ClearRegistrationDataEvent());
-                ToastManager.show(
-                    context: context,
-                    message: state.message,
-                    type: ToastType.success);
-                GoRouter.of(context).pushReplacement(AppRoutes.splashScreen);
-              } else if (state is OTPVerified) {
-                // Register flow instant-verify (isLogin=false) — proceed to
-                // the next step the way OTPVerification page does.
-                ToastManager.show(
-                    context: context,
-                    message: state.message,
-                    type: ToastType.success);
-              } else if (state is AuthFailed) {
-                // Suppress raw error noise: avoid showing empty strings
-                // or the literal "null" that bubbles up from upstream
-                // exception toString()s with no message attached.
-                final msg = state.error.trim();
-                if (msg.isNotEmpty && msg != 'null') {
-                  ToastManager.show(
-                      context: context,
-                      message: msg,
-                      type: ToastType.error);
-                }
-              }
-            },
-            builder: (context, authState) {
-              return Stack(
-                children: [
-                  _buildStaticBackground(),
-                  _buildScrollableContent(),
-                  if (authState is AuthLoading ||
-                      authState is LoginCodeSentProgress)
-                    const WholePageProgress(),
-                ],
-              );
-            },
-          ),
-        ),
+    final ds = context.ds;
+    return Scaffold(
+      backgroundColor: ds.surface,
+      resizeToAvoidBottomInset: false,
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is LoginPhoneCodeSentState) {
+            // Navigate to OTP verification page
+            GoRouter.of(context).push(
+              AppRoutes.otpVerification,
+              extra: {
+                'phoneNumber': _completePhoneNumber,
+                'registrationData': <String, dynamic>{},
+                'verificationId': state.verificationId,
+                'userNumber': _phoneNumber,
+                'countryCode': _countryCode,
+                'isoCode': _countryIso2,
+                'isLogin': true,
+                'userName': _userNameController.text,
+                'referralCode': _referralCodeController.text,
+                'isUpdate': widget.isUpdate,
+              },
+            );
+          } else if (state is AuthSuccess) {
+            // Firebase Android instant-verification path: verifyPhoneNumber
+            // fired verificationCompleted directly (no OTP entry), the
+            // bloc auto-completed the backend exchange and emitted
+            // AuthSuccess here. Route the user to splash so it can decide
+            // home vs profile-completion, matching the OTP entry page.
+            context.read<AuthBloc>().add(ClearRegistrationDataEvent());
+            ToastManager.show(
+                context: context,
+                message: state.message,
+                type: ToastType.success);
+            GoRouter.of(context).pushReplacement(AppRoutes.splashScreen);
+          } else if (state is OTPVerified) {
+            // Register flow instant-verify (isLogin=false) — proceed to
+            // the next step the way OTPVerification page does.
+            ToastManager.show(
+                context: context,
+                message: state.message,
+                type: ToastType.success);
+          } else if (state is AuthFailed) {
+            // Suppress raw error noise: avoid showing empty strings
+            // or the literal "null" that bubbles up from upstream
+            // exception toString()s with no message attached.
+            final msg = state.error.trim();
+            if (msg.isNotEmpty && msg != 'null') {
+              ToastManager.show(
+                  context: context,
+                  message: msg,
+                  type: ToastType.error);
+            }
+          }
+        },
+        builder: (context, authState) {
+          return Stack(
+            children: [
+              _buildScrollableContent(),
+              if (authState is AuthLoading ||
+                  authState is LoginCodeSentProgress)
+                const WholePageProgress(),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildStaticBackground() {
-    // Richer brand-orange header — keeps the gradient direction "lit from
-    // above" so the bottom stays SATURATED (not faded) right where it
-    // meets the white card. Previous version went brand → lighter and
-    // looked washed out at the seam.
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFFF8A4C), // warm top
-            AppTheme.primaryColor, // brand
-            Color(0xFFE55915), // deeper bottom for punch
-          ],
-          stops: [0.0, 0.55, 1.0],
-        ),
-      ),
-      child: CustomPaint(
-        painter: _LoginBackgroundPainter(),
-      ),
-    );
+  void _continueAsGuest() {
+    Global.setIsFirstTime(false);
+    GoRouter.of(context).go(AppRoutes.home);
   }
 
   Widget _buildScrollableContent() {
-    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    final keyboard = MediaQuery.of(context).viewInsets.bottom;
 
     return SafeArea(
-      child: Stack(
-        children: [
-          // Brand logo (ported from old 1.0 design). Mask to white via
-          // ColorFilter — the source asset is brand-orange, won't read
-          // against the orange splash background otherwise.
-          Positioned(
-            top: 60.h,
-            left: 0,
-            right: 0,
-            child: Column(
-              children: [
-                ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo_with_name_white.png',
-                    width: 160,
-                    height: 54,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Text(
-                      'AasYou',
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontFamily,
-                        fontSize: 48.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: 1.2,
-                      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            padding: EdgeInsets.only(bottom: keyboard),
+            child: DsContent(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (box.maxHeight - keyboard).clamp(0.0, double.infinity),
+                ),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Language choice right on the login screen ("select ka option dedo login time hi")
+                        // and Skip, which opens the app as a guest.
+                        Padding(
+                          padding: const EdgeInsets.only(top: DsSpace.sm),
+                          child: Row(
+                            children: [
+                              const AuthLanguageChip(),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: _continueAsGuest,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: ds.textMuted,
+                                  minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+                                ),
+                                child: Text(l10n.skip, style: DsText.button),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: DsSpace.sm),
+                        AuthHero(tagline: l10n.authTagline),
+                        const SizedBox(height: DsSpace.xxl),
+                        _buildFormContainer(),
+                        const Spacer(),
+                        const SizedBox(height: DsSpace.xl),
+                        _buildSellerCard(l10n),
+                        const SizedBox(height: DsSpace.md),
+                        Text(
+                          l10n.b6LoginTerms,
+                          textAlign: TextAlign.center,
+                          style: DsText.caption(ds),
+                        ),
+                        const SizedBox(height: DsSpace.lg),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(height: 10.h),
-                Text(
-                  AppLocalizations.of(context)?.authTagline ??
-                      'Straight from the market to your home',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Language chip — the client asked for the language choice right
-          // on the login screen ("select ka option dedo login time hi").
-          Positioned(
-            top: 10.h,
-            left: 16.w,
-            child: const LanguageChip(),
-          ),
-
-          // Skip Button
-          Positioned(
-            top: 10.h,
-            right: 20.w,
-            child: InkWell(
-              onTap: () {
-                Global.setIsFirstTime(false);
-                GoRouter.of(context).go(AppRoutes.home);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
-                child: Builder(
-                  builder: (context) {
-                    final l10n = AppLocalizations.of(context)!;
-                    return Text(
-                      l10n.skip,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: isTablet(context) ? 18 : 14.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    );
-                  },
-                ),
               ),
             ),
-          ),
-
-          // Main Content
-          Positioned.fill(
-            top: MediaQuery.of(context).size.height * 0.32,
-            child: keyboardOpen
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 40),
-                    child: _buildFormContainer(),
-                  )
-                : _buildFormContainer(),
-          ),
-        ],
+          );
+        },
       ),
+    );
+  }
+
+  /// "Become a Seller": opens the seller app on Play Store (parity with old 1.0).
+  Widget _buildSellerCard(AppLocalizations l10n) {
+    return DsStatusCard(
+      icon: Icons.storefront_outlined,
+      title: l10n.authBecomeSeller,
+      subtitle: l10n.b6LoginSellerHint,
+      onTap: () async {
+        final uri = Uri.parse(
+          'https://play.google.com/store/apps/details?id=com.aasyou.vender',
+        );
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      },
     );
   }
 
   Widget _buildFormContainer() {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     return BlocBuilder<UserVerificationBloc, UserVerificationState>(
       builder: (context, verificationState) {
         final isVerifying = verificationState is VerifyingUser;
 
-        return Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(16.r),
-              topRight: Radius.circular(16.r),
-            ),
-          ),
-          child: SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 18.h + MediaQuery.of(context).viewInsets.bottom),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Builder(
-                    builder: (context) {
-                      final l10n = AppLocalizations.of(context)!;
-                      return Text(
-                        l10n.welcomeBack,
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: isTablet(context) ? 32 : 22.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      );
-                    },
+        return Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.welcomeBack,
+                  style: TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: ds.textStrong,
+                    height: 1.2,
                   ),
-                  SizedBox(height: 2.h),
-                  Builder(
-                    builder: (context) {
-                      final l10n = AppLocalizations.of(context)!;
-                      return Text(
-                        l10n.enterYourPhoneNumberToReceiveOtp,
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: isTablet(context) ? 18 : 12.sp,
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w400,
-                        ),
-                      );
-                    },
+                ),
+              ),
+              const SizedBox(height: DsSpace.xs + 2),
+              Text(
+                l10n.enterYourPhoneNumberToReceiveOtp,
+                style: DsText.body(ds).copyWith(color: ds.textMuted, height: 1.45),
+              ),
+              const SizedBox(height: DsSpace.xl),
+              if (_isRegisterMode) ...[
+                ShakeWidget(
+                  key: _nameShakeKey,
+                  shakeOffset: 8,
+                  child: DsTextField(
+                    controller: _userNameController,
+                    focusNode: _nameFocus,
+                    label: l10n.fullName,
+                    hint: l10n.enterYourFullName,
+                    prefixIcon: const Icon(Icons.person_outline_rounded),
+                    keyboardType: TextInputType.name,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) => _validateName(value, l10n),
                   ),
-                  SizedBox(height: 32.h),
-                  if(_isRegisterMode)...[
-                    ShakeWidget(
-                      key: _nameShakeKey,
-                      shakeOffset: 8,
-                      child: CustomTextFormField(
-                        controller: _userNameController,
-                        focusNode: _nameFocus,
-                        labelText: l10n.fullName,
-                        hintText: l10n.enterYourFullName,
-                        prefixIcon: Icons.person,
-                        keyboardType: TextInputType.name,
-                        textInputAction: TextInputAction.next,
-                        validator: (value) => _validateName(value, l10n),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  // ── Truecaller CTA ────────────────────────────────────
-                  // Sits ABOVE the phone field so users who have Truecaller
-                  // installed can skip typing entirely. When unavailable
-                  // (iOS / no app / SDK still probing) we render a
-                  // zero-height SizedBox so the rest of the form doesn't
-                  // shift down on cold start.
-                  _buildTruecallerCta(),
-                  ShakeWidget(
-                    key: _phoneShakeKey,
-                    shakeOffset: 8,
-                    child: _buildPhoneField(verificationState),
-                  ),
-                  const SizedBox(height: 16),
-                  if(SettingsData.instance.system!.referEarnStatus == true && _isRegisterMode)...[
-                    CustomTextFormField(
-                      controller: _referralCodeController,
-                      labelText: l10n.referralCode,
-                      hintText: l10n.referralCodeHintText,
-                      keyboardType: TextInputType.name,
-                      textInputAction: TextInputAction.done,
-                    ),
-                    const SizedBox(height: 32),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: CustomButton(
-                      // Enable once a valid phone format is entered. Server-side
-                      // verifyUser result is no longer required — backend will
-                      // auto-register the number if it's new.
-                      onPressed: isVerifying ||
-                              _phoneNumber.isEmpty ||
-                              (_isRegisterMode && _phoneOk == false)
-                          ? null
-                          : _sendOtp,
-                      child: Builder(
-                        builder: (context) {
-                          final l10n = AppLocalizations.of(context)!;
-                          return Text(
-                            isVerifying ? l10n.verifying : l10n.sendOtp,
-                            style: TextStyle(
-                              fontSize: isTablet(context) ? 28 : 16,
-                              fontFamily: AppTheme.fontFamily,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
+                ),
+                const SizedBox(height: DsSpace.lg),
+              ],
+              // ── Truecaller CTA ────────────────────────────────────
+              // Sits ABOVE the phone field so users who have Truecaller
+              // installed can skip typing entirely. When unavailable
+              // (iOS / no app / SDK still probing) we render a
+              // zero-height SizedBox so the rest of the form doesn't
+              // shift down on cold start.
+              _buildTruecallerCta(),
+              ShakeWidget(
+                key: _phoneShakeKey,
+                shakeOffset: 8,
+                child: _buildPhoneField(verificationState),
+              ),
+              const SizedBox(height: DsSpace.lg),
+              if (SettingsData.instance.system!.referEarnStatus == true &&
+                  _isRegisterMode) ...[
+                DsTextField(
+                  controller: _referralCodeController,
+                  label: l10n.referralCode,
+                  hint: l10n.referralCodeHintText,
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: DsSpace.xl),
+              ],
+              DsButton(
+                label: isVerifying ? l10n.verifying : l10n.sendOtp,
+                // Enable once a valid phone format is entered. Server-side
+                // verifyUser result is no longer required — backend will
+                // auto-register the number if it's new.
+                onPressed: isVerifying ||
+                        _phoneNumber.isEmpty ||
+                        (_isRegisterMode && _phoneOk == false)
+                    ? null
+                    : _sendOtp,
+              ),
+              const SizedBox(height: DsSpace.xs),
 
-                  // ── Continue as Guest ──────────────────────────────────
-                  // Ported from AasYou 1.0 login. Lets users browse without
-                  // signing in — wires straight to /home like the splash
-                  // "Skip" button.
-                  Center(
-                    child: GestureDetector(
-                      onTap: () {
-                        Global.setIsFirstTime(false);
-                        GoRouter.of(context).go(AppRoutes.home);
-                      },
-                      child: RichText(
-                        text: TextSpan(
-                          children: _guestSpans(
-                            l10n,
-                            TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade500,
-                              fontFamily: AppTheme.fontFamily,
-                            ),
-                            TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.primaryColor,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: AppTheme.fontFamily,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 14.h),
-
-                  // ── Become a Seller pill ───────────────────────────────
-                  // Opens the seller app on Play Store (parity with old 1.0).
-                  Center(
-                    child: GestureDetector(
-                      onTap: () async {
-                        final uri = Uri.parse(
-                          'https://play.google.com/store/apps/details?id=com.aasyou.vender',
-                        );
-                        if (await canLaunchUrl(uri)) {
-                          await launchUrl(uri,
-                              mode: LaunchMode.externalApplication);
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 11),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.06),
-                          border: Border.all(
-                            color: AppTheme.primaryColor.withValues(alpha: 0.35),
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.storefront_outlined,
-                                color: AppTheme.primaryColor, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n.authBecomeSeller,
-                              style: TextStyle(
+              // ── Continue as Guest ──────────────────────────────────
+              // Ported from AasYou 1.0 login. Lets users browse without
+              // signing in — wires straight to /home like the "Skip" button.
+              Center(
+                child: InkWell(
+                  onTap: _continueAsGuest,
+                  borderRadius: DsRadius.tileAll,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                      child: Center(
+                        widthFactor: 1,
+                        child: RichText(
+                          text: TextSpan(
+                            children: _guestSpans(
+                              l10n,
+                              TextStyle(
                                 fontSize: 14,
-                                color: AppTheme.primaryColor,
+                                color: ds.textMuted,
+                                fontFamily: AppTheme.fontFamily,
+                              ),
+                              TextStyle(
+                                fontSize: 14,
+                                color: ds.brandText,
                                 fontWeight: FontWeight.w700,
                                 fontFamily: AppTheme.fontFamily,
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Icon(Icons.arrow_forward_ios_rounded,
-                                size: 12, color: AppTheme.primaryColor),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(height: 16.h),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -815,11 +687,12 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
   /// Truecaller call-to-action shown above the phone field.
   ///
   /// Three visible states:
-  ///   * [TruecallerStatus.available]   → blue "Continue with Truecaller"
-  ///     button. Tapping fires `cubit.login()` which surfaces the consent
-  ///     sheet; success/failure are picked up by the top-level BlocListener.
-  ///   * [TruecallerStatus.authenticating] → CircularProgressIndicator in
-  ///     Truecaller blue. Prevents double-taps.
+  ///   * [TruecallerStatus.available]   → "Continue with Truecaller"
+  ///     outlined pill. Tapping fires `cubit.login()` which surfaces the
+  ///     consent sheet; success/failure are picked up by the top-level
+  ///     BlocListener.
+  ///   * [TruecallerStatus.authenticating] → spinner + "Opening Truecaller…".
+  ///     Prevents double-taps.
   ///   * Otherwise → zero-height SizedBox so the form layout doesn't shift
   ///     when the SDK probe finally completes ~1s after first paint.
   ///
@@ -827,48 +700,34 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
   /// build. The OLD 1.0 app did, which caused the Truecaller consent sheet
   /// to slam open on every cold start — easily the most-complained-about
   /// UX bug in the previous release.
-  /// Truecaller flow indicator — invisible by default.
-  ///
-  /// Per product direction (2026-06-10), there is NO manual
-  /// "Continue with Truecaller" button. Instead the BlocListener at the
-  /// top of build() auto-triggers `cubit.login()` the moment the SDK
-  /// reaches `available` for the first time. The user just sees the
-  /// native Truecaller consent sheet appear automatically.
-  ///
-  /// During the auto-trigger (status == authenticating), we show a small
-  /// "Checking Truecaller…" hint so the phone field below doesn't feel
-  /// like a dead screen for the ~300ms before the sheet slides up. In
-  /// every other state we return zero-height so the layout collapses.
   Widget _buildTruecallerCta() {
     const truecallerBlue = Color(0xFF1B65F8);
+    final ds = context.ds;
     return BlocBuilder<TruecallerCubit, TruecallerState>(
       buildWhen: (prev, curr) => prev.status != curr.status,
       builder: (context, tcState) {
         if (tcState.status == TruecallerStatus.authenticating) {
           return Padding(
-            padding: EdgeInsets.only(bottom: 16.h),
+            padding: const EdgeInsets.only(bottom: DsSpace.lg),
             child: SizedBox(
-              height: 24.h,
+              height: DsSize.tapTarget,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(
-                    width: 14,
-                    height: 14,
+                    width: 16,
+                    height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor:
                           AlwaysStoppedAnimation<Color>(truecallerBlue),
                     ),
                   ),
-                  SizedBox(width: 8.w),
+                  const SizedBox(width: DsSpace.sm),
                   Text(
                     AppLocalizations.of(context)?.authOpeningTruecaller ??
                         'Opening Truecaller…',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.black54,
-                    ),
+                    style: DsText.subtitle(ds),
                   ),
                 ],
               ),
@@ -880,34 +739,36 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
         // we collapse to zero-height so the form layout doesn't shift
         // when the SDK probe completes ~1s after first paint.
         if (tcState.status == TruecallerStatus.available) {
+          final l10n = AppLocalizations.of(context);
           return Padding(
-            padding: EdgeInsets.only(bottom: 16.h),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: truecallerBlue,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: _truecallerAutoTriggered
-                    ? null
-                    : () {
-                        _truecallerAutoTriggered = true;
-                        _truecallerCubit.login();
-                      },
-                icon: const Icon(Icons.phone_android, size: 18),
-                label: Text(
-                  AppLocalizations.of(context)?.authContinueWithTruecaller ??
+            padding: const EdgeInsets.only(bottom: DsSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DsButton(
+                  variant: DsButtonVariant.outline,
+                  icon: Icons.phone_android_rounded,
+                  label: l10n?.authContinueWithTruecaller ??
                       'Continue with Truecaller',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  onPressed: _truecallerAutoTriggered
+                      ? null
+                      : () {
+                          _truecallerAutoTriggered = true;
+                          _truecallerCubit.login();
+                        },
                 ),
-              ),
+                const SizedBox(height: DsSpace.md),
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: ds.divider, height: 1)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
+                      child: Text(l10n?.or ?? 'or', style: DsText.caption(ds)),
+                    ),
+                    Expanded(child: Divider(color: ds.divider, height: 1)),
+                  ],
+                ),
+              ],
             ),
           );
         }
@@ -915,6 +776,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
       },
     );
   }
+
 
   /// "Continue as Guest" with the word Guest highlighted. The sentence comes
   /// from one ARB key so Hindi can put "गेस्ट" first ("गेस्ट बनकर आगे बढ़ें").
@@ -934,6 +796,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
 
   Widget _buildPhoneField(UserVerificationState state) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     final registerMode = _isRegisterMode;
 
     // Logic for verification feedback (matched from login_page.dart,
@@ -946,11 +809,10 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
       isUserVerified = null;
       _phoneOk = null;
       helperText = l10n.verifying;
-      statusIcon = const SizedBox(
-        width: 18,
-        height: 18,
-        child: CircularProgressIndicator(
-            strokeWidth: 2, color: AppTheme.warningColor),
+      statusIcon = SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2, color: ds.warning),
       );
     } else if (state is UserVerified) {
       isUserVerified = state.isUserVerified;
@@ -960,15 +822,13 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
       _phoneOk = registerMode ? isUserVerified == false : true;
       if (registerMode && _phoneOk == false) {
         helperText = l10n.phoneNumberAlreadyRegistered;
-        statusIcon = const Icon(Icons.cancel,
-            color: AppTheme.errorColor, size: 16);
+        statusIcon = Icon(Icons.cancel, color: ds.error, size: 16);
       } else {
         helperText = isUserVerified == true
             ? l10n.phoneNumberVerifiedSuccessfully
             : null; // Neutral for new users — no scary "not registered" red text
         statusIcon = isUserVerified == true
-            ? const Icon(Icons.check_circle,
-                color: AppTheme.successColor, size: 16)
+            ? Icon(Icons.check_circle, color: ds.success, size: 16)
             : null;
       }
     } else if (state is UserVerificationFailed) {
@@ -976,84 +836,25 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
       isUserVerified = null;
       _phoneOk = null;
       helperText = l10n.unableToVerifyUser;
-      statusIcon =
-          const Icon(Icons.error, color: AppTheme.errorColor, size: 16);
+      statusIcon = Icon(Icons.error, color: ds.error, size: 16);
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        DsFieldLabel(l10n.phoneNumber),
+        const SizedBox(height: DsSpace.sm - 2),
         IntlPhoneField(
           showDropdownIcon: false,
           showCountryFlag: false,
           disableLengthCheck: true,
-          cursorColor: Theme.of(context).colorScheme.tertiary,
-          decoration: InputDecoration(
-            labelText: l10n.phoneNumber,
-            labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
-                  fontSize: isTablet(context) ? 20 : 16,
-                ),
-            contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-            hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
-                  fontSize: isTablet(context) ? 20 : 16,
-                ),
-            hintText: l10n.enterYourPhoneNumber,
-            prefixIcon: Icon(
-              Icons.phone,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-            ),
-            prefixStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
-                  fontSize: isTablet(context) ? 20 : 16,
-                ),
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(8)),
-            ),
-            // Border colors handle both code paths — see register_page.dart
-            enabledBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: _phoneErrorText != null
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.outline,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: _phoneErrorText != null
-                    ? Theme.of(context).colorScheme.error
-                    : AppTheme.primaryColor,
-                width: 2,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.error,
-                width: 2,
-              ),
-            ),
+          cursorColor: ds.brandText,
+          style: DsText.input(ds),
+          dropdownTextStyle: DsText.input(ds),
+          decoration: authPhoneDecoration(
+            context,
+            hint: l10n.enterYourPhoneNumber,
+            hasError: _phoneErrorText != null,
           ),
           initialCountryCode: phoneInputInitialIso2,
           countries: phoneInputAllowedCountries,
@@ -1075,44 +876,18 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
           validator: (phone) => _validatePhoneString(phone?.number, l10n),
         ),
         // Manual errorText row — IntlPhoneField doesn't render it itself.
-        if (_phoneErrorText != null) ...[
-          SizedBox(height: 6.h),
-          Padding(
-            padding: EdgeInsets.only(left: 12.w),
-            child: Text(
-              _phoneErrorText!,
-              style: TextStyle(
-                fontSize: isTablet(context) ? 16 : 12.sp,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
+        if (_phoneErrorText != null)
+          AuthStatusLine(text: _phoneErrorText!, color: ds.error),
+        if (helperText != null)
+          AuthStatusLine(
+            text: helperText!,
+            icon: statusIcon,
+            color: _phoneOk == true
+                ? ds.success
+                : _phoneOk == false
+                    ? ds.error
+                    : ds.warning,
           ),
-        ],
-        if (helperText != null) ...[
-          SizedBox(height: 6.h),
-          Row(
-            children: [
-              if (statusIcon != null) ...[
-                statusIcon!,
-                SizedBox(width: 6.w),
-              ],
-              Expanded(
-                child: Text(
-                  helperText!,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 18 : 12.sp,
-                    color: _phoneOk == true
-                        ? AppTheme.successColor
-                        : _phoneOk == false
-                            ? AppTheme.errorColor
-                            : AppTheme.warningColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -1129,51 +904,4 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
     _truecallerCubit.close();
     super.dispose();
   }
-}
-
-/// Subtle floating-circle decoration painted into the login screen's
-/// orange header. Pure vectors — no asset weight. Mirrors the splash's
-/// radial highlight + adds a few off-canvas bubbles so the orange feels
-/// less flat without overwhelming the foreground form.
-class _LoginBackgroundPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    // Wide soft halo behind the logo.
-    paint.color = Colors.white.withValues(alpha: 0.10);
-    canvas.drawCircle(
-      Offset(size.width * 0.5, size.height * 0.18),
-      size.width * 0.55,
-      paint,
-    );
-
-    // Off-canvas bubbles (only the curved edges peek into view).
-    paint.color = Colors.white.withValues(alpha: 0.08);
-    canvas.drawCircle(
-      Offset(-30, size.height * 0.05),
-      120,
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(size.width + 30, size.height * 0.1),
-      100,
-      paint,
-    );
-
-    paint.color = Colors.white.withValues(alpha: 0.06);
-    canvas.drawCircle(
-      Offset(size.width * 0.18, size.height * 0.30),
-      50,
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.85, size.height * 0.28),
-      40,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_LoginBackgroundPainter old) => false;
 }
