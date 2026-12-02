@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
@@ -11,6 +10,7 @@ import '../../../utils/widgets/custom_product_card.dart';
 import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../ad_campaign/widgets/ad_visibility_observer.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class ShoppingListWidget extends StatelessWidget {
   final List<ProductData> product;
@@ -25,30 +25,29 @@ class ShoppingListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      // +22.h to leave room for the "Recommended" chip in the card below.
-      height: 257.h,
+    final ds = context.ds;
+    return Container(
+      color: ds.surface,
+      padding: const EdgeInsets.symmetric(vertical: DsSpace.lg),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
             child: Text(
               AppLocalizations.of(context)?.resultFor(title) ?? 'Result for "$title"',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.bold
-              ),
+              style: DsText.sectionTitle(ds),
             ),
           ),
-          SizedBox(height: 10.h,),
+          const SizedBox(height: DsSpace.md),
           SizedBox(
-            // +22.h to leave room for the "Recommended" chip in the card.
-            height: 222.h,
+            // The picture takes the height left over after the text block of the card.
+            height: DsProductCard.infoReserve + 150,
             child: ListView.builder(
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.only(left: 12.w),
+              padding: const EdgeInsets.only(left: DsSpace.lg),
               itemCount: totalProducts > 30 ? 30 : totalProducts,
               itemBuilder: (context, index) {
                 final productData = product[index];
@@ -142,9 +141,9 @@ class ShoppingListWidget extends StatelessWidget {
                         : card;
 
                 return Padding(
-                  padding: EdgeInsets.only(right: 8.w),
+                  padding: const EdgeInsets.only(right: DsSpace.md),
                   child: SizedBox(
-                    width: 140,
+                    width: 156,
                     child: cardWidget,
                   ),
                 );

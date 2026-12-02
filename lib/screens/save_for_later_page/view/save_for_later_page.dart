@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/save_for_later_page/bloc/save_for_later_bloc/save_for_later_bloc.dart';
 import 'package:aasyou/screens/save_for_later_page/bloc/save_for_later_bloc/save_for_later_event.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_event.dart';
@@ -49,7 +47,7 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
       },
       child: CustomScaffold(
         showViewCart: true,
-        backgroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: context.ds.bg,
         title: AppLocalizations.of(context)?.savedForLater ?? 'Saved for later',
         showAppBar: true,
         body: CustomRefreshIndicator(
@@ -68,16 +66,13 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
             },
             builder: (BuildContext context, SaveForLaterState state) {
               if (state is SaveForLaterLoaded) {
-                return Container(
-                  color: Theme.of(context).colorScheme.primary,
-                  child: Column(
-                    children: [
-                      productList(
-                        productData: state.savedItems,
-                        hasReachedMax: state.hasReachedMax,
-                      ),
-                    ],
-                  ),
+                return Column(
+                  children: [
+                    productList(
+                      productData: state.savedItems,
+                      hasReachedMax: state.hasReachedMax,
+                    ),
+                  ],
                 );
               }
               if (state is SaveForLaterLoading) {
@@ -122,20 +117,13 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
   }
 
   Widget _buildProductGrid(List<SavedItem> productData, bool hasReachedMax) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      child: GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isTablet(context) ? 4 : 3,
-          crossAxisSpacing: 14.w,
-          mainAxisSpacing: 10.h,
-          // +22.h to leave room for the "Recommended" chip in the card.
-          mainAxisExtent: 222.h,
-        ),
-        itemCount: productData.length,
-        itemBuilder: (context, index) => _buildGridItem(productData, index),
-      ),
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+          DsSpace.lg, DsSpace.md, DsSpace.lg, DsCartBar.reservedHeight),
+      itemCount: productData.length,
+      separatorBuilder: (_, __) => const SizedBox(height: DsSpace.md),
+      itemBuilder: (context, index) => _buildGridItem(productData, index),
     );
   }
 
@@ -143,6 +131,7 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
     final product = productData[index];
 
     return CustomProductCard(
+      variant: ProductCardVariant.horizontal,
       productId: product.product!.id!,
       productImage: product.product!.image!,
       productSlug: product.product!.slug!,
@@ -196,25 +185,5 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
       isRecommended: false,
     );
 
-  }
-
-  Widget productShimmer() {
-    return Column(
-      children: [
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 130,
-          width: 130,
-          borderRadius: 15,
-        ),
-        const SizedBox(height: 10.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 130,
-          borderRadius: 15,
-        ),
-      ],
-    );
   }
 }
