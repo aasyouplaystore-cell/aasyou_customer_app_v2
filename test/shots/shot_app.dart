@@ -106,7 +106,18 @@ enum ShotScreen {
     'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
     'addressType': 'home',
     'orderSlug': 'ord-30512',
-  });
+  }),
+
+  // B6: auth, onboarding and system pages
+  intro('intro', AppRoutes.introSlider),
+  language('language', AppRoutes.chooseLanguage),
+  register('register', AppRoutes.register, extra: {'name': '', 'email': ''}),
+  forgotPassword('forgot-password', AppRoutes.forgotPassword),
+  referralEntry('referral-entry', AppRoutes.referralCodeEntry),
+  emailVerification('email-verification', AppRoutes.emailVerification),
+  mobileVerification('mobile-verification', AppRoutes.mobileVerification),
+  noInternet('no-internet', AppRoutes.noInternet),
+  maintenance('maintenance', AppRoutes.maintenancePage, extra: {'message': 'We are upgrading our servers to serve you faster. Please check back in about 30 minutes.'});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize});
 

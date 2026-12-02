@@ -2204,5 +2204,30 @@
       }
     }
   },
-  "cartAddMoreItems": "Add more items"
+  "cartAddMoreItems": "Add more items",
+  "b6LoginSellerHint": "Own a shop? Sell on AasYou",
+  "b6LoginTerms": "By continuing, you agree to our Terms & Conditions and Privacy Policy.",
+  "b6IntroShopsTitle": "Shop from stores near you",
+  "b6IntroShopsBody": "Groceries, fresh produce and more from trusted local shops, all in one app.",
+  "b6IntroFastTitle": "Fast delivery or pickup",
+  "b6IntroFastBody": "Get your order at your door in minutes, or pick it up from the shop yourself.",
+  "b6IntroOffersTitle": "Offers and wallet, built in",
+  "b6IntroOffersBody": "Use coupons and wallet money, and refer friends to save on every order.",
+  "b6IntroTrackTitle": "Track your order live",
+  "b6IntroTrackBody": "See every step from packing to delivery, and your rider on the way.",
+  "b6IntroDeliverTo": "Deliver to",
+  "b6IntroNearby": "Nearby",
+  "b6IntroOpen": "Open",
+  "b6IntroDelivery": "Delivery",
+  "b6IntroPickup": "Pickup",
+  "b6IntroRiderOnWay": "Rider is on the way",
+  "b6IntroCouponTitle": "Flat ₹50 off",
+  "b6IntroCouponBody": "On your first order",
+  "b6IntroApply": "Apply",
+  "b6IntroWallet": "AasYou wallet",
+  "b6IntroSaved": "You saved ₹68 today",
+  "b6IntroStepPlaced": "Order placed",
+  "b6IntroStepPacked": "Packed",
+  "b6IntroStepOut": "Out for delivery",
+  "b6IntroStepDelivered": "Delivered"
 }

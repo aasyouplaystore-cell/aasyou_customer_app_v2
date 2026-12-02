@@ -4193,6 +4193,86 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'और सामान जोड़ें';
+
+  @override
+  String get b6LoginSellerHint => 'दुकान है? AasYou पर बेचें';
+
+  @override
+  String get b6LoginTerms =>
+      'आगे बढ़ने पर आप हमारी नियम व शर्तें और प्राइवेसी पॉलिसी मानते हैं।';
+
+  @override
+  String get b6IntroShopsTitle => 'अपने पास की दुकानों से खरीदें';
+
+  @override
+  String get b6IntroShopsBody =>
+      'किराना, ताज़ा सामान और बहुत कुछ, भरोसेमंद लोकल दुकानों से, एक ही ऐप में।';
+
+  @override
+  String get b6IntroFastTitle => 'तेज़ डिलीवरी या पिकअप';
+
+  @override
+  String get b6IntroFastBody =>
+      'मिनटों में ऑर्डर घर पर पाएँ, या दुकान से खुद ले लें।';
+
+  @override
+  String get b6IntroOffersTitle => 'ऑफ़र और वॉलेट, सब साथ में';
+
+  @override
+  String get b6IntroOffersBody =>
+      'कूपन और वॉलेट के पैसे इस्तेमाल करें, दोस्तों को बुलाएँ और हर ऑर्डर पर बचाएँ।';
+
+  @override
+  String get b6IntroTrackTitle => 'अपना ऑर्डर लाइव ट्रैक करें';
+
+  @override
+  String get b6IntroTrackBody =>
+      'पैकिंग से डिलीवरी तक हर कदम देखें, और रास्ते में अपना राइडर भी।';
+
+  @override
+  String get b6IntroDeliverTo => 'यहाँ डिलीवर करें';
+
+  @override
+  String get b6IntroNearby => 'पास में';
+
+  @override
+  String get b6IntroOpen => 'खुला';
+
+  @override
+  String get b6IntroDelivery => 'डिलीवरी';
+
+  @override
+  String get b6IntroPickup => 'पिकअप';
+
+  @override
+  String get b6IntroRiderOnWay => 'राइडर रास्ते में है';
+
+  @override
+  String get b6IntroCouponTitle => '₹50 की फ़्लैट छूट';
+
+  @override
+  String get b6IntroCouponBody => 'आपके पहले ऑर्डर पर';
+
+  @override
+  String get b6IntroApply => 'लगाएँ';
+
+  @override
+  String get b6IntroWallet => 'AasYou वॉलेट';
+
+  @override
+  String get b6IntroSaved => 'आज आपने ₹68 बचाए';
+
+  @override
+  String get b6IntroStepPlaced => 'ऑर्डर हो गया';
+
+  @override
+  String get b6IntroStepPacked => 'पैक हो गया';
+
+  @override
+  String get b6IntroStepOut => 'डिलीवरी के लिए निकला';
+
+  @override
+  String get b6IntroStepDelivered => 'डिलीवर हुआ';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8408,4 +8488,84 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get cartAddMoreItems => 'Aur items jodein';
+
+  @override
+  String get b6LoginSellerHint => 'Dukaan hai? AasYou par bechein';
+
+  @override
+  String get b6LoginTerms =>
+      'Aage badhne par aap hamari Terms & Conditions aur Privacy Policy maante hain.';
+
+  @override
+  String get b6IntroShopsTitle => 'Apne paas ki dukaanon se kharidein';
+
+  @override
+  String get b6IntroShopsBody =>
+      'Kirana, fresh saaman aur bahut kuch, bharosemand local dukaanon se, ek hi app mein.';
+
+  @override
+  String get b6IntroFastTitle => 'Fast delivery ya pickup';
+
+  @override
+  String get b6IntroFastBody =>
+      'Minutes mein order ghar par paayein, ya dukaan se khud le lein.';
+
+  @override
+  String get b6IntroOffersTitle => 'Offers aur wallet, sab saath mein';
+
+  @override
+  String get b6IntroOffersBody =>
+      'Coupon aur wallet ke paise use karein, doston ko bulayein aur har order par bachayein.';
+
+  @override
+  String get b6IntroTrackTitle => 'Apna order live track karein';
+
+  @override
+  String get b6IntroTrackBody =>
+      'Packing se delivery tak har step dekhein, aur raaste mein apna rider bhi.';
+
+  @override
+  String get b6IntroDeliverTo => 'Yahan deliver karein';
+
+  @override
+  String get b6IntroNearby => 'Paas mein';
+
+  @override
+  String get b6IntroOpen => 'Khula';
+
+  @override
+  String get b6IntroDelivery => 'Delivery';
+
+  @override
+  String get b6IntroPickup => 'Pickup';
+
+  @override
+  String get b6IntroRiderOnWay => 'Rider raaste mein hai';
+
+  @override
+  String get b6IntroCouponTitle => '₹50 ki flat chhoot';
+
+  @override
+  String get b6IntroCouponBody => 'Aapke pehle order par';
+
+  @override
+  String get b6IntroApply => 'Lagayein';
+
+  @override
+  String get b6IntroWallet => 'AasYou wallet';
+
+  @override
+  String get b6IntroSaved => 'Aaj aapne ₹68 bachaye';
+
+  @override
+  String get b6IntroStepPlaced => 'Order ho gaya';
+
+  @override
+  String get b6IntroStepPacked => 'Pack ho gaya';
+
+  @override
+  String get b6IntroStepOut => 'Delivery ke liye nikla';
+
+  @override
+  String get b6IntroStepDelivered => 'Delivered';
 }

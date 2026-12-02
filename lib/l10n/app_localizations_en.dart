@@ -4213,4 +4213,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'Add more items';
+
+  @override
+  String get b6LoginSellerHint => 'Own a shop? Sell on AasYou';
+
+  @override
+  String get b6LoginTerms =>
+      'By continuing, you agree to our Terms & Conditions and Privacy Policy.';
+
+  @override
+  String get b6IntroShopsTitle => 'Shop from stores near you';
+
+  @override
+  String get b6IntroShopsBody =>
+      'Groceries, fresh produce and more from trusted local shops, all in one app.';
+
+  @override
+  String get b6IntroFastTitle => 'Fast delivery or pickup';
+
+  @override
+  String get b6IntroFastBody =>
+      'Get your order at your door in minutes, or pick it up from the shop yourself.';
+
+  @override
+  String get b6IntroOffersTitle => 'Offers and wallet, built in';
+
+  @override
+  String get b6IntroOffersBody =>
+      'Use coupons and wallet money, and refer friends to save on every order.';
+
+  @override
+  String get b6IntroTrackTitle => 'Track your order live';
+
+  @override
+  String get b6IntroTrackBody =>
+      'See every step from packing to delivery, and your rider on the way.';
+
+  @override
+  String get b6IntroDeliverTo => 'Deliver to';
+
+  @override
+  String get b6IntroNearby => 'Nearby';
+
+  @override
+  String get b6IntroOpen => 'Open';
+
+  @override
+  String get b6IntroDelivery => 'Delivery';
+
+  @override
+  String get b6IntroPickup => 'Pickup';
+
+  @override
+  String get b6IntroRiderOnWay => 'Rider is on the way';
+
+  @override
+  String get b6IntroCouponTitle => 'Flat ₹50 off';
+
+  @override
+  String get b6IntroCouponBody => 'On your first order';
+
+  @override
+  String get b6IntroApply => 'Apply';
+
+  @override
+  String get b6IntroWallet => 'AasYou wallet';
+
+  @override
+  String get b6IntroSaved => 'You saved ₹68 today';
+
+  @override
+  String get b6IntroStepPlaced => 'Order placed';
+
+  @override
+  String get b6IntroStepPacked => 'Packed';
+
+  @override
+  String get b6IntroStepOut => 'Out for delivery';
+
+  @override
+  String get b6IntroStepDelivered => 'Delivered';
 }
