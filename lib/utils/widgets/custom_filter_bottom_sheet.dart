@@ -5,7 +5,6 @@ import 'package:aasyou/screens/product_listing_page/bloc/filter_product/filter_p
 import 'package:aasyou/screens/product_listing_page/model/filter_product_model.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
-import 'package:aasyou/widgets/ds/ds_b2_sheet_close.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_bloc.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_event.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_state.dart';
