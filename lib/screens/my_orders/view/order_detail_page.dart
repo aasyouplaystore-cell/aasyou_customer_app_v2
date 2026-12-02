@@ -31,7 +31,6 @@ import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../utils/widgets/dialog_box_animation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/order_detail/order_detail_bloc.dart';
 import '../widgets/order_note_display_widget.dart';
@@ -82,15 +81,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   void _showReturnDialog(OrderDetailData order) {
-    openSlideUpDialog(
-      context,
-      ReturnItemsDialog(
-        items: order.items,
-        orderSlug: order.slug ?? widget.orderSlug,
-        isDelivered: order.status == 'delivered',
-        orderStatus: order.status,
-      ),
-    );
+    openOrderItemsActionDialog(context, order, fallbackSlug: widget.orderSlug);
   }
 
   @override
@@ -292,6 +283,9 @@ class _LoadedBody extends StatelessWidget {
         OrderCancelTile(
           status: status,
           onCancelTap: onReturnTap,
+          // Products are not cancellable unless the shop allows it: say so on the row itself instead of
+          // leaving "Cancel order" to look broken (client, order #133).
+          canCancelAnyItem: order.items.any(canCustomerCancelOrderItem),
         ),
       ],
       const SizedBox(height: DsSpace.md),

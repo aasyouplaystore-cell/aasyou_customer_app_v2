@@ -9,6 +9,7 @@ import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../config/helper.dart';
 import '../../../utils/widgets/dashed_container.dart';
+import '../../../utils/widgets/dialog_box_animation.dart';
 import '../bloc/return_order_item/return_order_item_bloc.dart';
 import '../model/order_detail_model.dart';
 
@@ -20,6 +21,56 @@ const Set<String> _inTransitOrderStatuses = {
 
 bool _isOrderInTransit(String? status) =>
     status != null && _inTransitOrderStatuses.contains(status);
+
+/// Item statuses in order; an item can be cancelled while its status is at or before its product's
+/// `cancelable_till` (the server checks the same ladder, OrderItem::getStatusHierarchy).
+const List<String> _orderItemStatusFlow = [
+  'pending',
+  'awaiting_store_response',
+  'accepted',
+  'preparing',
+  // 'ready_for_pickup',
+];
+
+/// True when [item]'s cancel window has closed: no `cancelable_till`, an unknown status, or a status past
+/// it.
+bool isOrderItemCancelDeadlineCrossed(OrderItems item) {
+  final cancelableTill = item.product?.cancelableTill;
+  if (cancelableTill == null || cancelableTill.isEmpty) return true;
+
+  final currentStatus = item.status;
+  if (currentStatus == null || currentStatus.isEmpty) return true;
+
+  final cancelableIdx = _orderItemStatusFlow.indexOf(cancelableTill);
+  final currentIdx = _orderItemStatusFlow.indexOf(currentStatus);
+  if (cancelableIdx < 0 || currentIdx < 0) return true;
+
+  return currentIdx > cancelableIdx;
+}
+
+/// Whether the customer can cancel [item] of an order that is not delivered yet: the rule of the dialog's
+/// "Cancel item" button (POST user/orders/items/{id}/cancel). The product must be cancellable
+/// (`is_cancelable`, snapshotted on the order item) and the item still inside its cancel window.
+bool canCustomerCancelOrderItem(OrderItems item) =>
+    !_isOrderInTransit(item.status) &&
+    item.product?.isCancelable != false &&
+    !isOrderItemCancelDeadlineCrossed(item) &&
+    item.status != 'cancelled';
+
+/// Opens the cancel / return list of [order]: what the order page's "Cancel order" row and "Return" button
+/// open. Each item there has its own "Cancel item" (confirm, then POST user/orders/items/{id}/cancel) or
+/// "Return" action, or says why it has none.
+Future<void> openOrderItemsActionDialog(BuildContext context, OrderDetailData order, {String? fallbackSlug}) {
+  return openSlideUpDialog(
+    context,
+    ReturnItemsDialog(
+      items: order.items,
+      orderSlug: order.slug ?? fallbackSlug ?? '',
+      isDelivered: order.status == 'delivered',
+      orderStatus: order.status,
+    ),
+  );
+}
 
 class ReturnItemsDialog extends StatefulWidget {
   final List<OrderItems> items;
@@ -69,7 +120,11 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
 
   Widget _header(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title = _selectedItem == null ? l10n.myOrders : l10n.cancelReturnRequest;
+    // Opened from "Cancel order" (not delivered yet) the list is titled so; after delivery it is the
+    // return list.
+    final title = _selectedItem != null
+        ? l10n.cancelReturnRequest
+        : (widget.isDelivered ? l10n.myOrders : l10n.actionCancelOrder);
     final ds = context.ds;
     return Container(
       padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.xs, DsSpace.md),
@@ -562,7 +617,6 @@ class _ProductReturnCard extends StatelessWidget {
 
   Widget _actionButton(BuildContext context) {
     final isReturnable = item.returnEligible;
-    final isCancelable = item.product?.isCancelable;
 
     if (isDelivered &&
         _isReturnEligible() &&
@@ -577,11 +631,7 @@ class _ProductReturnCard extends StatelessWidget {
       );
     }
 
-    if (!isDelivered &&
-        !_isOrderInTransit(orderStatus) &&
-        isCancelable != false &&
-        !_isCancelDeadlineCrossed() &&
-        item.status != 'cancelled') {
+    if (!isDelivered && canCustomerCancelOrderItem(item)) {
       return DsButton(
         label: AppLocalizations.of(context)!.cancelItem,
         expand: false,
@@ -617,27 +667,7 @@ class _ProductReturnCard extends StatelessWidget {
     return DateTime.now().isAfter(deadline);
   }
 
-  static const List<String> _orderItemStatusFlow = [
-    'pending',
-    'awaiting_store_response',
-    'accepted',
-    'preparing',
-    // 'ready_for_pickup',
-  ];
-
-  bool _isCancelDeadlineCrossed() {
-    final cancelableTill = item.product?.cancelableTill;
-    if (cancelableTill == null || cancelableTill.isEmpty) return true;
-
-    final currentStatus = orderStatus;
-    if (currentStatus == null || currentStatus.isEmpty) return true;
-
-    final cancelableIdx = _orderItemStatusFlow.indexOf(cancelableTill);
-    final currentIdx = _orderItemStatusFlow.indexOf(currentStatus);
-    if (cancelableIdx < 0 || currentIdx < 0) return true;
-
-    return currentIdx > cancelableIdx;
-  }
+  bool _isCancelDeadlineCrossed() => isOrderItemCancelDeadlineCrossed(item);
 
   String? _getReturnEligibilityMessage(BuildContext context) {
     if (!_isReturnEligible()) {

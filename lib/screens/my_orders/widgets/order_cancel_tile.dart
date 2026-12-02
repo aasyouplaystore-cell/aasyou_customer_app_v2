@@ -9,11 +9,17 @@ class OrderCancelTile extends StatelessWidget {
   final VoidCallback onCancelTap;
   final bool allowCancelInTransit;
 
+  /// False when no item of the order can be cancelled by the customer (product not cancellable, or its
+  /// cancel window has closed): the row then says so under its label. Tapping still opens the list, which
+  /// gives the reason per item.
+  final bool canCancelAnyItem;
+
   const OrderCancelTile({
     super.key,
     required this.status,
     required this.onCancelTap,
     this.allowCancelInTransit = false,
+    this.canCancelAnyItem = true,
   });
 
   bool get _isVisible {
@@ -47,9 +53,25 @@ class OrderCancelTile extends StatelessWidget {
               ),
               const SizedBox(width: DsSpace.md),
               Expanded(
-                child: Text(
-                  l10n?.actionCancelOrder ?? 'Cancel order',
-                  style: DsText.label(ds).copyWith(color: ds.error),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n?.actionCancelOrder ?? 'Cancel order',
+                        style: DsText.label(ds).copyWith(color: ds.error),
+                      ),
+                      if (!canCancelAnyItem) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n?.ordCancelNotAllowedNote ?? "Items in this order can't be cancelled now",
+                          style: DsText.caption(ds),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
               Icon(
