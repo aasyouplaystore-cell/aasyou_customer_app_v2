@@ -4472,4 +4472,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeMarketCategoriesSubtitle => 'Browse markets near you';
+
+  @override
+  String get storeAllProducts => 'All products';
+
+  @override
+  String get storeWhatsApp => 'WhatsApp';
+
+  @override
+  String storeClosesAt(String time) {
+    return 'Closes at $time';
+  }
+
+  @override
+  String get storeVerifiedShop => 'Verified shop';
+
+  @override
+  String get storeCategoryTabsLabel => 'Product categories';
 }

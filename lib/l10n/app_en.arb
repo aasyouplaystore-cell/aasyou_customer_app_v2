@@ -2371,5 +2371,17 @@
     }
   },
   "homeSearchPlaceholder": "Search markets, stores, products…",
-  "homeMarketCategoriesSubtitle": "Browse markets near you"
+  "homeMarketCategoriesSubtitle": "Browse markets near you",
+  "storeAllProducts": "All products",
+  "storeWhatsApp": "WhatsApp",
+  "storeClosesAt": "Closes at {time}",
+  "@storeClosesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeVerifiedShop": "Verified shop",
+  "storeCategoryTabsLabel": "Product categories"
 }

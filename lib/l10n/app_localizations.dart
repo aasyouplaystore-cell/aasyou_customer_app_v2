@@ -7934,6 +7934,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse markets near you'**
   String get homeMarketCategoriesSubtitle;
+
+  /// No description provided for @storeAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get storeAllProducts;
+
+  /// No description provided for @storeWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get storeWhatsApp;
+
+  /// No description provided for @storeClosesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes at {time}'**
+  String storeClosesAt(String time);
+
+  /// No description provided for @storeVerifiedShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified shop'**
+  String get storeVerifiedShop;
+
+  /// No description provided for @storeCategoryTabsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product categories'**
+  String get storeCategoryTabsLabel;
 }
 
 class _AppLocalizationsDelegate

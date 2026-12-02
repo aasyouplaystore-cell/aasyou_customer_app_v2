@@ -1305,5 +1305,10 @@
   "cartUpdatedCheckBeforeOrder": "आपका कार्ट अभी अपडेट हुआ है। एक बार देख लें, फिर आगे बढ़ने के लिए दोबारा टैप करें।",
   "cartItemsNotAddedYet": "{items} अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।",
   "homeSearchPlaceholder": "मार्केट, दुकानें, प्रोडक्ट खोजें…",
-  "homeMarketCategoriesSubtitle": "अपने पास के मार्केट देखें"
+  "homeMarketCategoriesSubtitle": "अपने पास के मार्केट देखें",
+  "storeAllProducts": "सभी प्रोडक्ट",
+  "storeWhatsApp": "व्हाट्सऐप",
+  "storeClosesAt": "{time} बजे बंद होगा",
+  "storeVerifiedShop": "वेरिफ़ाइड दुकान",
+  "storeCategoryTabsLabel": "प्रोडक्ट कैटेगरी"
 }

@@ -4453,6 +4453,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeMarketCategoriesSubtitle => 'अपने पास के मार्केट देखें';
+
+  @override
+  String get storeAllProducts => 'सभी प्रोडक्ट';
+
+  @override
+  String get storeWhatsApp => 'व्हाट्सऐप';
+
+  @override
+  String storeClosesAt(String time) {
+    return '$time बजे बंद होगा';
+  }
+
+  @override
+  String get storeVerifiedShop => 'वेरिफ़ाइड दुकान';
+
+  @override
+  String get storeCategoryTabsLabel => 'प्रोडक्ट कैटेगरी';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8929,4 +8946,21 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get homeMarketCategoriesSubtitle => 'Apne paas ke market dekho';
+
+  @override
+  String get storeAllProducts => 'Saare products';
+
+  @override
+  String get storeWhatsApp => 'WhatsApp';
+
+  @override
+  String storeClosesAt(String time) {
+    return '$time baje band hoga';
+  }
+
+  @override
+  String get storeVerifiedShop => 'Verified dukaan';
+
+  @override
+  String get storeCategoryTabsLabel => 'Product categories';
 }
