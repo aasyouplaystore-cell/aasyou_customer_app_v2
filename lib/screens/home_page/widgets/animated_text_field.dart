@@ -6,6 +6,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Home search box. It finds shops, by name or by type, not products (client 2026-11-19: "Home page par
 /// product nhi store search"); products are searched inside a store. Opens the Stores tab with its search box
@@ -36,10 +37,10 @@ class CustomAnimatedTextField extends StatelessWidget {
           ];
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: 12.0,
+        horizontal: 16.0,
       ),
       child: SizedBox(
-        height: 50,
+        height: 48,
         child: GestureDetector(
           onTap: () => _openStoreSearch(context),
           child: Stack(
@@ -57,7 +58,7 @@ class CustomAnimatedTextField extends StatelessWidget {
                   hintTextStyle: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.75),
+                      color: context.ds.textMuted,
                   ),
                   hintTexts: removeUnderscoresFromStringList(labels),
                   minLines: 1,
@@ -71,28 +72,26 @@ class CustomAnimatedTextField extends StatelessWidget {
                     hintStyle: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .tertiary
-                          .withValues(alpha: 0.75),
+                      color: context.ds.textMuted,
                     ),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(DsRadius.pill),
                         borderSide: BorderSide.none
                     ),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(DsRadius.pill),
                         borderSide: BorderSide.none
                     ),
                     disabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(DsRadius.pill),
                         borderSide: BorderSide.none
                     ),
-                    fillColor: isDarkMode(context) ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.primary,
+                    // Customer redesign: grey search pill on the white header.
+                    fillColor: isDarkMode(context) ? context.ds.surfaceMuted : context.ds.bg,
                     filled: true,
                     prefixIcon: Icon(
                       HeroiconsOutline.magnifyingGlass,
-                      color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.75),
+                      color: context.ds.textStrong,
                       size: 22,
                     ),
                   ),

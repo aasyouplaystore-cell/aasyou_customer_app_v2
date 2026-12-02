@@ -87,7 +87,7 @@ class HomeTabContentSection extends StatelessWidget {
                         // mockup where the orange fades smoothly into white
                         // before content begins.
                         const SliverToBoxAdapter(
-                          child: SizedBox(height: 18),
+                          child: SizedBox(height: 12),
                         ),
                         // 1. Top Banner (AutoPlayCarouselSlider, restyled in
                         //    Phase C/C4).

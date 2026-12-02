@@ -7,6 +7,8 @@ import '../../../../config/app_locales.dart';
 import '../../../../services/location/address_label.dart';
 import '../../../../services/location/location_service.dart';
 import '../location_bottom_sheet.dart';
+import '../../../../config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 
 class HomeTopAddressSection extends StatelessWidget {
@@ -30,6 +32,15 @@ class HomeTopAddressSection extends StatelessWidget {
             : '${storedLocation.latitude}_${storedLocation.longitude}_${storedLocation.fullAddress}_${storedLocation.area}_${storedLocation.city}_${storedLocation.pincode}';
 
         final label = AddressLabel.forHeader(storedLocation);
+        // Customer redesign: strong place name + muted address, brand pin. An admin header colour
+        // (textColor other than the default black / white) still colours all of it.
+        final ds = context.ds;
+        final defaultInk = textColor == null ||
+            textColor == AppTheme.lightFontColor ||
+            textColor == AppTheme.darkFontColor;
+        final ink = defaultInk ? ds.textStrong : textColor;
+        final subInk = defaultInk ? ds.textMuted : textColor;
+        final pinInk = defaultInk ? ds.brandText : textColor;
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
@@ -62,7 +73,7 @@ class HomeTopAddressSection extends StatelessWidget {
                           Icon(
                             TablerIcons.map_pin_filled,
                             size: 22,
-                            color: textColor,
+                            color: pinInk,
                           ),
                           const SizedBox(width: 2),
                           Flexible(
@@ -71,9 +82,9 @@ class HomeTopAddressSection extends StatelessWidget {
                                   ? label.title
                                   : AppLocales.current.selectLocation,
                               style: TextStyle(
-                                fontSize: 15,
-                                color: textColor,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 17,
+                                color: ink,
+                                fontWeight: FontWeight.w800,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -82,7 +93,7 @@ class HomeTopAddressSection extends StatelessWidget {
                           Icon(
                             TablerIcons.chevron_down,
                             size: 20,
-                            color: textColor,
+                            color: ink,
                           ),
                         ],
                       ),
@@ -94,10 +105,10 @@ class HomeTopAddressSection extends StatelessWidget {
                         label.subtitle,
                         maxLines: 1,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12.5,
                           overflow: TextOverflow.ellipsis,
                           fontWeight: FontWeight.w400,
-                          color: textColor,
+                          color: subInk,
                         ),
                       ),
                     ),

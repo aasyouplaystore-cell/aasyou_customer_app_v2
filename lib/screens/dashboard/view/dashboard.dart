@@ -18,6 +18,7 @@ import '../../../services/location/location_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/cart_service.dart';
 import '../../../utils/widgets/custom_toast.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class Dashboard extends StatefulWidget {
   final int index;
@@ -167,6 +168,7 @@ class _DashboardState extends State<Dashboard>
   Widget build(BuildContext context) {
     _currentIndex = _calculateCurrentIndex();
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     return BlocListener<CartBloc, CartState>(
       listener: (context, state) {
         if (state is CartLoaded) {
@@ -202,57 +204,53 @@ class _DashboardState extends State<Dashboard>
             child: Container(
             height: AppHelpers.bottomNavBarHeight,
             decoration: BoxDecoration(
+              color: ds.surface,
               border: Border(
                 top: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+                  color: ds.divider,
                   width: 1.0,
                 ),
               ),
             ),
-            // Stack the moving indicator on top of the BottomNavigationBar
+            // Customer redesign: white bar, brand active item with a soft pill behind its icon.
             child: BottomNavigationBar(
               type: BottomNavigationBarType.fixed,
               currentIndex: _currentIndex,
-              selectedItemColor: isDarkMode(context)
-                  ? AppTheme.primaryColor
-                  : Theme.of(context).colorScheme.tertiary,
+              backgroundColor: ds.surface,
+              elevation: 0,
+              selectedItemColor: isDarkMode(context) ? ds.brandText : ds.brand,
               unselectedItemColor: isDarkMode(context)
                   ? AppTheme.darkNavUnselected // customer-app-15
-                  : Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  : ds.textMuted,
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               onTap: _goBranch,
               items: [
                 BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 0
-                      ? RemixIcons.home_smile_fill
-                      : RemixIcons.home_smile_line),
+                  icon: _navIcon(RemixIcons.home_smile_line),
+                  activeIcon: _navIcon(RemixIcons.home_smile_fill, active: true),
                   label: l10n?.home ?? 'Home',
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 1
-                      ? RemixIcons.community_fill
-                      : RemixIcons.community_line),
+                  icon: _navIcon(RemixIcons.community_line),
+                  activeIcon: _navIcon(RemixIcons.community_fill, active: true),
                   label: l10n?.cmnMarkets ?? 'Markets',
                 ),
                 if (AppHelpers.systemVendorTypeIsSingle)
                   BottomNavigationBarItem(
-                    icon: Icon(widget.navigationShell.currentIndex == 4
-                        ? HeroiconsSolid.shoppingCart
-                        : HeroiconsOutline.shoppingCart),
+                    icon: _navIcon(HeroiconsOutline.shoppingCart),
+                    activeIcon: _navIcon(HeroiconsSolid.shoppingCart, active: true),
                     label: l10n?.myOrders ?? 'My Orders',
                   )
                 else
                   BottomNavigationBarItem(
-                    icon: Icon(widget.navigationShell.currentIndex == 2
-                        ? HeroiconsSolid.buildingStorefront
-                        : HeroiconsOutline.buildingStorefront),
+                    icon: _navIcon(HeroiconsOutline.buildingStorefront),
+                    activeIcon: _navIcon(HeroiconsSolid.buildingStorefront, active: true),
                     label: l10n?.stores ?? 'Stores',
                   ),
                 BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 3
-                      ? HeroiconsSolid.userCircle
-                      : HeroiconsOutline.userCircle),
+                  icon: _navIcon(HeroiconsOutline.userCircle),
+                  activeIcon: _navIcon(HeroiconsSolid.userCircle, active: true),
                   label: l10n?.account ?? 'Account',
                 ),
               ]),
@@ -260,6 +258,21 @@ class _DashboardState extends State<Dashboard>
           ),
         ),
       ),
+    );
+  }
+
+  /// Nav icon; the active one sits on a soft brand pill (Paytm / vendor app bottom bar).
+  Widget _navIcon(IconData icon, {bool active = false}) {
+    if (!active) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Icon(icon, size: 24),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      decoration: ShapeDecoration(color: context.ds.brandSoft, shape: const StadiumBorder()),
+      child: Icon(icon, size: 24),
     );
   }
 

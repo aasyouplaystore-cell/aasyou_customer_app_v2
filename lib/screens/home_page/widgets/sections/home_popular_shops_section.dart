@@ -11,6 +11,8 @@ import '../../../near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import '../../../near_by_stores/model/near_by_store_model.dart';
 import '../../../store_follow/bloc/store_follow_bloc.dart';
 
+import 'package:aasyou/widgets/ds/ds.dart';
+
 /// Home tab section: "Followed Shops".
 ///
 /// Owner decision 2026-09-08: the old "Popular Shops" strip (which was really
@@ -180,8 +182,8 @@ class _SectionHeading extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
+        left: 16,
+        right: 8,
         top: 10.h,
         bottom: 6.h,
       ),
@@ -193,8 +195,8 @@ class _SectionHeading extends StatelessWidget {
             child: Text(
               l10n?.shopFollowedShops ?? 'Followed Shops',
               style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -202,12 +204,12 @@ class _SectionHeading extends StatelessWidget {
             borderRadius: BorderRadius.circular(8.r),
             onTap: () => GoRouter.of(context).push(AppRoutes.nearbyStores),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
               child: Text(
-                l10n?.seeAll ?? 'See All',
+                AppLocalizations.of(context)!.dsViewAll,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary,
-                  fontWeight: FontWeight.w500,
+                  color: context.ds.brandText,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
               ),

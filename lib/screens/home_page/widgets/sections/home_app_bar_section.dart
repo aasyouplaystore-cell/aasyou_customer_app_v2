@@ -5,9 +5,9 @@ import 'package:heroicons_flutter/heroicons_flutter.dart';
 
 import '../../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../../bloc/user_cart_bloc/user_cart_state.dart';
-import '../../../../config/theme.dart';
 import '../../../../router/app_routes.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class HomeAppBarSection extends StatelessWidget {
   final bool canUseTabController;
@@ -41,12 +41,17 @@ class HomeAppBarSection extends StatelessWidget {
       expandedHeight: canUseTabController ? 210.0 : 120,
       floating: false,
       pinned: true,
-      elevation: 3,
-      shadowColor:
-          Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.2),
+      // Customer redesign: flat white header; once scrolled it settles on the surface colour with a hairline.
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shape: appBarOpacity < 0.5
+          ? Border(bottom: BorderSide(color: context.ds.divider))
+          : null,
       backgroundColor: Color.lerp(
         Colors.transparent,
-        isDarkMode ? const Color(0xFF0A1628) : const Color(0xFFBDDCFB),
+        context.ds.surface,
         1 - appBarOpacity,
       ),
       automaticallyImplyLeading: false,
@@ -54,20 +59,6 @@ class HomeAppBarSection extends StatelessWidget {
       flexibleSpace: Container(
         decoration: BoxDecoration(
           color: isDarkMode ? darkBackgroundColor : null,
-          gradient: isDarkMode
-              ? null
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppTheme.primaryColor,
-                    AppTheme.primaryColor,
-                    AppTheme.primaryColor.withValues(alpha: 0.55),
-                    AppTheme.primaryColor.withValues(alpha: 0.0),
-                    AppTheme.primaryColor.withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.0, 0.35, 0.60, 0.75, 1.0],
-                ),
         ),
         child: FlexibleSpaceBar(
           background: flexibleSpaceBackground,
@@ -123,7 +114,7 @@ class HomeAppBarSection extends StatelessWidget {
                 height: 1.0,
               ),
             ),
-            backgroundColor: Colors.red.shade600,
+            backgroundColor: context.ds.errorFill,
             textColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(HeroiconsOutline.shoppingCart, color: textColor),

@@ -10,6 +10,8 @@ import '../../product_listing_page/model/product_listing_type.dart';
 import '../bloc/sub_category/sub_category_bloc.dart';
 import '../bloc/sub_category/sub_category_state.dart';
 
+import 'package:aasyou/widgets/ds/ds.dart';
+
 class SubCategoryFeatureSectionWidget extends StatefulWidget {
   const SubCategoryFeatureSectionWidget({super.key});
 
@@ -63,8 +65,8 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
                       Text(
                         AppLocalizations.of(context)?.shopByCategories ?? 'Shop by categories',
                         style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       InkWell(
@@ -83,13 +85,13 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
                           );
                         },
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                           child: Text(
-                            AppLocalizations.of(context)?.seeAll ?? 'See All',
+                            AppLocalizations.of(context)!.dsViewAll,
                             style: TextStyle(
-                                color: Theme.of(context).colorScheme.tertiary,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14
+                                color: context.ds.brandText,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
                             ),
                           ),
                         ),

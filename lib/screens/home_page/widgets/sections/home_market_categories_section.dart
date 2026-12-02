@@ -11,6 +11,8 @@ import '../../bloc/market_category/market_category_bloc.dart';
 import '../../bloc/market_category/market_category_state.dart';
 import '../../model/market_category_model.dart';
 
+import 'package:aasyou/widgets/ds/ds.dart';
+
 /// Home tab section showing a horizontal scrolling list of market categories.
 /// Mirrors [SubCategoryFeatureSectionWidget]'s heading + see-all pattern,
 /// but renders a horizontal `ListView.separated` instead of a vertical grid.
@@ -153,8 +155,8 @@ class _LoadingSection extends StatelessWidget {
         // doesn't jump when data lands.
         Padding(
           padding: EdgeInsets.only(
-            left: 10.w,
-            right: 10.w,
+            left: 16,
+            right: 8,
             top: 10.h,
             bottom: 10.h,
           ),
@@ -205,8 +207,8 @@ class _SectionHeading extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
+        left: 16,
+        right: 8,
         top: 10.h,
         bottom: 6.h,
       ),
@@ -222,8 +224,8 @@ class _SectionHeading extends StatelessWidget {
                 Text(
                   l10n?.marketCategories ?? 'Market Categories',
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -249,12 +251,12 @@ class _SectionHeading extends StatelessWidget {
             onTap: () =>
                 GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
               child: Text(
-                l10n?.seeAll ?? 'See All',
+                AppLocalizations.of(context)!.dsViewAll,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary,
-                  fontWeight: FontWeight.w500,
+                  color: context.ds.brandText,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
               ),

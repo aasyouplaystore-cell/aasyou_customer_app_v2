@@ -11,6 +11,8 @@ import 'package:aasyou/screens/product_listing_page/model/product_listing_type.d
 import 'featured_section_filter.dart';
 import 'home_featured_products_section.dart';
 
+import 'package:aasyou/widgets/ds/ds.dart';
+
 /// Phase C+D section widget that surfaces every `section_type == "top_rated"`
 /// entry from the existing `FeatureSectionProductBloc`.
 ///
@@ -85,12 +87,11 @@ class _TopRatedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
+        left: 16,
+        right: 8,
         top: 10.h,
         bottom: 4.h,
       ),
@@ -102,8 +103,8 @@ class _TopRatedHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white : Colors.black87,
               ),
               maxLines: 1,
@@ -128,12 +129,12 @@ class _TopRatedHeader extends StatelessWidget {
                     );
                   },
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
               child: Text(
-                l10n?.seeAll ?? 'See All',
+                AppLocalizations.of(context)!.dsViewAll,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary,
-                  fontWeight: FontWeight.w500,
+                  color: context.ds.brandText,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
               ),

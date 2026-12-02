@@ -13,6 +13,7 @@ import '../../../utils/widgets/custom_shimmer.dart';
 import '../bloc/banner/banner_bloc.dart';
 import '../bloc/banner/banner_state.dart';
 import '../model/banner_model.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Auto-playing carousel slider used for both the top hero banner and the
 /// middle banner section on the home tab.
@@ -102,7 +103,7 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
                     onTap: () => _handleBannerTap(banner, context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: DsSpace.lg,
                         vertical: 4,
                       ),
                       child: ClipRRect(
@@ -145,15 +146,15 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
                 dotCount,
                 (index) {
                   final bool isActive = _currentIndex == index;
-                  return Container(
+                  // Customer redesign: the active page is a short brand pill.
+                  return AnimatedContainer(
+                    duration: DsMotion.fast,
                     margin: const EdgeInsets.symmetric(horizontal: 2),
-                    height: isActive ? 5 : 4,
-                    width: isActive ? 5 : 4,
+                    height: 6,
+                    width: isActive ? 16 : 6,
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? Theme.of(context).colorScheme.tertiary
-                          : Colors.grey[400],
-                      shape: BoxShape.circle,
+                      color: isActive ? context.ds.brandText : context.ds.fieldBorder,
+                      borderRadius: DsRadius.pillAll,
                     ),
                   );
                 },

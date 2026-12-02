@@ -11,6 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../utils/widgets/custom_shimmer.dart';
 import '../../product_listing_page/model/product_listing_type.dart';
 
+import 'package:aasyou/widgets/ds/ds.dart';
+
 /// Brands section — Phase C3 restyle.
 ///
 /// Behaviour:
@@ -92,8 +94,8 @@ class _BrandsSectionState extends State<BrandsSection> {
                       Text(
                         widget.brandsSectionTitle,
                         style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       InkWell(
@@ -112,10 +114,10 @@ class _BrandsSectionState extends State<BrandsSection> {
                             vertical: 2.h,
                           ),
                           child: Text(
-                            AppLocalizations.of(context)?.seeAll ?? 'See All',
+                            AppLocalizations.of(context)!.dsViewAll,
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.tertiary,
-                              fontWeight: FontWeight.w500,
+                              color: context.ds.brandText,
+                              fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
                           ),
