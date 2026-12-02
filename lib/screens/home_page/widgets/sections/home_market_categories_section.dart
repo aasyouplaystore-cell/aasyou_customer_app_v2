@@ -1,296 +1,286 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../router/app_routes.dart';
-import '../../../../utils/widgets/custom_market_category_card.dart';
-import '../../../../utils/widgets/custom_shimmer.dart';
 import '../../bloc/market_category/market_category_bloc.dart';
 import '../../bloc/market_category/market_category_state.dart';
 import '../../model/market_category_model.dart';
+import '../home_blur_fill_image.dart';
+import 'home_picks.dart';
+import 'home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
-/// Home tab section showing a horizontal scrolling list of market categories.
-/// Mirrors [SubCategoryFeatureSectionWidget]'s heading + see-all pattern,
-/// but renders a horizontal `ListView.separated` instead of a vertical grid.
+/// Home "Market Categories" (customer redesign, Dec 2026): a 2-column grid of category tiles (picture,
+/// name, shop count) with "View all" to the full list.
 ///
-/// Mirrors the web `HomeMarketCategories` swiper:
-///   - title "Market Categories" + description "Browse markets near you"
-///   - "See all" link → /market-categories (listing screen)
-///   - autoplay-style horizontal scroller of cards
-///   - hides itself when there are zero items (no skeleton stuck on screen)
-///   - shows shimmer skeleton while loading
+/// Balanced for any count: on phones an odd count puts the first category in a full-width tile, so one
+/// category is one wide card (no lone half tile next to empty space), three are one wide + two, and
+/// from four on the grid shows four (2 x 2) and "View all" lists the rest.
 ///
-/// Mounted as a `SliverToBoxAdapter(child: HomeMarketCategoriesSection())`
-/// inside `home_tab_content_section.dart`, between the top banner and the
-/// existing `SubCategoryFeatureSectionWidget`.
+/// Data: [HomeMarketCategoriesBloc] (`GET market-categories`, zone-filtered). Hidden when the list is
+/// empty or fails; a skeleton while loading.
 class HomeMarketCategoriesSection extends StatelessWidget {
   const HomeMarketCategoriesSection({super.key});
-
-  static const int _maxItems = 20;
-  static const int _skeletonCount = 8;
-
-  /// Card width for the horizontal scroller — tuned so the card's 4/5 aspect
-  /// produces a ~190 high tile on phones (enough room for two-line titles
-  /// like "Building Materials") and scales gracefully on tablets.
-  double _cardWidth(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    if (screenWidth >= 1200) return 170;
-    if (screenWidth >= 800) return 160;
-    if (screenWidth >= 600) return 155;
-    return 150;
-  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeMarketCategoriesBloc, HomeMarketCategoriesState>(
+      // The sub-markets arriving later do not change this grid.
+      buildWhen: (previous, current) =>
+          !(previous is HomeMarketCategoriesLoaded &&
+              current is HomeMarketCategoriesLoaded &&
+              identical(previous.categoryData, current.categoryData)),
       builder: (context, state) {
         if (state is HomeMarketCategoriesLoaded) {
-          if (state.categoryData.isEmpty) {
-            // Hide section completely when there are no market categories
-            // (matches web `shouldHide` behaviour).
-            return const SizedBox.shrink();
-          }
-          return _LoadedSection(
-            categories: state.categoryData,
-            cardWidth: _cardWidth(context),
-            maxItems: _maxItems,
+          final roots = homeRootMarkets(state.categoryData);
+          if (roots.isEmpty) return const SizedBox.shrink();
+          return HomeSection(
+            title: AppLocalizations.of(context)?.marketCategories ?? 'Market Categories',
+            onViewAll: () => GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
+            child: HomeMarketCategoriesGrid(
+              categories: roots,
+              onOpen: (market) => openHomeMarket(context, market),
+            ),
           );
         }
 
-        if (state is HomeMarketCategoriesLoading ||
-            state is HomeMarketCategoriesInitial) {
-          return _LoadingSection(
-            cardWidth: _cardWidth(context),
-            skeletonCount: _skeletonCount,
-          );
+        if (state is HomeMarketCategoriesLoading || state is HomeMarketCategoriesInitial) {
+          return const _LoadingSection();
         }
 
-        // HomeMarketCategoriesFailed (or anything else) → silently hide so a
-        // network blip on this section doesn't break the rest of the home tab.
+        // Failed → hide, so a network blip here doesn't break the rest of the home tab.
         return const SizedBox.shrink();
       },
     );
   }
 }
 
-class _LoadedSection extends StatelessWidget {
-  final List<MarketCategoryData> categories;
-  final double cardWidth;
-  final int maxItems;
+/// Opens a market's detail page (same route and `extra` as before the redesign).
+void openHomeMarket(BuildContext context, MarketCategoryData market) {
+  final slug = market.slug;
+  if (slug == null || slug.isEmpty) return;
+  GoRouter.of(context).push(
+    AppRoutes.marketCategoryDetailPage,
+    extra: {'slug': slug},
+  );
+}
 
-  const _LoadedSection({
+/// The category tiles in rows of two (four on tablets); see [HomeMarketCategoriesSection] for the rules.
+class HomeMarketCategoriesGrid extends StatelessWidget {
+  const HomeMarketCategoriesGrid({
+    super.key,
     required this.categories,
-    required this.cardWidth,
-    required this.maxItems,
+    required this.onOpen,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final visible = categories.length > maxItems
-        ? categories.sublist(0, maxItems)
-        : categories;
+  final List<MarketCategoryData> categories;
+  final ValueChanged<MarketCategoryData> onOpen;
 
-    // 4:5 aspect → height = width * 5/4. Add a tiny vertical padding buffer.
-    final listHeight = cardWidth * (5 / 4) + 8.h;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeading(),
-        SizedBox(
-          height: listHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            itemCount: visible.length,
-            separatorBuilder: (_, __) => SizedBox(width: 10.w),
-            itemBuilder: (context, index) {
-              final item = visible[index];
-              return SizedBox(
-                width: cardWidth,
-                child: CustomMarketCategoryCard(
-                  data: item,
-                  onTap: () => _openDetail(context, item),
-                ),
-              );
-            },
-          ),
-        ),
-        SizedBox(height: 8.h),
-      ],
-    );
-  }
-
-  void _openDetail(BuildContext context, MarketCategoryData item) {
-    final slug = item.slug;
-    if (slug == null || slug.isEmpty) return;
-    GoRouter.of(context).push(
-      AppRoutes.marketCategoryDetailPage,
-      extra: {'slug': slug},
-    );
-  }
-}
-
-class _LoadingSection extends StatelessWidget {
-  final double cardWidth;
-  final int skeletonCount;
-
-  const _LoadingSection({
-    required this.cardWidth,
-    required this.skeletonCount,
-  });
+  static const double _gap = DsSpace.md;
 
   @override
   Widget build(BuildContext context) {
-    final listHeight = cardWidth * (5 / 4) + 8.h;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Heading shimmer (same shape/size as the real heading) so the layout
-        // doesn't jump when data lands.
-        Padding(
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 8,
-            top: 10.h,
-            bottom: 10.h,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 18,
-                width: 180,
-                borderRadius: 8,
-              ),
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 14,
-                width: 50,
-                borderRadius: 6,
-              ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: listHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            itemCount: skeletonCount,
-            separatorBuilder: (_, __) => SizedBox(width: 10.w),
-            itemBuilder: (context, index) {
-              return SizedBox(
-                width: cardWidth,
-                child: const MarketCategoryCardSkeleton(),
-              );
-            },
-          ),
-        ),
-        SizedBox(height: 8.h),
-      ],
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 8,
-        top: 10.h,
-        bottom: 6.h,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n?.marketCategories ?? 'Market Categories',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  l10n?.marketCategoriesDescription ??
-                      'Browse markets near you',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.70),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
+          final columns = width >= 560 ? 4 : 2;
+          // Two rows at most (4 tiles on a phone); "View all" lists the rest.
+          final visible = categories.take(columns * 2).toList();
+
+          final rows = <List<MarketCategoryData>>[];
+          var start = 0;
+          // Phones: an odd count opens with one full-width tile.
+          if (columns == 2 && visible.length.isOdd) {
+            rows.add([visible.first]);
+            start = 1;
+          }
+          for (var i = start; i < visible.length; i += columns) {
+            rows.add(visible.sublist(i, (i + columns).clamp(0, visible.length)));
+          }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var r = 0; r < rows.length; r++) ...[
+                if (r > 0) const SizedBox(height: _gap),
+                _row(rows[r], columns),
               ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _row(List<MarketCategoryData> row, int columns) {
+    if (row.length == 1 && columns == 2) {
+      return HomeMarketTile(market: row.first, onTap: () => onOpen(row.first), wide: true);
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var c = 0; c < columns; c++) ...[
+            if (c > 0) const SizedBox(width: _gap),
+            Expanded(
+              child: c < row.length
+                  ? HomeMarketTile(market: row[c], onTap: () => onOpen(row[c]))
+                  : const SizedBox.shrink(),
             ),
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(8.r),
-            onTap: () =>
-                GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-              child: Text(
-                AppLocalizations.of(context)!.dsViewAll,
-                style: TextStyle(
-                  color: context.ds.brandText,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Skeleton for a single market category card while data is loading.
-/// Exported as a top-level widget so other surfaces (e.g. the listing screen's
-/// grid) can reuse it.
-class MarketCategoryCardSkeleton extends StatelessWidget {
-  const MarketCategoryCardSkeleton({super.key});
+/// One market (category or local market) as a white card: picture on a soft tint, name (2 lines) and the
+/// number of shops. [wide] = the full-width tile (prefers the market's wide banner art). One button.
+class HomeMarketTile extends StatelessWidget {
+  const HomeMarketTile({
+    super.key,
+    required this.market,
+    required this.onTap,
+    this.wide = false,
+    this.pictureAspect,
+  });
+
+  final MarketCategoryData market;
+  final VoidCallback onTap;
+  final bool wide;
+
+  /// Picture width / height; defaults to 2.4 for [wide] tiles and 3:2 otherwise.
+  final double? pictureAspect;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = constraints.maxWidth;
-        final borderRadius = cardWidth >= 120 ? 18.0 : 14.0;
+    final ds = context.ds;
+    final title = market.title ?? '';
+    final caption = homeStoreCountLabel(context, market.storeCount);
+    final wideArt = market.wideBanner ?? '';
+    final picture = wide && wideArt.isNotEmpty ? wideArt : (market.image ?? market.banner ?? '');
 
-        return AspectRatio(
-          aspectRatio: 4 / 5,
-          child: ShimmerWidget.rectangular(
-            isBorder: true,
-            height: double.infinity,
-            width: double.infinity,
-            borderRadius: borderRadius,
+    return Semantics(
+      container: true,
+      button: true,
+      label: [title, if (caption != null) caption].join(', '),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: ds.surface,
+          borderRadius: DsRadius.cardAll,
+          boxShadow: DsShadow.card(ds),
+          border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: pictureAspect ?? (wide ? 2.4 : 3 / 2),
+                  child: HomeMarketPicture(path: picture, title: title),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm + 2, DsSpace.md, DsSpace.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: wide ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: wide ? 16 : 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: ds.textStrong,
+                          height: 1.25,
+                        ),
+                      ),
+                      if (caption != null) ...[
+                        const SizedBox(height: 2),
+                        Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// "8 stores" (null for none / unknown).
+String? homeStoreCountLabel(BuildContext context, int? count) {
+  if (count == null || count <= 0) return null;
+  final l10n = AppLocalizations.of(context);
+  if (count == 1) return l10n?.storeCountOne(count) ?? '1 store';
+  return l10n?.storeCountOther(count) ?? '$count stores';
+}
+
+/// A market's picture, never cropped: the whole artwork over a blurred, zoomed copy of itself that fills
+/// the leftover bands (admins upload square, portrait or wide photos). No picture → monogram tile.
+class HomeMarketPicture extends StatelessWidget {
+  const HomeMarketPicture({super.key, required this.path, required this.title});
+
+  final String path;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    if (path.isEmpty) {
+      return DsNetImage(path: '', fallbackText: title, borderRadius: BorderRadius.zero);
+    }
+    return HomeBlurFillImage(
+      path: path,
+      memCacheWidth: 600,
+      errorWidget: DsNetImage(path: '', fallbackText: title, borderRadius: BorderRadius.zero),
+    );
+  }
+}
+
+class _LoadingSection extends StatelessWidget {
+  const _LoadingSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: kHomeSectionGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const HomeSectionHeaderSkeleton(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final tile = (constraints.maxWidth - DsSpace.md) / 2;
+                return Row(
+                  children: [
+                    DsSkeleton(width: tile, height: tile * 2 / 3 + 56, borderRadius: DsRadius.cardAll),
+                    const SizedBox(width: DsSpace.md),
+                    DsSkeleton(width: tile, height: tile * 2 / 3 + 56, borderRadius: DsRadius.cardAll),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

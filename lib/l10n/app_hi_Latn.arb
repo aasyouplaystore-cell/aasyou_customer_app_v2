@@ -1296,5 +1296,8 @@
   "ordRdContinueShopping": "Shopping jaari rakhein",
   "ordRdRefreshTracking": "Location refresh karein",
   "addrSelected": "Selected",
-  "addrFullScreenMap": "Full screen map kholo"
+  "addrFullScreenMap": "Full screen map kholo",
+  "homePopularMarkets": "Popular markets",
+  "homeFeaturedStores": "Khaas dukaanein",
+  "homeBestDeals": "Best deals"
 }

@@ -12,15 +12,17 @@ import 'package:aasyou/screens/home_page/widgets/banner_slider.dart';
 import 'package:aasyou/screens/home_page/widgets/brands_widget.dart';
 import 'package:aasyou/screens/home_page/widgets/sub_category_feature_section_widget.dart';
 import 'package:aasyou/screens/settings/web_settings/model/web_settings_model.dart';
-import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:aasyou/utils/widgets/web_settings_gate.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+import 'home_best_deals_section.dart';
 import 'home_featured_products_section.dart';
+import 'home_featured_stores_section.dart';
 import 'home_mango_mania_section.dart';
 import 'home_market_categories_section.dart';
-import 'home_markets_near_you_section.dart';
 import 'home_middle_banner_section.dart';
+import 'home_popular_markets_section.dart';
 import 'home_popular_shops_section.dart';
 import 'home_top_rated_section.dart';
 
@@ -71,56 +73,44 @@ class HomeTabContentSection extends StatelessWidget {
                     if (categoryHasNoStores) {
                       return NoStorePage(onRetry: onRetry);
                     }
-                    // Visual rhythm: ~20px of breathing room between each
-                    // major home section (designer mockup). Defined once
-                    // here so the spacing stays consistent if sections are
-                    // added/removed.
-                    const SliverToBoxAdapter sectionGap = SliverToBoxAdapter(
-                      child: SizedBox(height: 20),
-                    );
+                    // Customer redesign (Dec 2026, Blinkit-like hierarchy): banner, market categories
+                    // grid, then rails. Every section brings its own top gap (kHomeSectionGap) and a
+                    // hidden section draws nothing, so empty sections never leave white bands.
                     return CustomScrollView(
                       clipBehavior: Clip.antiAlias,
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
-                        // White breathing room between the orange-gradient
-                        // header and the first banner — matches the designer
-                        // mockup where the orange fades smoothly into white
-                        // before content begins.
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: 12),
-                        ),
-                        // 1. Top Banner (AutoPlayCarouselSlider, restyled in
-                        //    Phase C/C4).
+                        // 1. Top banner, 12dp under the search pill.
                         SliverToBoxAdapter(
                           child: _buildTopBanner(bannerState),
                         ),
-                        sectionGap,
-                        // 2. Market Categories (restyled card from B2).
+                        // 2. Market Categories: 2-column grid.
                         const SliverToBoxAdapter(
                           child: HomeMarketCategoriesSection(),
                         ),
-                        sectionGap,
-                        // 3. Markets Near You (D1) - replaces the legacy
-                        //    HomeBrowseStoresSection's "markets" role; renders
-                        //    market-themed cards with open/closed + distance.
+                        // 3. Popular Markets: local markets rail (most shops first).
                         const SliverToBoxAdapter(
-                          child: HomeMarketsNearYouSection(),
+                          child: HomePopularMarketsSection(),
                         ),
-                        sectionGap,
-                        // 4. Followed Shops - only stores the signed-in user
-                        //    follows (owner decision 2026-09-08; the old
-                        //    "Popular Shops" strip showed every nearby store).
-                        //    Hidden entirely when nothing is followed.
+                        // 4. Featured Stores: recommended / open shops rail.
+                        const SliverToBoxAdapter(
+                          child: HomeFeaturedStoresSection(),
+                        ),
+                        // 5. Best Deals: biggest % off from the loaded featured sections.
+                        const SliverToBoxAdapter(
+                          child: HomeBestDealsSection(),
+                        ),
+                        // 6. Followed Shops - only stores the signed-in user
+                        //    follows (owner decision 2026-09-08). Hidden when
+                        //    nothing is followed.
                         const SliverToBoxAdapter(
                           child: HomePopularShopsSection(),
                         ),
-                        sectionGap,
-                        // 5. Middle Banner (same AutoPlayCarouselSlider as #1).
+                        // 7. Middle Banner (same AutoPlayCarouselSlider as #1).
                         const SliverToBoxAdapter(
                           child: HomeMiddleBannerSection(),
                         ),
-                        sectionGap,
-                        // 6. Featured Brands - gated by
+                        // 8. Featured Brands - gated by
                         //    `homeFeaturedBrandsSection`.
                         SliverToBoxAdapter(
                           child: WebSettingsGate(
@@ -131,8 +121,7 @@ class HomeTabContentSection extends StatelessWidget {
                             ),
                           ),
                         ),
-                        sectionGap,
-                        // 7. Shop By Category - gated by
+                        // 9. Shop By Category - gated by
                         //    `homeShopByCategorySection`.
                         const SliverToBoxAdapter(
                           child: WebSettingsGate(
@@ -140,34 +129,31 @@ class HomeTabContentSection extends StatelessWidget {
                             child: SubCategoryFeatureSectionWidget(),
                           ),
                         ),
-                        sectionGap,
-                        // 8. Mango Mania (D2) - gated by `homeFeaturedSection`.
+                        // 10. Newly added (Mango Mania) - gated by `homeFeaturedSection`.
                         const SliverToBoxAdapter(
                           child: WebSettingsGate(
                             flagKey: WebSettings.kHomeFeaturedSection,
                             child: HomeMangoManiaSection(),
                           ),
                         ),
-                        sectionGap,
-                        // 9. Featured Products (C2) - gated by
-                        //    `homeFeaturedProductsSection`.
+                        // 11. Featured Products - gated by
+                        //     `homeFeaturedProductsSection`.
                         const SliverToBoxAdapter(
                           child: WebSettingsGate(
                             flagKey: WebSettings.kHomeFeaturedProductsSection,
                             child: HomeFeaturedProductsSection(),
                           ),
                         ),
-                        sectionGap,
-                        // 10. Top Rated (C2) - gated by
-                        //     `homeTopRatedSection`.
+                        // 12. Top Rated - gated by `homeTopRatedSection`.
                         const SliverToBoxAdapter(
                           child: WebSettingsGate(
                             flagKey: WebSettings.kHomeTopRatedSection,
                             child: HomeTopRatedSection(),
                           ),
                         ),
+                        // Room for the sticky "View cart" bar under the last section.
                         const SliverToBoxAdapter(
-                          child: SizedBox(height: 70),
+                          child: SizedBox(height: DsCartBar.reservedHeight),
                         ),
                       ],
                     );
@@ -182,17 +168,17 @@ class HomeTabContentSection extends StatelessWidget {
   }
 
   Widget _buildTopBanner(BannerState state) {
-    if (state is BannerLoaded) {
-      return AutoPlayCarouselSlider(banners: state.topBannerData);
+    if (state is BannerLoaded && state.topBannerData.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: DsSpace.md),
+        child: AutoPlayCarouselSlider(banners: state.topBannerData),
+      );
     }
 
     if (state is BannerLoading) {
-      return Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 220,
-        ),
+      return const Padding(
+        padding: EdgeInsets.only(top: DsSpace.md),
+        child: BannerSliderSkeleton(),
       );
     }
 

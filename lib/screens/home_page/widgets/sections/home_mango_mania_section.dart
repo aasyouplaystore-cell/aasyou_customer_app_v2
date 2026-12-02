@@ -22,6 +22,10 @@ import 'package:aasyou/screens/product_listing_page/model/product_listing_type.d
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
 import 'package:aasyou/utils/widgets/custom_product_card.dart';
 
+import 'home_section_frame.dart';
+
+import 'package:aasyou/widgets/ds/ds.dart';
+
 /// HomeMangoManiaSection
 /// ─────────────────────
 /// Renders the "Newly Added" featured section (section_type == 'newly_added')
@@ -85,7 +89,7 @@ class HomeMangoManiaSection extends StatelessWidget {
         }
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+          padding: const EdgeInsets.fromLTRB(kHomeGutter, kHomeSectionGap, kHomeGutter, 0),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.r),
             child: _MangoManiaBody(
@@ -168,7 +172,22 @@ class _MangoManiaBody extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Spacer(),
+                  // A colour background carries no artwork text, so the section names itself.
+                  Expanded(
+                    child: useImage || (section.title ?? '').trim().isEmpty
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            header: true,
+                            child: Text(
+                              section.title!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DsText.sectionTitle(DsPalette.light).copyWith(
+                                color: hexStringToColor(section.textColor) ?? DsPalette.light.textStrong,
+                              ),
+                            ),
+                          ),
+                  ),
                   _SeeAllPill(section: section),
                 ],
               ),
@@ -180,8 +199,9 @@ class _MangoManiaBody extends StatelessWidget {
                 itemCount: products.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
-                  // Horizontal cards are wider than tall; tune ratio per layout.
-                  childAspectRatio: crossAxisCount == 1 ? 2.6 : 1.8,
+                  // Horizontal cards are wider than tall; tune ratio per layout (2.6 left the list tile
+                  // ~14dp short on phones).
+                  childAspectRatio: crossAxisCount == 1 ? 2.2 : 1.8,
                   crossAxisSpacing: 12.w,
                   mainAxisSpacing: 12.h,
                 ),

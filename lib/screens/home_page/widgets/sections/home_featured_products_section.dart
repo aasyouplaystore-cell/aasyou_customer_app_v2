@@ -2,12 +2,10 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
-import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/model/user_cart_model/cart_sync_action.dart';
 import 'package:aasyou/model/user_cart_model/user_cart.dart';
 import 'package:aasyou/screens/ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
@@ -20,6 +18,7 @@ import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
 import 'package:aasyou/utils/widgets/custom_product_card.dart';
 
 import 'featured_section_filter.dart';
+import 'home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
@@ -95,92 +94,32 @@ class _FeaturedProductsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionHeader(
-          title: title,
-          slug: slug,
-          totalCount: totalCount,
-        ),
-        SizedBox(height: 6.h),
-        FeaturedProductsGridBody(products: products),
-        SizedBox(height: 8.h),
-      ],
+    return HomeSection(
+      title: title,
+      onViewAll: slug.isEmpty ? null : () => openFeaturedSectionListing(context, title: title, slug: slug, totalCount: totalCount),
+      child: FeaturedProductsGridBody(products: products),
     );
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String slug;
-  final int? totalCount;
-
-  const _SectionHeader({
-    required this.title,
-    required this.slug,
-    required this.totalCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 8,
-        top: 10.h,
-        bottom: 4.h,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(8.r),
-            onTap: slug.isEmpty
-                ? null
-                : () {
-                    GoRouter.of(context).pushNamed(
-                      'product-listing',
-                      extra: {
-                        'isTheirMoreCategory': false,
-                        'title': title,
-                        'logo': '',
-                        'totalProduct': totalCount,
-                        'type': ProductListingType.featuredSection,
-                        'identifier': slug,
-                      },
-                    );
-                  },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-              child: Text(
-                AppLocalizations.of(context)!.dsViewAll,
-                style: TextStyle(
-                  color: context.ds.brandText,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+/// Opens the full product list of a featured section ("View all"; same route and `extra` as before).
+void openFeaturedSectionListing(
+  BuildContext context, {
+  required String title,
+  required String slug,
+  required int? totalCount,
+}) {
+  GoRouter.of(context).pushNamed(
+    'product-listing',
+    extra: {
+      'isTheirMoreCategory': false,
+      'title': title,
+      'logo': '',
+      'totalProduct': totalCount,
+      'type': ProductListingType.featuredSection,
+      'identifier': slug,
+    },
+  );
 }
 
 /// Responsive grid body shared between the Featured Products and Top Rated
@@ -222,12 +161,12 @@ class FeaturedProductsGridBody extends StatelessWidget {
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
           itemCount: products.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: 10.h,
-            crossAxisSpacing: 10.w,
+            mainAxisSpacing: DsSpace.sm + 2,
+            crossAxisSpacing: DsSpace.sm + 2,
             childAspectRatio: aspectRatio,
           ),
           itemBuilder: (context, index) => HomeFeaturedProductTile(
@@ -247,7 +186,15 @@ class FeaturedProductsGridBody extends StatelessWidget {
 class HomeFeaturedProductTile extends StatelessWidget {
   final ProductData product;
 
-  const HomeFeaturedProductTile({super.key, required this.product});
+  /// Card form: the list tile (default, featured / top-rated grids) or the vertical grid card (Best Deals
+  /// rail). Cart, variant and ad handlers are the same for both.
+  final ProductCardVariant variant;
+
+  const HomeFeaturedProductTile({
+    super.key,
+    required this.product,
+    this.variant = ProductCardVariant.horizontal,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +220,7 @@ class HomeFeaturedProductTile extends StatelessWidget {
       ratingCount: data.ratingCount,
       isSponsored: data.isSponsored,
       badge: data.badge,
-      variant: ProductCardVariant.horizontal,
+      variant: variant,
       onCardTap: data.isSponsored
           ? () => context.read<AdClickBloc>().add(
                 RecordClick(

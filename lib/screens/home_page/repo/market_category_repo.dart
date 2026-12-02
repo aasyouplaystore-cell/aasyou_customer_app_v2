@@ -96,9 +96,10 @@ class MarketCategoryRepository {
     }
   }
 
-  /// GET /market-categories/sub-categories — child markets.
+  /// GET /market-categories/sub-categories — child markets (every market category's local markets in the
+  /// user's zone that have at least one shop; the backend ignores [slug]).
   Future<Map<String, dynamic>> fetchMarketCategorySubCategories({
-    required String slug,
+    String? slug,
     int perPage = 30,
     int currentPage = 1,
   }) async {
@@ -108,7 +109,7 @@ class MarketCategoryRepository {
       final longitude = stored?.longitude;
 
       final Map<String, dynamic> query = {
-        'slug': slug,
+        if (slug != null && slug.isNotEmpty) 'slug': slug,
         'per_page': perPage.toString(),
         'page': currentPage.toString(),
         if (latitude != null) 'latitude': latitude.toString(),

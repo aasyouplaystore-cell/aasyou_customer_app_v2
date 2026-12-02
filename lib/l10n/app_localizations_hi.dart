@@ -4419,6 +4419,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addrFullScreenMap => 'फुल स्क्रीन मैप खोलें';
+
+  @override
+  String get homePopularMarkets => 'लोकप्रिय मार्केट';
+
+  @override
+  String get homeFeaturedStores => 'चुनिंदा दुकानें';
+
+  @override
+  String get homeBestDeals => 'बेहतरीन ऑफ़र';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8860,4 +8869,13 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get addrFullScreenMap => 'Full screen map kholo';
+
+  @override
+  String get homePopularMarkets => 'Popular markets';
+
+  @override
+  String get homeFeaturedStores => 'Khaas dukaanein';
+
+  @override
+  String get homeBestDeals => 'Best deals';
 }

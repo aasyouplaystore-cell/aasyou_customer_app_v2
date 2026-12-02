@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import '../../../router/app_routes.dart';
@@ -9,6 +8,7 @@ import '../../../utils/widgets/custom_sub_category_card.dart';
 import '../../product_listing_page/model/product_listing_type.dart';
 import '../bloc/sub_category/sub_category_bloc.dart';
 import '../bloc/sub_category/sub_category_state.dart';
+import 'sections/home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
@@ -47,70 +47,34 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
       builder: (BuildContext context, SubCategoryState state) {
         if (state is SubCategoryLoaded) {
           return state.subCategoryData.isNotEmpty
-              ? SizedBox(
-            width: double.infinity,
+              ? Padding(
+            padding: const EdgeInsets.only(top: kHomeSectionGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: 10.0,
-                    right: 10.0,
-                    bottom: 10.0.h,
-                    top: 10
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)?.shopByCategories ?? 'Shop by categories',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8.r),
-                        onTap: () {
-                          // Forward the exact tab context the home page
-                          final subCategoryBloc =
-                              context.read<SubCategoryBloc>();
-                          GoRouter.of(context).push(
-                            AppRoutes.subCategoryListPage,
-                            extra: {
-                              'slug': subCategoryBloc.selectedSlug,
-                              'isForAllCategory':
-                                  subCategoryBloc.selectedIsForAllCategory,
-                            },
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-                          child: Text(
-                            AppLocalizations.of(context)!.dsViewAll,
-                            style: TextStyle(
-                                color: context.ds.brandText,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                HomeSectionHeader(
+                  title: AppLocalizations.of(context)?.shopByCategories ?? 'Shop by categories',
+                  onViewAll: () {
+                    // Forward the exact tab context the home page
+                    final subCategoryBloc = context.read<SubCategoryBloc>();
+                    GoRouter.of(context).push(
+                      AppRoutes.subCategoryListPage,
+                      extra: {
+                        'slug': subCategoryBloc.selectedSlug,
+                        'isForAllCategory':
+                            subCategoryBloc.selectedIsForAllCategory,
+                      },
+                    );
+                  },
                 ),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(
-                      left: 10,
-                      right: 10,
-                      bottom: 15
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: _getCrossAxisCount(context),
-                    crossAxisSpacing: _getSpacing(context),
-                    mainAxisSpacing: _getSpacing(context),
+                    crossAxisSpacing: DsSpace.md,
+                    mainAxisSpacing: DsSpace.md,
                     childAspectRatio: 0.85,
                   ),
                   // Phase C1: cap visible items at 12
@@ -142,23 +106,12 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
               : const SizedBox.shrink();
         }
         else if (state is SubCategoryLoading) {
-          return SizedBox(
-            width: double.infinity,
+          return Padding(
+            padding: const EdgeInsets.only(top: kHomeSectionGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: _getPadding(context).copyWith(
-                    top: 12.0,
-                    bottom: 12.0,
-                  ),
-                  child: ShimmerWidget.rectangular(
-                    isBorder: true,
-                    height: 18,
-                    width: 200,
-                    borderRadius: 15,
-                  ),
-                ),
+                const HomeSectionHeaderSkeleton(),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

@@ -7880,6 +7880,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open full screen map'**
   String get addrFullScreenMap;
+
+  /// No description provided for @homePopularMarkets.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Markets'**
+  String get homePopularMarkets;
+
+  /// No description provided for @homeFeaturedStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured Stores'**
+  String get homeFeaturedStores;
+
+  /// No description provided for @homeBestDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Deals'**
+  String get homeBestDeals;
 }
 
 class _AppLocalizationsDelegate

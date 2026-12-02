@@ -1,7 +1,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/router/app_routes.dart';
@@ -10,6 +9,7 @@ import 'package:aasyou/utils/widgets/custom_brands_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/widgets/custom_shimmer.dart';
 import '../../product_listing_page/model/product_listing_type.dart';
+import 'sections/home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
@@ -75,56 +75,22 @@ class _BrandsSectionState extends State<BrandsSection> {
           // Height = card + a little vertical breathing room.
           final double carouselHeight = cardSize + 16;
 
-          return SizedBox(
-            width: double.infinity,
+          return Padding(
+            padding: const EdgeInsets.only(top: kHomeSectionGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // -------- Header row --------
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: 10.0,
-                    right: 10.0,
-                    bottom: 10.0.h,
-                    top: 10,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        widget.brandsSectionTitle,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8.r),
-                        onTap: () {
-                          GoRouter.of(context).push(
-                            AppRoutes.brandsListPage,
-                            extra: {
-                              'category-slug': widget.categorySlug,
-                            },
-                          );
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6.w,
-                            vertical: 2.h,
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context)!.dsViewAll,
-                            style: TextStyle(
-                              color: context.ds.brandText,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                HomeSectionHeader(
+                  title: widget.brandsSectionTitle,
+                  onViewAll: () {
+                    GoRouter.of(context).push(
+                      AppRoutes.brandsListPage,
+                      extra: {
+                        'category-slug': widget.categorySlug,
+                      },
+                    );
+                  },
                 ),
 
                 // -------- Carousel --------
@@ -134,7 +100,7 @@ class _BrandsSectionState extends State<BrandsSection> {
                   itemBuilder: (context, pageIndex, _) {
                     final pageItems = pages[pageIndex];
                     return Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: pageItems.map((brand) {
@@ -172,7 +138,7 @@ class _BrandsSectionState extends State<BrandsSection> {
 
                 // -------- Pagination dots --------
                 if (pages.length > 1) ...[
-                  SizedBox(height: 8.h),
+                  const SizedBox(height: DsSpace.xs),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(pages.length, (i) {
@@ -180,51 +146,34 @@ class _BrandsSectionState extends State<BrandsSection> {
                       return GestureDetector(
                         onTap: () => _carouselController.animateToPage(i),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: EdgeInsets.symmetric(horizontal: 3.w),
-                          width: active ? 16.w : 6.w,
-                          height: 6.h,
+                          duration: DsMotion.fast,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          width: active ? 14 : 5,
+                          height: 5,
                           decoration: BoxDecoration(
-                            color: active
-                                ? Theme.of(context).colorScheme.tertiary
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(3),
+                            color: active ? context.ds.brandText : context.ds.fieldBorder,
+                            borderRadius: DsRadius.pillAll,
                           ),
                         ),
                       );
                     }),
                   ),
-                  SizedBox(height: 4.h),
                 ],
               ],
             ),
           );
         } else if (state is BrandsLoading) {
-          return SizedBox(
-            width: double.infinity,
+          return Padding(
+            padding: const EdgeInsets.only(top: kHomeSectionGap),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15.0,
-                    vertical: 12.0,
-                  ),
-                  child: ShimmerWidget.rectangular(
-                    isBorder: true,
-                    height: 18,
-                    width: 200,
-                    borderRadius: 15,
-                  ),
-                ),
+                const HomeSectionHeaderSkeleton(),
                 SizedBox(
-                  height: 80.h,
+                  height: 80,
                   width: double.infinity,
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: List.generate(

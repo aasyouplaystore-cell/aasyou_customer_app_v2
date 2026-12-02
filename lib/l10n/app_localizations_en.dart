@@ -4437,4 +4437,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addrFullScreenMap => 'Open full screen map';
+
+  @override
+  String get homePopularMarkets => 'Popular Markets';
+
+  @override
+  String get homeFeaturedStores => 'Featured Stores';
+
+  @override
+  String get homeBestDeals => 'Best Deals';
 }
