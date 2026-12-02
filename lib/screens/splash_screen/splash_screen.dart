@@ -6,7 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/bloc/device_sync_bloc/device_sync_bloc.dart';
 import 'package:aasyou/bloc/settings_bloc/settings_bloc.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/home_page/bloc/brands/brands_bloc.dart';
 import 'package:aasyou/screens/user_profile/bloc/user_profile_bloc/user_profile_bloc.dart';
 // custom_image_container removed — splash now renders a single asset image.
@@ -16,7 +19,6 @@ import '../../bloc/user_details_bloc/user_details_state.dart';
 import '../../config/global.dart';
 import '../../config/helper.dart';
 import '../../config/settings_data_instance.dart';
-import '../../config/theme.dart';
 import '../../services/location/location_service.dart';
 import '../../utils/app_update/bloc/app_update_bloc.dart';
 import '../../utils/app_update/bloc/app_update_event.dart';
@@ -329,56 +331,28 @@ class _SplashScreenState extends State<SplashScreen>
           _startSettingsIfReady();
         }
       },
-      // AasYou 2.0 splash: composable, brand-orange canvas with the white
-      // wordmark logo and a slim progress dot. Replaces the 1.3MB
-      // Aasyou-0.png so cold start stays under ~300ms.
+      // AasYou 2.0 splash: white page, the coloured wordmark and a slim
+      // progress ring (nothing to download, so cold start stays fast).
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: AppTheme.primaryColor,
+        color: context.ds.surface,
         child: SafeArea(
           child: Stack(
             children: [
-              // Subtle radial highlight behind the logo — pure widget paint,
-              // no image asset needed.
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment.center,
-                      radius: 0.7,
-                      colors: [
-                        Color(0x33FFFFFF),
-                        Color(0x00FFFFFF),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              // Logo + wordmark. The source asset paints in brand-orange,
-              // so we mask it to pure white with a ColorFilter so it pops
-              // on the orange splash canvas.
               Center(
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo_with_name_white.png',
-                    width: 200,
-                    height: 70,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Text(
-                      'AasYou',
-                      style: TextStyle(
-                        fontSize: 44,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: 1.5,
-                      ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AuthLogo(height: 72),
+                    const SizedBox(height: DsSpace.md),
+                    Text(
+                      AppLocalizations.of(context)?.authTagline ??
+                          'Straight from the market to your home',
+                      textAlign: TextAlign.center,
+                      style: DsText.subtitle(context.ds),
                     ),
-                  ),
+                  ],
                 ),
               ),
               // Bottom progress indicator.
@@ -388,13 +362,11 @@ class _SplashScreenState extends State<SplashScreen>
                 bottom: 32,
                 child: Center(
                   child: SizedBox(
-                    width: 22,
-                    height: 22,
+                    width: 24,
+                    height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Colors.white.withValues(alpha: 0.85),
-                      ),
+                      color: context.ds.brand,
                     ),
                   ),
                 ),

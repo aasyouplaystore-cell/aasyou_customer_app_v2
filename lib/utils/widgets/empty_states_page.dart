@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../l10n/app_localizations.dart';
 
-import 'custom_button.dart';
 
 class EmptyStatePage extends StatelessWidget {
   final String title;
@@ -24,41 +23,30 @@ class EmptyStatePage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       color: Theme.of(context).colorScheme.surface,
-      child: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Illustration (replace with Image.asset(imageAsset) for real images)
-              Container(
-                height: 200,
-                // width: 250,
-                decoration: BoxDecoration(
-                  // color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: CustomImageContainer(imagePath:  imageAsset),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
+      child: DsEmptyState(
+        illustration: _EmptyIllustration(imageAsset: imageAsset, height: 190),
+        title: title,
+        message: description.isEmpty ? null : description,
+        actionLabel: onRetry == null ? null : (l10n?.retry ?? 'Retry'),
+        onAction: onRetry,
+      ),
+    );
+  }
+}
 
-              const SizedBox(height: 8),
-              if (onRetry != null) ...[
-                const SizedBox(height: 10),
-                CustomButton(
-                  onPressed: onRetry!,
-                  child: Text(l10n?.retry ?? 'Retry'),
-                ),
-              ],
-            ],
-          ),
+/// The empty-state picture on a soft brand tile; hidden from screen readers (the title says it all).
+class _EmptyIllustration extends StatelessWidget {
+  final String imageAsset;
+  final double height;
 
+  const _EmptyIllustration({required this.imageAsset, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        child: CustomImageContainer(imagePath: imageAsset),
       ),
     );
   }
@@ -83,52 +71,12 @@ class EmptyStatePageOnLocation extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       color: Theme.of(context).colorScheme.surface,
-      child: Center(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Illustration (replace with Image.asset(imageAsset) for real images)
-            Container(
-              height: 110,
-              // width: 250,
-              decoration: BoxDecoration(
-                // color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: CustomImageContainer(imagePath:  imageAsset),
-            ),
-            const SizedBox(height: 15),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 15.w),
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 30.w),
-              child: Text(
-                description,
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 20),
-              CustomButton(
-                onPressed: onRetry!,
-                child: Text(l10n?.changeLocation ?? 'Change Location'),
-              ),
-            ],
-          ],
-        ),
-
+      child: DsEmptyState(
+        illustration: _EmptyIllustration(imageAsset: imageAsset, height: 110),
+        title: title,
+        message: description.isEmpty ? null : description,
+        actionLabel: onRetry == null ? null : (l10n?.changeLocation ?? 'Change Location'),
+        onAction: onRetry,
       ),
     );
   }
@@ -163,40 +111,18 @@ class MaintenancePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
+    // Material: this page can sit directly under the router, without a Scaffold, and its text needs one.
+    return Material(
       color: Theme.of(context).colorScheme.surface,
-      child: Center(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              height: 200,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const CustomImageContainer(
-                imagePath: 'assets/images/empty-states/app-under-maintenance.png',
-              ),
-            ),
-            const SizedBox(height: 25),
-            Material(
-              child: Text(
-                l10n?.cmnMaintenanceTitle ?? 'We\'ll be back soon!',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              description ??
-                  l10n?.cmnMaintenanceDescription ??
-                  'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly',
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
+      child: DsEmptyState(
+        illustration: const _EmptyIllustration(
+          imageAsset: 'assets/images/empty-states/app-under-maintenance.png',
+          height: 200,
         ),
+        title: l10n?.cmnMaintenanceTitle ?? 'We\'ll be back soon!',
+        message: description ??
+            l10n?.cmnMaintenanceDescription ??
+            'Our system is currently undergoing scheduled maintenance to serve you better. We\'ll be back online shortly',
       ),
     );
   }

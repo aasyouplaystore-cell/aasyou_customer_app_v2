@@ -7646,6 +7646,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adding to wallet'**
   String get acctPaymentAddMoneyFor;
+
+  /// No description provided for @b6LoginSellerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Own a shop? Sell on AasYou'**
+  String get b6LoginSellerHint;
+
+  /// No description provided for @b6LoginTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our Terms & Conditions and Privacy Policy.'**
+  String get b6LoginTerms;
+
+  /// No description provided for @b6IntroShopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop from stores near you'**
+  String get b6IntroShopsTitle;
+
+  /// No description provided for @b6IntroShopsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries, fresh produce and more from trusted local shops, all in one app.'**
+  String get b6IntroShopsBody;
+
+  /// No description provided for @b6IntroFastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast delivery or pickup'**
+  String get b6IntroFastTitle;
+
+  /// No description provided for @b6IntroFastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your order at your door in minutes, or pick it up from the shop yourself.'**
+  String get b6IntroFastBody;
+
+  /// No description provided for @b6IntroOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and wallet, built in'**
+  String get b6IntroOffersTitle;
+
+  /// No description provided for @b6IntroOffersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use coupons and wallet money, and refer friends to save on every order.'**
+  String get b6IntroOffersBody;
+
+  /// No description provided for @b6IntroTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your order live'**
+  String get b6IntroTrackTitle;
+
+  /// No description provided for @b6IntroTrackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See every step from packing to delivery, and your rider on the way.'**
+  String get b6IntroTrackBody;
+
+  /// No description provided for @b6IntroDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get b6IntroDeliverTo;
+
+  /// No description provided for @b6IntroNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get b6IntroNearby;
+
+  /// No description provided for @b6IntroOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get b6IntroOpen;
+
+  /// No description provided for @b6IntroDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get b6IntroDelivery;
+
+  /// No description provided for @b6IntroPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get b6IntroPickup;
+
+  /// No description provided for @b6IntroRiderOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider is on the way'**
+  String get b6IntroRiderOnWay;
+
+  /// No description provided for @b6IntroCouponTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat ₹50 off'**
+  String get b6IntroCouponTitle;
+
+  /// No description provided for @b6IntroCouponBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On your first order'**
+  String get b6IntroCouponBody;
+
+  /// No description provided for @b6IntroApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get b6IntroApply;
+
+  /// No description provided for @b6IntroWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'AasYou wallet'**
+  String get b6IntroWallet;
+
+  /// No description provided for @b6IntroSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'You saved ₹68 today'**
+  String get b6IntroSaved;
+
+  /// No description provided for @b6IntroStepPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get b6IntroStepPlaced;
+
+  /// No description provided for @b6IntroStepPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get b6IntroStepPacked;
+
+  /// No description provided for @b6IntroStepOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get b6IntroStepOut;
+
+  /// No description provided for @b6IntroStepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get b6IntroStepDelivered;
 }
 
 class _AppLocalizationsDelegate

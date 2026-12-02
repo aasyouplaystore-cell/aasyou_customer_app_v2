@@ -137,7 +137,18 @@ enum ShotScreen {
   notifications('notifications', AppRoutes.notifications),
   promoCodes('promo-codes', AppRoutes.promoCode, extra: {'cartAmount': 695.0, 'deliveryCharges': 20.0}),
   support('support', AppRoutes.supportPage),
-  policy('policy', AppRoutes.policyPage, extra: {'policy-type': PolicyType.privacyPolicy});
+  policy('policy', AppRoutes.policyPage, extra: {'policy-type': PolicyType.privacyPolicy}),
+
+  // B6: auth, onboarding and system pages
+  intro('intro', AppRoutes.introSlider),
+  language('language', AppRoutes.chooseLanguage),
+  register('register', AppRoutes.register, extra: {'name': '', 'email': ''}),
+  forgotPassword('forgot-password', AppRoutes.forgotPassword),
+  referralEntry('referral-entry', AppRoutes.referralCodeEntry),
+  emailVerification('email-verification', AppRoutes.emailVerification),
+  mobileVerification('mobile-verification', AppRoutes.mobileVerification),
+  noInternet('no-internet', AppRoutes.noInternet),
+  maintenance('maintenance', AppRoutes.maintenancePage, extra: {'message': 'We are upgrading our servers to serve you faster. Please check back in about 30 minutes.'});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize, this.settleRounds = 0});
 
