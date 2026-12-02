@@ -7310,6 +7310,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from {wishlistName}'**
   String a11yRemoveFromWishlist(String wishlistName);
+
+  /// No description provided for @dsViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get dsViewAll;
+
+  /// No description provided for @dsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get dsBack;
+
+  /// No description provided for @dsMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get dsMoreOptions;
+
+  /// No description provided for @dsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dsRemove;
+
+  /// No description provided for @dsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'required'**
+  String get dsRequired;
+
+  /// No description provided for @dsSelectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an option'**
+  String get dsSelectOption;
+
+  /// No description provided for @dsUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get dsUpload;
+
+  /// No description provided for @dsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get dsUnread;
+
+  /// No description provided for @dsAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to cart'**
+  String dsAddToCart(String name);
+
+  /// No description provided for @dsInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in cart'**
+  String dsInCart(int count);
+
+  /// No description provided for @dsPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String dsPercentOff(int percent);
+
+  /// No description provided for @dsPriceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Price {price}, MRP {mrp}'**
+  String dsPriceA11y(String price, String mrp);
+
+  /// No description provided for @dsItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String dsItemCount(int count);
+
+  /// No description provided for @dsViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get dsViewCart;
+
+  /// No description provided for @dsYouSave.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount}'**
+  String dsYouSave(String amount);
+
+  /// No description provided for @dsDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km'**
+  String dsDistanceKm(String distance);
+
+  /// No description provided for @dsOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get dsOpenNow;
+
+  /// No description provided for @dsRatingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String dsRatingA11y(String rating);
+
+  /// No description provided for @dsDeliveryIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery in {minutes} min'**
+  String dsDeliveryIn(String minutes);
+
+  /// No description provided for @dsStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dsStepDone;
+
+  /// No description provided for @dsStepNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get dsStepNow;
+
+  /// No description provided for @dsStepPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get dsStepPending;
+
+  /// No description provided for @dsVariantOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} options'**
+  String dsVariantOptions(int count);
+
+  /// No description provided for @dsShopByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by category'**
+  String get dsShopByCategory;
+
+  /// No description provided for @dsStoresNearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores near you'**
+  String get dsStoresNearYou;
+
+  /// No description provided for @dsBillTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill total'**
+  String get dsBillTotal;
+
+  /// No description provided for @dsItemsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Items total'**
+  String get dsItemsTotal;
+
+  /// No description provided for @dsProceedToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to pay'**
+  String get dsProceedToPay;
+
+  /// No description provided for @dsSoldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by {store}'**
+  String dsSoldBy(String store);
 }
 
 class _AppLocalizationsDelegate

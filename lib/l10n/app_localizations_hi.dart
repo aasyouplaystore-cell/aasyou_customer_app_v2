@@ -4075,6 +4075,121 @@ class AppLocalizationsHi extends AppLocalizations {
   String a11yRemoveFromWishlist(String wishlistName) {
     return '$wishlistName से हटाएं';
   }
+
+  @override
+  String get dsViewAll => 'सभी देखें';
+
+  @override
+  String get dsBack => 'वापस';
+
+  @override
+  String get dsMoreOptions => 'और विकल्प';
+
+  @override
+  String get dsRemove => 'हटाएं';
+
+  @override
+  String get dsRequired => 'ज़रूरी';
+
+  @override
+  String get dsSelectOption => 'एक विकल्प चुनें';
+
+  @override
+  String get dsUpload => 'अपलोड करें';
+
+  @override
+  String get dsUnread => 'बिना पढ़ा';
+
+  @override
+  String dsAddToCart(String name) {
+    return '$name कार्ट में जोड़ें';
+  }
+
+  @override
+  String dsInCart(int count) {
+    return 'कार्ट में $count';
+  }
+
+  @override
+  String dsPercentOff(int percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String dsPriceA11y(String price, String mrp) {
+    return 'कीमत $price, एमआरपी $mrp';
+  }
+
+  @override
+  String dsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सामान',
+      one: '1 सामान',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dsViewCart => 'कार्ट देखें';
+
+  @override
+  String dsYouSave(String amount) {
+    return 'आपकी बचत $amount';
+  }
+
+  @override
+  String dsDistanceKm(String distance) {
+    return '$distance कि.मी.';
+  }
+
+  @override
+  String get dsOpenNow => 'खुला है';
+
+  @override
+  String dsRatingA11y(String rating) {
+    return '5 में से $rating रेटिंग';
+  }
+
+  @override
+  String dsDeliveryIn(String minutes) {
+    return '$minutes मिनट में डिलीवरी';
+  }
+
+  @override
+  String get dsStepDone => 'पूरा हुआ';
+
+  @override
+  String get dsStepNow => 'चल रहा है';
+
+  @override
+  String get dsStepPending => 'बाकी है';
+
+  @override
+  String dsVariantOptions(int count) {
+    return '$count विकल्प';
+  }
+
+  @override
+  String get dsShopByCategory => 'कैटेगरी से खरीदें';
+
+  @override
+  String get dsStoresNearYou => 'आपके पास की दुकानें';
+
+  @override
+  String get dsBillTotal => 'बिल का कुल';
+
+  @override
+  String get dsItemsTotal => 'सामान का कुल';
+
+  @override
+  String get dsProceedToPay => 'भुगतान करें';
+
+  @override
+  String dsSoldBy(String store) {
+    return '$store द्वारा बेचा गया';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8171,5 +8286,120 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String a11yRemoveFromWishlist(String wishlistName) {
     return '$wishlistName se hatayein';
+  }
+
+  @override
+  String get dsViewAll => 'Sab dekhein';
+
+  @override
+  String get dsBack => 'Wapas';
+
+  @override
+  String get dsMoreOptions => 'Aur options';
+
+  @override
+  String get dsRemove => 'Hatayein';
+
+  @override
+  String get dsRequired => 'zaroori';
+
+  @override
+  String get dsSelectOption => 'Ek option chunein';
+
+  @override
+  String get dsUpload => 'Upload karein';
+
+  @override
+  String get dsUnread => 'bina padha';
+
+  @override
+  String dsAddToCart(String name) {
+    return '$name cart mein jodein';
+  }
+
+  @override
+  String dsInCart(int count) {
+    return 'Cart mein $count';
+  }
+
+  @override
+  String dsPercentOff(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String dsPriceA11y(String price, String mrp) {
+    return 'Keemat $price, MRP $mrp';
+  }
+
+  @override
+  String dsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dsViewCart => 'Cart dekhein';
+
+  @override
+  String dsYouSave(String amount) {
+    return 'Aapki bachat $amount';
+  }
+
+  @override
+  String dsDistanceKm(String distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get dsOpenNow => 'Khula hai';
+
+  @override
+  String dsRatingA11y(String rating) {
+    return '5 mein se $rating rating';
+  }
+
+  @override
+  String dsDeliveryIn(String minutes) {
+    return '$minutes min mein delivery';
+  }
+
+  @override
+  String get dsStepDone => 'Ho gaya';
+
+  @override
+  String get dsStepNow => 'Chal raha hai';
+
+  @override
+  String get dsStepPending => 'Baaki hai';
+
+  @override
+  String dsVariantOptions(int count) {
+    return '$count options';
+  }
+
+  @override
+  String get dsShopByCategory => 'Category se khareedein';
+
+  @override
+  String get dsStoresNearYou => 'Aapke paas ki dukanein';
+
+  @override
+  String get dsBillTotal => 'Bill ka total';
+
+  @override
+  String get dsItemsTotal => 'Items ka total';
+
+  @override
+  String get dsProceedToPay => 'Payment karein';
+
+  @override
+  String dsSoldBy(String store) {
+    return '$store bech raha hai';
   }
 }

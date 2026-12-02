@@ -2094,5 +2094,114 @@
         "type": "String"
       }
     }
+  },
+  "dsViewAll": "View all",
+  "dsBack": "Back",
+  "dsMoreOptions": "More options",
+  "dsRemove": "Remove",
+  "dsRequired": "required",
+  "dsSelectOption": "Select an option",
+  "dsUpload": "Upload",
+  "dsUnread": "unread",
+  "dsAddToCart": "Add {name} to cart",
+  "@dsAddToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dsInCart": "{count} in cart",
+  "@dsInCart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsPercentOff": "{percent}% off",
+  "@dsPercentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dsPriceA11y": "Price {price}, MRP {mrp}",
+  "@dsPriceA11y": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "mrp": {
+        "type": "String"
+      }
+    }
+  },
+  "dsItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@dsItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsViewCart": "View cart",
+  "dsYouSave": "You save {amount}",
+  "@dsYouSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dsDistanceKm": "{distance} km",
+  "@dsDistanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "dsOpenNow": "Open",
+  "dsRatingA11y": "Rated {rating} out of 5",
+  "@dsRatingA11y": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "dsDeliveryIn": "Delivery in {minutes} min",
+  "@dsDeliveryIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "dsStepDone": "Done",
+  "dsStepNow": "In progress",
+  "dsStepPending": "Pending",
+  "dsVariantOptions": "{count} options",
+  "@dsVariantOptions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsShopByCategory": "Shop by category",
+  "dsStoresNearYou": "Stores near you",
+  "dsBillTotal": "Bill total",
+  "dsItemsTotal": "Items total",
+  "dsProceedToPay": "Proceed to pay",
+  "dsSoldBy": "Sold by {store}",
+  "@dsSoldBy": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
   }
 }

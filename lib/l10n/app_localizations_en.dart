@@ -4095,4 +4095,119 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yRemoveFromWishlist(String wishlistName) {
     return 'Remove from $wishlistName';
   }
+
+  @override
+  String get dsViewAll => 'View all';
+
+  @override
+  String get dsBack => 'Back';
+
+  @override
+  String get dsMoreOptions => 'More options';
+
+  @override
+  String get dsRemove => 'Remove';
+
+  @override
+  String get dsRequired => 'required';
+
+  @override
+  String get dsSelectOption => 'Select an option';
+
+  @override
+  String get dsUpload => 'Upload';
+
+  @override
+  String get dsUnread => 'unread';
+
+  @override
+  String dsAddToCart(String name) {
+    return 'Add $name to cart';
+  }
+
+  @override
+  String dsInCart(int count) {
+    return '$count in cart';
+  }
+
+  @override
+  String dsPercentOff(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String dsPriceA11y(String price, String mrp) {
+    return 'Price $price, MRP $mrp';
+  }
+
+  @override
+  String dsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dsViewCart => 'View cart';
+
+  @override
+  String dsYouSave(String amount) {
+    return 'You save $amount';
+  }
+
+  @override
+  String dsDistanceKm(String distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get dsOpenNow => 'Open';
+
+  @override
+  String dsRatingA11y(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String dsDeliveryIn(String minutes) {
+    return 'Delivery in $minutes min';
+  }
+
+  @override
+  String get dsStepDone => 'Done';
+
+  @override
+  String get dsStepNow => 'In progress';
+
+  @override
+  String get dsStepPending => 'Pending';
+
+  @override
+  String dsVariantOptions(int count) {
+    return '$count options';
+  }
+
+  @override
+  String get dsShopByCategory => 'Shop by category';
+
+  @override
+  String get dsStoresNearYou => 'Stores near you';
+
+  @override
+  String get dsBillTotal => 'Bill total';
+
+  @override
+  String get dsItemsTotal => 'Items total';
+
+  @override
+  String get dsProceedToPay => 'Proceed to pay';
+
+  @override
+  String dsSoldBy(String store) {
+    return 'Sold by $store';
+  }
 }
