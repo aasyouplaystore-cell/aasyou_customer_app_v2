@@ -7868,6 +7868,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh location'**
   String get ordRdRefreshTracking;
+
+  /// No description provided for @addrSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get addrSelected;
+
+  /// No description provided for @addrFullScreenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen map'**
+  String get addrFullScreenMap;
 }
 
 class _AppLocalizationsDelegate

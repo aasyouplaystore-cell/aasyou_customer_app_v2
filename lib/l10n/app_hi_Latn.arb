@@ -1294,5 +1294,7 @@
   "ordRdTotalLabel": "Total",
   "ordRdAndMore": "{first} + {count} aur",
   "ordRdContinueShopping": "Shopping jaari rakhein",
-  "ordRdRefreshTracking": "Location refresh karein"
+  "ordRdRefreshTracking": "Location refresh karein",
+  "addrSelected": "Selected",
+  "addrFullScreenMap": "Full screen map kholo"
 }

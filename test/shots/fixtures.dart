@@ -11,6 +11,7 @@ import 'fixtures_b1.dart';
 import 'fixtures_b5.dart';
 import 'fixtures_b2.dart';
 import 'fixtures_b3.dart';
+import 'fixtures_b4.dart';
 import 'fixtures_catalog.dart';
 
 // ---------------------------------------------------------------------------
@@ -1182,4 +1183,5 @@ void registerShotFixtures(ShotBackend backend) {
   registerB1Fixtures(backend); // B1 product details + add sheets
   registerB5Fixtures(backend);
   registerB2Fixtures(backend);
+  registerB4Fixtures(backend);
 }

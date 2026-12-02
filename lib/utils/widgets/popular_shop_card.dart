@@ -10,6 +10,7 @@ import '../../screens/store_follow/bloc/store_follow_bloc.dart';
 import '../store_name_display.dart';
 import 'cache_manager.dart';
 import 'store_follow_heart.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Canonical store-banner shape, shared by the card and by whatever grid
 /// sizes the card, so the two can never drift apart and reintroduce the
@@ -32,8 +33,10 @@ const double _kBodyPadding = 10;
 ///
 /// Mirrors the body's own constants: 10 padding, the name block, 6 gap, the
 /// 28px follow-heart hit target, 10 padding.
-double popularShopCardBodyHeight(BuildContext context, {int nameLines = kPopularShopMaxNameLines}) {
-  final nameLine = MediaQuery.textScalerOf(context).scale(_kNameFontSize) * _kNameLineHeight;
+double popularShopCardBodyHeight(BuildContext context,
+    {int nameLines = kPopularShopMaxNameLines}) {
+  final nameLine =
+      MediaQuery.textScalerOf(context).scale(_kNameFontSize) * _kNameLineHeight;
   return _kBodyPadding + (nameLine * nameLines) + 6 + 28 + _kBodyPadding;
 }
 
@@ -132,13 +135,12 @@ class PopularShopCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final double rating =
-        double.tryParse(store.avgStoreRating ?? '0.0') ?? 0.0;
+    final ds = context.ds;
+    final double rating = double.tryParse(store.avgStoreRating ?? '0.0') ?? 0.0;
     final bool hasBanner = store.banner?.isNotEmpty ?? false;
     final bool usingLogo = !hasBanner && (store.logo?.isNotEmpty ?? false);
-    final String? imageUrl = hasBanner
-        ? store.banner
-        : (usingLogo ? store.logo : null);
+    final String? imageUrl =
+        hasBanner ? store.banner : (usingLogo ? store.logo : null);
 
     // Seed the controller from the server snapshot so every card stays in
     // sync. seedFromStore() is a no-op while an in-flight toggle is pending
@@ -153,149 +155,143 @@ class PopularShopCard extends StatelessWidget {
       );
     }
 
-    return Material(
-      color: theme.colorScheme.surface,
-      elevation: 1,
-      shadowColor: Colors.black.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap ?? () => _openDetail(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ------------------- Top media (2:1) -------------------
-            // 2:1 is the canonical store_banner shape: it is what the seller
-            // form recommends ("1200 x 600"), what the crop tool hands back,
-            // and what config/image-ratios.php calls the expected ratio. The
-            // card used to frame it 16:12 and BoxFit.contain it, so a
-            // correctly-uploaded 2:1 banner rendered with thick white bars
-            // above and below — the seller did everything right and the card
-            // still looked broken.
-            AspectRatio(
-              aspectRatio: kStoreBannerAspect,
-              child: ClipRRect(
-                // Top corners only. Rounding the bottom too (as a plain
-                // circular(12) does) punched white notches where the image
-                // meets the card body.
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
-                ),
-                child: Container(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  child: imageUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: imageUrl,
-                          width: double.infinity,
-                          height: double.infinity,
-                          // A banner FILLS the frame (centre-crop) so every
-                          // card is the same shape no matter what the seller
-                          // uploaded. A logo used as the fallback is square
-                          // artwork — cropping it to 2:1 would cut its top
-                          // and bottom off, so that one is contained instead.
-                          fit: usingLogo ? BoxFit.contain : BoxFit.cover,
-                          memCacheWidth: 700,
-                          cacheManager: customCacheManager,
-                          placeholder: (context, _) => _MediaPlaceholder(
-                            color: theme.colorScheme.surfaceContainerHighest,
+    final name = store.name?.toStoreDisplayName() ??
+        AppLocalizations.of(context)?.cmnUnknownStore ??
+        'Unknown Store';
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: DsRadius.cardAll,
+        boxShadow: DsShadow.card(ds),
+        border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+      ),
+      child: Material(
+        color: ds.surface,
+        borderRadius: DsRadius.cardAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap ?? () => _openDetail(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // ------------------- Top media (2:1) -------------------
+              // 2:1 is the canonical store_banner shape: it is what the seller
+              // form recommends ("1200 x 600"), what the crop tool hands back,
+              // and what config/image-ratios.php calls the expected ratio. The
+              // card used to frame it 16:12 and BoxFit.contain it, so a
+              // correctly-uploaded 2:1 banner rendered with thick white bars
+              // above and below — the seller did everything right and the card
+              // still looked broken.
+              AspectRatio(
+                aspectRatio: kStoreBannerAspect,
+                child: ClipRRect(
+                  // Top corners only. Rounding the bottom too (as a plain
+                  // circular(12) does) punched white notches where the image
+                  // meets the card body.
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(DsRadius.card),
+                  ),
+                  child: Container(
+                    color: ds.surfaceMuted,
+                    child: imageUrl != null
+                        ? CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            width: double.infinity,
+                            height: double.infinity,
+                            // A banner FILLS the frame (centre-crop) so every
+                            // card is the same shape no matter what the seller
+                            // uploaded. A logo used as the fallback is square
+                            // artwork — cropping it to 2:1 would cut its top
+                            // and bottom off, so that one is contained instead.
+                            fit: usingLogo ? BoxFit.contain : BoxFit.cover,
+                            memCacheWidth: 700,
+                            cacheManager: customCacheManager,
+                            placeholder: (context, _) => _MediaPlaceholder(
+                              color: ds.surfaceMuted,
+                            ),
+                            errorWidget: (context, _, __) => _MediaPlaceholder(
+                              color: ds.surfaceMuted,
+                            ),
+                          )
+                        : _MediaPlaceholder(
+                            color: ds.surfaceMuted,
                           ),
-                          errorWidget: (context, _, __) => _MediaPlaceholder(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                          ),
-                        )
-                      : _MediaPlaceholder(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                        ),
+                  ),
                 ),
               ),
-            ),
 
-            // ------------------- Body -------------------
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // The line count is RESERVED, not just permitted: a grid of
-                  // one-line and two-line names would otherwise produce tiles
-                  // of two different heights against one fixed cell. The grid
-                  // measures the row and tells every card the same number.
-                  SizedBox(
-                    height: MediaQuery.textScalerOf(context)
-                            .scale(_kNameFontSize) *
-                        _kNameLineHeight *
-                        nameLines,
-                    width: double.infinity,
-                    child: Text(
-                      store.name?.toStoreDisplayName() ??
-                          AppLocalizations.of(context)?.cmnUnknownStore ??
-                          'Unknown Store',
-                      maxLines: nameLines,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: _kNameFontSize,
-                        fontWeight: FontWeight.w600,
-                        height: _kNameLineHeight,
+              // ------------------- Body -------------------
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // The line count is RESERVED, not just permitted: a grid of
+                    // one-line and two-line names would otherwise produce tiles
+                    // of two different heights against one fixed cell. The grid
+                    // measures the row and tells every card the same number.
+                    SizedBox(
+                      height: MediaQuery.textScalerOf(context)
+                              .scale(_kNameFontSize) *
+                          _kNameLineHeight *
+                          nameLines,
+                      width: double.infinity,
+                      child: Text(
+                        name,
+                        maxLines: nameLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _kNameFontSize,
+                          fontWeight: FontWeight.w600,
+                          height: _kNameLineHeight,
+                          color: ds.textStrong,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star,
-                        size: 14,
-                        color: Colors.amber,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        rating.toStringAsFixed(1),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.80),
-                        ),
-                      ),
-                      const Spacer(),
-                      // Shop-Follow heart. ListenableBuilder scoped to this
-                      // single store so unrelated card rebuilds are avoided.
-                      if (storeId != null)
-                        StoreFollowHeart(
-                          storeId: storeId,
-                          fallbackIsFollowed: store.isFollowed ?? false,
-                          fallbackFollowersCount: store.followersCount ?? 0,
-                          onTapOverride: onWishlistTap,
-                        )
-                      else
-                        // Defensive: if no id we render the legacy UI-only
-                        // heart so layout stays consistent.
-                        SizedBox(
-                          height: 28,
-                          width: 28,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            iconSize: 18,
-                            visualDensity: VisualDensity.compact,
-                            tooltip:
-                                AppLocalizations.of(context)?.cmnFollow ?? 'Follow',
-                            onPressed: onWishlistTap ?? () {},
-                            icon: Icon(
-                              Icons.favorite_border,
-                              size: 18,
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.75),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        DsRating(rating: rating, pill: true),
+                        const Spacer(),
+                        // Shop-Follow heart. ListenableBuilder scoped to this
+                        // single store so unrelated card rebuilds are avoided.
+                        if (storeId != null)
+                          StoreFollowHeart(
+                            storeId: storeId,
+                            fallbackIsFollowed: store.isFollowed ?? false,
+                            fallbackFollowersCount: store.followersCount ?? 0,
+                            onTapOverride: onWishlistTap,
+                          )
+                        else
+                          // Defensive: if no id we render the legacy UI-only
+                          // heart so layout stays consistent.
+                          SizedBox(
+                            height: 28,
+                            width: 28,
+                            child: IconButton(
+                              padding: EdgeInsets.zero,
+                              iconSize: 18,
+                              visualDensity: VisualDensity.compact,
+                              tooltip:
+                                  AppLocalizations.of(context)?.cmnFollow ??
+                                      'Follow',
+                              onPressed: onWishlistTap ?? () {},
+                              icon: Icon(
+                                Icons.favorite_border,
+                                size: 18,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.75),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -333,7 +329,7 @@ class _MediaPlaceholder extends StatelessWidget {
       child: Icon(
         Icons.storefront_outlined,
         size: 28,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
+        color: context.ds.textMuted,
       ),
     );
   }

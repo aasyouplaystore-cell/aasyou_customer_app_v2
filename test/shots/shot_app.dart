@@ -148,6 +148,15 @@ enum ShotScreen {
   rateExperience('rate-experience', AppRoutes.rateYourExp, extra: {'orderSlug': 'ord-30488', 'orderId': 30488}),
   parcelTrack('parcel-track', AppRoutes.parcelTrack, extra: {'token': 'shotparceltoken1'}),
 
+  // B4 (stores, location, addresses)
+  storesTab('stores-tab', AppRoutes.nearbyStores),
+  storeClosed('store-closed', AppRoutes.nearbyStoreDetails,
+      extra: {'store-slug': 'shree-ram-dairy', 'store-name': 'Shree Ram Dairy'}),
+  locationPicker('location-picker', AppRoutes.locationPicker, extra: {'isFromAddressPage': false, 'isEdit': false}),
+  addressAdd('address-add', AppRoutes.locationPicker, extra: {'isFromAddressPage': true, 'isEdit': false}),
+  deliveryZones('delivery-zones', AppRoutes.deliveryZoneList),
+  deliveryZoneDetail('delivery-zone-detail', AppRoutes.deliveryZoneDetail, extra: {'zoneId': 3}),
+
   // B2 (browse, search and lists)
   searchResults('search-results', AppRoutes.productListing, extra: {
     'type': 'search',

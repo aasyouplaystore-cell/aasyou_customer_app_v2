@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../bloc/delivery_zone/delivery_zone_bloc.dart';
 import '../widgets/delivery_zone_card.dart';
@@ -91,18 +90,10 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
   Widget build(BuildContext context) {
     return CustomScaffold(
         showViewCart: false,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        appBar: AppBar(
-          title: Text(
-            AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
-            style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.tertiary,
-                fontSize: 16.sp),
-          ),
-          bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(50),
-              child: _buildSearchBar()),
+        backgroundColor: context.ds.bg,
+        appBar: DsSubPageBar(
+          title: AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
+          bottom: _buildSearchBar(),
         ),
         body: CustomRefreshIndicator(
           onRefresh: () async {
@@ -138,8 +129,7 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
 
               return ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl),
                   controller: _scrollController,
                   itemCount:
                       deliveryZones.length + (state.hasReachedMax ? 0 : 1),
@@ -163,38 +153,36 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      height: 45,
-      margin:
-          const EdgeInsetsGeometry.directional(end: 12, start: 12, bottom: 12),
-      child: ValueListenableBuilder(
-        valueListenable: _searchController,
-        builder: (context, TextEditingValue value, __) {
-          return CustomTextFormField(
-            controller: _searchController,
-            hintText: AppLocalizations.of(context)?.searchDeliveryZone ??
-                'Search Delivery Zone',
-            prefixIcon: Icons.search,
-            suffixIcon: value.text.isNotEmpty ? Icons.close : null,
-            suffixIconSemanticLabel:
-                AppLocalizations.of(context)?.a11yClearText ?? 'Clear text',
-            onSuffixIconTap: () {
-              if (_searchController.text.isNotEmpty) {
-                _clearSearch();
-              }
-            },
-            onChanged: (value) {
-              _onSearchChanged();
-            },
-            onFieldSubmitted: (value) {
-              _debounceTimer?.cancel();
-              _currentSearchQuery = value.trim();
-              _performSearch(_currentSearchQuery);
-              FocusScope.of(context).unfocus();
-            },
-          );
-        },
-      ),
+    return ValueListenableBuilder(
+      valueListenable: _searchController,
+      builder: (context, TextEditingValue value, __) {
+        return DsSearchField(
+          controller: _searchController,
+          fillColor: context.ds.bg,
+          hint: AppLocalizations.of(context)?.searchDeliveryZone ??
+              'Search Delivery Zone',
+          trailing: value.text.isNotEmpty
+              ? IconButton(
+                  tooltip: AppLocalizations.of(context)?.a11yClearText ?? 'Clear text',
+                  icon: Icon(Icons.close, color: context.ds.textMuted),
+                  onPressed: () {
+                    if (_searchController.text.isNotEmpty) {
+                      _clearSearch();
+                    }
+                  },
+                )
+              : null,
+          onChanged: (value) {
+            _onSearchChanged();
+          },
+          onSubmitted: (value) {
+            _debounceTimer?.cancel();
+            _currentSearchQuery = value.trim();
+            _performSearch(_currentSearchQuery);
+            FocusScope.of(context).unfocus();
+          },
+        );
+      },
     );
   }
 }

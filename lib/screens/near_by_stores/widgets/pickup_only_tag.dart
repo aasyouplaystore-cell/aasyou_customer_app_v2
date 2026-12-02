@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-import '../../../config/theme.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// "Self pickup only" chip for a shop that does not deliver (#94).
@@ -10,27 +10,27 @@ class PickupOnlyTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.35)),
+        color: ds.brandSoft,
+        borderRadius: DsRadius.pillAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.storefront_outlined, size: 12, color: AppTheme.primaryColor),
+          Icon(Icons.storefront_outlined, size: 13, color: ds.onBrandSoft),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               l10n?.selfPickupOnlyTag ?? 'Self pickup only',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
+              style: TextStyle(
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.primaryColor,
+                color: ds.onBrandSoft,
               ),
             ),
           ),

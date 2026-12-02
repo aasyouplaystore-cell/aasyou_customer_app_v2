@@ -4413,6 +4413,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ordRdRefreshTracking => 'लोकेशन रिफ्रेश करें';
+
+  @override
+  String get addrSelected => 'चुना हुआ';
+
+  @override
+  String get addrFullScreenMap => 'फुल स्क्रीन मैप खोलें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8848,4 +8854,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get ordRdRefreshTracking => 'Location refresh karein';
+
+  @override
+  String get addrSelected => 'Selected';
+
+  @override
+  String get addrFullScreenMap => 'Full screen map kholo';
 }

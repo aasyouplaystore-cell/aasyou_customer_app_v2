@@ -2,9 +2,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../config/helper.dart';
-import '../../../config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../model/delivery_zone_detail_model.dart';
 import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
 
 Widget buildMapSection({required BuildContext context, required DeliveryZoneDetailData zone}) {
   final theme = Theme.of(context);
@@ -26,25 +27,20 @@ Widget buildMapSection({required BuildContext context, required DeliveryZoneDeta
   // Default position if parsing fails
   final position = centerPosition ?? const LatLng(23.1217, 69.9956);
 
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Container(
-      height: 250,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.onSecondary,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline,
-          width: 1,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: _MapWidget(
-          zone: zone,
-          centerPosition: position,
-          isDark: isDark,
-        ),
+  final ds = context.ds;
+  return Container(
+    height: 250,
+    decoration: BoxDecoration(
+      color: ds.surfaceMuted,
+      borderRadius: DsRadius.cardAll,
+      border: Border.all(color: ds.divider, width: 1),
+    ),
+    child: ClipRRect(
+      borderRadius: DsRadius.cardAll,
+      child: _MapWidget(
+        zone: zone,
+        centerPosition: position,
+        isDark: isDark,
       ),
     ),
   );
@@ -105,8 +101,8 @@ class _MapWidgetState extends State<_MapWidget> {
             Polygon(
               polygonId: const PolygonId('boundary'),
               points: polygonPoints,
-              fillColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-              strokeColor: AppTheme.primaryColor,
+              fillColor: DsPalette.light.brand.withValues(alpha: 0.1),
+              strokeColor: DsPalette.light.brand,
               strokeWidth: 2,
             ),
           );
@@ -144,7 +140,7 @@ class _MapWidgetState extends State<_MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     return Stack(
       children: [
         GoogleMap(
@@ -173,51 +169,28 @@ class _MapWidgetState extends State<_MapWidget> {
         Positioned(
           bottom: 12,
           right: 12,
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: _buildMapButton(
-              context,
-              Icons.fullscreen_outlined,
-              false,
-              _openFullScreen,
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context)?.addrFullScreenMap ?? 'Open full screen map',
+            excludeSemantics: true,
+            onTap: _openFullScreen,
+            child: Container(
+              width: DsSize.tapTarget,
+              height: DsSize.tapTarget,
+              decoration: BoxDecoration(
+                color: ds.surface,
+                shape: BoxShape.circle,
+                boxShadow: DsShadow.floating(ds),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _openFullScreen,
+                child: Icon(Icons.fullscreen_rounded, color: ds.textStrong, size: 24),
+              ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildMapButton(
-      BuildContext context,
-      IconData icon,
-      bool isActive,
-      VoidCallback onPressed,
-      ) {
-    final theme = Theme.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          child: Icon(
-            icon,
-            color: isActive ? AppTheme.primaryColor : theme.colorScheme.tertiary,
-            size: 20,
-          ),
-        ),
-      ),
     );
   }
 
@@ -281,8 +254,8 @@ class _FullScreenMapState extends State<_FullScreenMap> {
           circleId: const CircleId('coverage'),
           center: widget.centerPosition,
           radius: (widget.zone.radiusKm! * 1000),
-          fillColor: AppTheme.primaryColor.withValues(alpha: 0.15),
-          strokeColor: AppTheme.primaryColor,
+          fillColor: DsPalette.light.brand.withValues(alpha: 0.15),
+          strokeColor: DsPalette.light.brand,
           strokeWidth: 2,
         ),
       );
@@ -300,8 +273,8 @@ class _FullScreenMapState extends State<_FullScreenMap> {
             Polygon(
               polygonId: const PolygonId('boundary'),
               points: polygonPoints,
-              fillColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-              strokeColor: AppTheme.primaryColor,
+              fillColor: DsPalette.light.brand.withValues(alpha: 0.1),
+              strokeColor: DsPalette.light.brand,
               strokeWidth: 2,
             ),
           );
@@ -349,19 +322,13 @@ class _FullScreenMapState extends State<_FullScreenMap> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      color: context.ds.surface,
+                      shape: BoxShape.circle,
+                      boxShadow: DsShadow.floating(context.ds),
                     ),
                     child: IconButton(
                       tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                      icon: Icon(Icons.close, color: theme.colorScheme.tertiary),
+                      icon: Icon(Icons.close, color: context.ds.textStrong),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),

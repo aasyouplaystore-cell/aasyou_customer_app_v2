@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/address_list_page/bloc/get_address_list_bloc/get_address_list_bloc.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_toast.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import '../widgets/address_card.dart';
 
-import '../../../config/helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/address/selected_address_hive.dart';
 import '../../home_page/widgets/quick_access_widget.dart';
@@ -29,6 +27,7 @@ class _AddressListPageState extends State<AddressListPage> {
   @override
   void initState() {
     super.initState();
+    selectedAddressId = HiveSelectedAddressHelper.getSelectedAddress()?.id;
     context.read<GetAddressListBloc>().add(FetchUserAddressList());
   }
 
@@ -46,11 +45,12 @@ class _AddressListPageState extends State<AddressListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return CustomScaffold(
       showViewCart: false,
-      title: AppLocalizations.of(context)?.myAddresses ?? 'My Addresses',
       showAppBar: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      appBar: DsSubPageBar(title: l10n?.myAddresses ?? 'My Addresses'),
+      backgroundColor: context.ds.bg,
       body: BlocBuilder<GetAddressListBloc, GetAddressListState>(
         builder: (context, state) {
           if (state is GetAddressListLoading) {
@@ -64,14 +64,20 @@ class _AddressListPageState extends State<AddressListPage> {
           }
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateToAddAddress(),
-        backgroundColor: AppTheme.primaryColor,
-        child: Icon(
-          TablerIcons.plus,
-          color: Colors.white,
-          size: 24.sp,
-        ),
+      // The old floating "+" is now a full-width bar; an empty list has its own "Add address" button.
+      bottomNavigationBar: BlocBuilder<GetAddressListBloc, GetAddressListState>(
+        builder: (context, state) {
+          if (state is! GetAddressListLoaded || state.addressList.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return DsBottomBar(
+            child: DsButton(
+              label: l10n?.addAddress ?? 'Add Address',
+              icon: Icons.add_rounded,
+              onPressed: _navigateToAddAddress,
+            ),
+          );
+        },
       ),
     );
   }
@@ -86,7 +92,7 @@ class _AddressListPageState extends State<AddressListPage> {
         context.read<GetAddressListBloc>().add(FetchUserAddressList());
       },
       child: ListView.builder(
-        padding: EdgeInsets.all(16.sp),
+        padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl),
         itemCount: state.addressList.length,
         itemBuilder: (context, index) {
           final address = state.addressList[index];
@@ -97,221 +103,34 @@ class _AddressListPageState extends State<AddressListPage> {
   }
 
   Widget _buildAddressCard(AddressListData address) {
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-          borderRadius: BorderRadius.circular(12.0),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: statusIcon(
-                switch (address.addressType?.toLowerCase()) {
-                  'work' => AddressStatusType.work,
-                  'home' => AddressStatusType.home,
-                  _ => AddressStatusType.other,
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    capitalizeFirstLetter(address.addressType ?? ''),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    formatAddress(address),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSecondaryContainer,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8,),
-            Container(
-              height: 30,
-              width: 30,
-              decoration: const BoxDecoration(
-                  color: Colors.transparent,
-                  shape: BoxShape.circle
-
-              ),
-              child: PopupMenuButton<String>(
-                icon: Icon(
-                  TablerIcons.dots_vertical,
-                  size: 12.sp,
-                  color: Colors.grey[600],
-                ),
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    _navigateToEditAddress(address);
-                  } else if (value == 'delete') {
-                    _showDeleteDialog(address);
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(TablerIcons.edit, size: 16.sp),
-                        SizedBox(width: 8.sp),
-                        Text(AppLocalizations.of(context)!.edit,),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(TablerIcons.trash, size: 16.sp, color: AppTheme.errorColor),
-                        SizedBox(width: 8.sp),
-                        Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: Colors.red)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return AddressCard(
+      addressType: address.addressType,
+      address: formatAddress(address),
+      selected: address.id != null && address.id == selectedAddressId,
+      onEdit: () => _navigateToEditAddress(address),
+      onDelete: () => _showDeleteDialog(address),
     );
-
   }
 
-
   Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            TablerIcons.map_pin_off,
-            size: 80.sp,
-            color: Colors.grey[400],
-          ),
-          SizedBox(height: 16.sp),
-          Text(
-            AppLocalizations.of(context)!.noAddressFound,
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[600],
-            ),
-          ),
-          SizedBox(height: 8.sp),
-          Text(
-            AppLocalizations.of(context)!.addYourFirstAddressToStart,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey[500],
-            ),
-          ),
-          SizedBox(height: 24.sp),
-          ElevatedButton.icon(
-            onPressed: () => _navigateToAddAddress(),
-            icon: Icon(TablerIcons.plus, size: 16.sp),
-            label: Builder(
-                builder: (context) {
-                  final l10n = AppLocalizations.of(context);
-                  return Text(l10n?.addAddress ?? 'Add Address');
-                }
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 12.sp),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.sp),
-              ),
-            ),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return DsEmptyState(
+      icon: TablerIcons.map_pin_off,
+      title: l10n.noAddressFound,
+      message: l10n.addYourFirstAddressToStart,
+      actionLabel: l10n.addAddress,
+      onAction: _navigateToAddAddress,
     );
   }
 
   Widget _buildErrorState(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            TablerIcons.alert_circle,
-            size: 80.sp,
-            color: Colors.red[400],
-          ),
-          SizedBox(height: 16.sp),
-          Builder(
-            builder: (context) {
-              final l10n = AppLocalizations.of(context);
-              return Text(
-                l10n?.somethingWentWrong ?? 'Something went wrong',
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              );
-            }
-          ),
-          SizedBox(height: 8.sp),
-          Text(
-            error,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey[500],
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 24.sp),
-          ElevatedButton.icon(
-            onPressed: () => context.read<GetAddressListBloc>().add(FetchUserAddressList()),
-            icon: Icon(TablerIcons.refresh, size: 16.sp),
-            label: Builder(
-              builder: (context) {
-                final l10n = AppLocalizations.of(context);
-                return Text(l10n?.retry ?? 'Retry');
-              }
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 12.sp),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8.sp),
-              ),
-            ),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context);
+    return DsEmptyState(
+      icon: TablerIcons.alert_circle,
+      title: l10n?.somethingWentWrong ?? 'Something went wrong',
+      message: error,
+      actionLabel: l10n?.retry ?? 'Retry',
+      onAction: () => context.read<GetAddressListBloc>().add(FetchUserAddressList()),
     );
   }
 
@@ -343,74 +162,5 @@ class _AddressListPageState extends State<AddressListPage> {
     _loadSelectedAddress();
   }
 
-  void _showDeleteDialog(AddressListData address) {
-    showDialog(
-      context: context,
-      builder: (context) => BlocListener<GetAddressListBloc, GetAddressListState>(
-        listener: (context, state) {
-          if (state is GetAddressListLoaded) {
-            if(state.isRemoved) {
-              Navigator.pop(context);
-            }
-          } else if (state is GetAddressListFailed) {
-            Navigator.pop(context);
-            ToastManager.show(
-              context: context,
-              message: AppLocalizations.of(context)?.failedToDeleteAddress ??
-                  'Failed to delete address',
-              type: ToastType.error
-            );
-          }
-        },
-        child: Builder(
-          builder: (context) {
-            final l10n = AppLocalizations.of(context);
-            return AlertDialog(
-              title: Text(l10n?.deleteAddress ?? 'Delete Address'),
-              content: Text(l10n?.areYouSureYouWantToDeleteThisAddress ??
-                  'Are you sure you want to delete this address?'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    l10n?.cancel ?? 'Cancel',
-                    style: TextStyle(color: Theme
-                        .of(context)
-                        .colorScheme
-                        .tertiary),
-                  ),
-                ),
-                BlocBuilder<GetAddressListBloc, GetAddressListState>(
-                  builder: (context, state) {
-                    bool isRemoving = false;
-                    if (state is GetAddressListLoaded) {
-                      isRemoving = state.isRemoving;
-                    }
-                    return TextButton(
-                      onPressed: isRemoving
-                          ? null
-                          : () {
-                        context.read<GetAddressListBloc>().add(
-                          RemoveAddressRequest(addressId: address.id!),
-                        );
-                      },
-                      child: isRemoving
-                          ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
-                        ),
-                      )
-                          : Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: Colors.red)),
-                    );
-                  },
-                ),
-              ],
-            );
-          }
-      ),
-    ));
-  }
+  void _showDeleteDialog(AddressListData address) => showDeleteAddressDialog(context, address);
 }

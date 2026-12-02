@@ -10,11 +10,10 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/home_page/widgets/saved_address_list_widget.dart';
-import 'package:remixicon/remixicon.dart';
 import '../../../config/constant.dart';
 import '../../../services/location/places_search_session.dart';
 import '../../../utils/widgets/custom_toast.dart';
@@ -393,29 +392,17 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
           offset: Offset(0, (1 - _slideAnimation.value) * 300),
           child: Container(
             decoration: BoxDecoration(
-              // color: Color(0XFFedf4fa),
-              color: isDarkMode(context) ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.primary,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+              color: context.ds.bg,
+              borderRadius: DsRadius.sheetTop,
             ),
             child: Column(
               children: [
                 _buildHeader(),
                 _buildSearchSection(),
-                const SizedBox(height: 12,),
+                const SizedBox(height: DsSpace.md),
 
                 if(AppHelpers.isDemo)
                   demoModeLocationNote(),
-                const SizedBox(height: 12,),
 
                 // Scrollable content:
                 Expanded(
@@ -427,8 +414,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
                         else
                           _buildCurrentLocationSection(),
 
-                        const SizedBox(height: 12),
+                        const SizedBox(height: DsSpace.lg),
                         const SavedAddressListWidget(),
+                        const SizedBox(height: DsSpace.xxl),
                       ],
                     ),
                   ),
@@ -442,16 +430,17 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   }
 
   Widget _buildHeader() {
+    final ds = context.ds;
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-        alignment: Alignment.centerLeft,
-        child: Text(
-          AppLocalizations.of(context)!.selectDeliveryLocation,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+        padding: const EdgeInsets.fromLTRB(DsSpace.xl, DsSpace.xl, DsSpace.xl, DsSpace.md),
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          header: true,
+          child: Text(
+            AppLocalizations.of(context)!.selectDeliveryLocation,
+            style: DsText.sectionTitle(ds),
           ),
         ),
       ),
@@ -459,155 +448,77 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   }
 
   Widget _buildSearchSection() {
+    final ds = context.ds;
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-            borderRadius: BorderRadius.circular(12.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                spreadRadius: 2,
-                blurRadius: 7,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: TextFormField(
-            controller: _searchController,
-            focusNode: _searchFocusNode,
-            cursorColor: Theme.of(context).colorScheme.tertiary,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context)!.searchForAreaStreet,
-              hintStyle: TextStyle(
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w400,
-              ),
-              fillColor: Colors.white,
-              prefixIcon: Container(
-                padding: const EdgeInsets.all(14),
-                child: const Icon(
-                  RemixIcons.search_line,
-                  size: 22,
-                ),
-              ),
-              suffixIcon: _isSearching
-                  ? const Padding(
-                padding: EdgeInsets.all(14.0),
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+        child: DsSearchField(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          hint: AppLocalizations.of(context)!.searchForAreaStreet,
+          trailing: _isSearching
+              ? const Padding(
+                  padding: EdgeInsets.all(DsSpace.md + 2),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
                   ),
-                ),
-              )
-                  : _searchController.text.isNotEmpty
+                )
+              : _searchController.text.isNotEmpty
                   ? IconButton(
-                tooltip: AppLocalizations.of(context)?.a11yClearText,
-                icon: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.close,
-                    color: Colors.grey[700],
-                    size: 16,
-                  ),
-                ),
-                onPressed: () {
-                  _searchController.clear();
-                  _placesSession.cancel();
-                  setState(() {
-                    _locationSuggestions.clear();
-                  });
-                },
-              )
+                      tooltip: AppLocalizations.of(context)?.a11yClearText,
+                      icon: Icon(Icons.close, color: ds.textMuted),
+                      onPressed: () {
+                        _searchController.clear();
+                        _placesSession.cancel();
+                        setState(() {
+                          _locationSuggestions.clear();
+                        });
+                      },
+                    )
                   : null,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.0),
-                borderSide: BorderSide.none
-              ),
-              disabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.0),
-                borderSide: BorderSide.none
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.0),
-                borderSide: BorderSide.none
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12.0),
-                borderSide: BorderSide.none
-              ),
-            ),
-            onChanged: _onSearchChanged,
-          ),
+          onChanged: _onSearchChanged,
         ),
       ),
     );
   }
 
   Widget demoModeLocationNote() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 2),
-      child: Container(
-        width: double.infinity,
-        color: Colors.red.shade100,
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 5),
-        child: Text(
-          AppHelpers.demoModeLocationMessage,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.red
-          ),
-        ),
+    final ds = context.ds;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: DsSpace.md),
+      color: ds.errorSoft,
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
+      child: Text(
+        AppHelpers.demoModeLocationMessage,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12.5, color: ds.error, height: 1.3),
       ),
     );
   }
 
   Widget _buildSearchResults() {
+    final ds = context.ds;
     return Padding(
-      padding: const EdgeInsets.only(
-        left: 12,
-        right: 12,
-        top: 15
-      ),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, 0),
       child: Container(
         constraints: const BoxConstraints(maxHeight: 400),
-        margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey[200]!),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: ds.surface,
+          borderRadius: DsRadius.cardAll,
+          boxShadow: DsShadow.card(ds),
+          border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
         ),
+        clipBehavior: Clip.antiAlias,
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           itemCount: _locationSuggestions.length,
-          separatorBuilder: (context, index) => Divider(
-            height: 1,
-            color: Colors.grey[100],
-          ),
+          separatorBuilder: (context, index) => Divider(height: 1, indent: 64, color: ds.divider),
           itemBuilder: (context, index) {
             final suggestion = _locationSuggestions[index];
             return InkWell(
@@ -616,58 +527,46 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
                   _getPlaceDetails(suggestion.placeId!, suggestion.address);
                 }
               },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 60),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(color: ds.surfaceMuted, shape: BoxShape.circle),
+                        child: Icon(TablerIcons.map_pin, color: ds.textMuted, size: 18),
                       ),
-                      child: Icon(
-                        TablerIcons.map_pin,
-                        color: Colors.grey[600],
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            suggestion.displayName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
+                      const SizedBox(width: DsSpace.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              suggestion.displayName,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: ds.textStrong,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            suggestion.address,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w400,
+                            const SizedBox(height: 2),
+                            Text(
+                              suggestion.address,
+                              style: DsText.caption(ds),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      color: Colors.grey[400],
-                      size: 16,
-                    ),
-                  ],
+                      Icon(Icons.chevron_right_rounded, color: ds.textMuted, size: 22),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -678,128 +577,82 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   }
 
   Widget _buildCurrentLocationSection() {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    Widget row({
+      required IconData icon,
+      required String label,
+      required VoidCallback? onTap,
+      Widget? trailing,
+    }) {
+      return Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
+              child: Row(
+                children: [
+                  Icon(icon, color: ds.brandText, size: 24),
+                  const SizedBox(width: DsSpace.md),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ds.brandText),
+                    ),
+                  ),
+                  trailing ?? Icon(Icons.chevron_right_rounded, size: 22, color: ds.textMuted),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 2
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InkWell(
-              onTap: _isLoadingCurrentLocation
-                  ? null
-                  : _handleUseCurrentLocationTap,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+        child: DsCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              row(
+                icon: TablerIcons.focus_2,
+                label: l10n.useCurrentLocation,
+                onTap: _isLoadingCurrentLocation ? null : _handleUseCurrentLocationTap,
+                trailing: _isLoadingCurrentLocation
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: ds.brandText),
+                      )
+                    : null,
               ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-                decoration: BoxDecoration(
-                  color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      TablerIcons.focus_2,
-                      color: AppTheme.primaryColor,
-                      size: 25,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context)!.useCurrentLocation,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    _isLoadingCurrentLocation
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  AppTheme.primaryColor),
-                            ),
-                          )
-                        : const Icon(
-                            TablerIcons.chevron_right,
-                            size: 22,
-                            color: Colors.grey,
-                          ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(
-              width: double.infinity,
-              height: 2,
-            ),
-            if(Global.userData != null)
-              InkWell(
-              onTap: (){
-                GoRouter.of(context).push(
-                  AppRoutes.locationPicker,
-                  extra: {
-                    'isFromAddressPage': true,
-                    'isEdit': false
+              if (Global.userData != null) ...[
+                Divider(height: 1, indent: DsSpace.lg, endIndent: DsSpace.lg, color: ds.divider),
+                row(
+                  icon: TablerIcons.plus,
+                  label: l10n.addNewAddress,
+                  onTap: () {
+                    GoRouter.of(context).push(
+                      AppRoutes.locationPicker,
+                      extra: {
+                        'isFromAddressPage': true,
+                        'isEdit': false
+                      },
+                    );
                   },
-                );
-              },
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(16),
-                bottomRight: Radius.circular(16),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-                decoration: BoxDecoration(
-                  color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(16),
-                    bottomRight: Radius.circular(16),
-                  ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      TablerIcons.plus,
-                      color: AppTheme.primaryColor,
-                      size: 25,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context)!.addNewAddress,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Icon(
-                      TablerIcons.chevron_right,
-                      size: 22,
-                      color: Colors.grey,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       ),
     );

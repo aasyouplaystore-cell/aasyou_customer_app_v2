@@ -1294,5 +1294,7 @@
   "ordRdTotalLabel": "कुल",
   "ordRdAndMore": "{first} + {count} और",
   "ordRdContinueShopping": "खरीदारी जारी रखें",
-  "ordRdRefreshTracking": "लोकेशन रिफ्रेश करें"
+  "ordRdRefreshTracking": "लोकेशन रिफ्रेश करें",
+  "addrSelected": "चुना हुआ",
+  "addrFullScreenMap": "फुल स्क्रीन मैप खोलें"
 }

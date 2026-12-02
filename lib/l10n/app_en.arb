@@ -2339,5 +2339,7 @@
     }
   },
   "ordRdContinueShopping": "Continue shopping",
-  "ordRdRefreshTracking": "Refresh location"
+  "ordRdRefreshTracking": "Refresh location",
+  "addrSelected": "Selected",
+  "addrFullScreenMap": "Open full screen map"
 }
