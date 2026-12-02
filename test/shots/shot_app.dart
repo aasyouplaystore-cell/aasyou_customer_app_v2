@@ -106,7 +106,18 @@ enum ShotScreen {
     'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
     'addressType': 'home',
     'orderSlug': 'ord-30512',
-  });
+  }),
+
+  // B4 (stores, location, addresses)
+  storesTab('stores-tab', AppRoutes.nearbyStores),
+  storeFull('store-full', AppRoutes.nearbyStoreDetails,
+      extra: {'store-slug': 'sharma-kirana-store', 'store-name': 'Sharma Kirana Store'}, size: kShotTallSize),
+  storeClosed('store-closed', AppRoutes.nearbyStoreDetails,
+      extra: {'store-slug': 'shree-ram-dairy', 'store-name': 'Shree Ram Dairy'}),
+  locationPicker('location-picker', AppRoutes.locationPicker, extra: {'isFromAddressPage': false, 'isEdit': false}),
+  addressAdd('address-add', AppRoutes.locationPicker, extra: {'isFromAddressPage': true, 'isEdit': false}),
+  deliveryZones('delivery-zones', AppRoutes.deliveryZoneList),
+  deliveryZoneDetail('delivery-zone-detail', AppRoutes.deliveryZoneDetail, extra: {'zoneId': 3});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize});
 
