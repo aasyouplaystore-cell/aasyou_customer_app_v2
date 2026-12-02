@@ -1,18 +1,16 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import 'package:aasyou/screens/ad_campaign/widgets/ad_visibility_observer.dart';
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_product_card.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
@@ -21,7 +19,6 @@ import '../../../model/sorting_model/sorting_model.dart';
 import '../../../model/user_cart_model/cart_sync_action.dart';
 import '../../../model/user_cart_model/user_cart.dart';
 import '../../../router/app_routes.dart';
-import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../utils/widgets/custom_filter_bottom_sheet.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../utils/widgets/custom_sorting_bottom_sheet.dart';
@@ -114,6 +111,9 @@ class _ProductListingViewState extends State<_ProductListingView> {
   int totalProductsCount = 0;
   int? parentCategoryTotalCount;
 
+  /// Filters last applied from the sheet (shown on the Filter pill).
+  int _appliedFilterCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -189,6 +189,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
         final categorySlugs = category.map((e) => e.slug ?? '').toList();
         final brandSlugs = brands.map((e) => e.slug ?? '').toList();
         final attributeIds = attribute.map((e) => e.id!).toList();
+        setState(() => _appliedFilterCount = categorySlugs.length + brandSlugs.length + attributeIds.length);
         context.read<ProductListingBloc>().add(FetchFilteredListingProducts(
           type: widget.type,
           identifier: widget.isTheirMoreCategory &&
@@ -206,11 +207,12 @@ class _ProductListingViewState extends State<_ProductListingView> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      backgroundColor: ds.bg,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: ds.surface,
         centerTitle: false,
         title: BlocListener<SubCategoryBloc, SubCategoryState>(
           listener: (BuildContext context, SubCategoryState state) {
@@ -235,95 +237,15 @@ class _ProductListingViewState extends State<_ProductListingView> {
                 totalProductsCount = totalProductsCount != state.totalProducts
                     ? state.totalProducts
                     : totalProductsCount;
-                return Row(
-                  children: [
-                    if (widget.type != ProductListingType.store &&
-                        widget.type != ProductListingType.search &&
-                        widget.type != ProductListingType.featuredSection)
-                      Container(
-                        height: 45,
-                        width: 45,
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(12)),
-                        alignment: Alignment.center,
-                        child: CustomImageContainer(
-                          imagePath: widget.logo,
-                          height: 35,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    if (widget.type != ProductListingType.store &&
-                        widget.type != ProductListingType.search)
-                      const SizedBox(
-                        width: 10,
-                      ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: TextStyle(
-                              fontSize: isTablet(context) ? 18 : 14.sp,
-                              fontFamily: AppTheme.fontFamily,
-                              fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          AppLocalizations.of(context)?.itemsCount(totalProductsCount) ?? '$totalProductsCount items',
-                          style: TextStyle(
-                            fontSize: isTablet(context) ? 14 : 10.sp,
-                            color: Colors.grey,
-                            fontFamily: AppTheme.fontFamily,
-                          ),
-                        )
-                      ],
-                    ),
-                  ],
+                return _titleRow(
+                  context,
+                  count: AppLocalizations.of(context)?.itemsCount(totalProductsCount) ?? '$totalProductsCount items',
                 );
               } else if (state is ProductListingFailed) {
                 if (widget.type == ProductListingType.search) {
-                  return Row(
-                    children: [
-                      if (widget.type != ProductListingType.store &&
-                          widget.type != ProductListingType.search)
-                        Container(
-                          height: 45,
-                          width: 45,
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary,
-                              borderRadius: BorderRadius.circular(12)),
-                          alignment: Alignment.center,
-                          child: CachedNetworkImage(
-                            imageUrl: widget.logo,
-                            height: 35,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      if (widget.type != ProductListingType.store &&
-                          widget.type != ProductListingType.search)
-                        const SizedBox(
-                          width: 10,
-                        ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.title,
-                            style: TextStyle(
-                                fontSize: 20.sp,
-                                fontFamily: AppTheme.fontFamily),
-                          ),
-                          Text(
-                            AppLocalizations.of(context)?.shopItemsText(widget.totalProduct) ?? '${widget.totalProduct} items',
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: Colors.grey,
-                              fontFamily: AppTheme.fontFamily,
-                            ),
-                          )
-                        ],
-                      ),
-                    ],
+                  return _titleRow(
+                    context,
+                    count: AppLocalizations.of(context)?.shopItemsText(widget.totalProduct) ?? '${widget.totalProduct} items',
                   );
                 }
               }
@@ -389,57 +311,59 @@ class _ProductListingViewState extends State<_ProductListingView> {
                     return false;
                   },
                   child: Padding(
-                    padding: EdgeInsets.only(top: 2.5.h),
+                    padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
                         // LEFT: Subcategory Sidebar (Conditional)
                         if (showSubcategorySidebar) ...[
                           categoryList(),
-                          SizedBox(width: 3.w),
+                          const SizedBox(width: 2),
                         ],
 
                         // RIGHT: Product Grid (Always present)
                         Expanded(
                           child: Container(
-                            color: Theme.of(context).colorScheme.surface,
+                            color: ds.surface,
                             child: Column(
                               children: [
-                                SizedBox(height: 10.h),
-
-                                // Sort Button
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: MediaQuery.of(context).size.width,
-                                  ),
-                                  child: Padding(
+                                // Filter / sort pills
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 12.0),
+                                        horizontal: DsSpace.lg, vertical: DsSpace.xs),
                                     child: Row(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.start,
                                       children: [
                                         CustomFilterSortBtnWidget(
                                           onTap: () => _showFilterBottomSheet(
                                               categoryIds: state.categoryIds ?? [],
                                               brandsIds: state.brandIds ?? []
                                           ),
-                                          buttonName: AppLocalizations.of(context)?.shopFilter ?? 'Filter',
+                                          buttonName: _appliedFilterCount > 0
+                                              ? '${AppLocalizations.of(context)?.shopFilter ?? 'Filter'} · $_appliedFilterCount'
+                                              : AppLocalizations.of(context)?.shopFilter ?? 'Filter',
                                           iconData: RemixIcons.equalizer_3_line,
+                                          selected: _appliedFilterCount > 0,
                                         ),
-                                        const SizedBox(width: 10),
+                                        const SizedBox(width: DsSpace.sm),
                                         CustomFilterSortBtnWidget(
                                           onTap: _showSortBottomSheet,
-                                          buttonName: AppLocalizations.of(context)?.sort ?? 'Sort',
-                                          iconData:
-                                          HeroiconsOutline.arrowsUpDown,
+                                          buttonName: state.currentSortType == SortType.relevance
+                                              ? AppLocalizations.of(context)?.sort ?? 'Sort'
+                                              : SortOption.sortOptions
+                                                  .firstWhere((o) => o.type == state.currentSortType,
+                                                      orElse: () => SortOption.sortOptions.first)
+                                                  .localizedName(AppLocalizations.of(context)),
+                                          iconData: HeroiconsOutline.arrowsUpDown,
+                                          selected: state.currentSortType != SortType.relevance,
                                         ),
                                       ],
                                     ),
                                   ),
                                 ),
 
-                                SizedBox(height: 10.h),
-                                const Divider(height: 1, thickness: 1),
+                                Divider(height: 1, thickness: 1, color: ds.divider),
 
                                 // Product List with dynamic grid columns
                                 productList(
@@ -447,11 +371,9 @@ class _ProductListingViewState extends State<_ProductListingView> {
                                   isFilterLoading: state.isFilterLoading,
                                   hasReachedMax: state.hasReachedMax,
                                   isLoading: state.isLoading,
-                                  crossAxisCount: showSubcategorySidebar
-                                      ? (isTablet(context) ? 3 : 2)
-                                      : (isTablet(context)
-                                      ? 4
-                                      : 3), // Smart switch
+                                  crossAxisCount: isTablet(context)
+                                      ? (showSubcategorySidebar ? 3 : 4)
+                                      : 2,
                                 ),
                               ],
                             ),
@@ -463,7 +385,10 @@ class _ProductListingViewState extends State<_ProductListingView> {
             );
           }
           if (state is ProductListingLoading) {
-            return const CustomCircularProgressIndicator();
+            return Container(
+              color: ds.surface,
+              child: productListShimmer(isTablet(context) ? 4 : 2),
+            );
           } else if (state is ProductListingFailed) {
             if (widget.type == ProductListingType.search) {
               return const NoSearchPage();
@@ -476,6 +401,60 @@ class _ProductListingViewState extends State<_ProductListingView> {
           return const SizedBox.shrink();
         },
       ),
+    );
+  }
+
+  /// App bar title: the category picture tile (not for store / search / featured lists), the name and
+  /// the item count under it.
+  Widget _titleRow(BuildContext context, {required String count}) {
+    final ds = context.ds;
+    final showLogo = widget.type != ProductListingType.store &&
+        widget.type != ProductListingType.search &&
+        widget.type != ProductListingType.featuredSection;
+    return Row(
+      children: [
+        if (!(ModalRoute.of(context)?.canPop ?? false)) const SizedBox(width: DsSpace.lg),
+        if (showLogo)
+          Container(
+            height: 40,
+            width: 40,
+            decoration: BoxDecoration(color: ds.bg, borderRadius: DsRadius.tileAll),
+            alignment: Alignment.center,
+            child: CustomImageContainer(
+              imagePath: widget.logo,
+              height: 30,
+              fit: BoxFit.contain,
+            ),
+          ),
+        if (widget.type != ProductListingType.store && widget.type != ProductListingType.search)
+          const SizedBox(width: DsSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: ds.textStrong,
+                  fontFamily: AppTheme.fontFamily,
+                ),
+              ),
+              Text(
+                count,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: ds.textMuted,
+                  fontFamily: AppTheme.fontFamily,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -524,41 +503,43 @@ class _ProductListingViewState extends State<_ProductListingView> {
     );
   }
 
+  static const double _gridPadding = DsSpace.md;
+  static const double _gridSpacing = DsSpace.sm + 2;
+
+  /// Height of one grid cell: the picture (about 0.8 of the card width) plus the text block the shared
+  /// product card reserves under it.
+  double _cellExtent(double gridWidth, int crossAxisCount) {
+    final cardWidth = (gridWidth - 2 * _gridPadding - (crossAxisCount - 1) * _gridSpacing) / crossAxisCount;
+    return DsProductCard.infoReserve + 8 + cardWidth * 0.82;
+  }
+
   Widget _buildProductGrid(
       List<ProductData> productData,
       bool hasReachedMax,
       int crossAxisCount, {
         Key? key,
       }) {
-    return Column(
+    return LayoutBuilder(
       key: key,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: EdgeInsetsGeometry.directional(
-              start: 14.w,
-              end: 6.w,
-              top: 8.h,
-              bottom: 8.h,
-            ),
-            child: GridView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 70),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 8.w,
-                mainAxisSpacing: 6.h,
-                // +22.h to leave room for the "Recommended" chip in the card.
-                mainAxisExtent: crossAxisCount == 2 ? 238.h : 232.h,
-              ),
-              itemCount:
-              hasReachedMax ? productData.length : productData.length + 3,
-              itemBuilder: (context, index) =>
-                  _buildGridItem(productData, index, crossAxisCount),
-            ),
-          ),
+      builder: (context, constraints) => GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          _gridPadding,
+          _gridPadding,
+          _gridPadding,
+          DsCartBar.reservedHeight,
         ),
-      ],
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          crossAxisSpacing: _gridSpacing,
+          mainAxisSpacing: _gridSpacing,
+          mainAxisExtent: _cellExtent(constraints.maxWidth, crossAxisCount),
+        ),
+        itemCount:
+        hasReachedMax ? productData.length : productData.length + crossAxisCount,
+        itemBuilder: (context, index) =>
+            _buildGridItem(productData, index, crossAxisCount),
+      ),
     );
   }
 
@@ -678,99 +659,47 @@ class _ProductListingViewState extends State<_ProductListingView> {
   }
 
   Widget productListShimmer(int crossAxisCount, {Key? key}) {
-    return Padding(
+    return LayoutBuilder(
       key: key,
-      padding: EdgeInsetsGeometry.directional(
-        start: 14.w,
-        end: 8.w,
-        top: 8.h,
-        bottom: 8.h,
-      ),
-      child: GridView.builder(
-        padding: const EdgeInsets.only(bottom: 70),
+      builder: (context, constraints) => GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(_gridPadding),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossAxisCount,
-          crossAxisSpacing: 8.w,
-          mainAxisSpacing: 6.h,
-          // +22.h to keep the shimmer skeleton in step with the real cards
-          // (which now reserve room for the "Recommended" chip).
-          mainAxisExtent: crossAxisCount == 2 ? 202.h : 222.h,
+          crossAxisSpacing: _gridSpacing,
+          mainAxisSpacing: _gridSpacing,
+          mainAxisExtent: _cellExtent(constraints.maxWidth, crossAxisCount),
         ),
-        itemCount: 12,
-        itemBuilder: (context, index) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 130,
-                width: 130,
-                borderRadius: 15,
-              ),
-              const SizedBox(height: 10.0),
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 15,
-                width: 130,
-                borderRadius: 15,
-              ),
-              const SizedBox(height: 2.0),
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 15,
-                width: 130,
-                borderRadius: 15,
-              ),
-              const SizedBox(height: 2.0),
-              ShimmerWidget.rectangular(
-                isBorder: true,
-                height: 15,
-                width: 80,
-                borderRadius: 15,
-              ),
-            ],
-          );
-        },
+        itemCount: crossAxisCount * 4,
+        itemBuilder: (context, index) => productShimmer(),
       ),
     );
   }
 
+  /// Placeholder of one product card (picture, name, price) while the next page loads.
   Widget productShimmer() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 130,
-          width: 130,
-          borderRadius: 15,
+        Expanded(
+          child: DsSkeleton(
+            width: double.infinity,
+            height: double.infinity,
+            borderRadius: DsRadius.cardAll,
+          ),
         ),
-        const SizedBox(height: 10.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 130,
-          borderRadius: 15,
-        ),
-        const SizedBox(height: 2.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 130,
-          borderRadius: 15,
-        ),
-        const SizedBox(height: 2.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 80,
-          borderRadius: 15,
-        ),
+        SizedBox(height: DsSpace.sm),
+        DsSkeleton(width: double.infinity, height: 14),
+        SizedBox(height: DsSpace.xs),
+        DsSkeleton(width: 90, height: 14),
+        SizedBox(height: DsSpace.sm),
+        DsSkeleton(width: 70, height: 16),
       ],
     );
   }
 
   Widget categoryList() {
+    final ds = context.ds;
     return BlocBuilder<NestedCategoryBloc, NestedCategoryState>(
       builder: (context, state) {
         if (state is NestedCategoryLoaded) {
@@ -782,11 +711,11 @@ class _ProductListingViewState extends State<_ProductListingView> {
               _currentSelectedIndex = 0;
             }
             return Container(
-              width: 75.h,
-              color: Theme.of(context).colorScheme.surface,
+              width: 84,
+              color: ds.surface,
               child: ListView.builder(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
                 itemCount: subcategories.length + 1,
                 itemBuilder: (context, index) {
                   // Index 0 = "All" button
@@ -816,78 +745,99 @@ class _ProductListingViewState extends State<_ProductListingView> {
     );
   }
 
-  Widget _buildAllCategoryItem(bool isSelected) {
-    return Stack(
-      children: [
-        GestureDetector(
-          onTap: () {
-            setState(() {
-              _currentSelectedIndex = 0;
-            });
-
-            // Fetch products for the main category (not a sub-slug)
-            context.read<ProductListingBloc>().add(
-              FetchSortedListingProducts(
-                type: ProductListingType.category,
-                identifier: widget.identifier, // Original parent slug
-                sortType: 'default',
+  /// One entry of the sub-category rail: picture on a soft square, 2-line name, a brand bar on the
+  /// inner edge when selected.
+  Widget _railItem({
+    required Widget picture,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final ds = context.ds;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Container(
+              constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm, vertical: DsSpace.sm),
+              color: isSelected ? ds.brandSoft : Colors.transparent,
+              child: Column(
+                children: [
+                  Container(
+                    height: 48,
+                    width: 48,
+                    decoration: BoxDecoration(
+                      color: isSelected ? ds.surface : ds.bg,
+                      borderRadius: DsRadius.tileAll,
+                    ),
+                    alignment: Alignment.center,
+                    child: picture,
+                  ),
+                  const SizedBox(height: DsSpace.xs),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.2,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? ds.onBrandSoft : ds.text,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 18.0,
-              vertical: 12.0,
             ),
-            child: Column(
-              children: [
-                Container(
-                  height: 50,
-                  decoration: const BoxDecoration(
-                      color: Colors.transparent,
-                      // borderRadius: BorderRadius.circular(15),
-                      shape: BoxShape.circle),
-                  alignment: Alignment.center,
-                  child: CustomImageContainer(
-                    imagePath: 'assets/images/icons/shopping-basket.png',
-                    height: isSelected ? 45 : 40,
+            if (isSelected)
+              PositionedDirectional(
+                top: DsSpace.sm,
+                end: 0,
+                bottom: DsSpace.sm,
+                child: Container(
+                  width: 4,
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(4)),
+                    color: ds.brand,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  AppLocalizations.of(context)?.all ?? "All",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 14 : 8.sp,
-                    fontWeight:
-                    isSelected ? FontWeight.bold : FontWeight.normal,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
-        if (isSelected)
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            bottom: 0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
-                width: 3.w,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadiusGeometry.directional(
-                    topStart: Radius.circular(8.r),
-                    bottomStart: Radius.circular(8.r),
-                  ),
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-            ),
+      ),
+    );
+  }
+
+  Widget _buildAllCategoryItem(bool isSelected) {
+    return _railItem(
+      picture: const CustomImageContainer(
+        imagePath: 'assets/images/icons/shopping-basket.png',
+        height: 34,
+      ),
+      label: AppLocalizations.of(context)?.all ?? "All",
+      isSelected: isSelected,
+      onTap: () {
+        setState(() {
+          _currentSelectedIndex = 0;
+        });
+
+        // Fetch products for the main category (not a sub-slug)
+        context.read<ProductListingBloc>().add(
+          FetchSortedListingProducts(
+            type: ProductListingType.category,
+            identifier: widget.identifier, // Original parent slug
+            sortType: 'default',
           ),
-      ],
+        );
+      },
     );
   }
 
@@ -896,88 +846,38 @@ class _ProductListingViewState extends State<_ProductListingView> {
     required bool isSelected,
     required int index,
   }) {
-    return Stack(
-      children: [
-        GestureDetector(
-          onTap: () {
-            if (subcategory.subcategoryCount! > 0) {
-              GoRouter.of(context).push(AppRoutes.productListing, extra: {
-                'isTheirMoreCategory': true,
-                'title': subcategory.title,
-                'logo': subcategory.image,
-                'totalProduct': subcategory.productCount,
-                'type': ProductListingType.category,
-                'identifier': subcategory.slug,
-              });
-            } else {
-              setState(() {
-                selectedSubcategory = subcategory;
-                _currentSelectedIndex = index;
-              });
+    return _railItem(
+      picture: CustomImageContainer(
+        imagePath: subcategory.image!,
+        height: 34,
+      ),
+      label: subcategory.title ?? '',
+      isSelected: isSelected,
+      onTap: () {
+        if (subcategory.subcategoryCount! > 0) {
+          GoRouter.of(context).push(AppRoutes.productListing, extra: {
+            'isTheirMoreCategory': true,
+            'title': subcategory.title,
+            'logo': subcategory.image,
+            'totalProduct': subcategory.productCount,
+            'type': ProductListingType.category,
+            'identifier': subcategory.slug,
+          });
+        } else {
+          setState(() {
+            selectedSubcategory = subcategory;
+            _currentSelectedIndex = index;
+          });
 
-              context.read<ProductListingBloc>().add(
-                FetchSortedListingProducts(
-                  type: ProductListingType.category,
-                  identifier: subcategory.slug ?? '',
-                  sortType: 'default',
-                ),
-              );
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-              vertical: 10.0,
+          context.read<ProductListingBloc>().add(
+            FetchSortedListingProducts(
+              type: ProductListingType.category,
+              identifier: subcategory.slug ?? '',
+              sortType: 'default',
             ),
-            child: Column(
-              children: [
-                Container(
-                  height: 50,
-                  decoration: const BoxDecoration(
-                      color: Colors.transparent,
-                      // borderRadius: BorderRadius.circular(15),
-                      shape: BoxShape.circle),
-                  alignment: Alignment.center,
-                  child: CustomImageContainer(
-                    imagePath: subcategory.image!,
-                    height: isSelected ? 45 : 40,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  subcategory.title ?? '',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 14 : 8.sp,
-                    fontWeight:
-                    isSelected ? FontWeight.bold : FontWeight.normal,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (isSelected)
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            bottom: 0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
-                width: 3.w,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadiusGeometry.directional(
-                    topStart: Radius.circular(8.r),
-                    bottomStart: Radius.circular(8.r),
-                  ),
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-            ),
-          ),
-      ],
+          );
+        }
+      },
     );
   }
 }

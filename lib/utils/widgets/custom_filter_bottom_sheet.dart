@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_listing_page/bloc/filter_product/filter_product_event.dart';
 import 'package:aasyou/screens/product_listing_page/model/filter_product_model.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_b2_sheet_close.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_bloc.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_event.dart';
 import '../../screens/product_listing_page/bloc/filter/filter_state.dart';
@@ -49,33 +49,7 @@ class CustomFilterBottomSheet extends StatefulWidget {
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 30),
-            child: Center(
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.close,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const DsFloatingCloseButton(),
           Expanded(
             child: CustomFilterBottomSheet(
               onApplyFilters: onApplyFilters,
@@ -142,48 +116,34 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return BlocBuilder<FilterBloc, FilterState>(
       builder: (context, filterState) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(14.r),
-              topRight: Radius.circular(14.r),
-            ),
-          ),
+        return Material(
+          color: ds.surface,
+          borderRadius: DsRadius.sheetTop,
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               // Header with total filter count
               _buildHeader(filterState),
+              Divider(height: 1, thickness: 1, color: ds.divider),
 
               // Content area with tabs and list
               Expanded(
-                child: Container(
-                  margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      width: 1.0,
-                      color: Theme.of(context).colorScheme.outlineVariant,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildFilterTabs(filterState),
+                    Expanded(
+                      child: _buildContent(filterState),
                     ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildFilterTabs(filterState),
-                      Expanded(
-                        child: _buildContent(filterState),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
 
               // Bottom buttons
               _buildBottomButtons(context, filterState),
-
-              SizedBox(height: MediaQuery.of(context).padding.bottom),
             ],
           ),
         );
@@ -210,6 +170,46 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
         AppLocalizations.of(context)?.cmnInvalidTab ?? 'Invalid tab');
   }
 
+  /// One checkbox row of a filter list (category, brand or attribute value).
+  Widget _buildOptionRow({
+    required String title,
+    required bool isSelected,
+    required bool isEnabled,
+    required ValueChanged<bool?>? onChanged,
+    Widget? leading,
+  }) {
+    final ds = context.ds;
+    return CheckboxListTile(
+      title: Row(
+        children: [
+          if (leading != null) ...[
+            Opacity(opacity: isEnabled ? 1.0 : 0.5, child: leading),
+            const SizedBox(width: DsSpace.md),
+          ],
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isEnabled ? ds.textStrong : ds.textMuted,
+                fontFamily: AppTheme.fontFamily,
+              ),
+            ),
+          ),
+        ],
+      ),
+      value: isSelected,
+      onChanged: isEnabled ? onChanged : null,
+      activeColor: ds.brand,
+      checkColor: ds.onBrand,
+      controlAffinity: ListTileControlAffinity.trailing,
+      contentPadding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+      dense: true,
+      visualDensity: VisualDensity.compact,
+    );
+  }
+
   Widget _buildAttributeGroupList(FilterAttributesValues group, FilterState filterState) {
     return BlocBuilder<FilterProductBloc, FilterProductState>(
       builder:(BuildContext context, FilterProductState state) {
@@ -222,95 +222,67 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
           }
 
           return ListView.builder(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
             itemCount: values.length,
             itemBuilder: (context, index) {
               final value = values[index];
               final isSelected = filterState.selectedAttributeValueIds.contains(value.id);
               final isEnabled = value.enabled ?? true;
 
-              return CheckboxListTile(
-                title: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        value.title ??
-                            AppLocalizations.of(context)?.cmnUnknown ??
-                            'Unknown',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                          color: isEnabled
-                              ? (isSelected ? AppTheme.primaryColor : Theme.of(context).textTheme.bodyMedium?.color)
-                              : Theme.of(context).colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                value: isSelected,
-                onChanged: isEnabled
-                    ? (bool? checked) {
+              return _buildOptionRow(
+                title: value.title ?? AppLocalizations.of(context)?.cmnUnknown ?? 'Unknown',
+                isSelected: isSelected,
+                isEnabled: isEnabled,
+                onChanged: (bool? checked) {
                   if (value.id != null) {
                     context.read<FilterBloc>().add(
                       ToggleAttributeValueSelection(value.id!),
                     );
                   }
-                }
-                    : null,
-                activeColor: AppTheme.primaryColor,
-                checkColor: Colors.white,
-                contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                dense: true,
-                tileColor: isEnabled ? null : Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.06),
+                },
               );
             },
           );
         }
-        else if(state is FilterProductLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.primaryColor,
-            ),
-          );
-        }
-        return const Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.primaryColor,
-          ),
-        );
+        return _buildLoading();
       }
     );
 
   }
 
+  Widget _buildLoading() {
+    return Center(
+      child: CircularProgressIndicator(color: context.ds.brand),
+    );
+  }
+
   Widget _buildHeader(FilterState filterState) {
+    final ds = context.ds;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.xl, DsSpace.lg, DsSpace.md),
       child: Row(
         children: [
-          Text(
-            AppLocalizations.of(context)!.filters,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 24 : 16.sp,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppTheme.fontFamily,
+          Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context)!.filters,
+              style: DsText.sectionTitle(ds).copyWith(fontFamily: AppTheme.fontFamily),
             ),
           ),
           if (filterState.hasActiveFilters) ...[
-            SizedBox(width: 8.w),
+            const SizedBox(width: DsSpace.sm),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12.r),
+                color: ds.brandSoft,
+                borderRadius: DsRadius.pillAll,
               ),
               child: Text(
                 '${filterState.totalSelectedCount}',
                 style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: ds.onBrandSoft,
                   fontFamily: AppTheme.fontFamily,
                 ),
               ),
@@ -322,6 +294,7 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
   }
 
   Widget _buildFilterTabs(FilterState filterState) {
+    final ds = context.ds;
     return BlocBuilder<FilterProductBloc, FilterProductState>(
       builder: (context, state) {
         if (state is FilterProductLoaded) {
@@ -329,17 +302,10 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
         }
 
         return Container(
-          padding: const EdgeInsets.only(top: 8),
-          width: 110.w,
-          decoration: BoxDecoration(
-            border: Border(
-              right: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                width: 1,
-              ),
-            ),
-          ),
+          width: 116,
+          color: ds.bg,
           child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: DsSpace.xs),
             children: [
               if (widget.listingType != ProductListingType.category)
                 _buildFilterTab(
@@ -375,78 +341,76 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
     required String tabId,
     required int selectedCount,
   }) {
+    final ds = context.ds;
     final isSelected = selectedTab == tabId;
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          selectedTab = tabId;
-        });
-        final filterState = BlocProvider.of<FilterBloc>(context).state;
-        context.read<FilterProductBloc>().add(FetchFilterData(
-          context: context,
-          categorySlugs: filterState.selectedCategorySlugs.toList(),
-          brandSlugs: filterState.selectedBrandSlugs.toList(),
-          attributeIds: filterState.selectedAttributeValueIds.toList(),
-          filterType: widget.listingType,
-          value: widget.value,
-        ));
-      },
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isSelected ? [
-              AppTheme.primaryColor.withValues(alpha: 0.2),
-              AppTheme.primaryColor.withValues(alpha: 0.1),
-              AppTheme.primaryColor.withValues(alpha: 0.05),
-              Colors.transparent,
-              Colors.transparent,
-            ] : [Colors.transparent, Colors.transparent, Colors.transparent, Colors.transparent, Colors.transparent],
-            stops: const [0.0, 0.2, 0.5, 0.8, 1.0],
-          ),
-          border: Border(
-            left: BorderSide(
-              color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-              width: 3,
-            ),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected
-                    ? AppTheme.primaryColor
-                    : Theme.of(context).textTheme.bodyMedium?.color,
-                fontFamily: AppTheme.fontFamily,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            selectedTab = tabId;
+          });
+          final filterState = BlocProvider.of<FilterBloc>(context).state;
+          context.read<FilterProductBloc>().add(FetchFilterData(
+            context: context,
+            categorySlugs: filterState.selectedCategorySlugs.toList(),
+            brandSlugs: filterState.selectedBrandSlugs.toList(),
+            attributeIds: filterState.selectedAttributeValueIds.toList(),
+            filterType: widget.listingType,
+            value: widget.value,
+          ));
+        },
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.md, vertical: DsSpace.md),
+          decoration: BoxDecoration(
+            color: isSelected ? ds.surface : Colors.transparent,
+            border: BorderDirectional(
+              start: BorderSide(
+                color: isSelected ? ds.brand : Colors.transparent,
+                width: 4,
               ),
             ),
-            if (selectedCount > 0) ...[
-              SizedBox(height: 4.h),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
                 child: Text(
-                  '$selectedCount',
+                  title,
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 14 : 10.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? ds.textStrong : ds.text,
                     fontFamily: AppTheme.fontFamily,
                   ),
                 ),
               ),
+              if (selectedCount > 0) ...[
+                const SizedBox(width: DsSpace.xs),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: ds.brand,
+                    borderRadius: DsRadius.pillAll,
+                  ),
+                  child: Text(
+                    '$selectedCount',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: ds.onBrand,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -455,70 +419,23 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
   Widget _buildBottomButtons(BuildContext context, FilterState filterState) {
     final l10n = AppLocalizations.of(context);
 
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-            width: 1,
-          ),
-        ),
-      ),
+    return DsBottomBar(
       child: Row(
         children: [
           // Clear Filters button
           Expanded(
-            child: OutlinedButton(
+            child: DsButton(
+              label: l10n?.clearFilters ?? 'Clear Filters',
+              variant: DsButtonVariant.outline,
               onPressed: filterState.hasActiveFilters ? _clearFilters : null,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                side: BorderSide(
-                  color: filterState.hasActiveFilters
-                      ? AppTheme.primaryColor
-                      : Theme.of(context).colorScheme.outline,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                disabledForegroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-                disabledBackgroundColor: Colors.transparent,
-              ),
-              child: Text(
-                l10n?.clearFilters ?? 'Clear Filters',
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 18 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: filterState.hasActiveFilters
-                      ? AppTheme.primaryColor
-                      : Theme.of(context).colorScheme.onSecondaryContainer,
-                  fontFamily: AppTheme.fontFamily,
-                ),
-              ),
             ),
           ),
-          SizedBox(width: 12.w),
+          const SizedBox(width: DsSpace.md),
           // Apply Filters button
           Expanded(
-            child: ElevatedButton(
+            child: DsButton(
+              label: l10n?.applyFilters ?? 'Apply Filters',
               onPressed: () => _applyFilters(filterState),
-              style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                backgroundColor: AppTheme.primaryColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-              ),
-              child: Text(
-                l10n?.applyFilters ?? 'Apply Filters',
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 18 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  fontFamily: AppTheme.fontFamily,
-                ),
-              ),
             ),
           ),
         ],
@@ -530,11 +447,7 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
     return BlocBuilder<FilterProductBloc, FilterProductState>(
       builder: (BuildContext context, FilterProductState state) {
         if (state is FilterProductLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.primaryColor,
-            ),
-          );
+          return _buildLoading();
         }
 
         if (state is FilterProductLoaded) {
@@ -549,7 +462,7 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
           }
 
           return ListView.builder(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
             itemCount: allCategories.length,
             itemBuilder: (context, index) {
               final category = allCategories[index];
@@ -566,47 +479,21 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
                   'Failed to load categories');
         }
 
-        return const Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.primaryColor,
-          ),
-        );
+        return _buildLoading();
       },
     );
   }
 
   Widget _buildCategoryItem(FilterCategories category, bool isSelected) {
-    final isEnabled = category.enabled ?? true;
-
-    return CheckboxListTile(
-      title: Text(
-        category.title ??
-            AppLocalizations.of(context)?.cmnUnknown ??
-            'Unknown',
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          color: isEnabled
-              ? (isSelected ? AppTheme.primaryColor : Theme.of(context).textTheme.bodyMedium?.color)
-              : Theme.of(context).colorScheme.onSecondaryContainer, // Disabled text color
-          fontFamily: AppTheme.fontFamily,
-        ),
-      ),
-      value: isSelected,
-      onChanged: isEnabled
-          ? (bool? value) {
+    return _buildOptionRow(
+      title: category.title ?? AppLocalizations.of(context)?.cmnUnknown ?? 'Unknown',
+      isSelected: isSelected,
+      isEnabled: category.enabled ?? true,
+      onChanged: (bool? value) {
         context.read<FilterBloc>().add(
           ToggleCategorySelection(category.slug!),
         );
-      }
-          : null,
-      activeColor: AppTheme.primaryColor,
-      checkColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      // Optional: lower opacity when disabled
-      tileColor: isEnabled ? null : Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.06),
+      },
     );
   }
 
@@ -614,11 +501,7 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
     return BlocBuilder<FilterProductBloc, FilterProductState>(
       builder: (BuildContext context, FilterProductState state) {
         if (state is FilterProductLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.primaryColor,
-            ),
-          );
+          return _buildLoading();
         }
 
         if (state is FilterProductLoaded) {
@@ -633,7 +516,7 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
           }
 
           return ListView.builder(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
             itemCount: allBrands.length,
             itemBuilder: (context, index) {
               final brand = allBrands[index];
@@ -650,138 +533,86 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
                   'Failed to load brands');
         }
 
-        return const Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.primaryColor,
-          ),
-        );
+        return _buildLoading();
       },
     );
   }
 
   Widget _buildBrandItem(FilterBrands brand, bool isSelected) {
-    final isEnabled = brand.enabled ?? true;
-
-    return CheckboxListTile(
-      title: Row(
-        children: [
-          if (brand.logo != null && brand.logo!.isNotEmpty) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4.r),
-              child: Opacity(
-                opacity: isEnabled ? 1.0 : 0.5,
-                child: Image.network(
-                  brand.logo!,
-                  width: 30.w,
-                  height: 30.w,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 30.w,
-                      height: 30.w,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(4.r),
-                      ),
-                      child: Icon(
-                        Icons.broken_image,
-                        size: 16.sp,
-                        color: Theme.of(context).colorScheme.onSecondaryContainer,
-                      ),
-                    );
-                  },
-                ),
+    final ds = context.ds;
+    return _buildOptionRow(
+      title: brand.title ?? AppLocalizations.of(context)?.cmnUnknown ?? 'Unknown',
+      isSelected: isSelected,
+      isEnabled: brand.enabled ?? true,
+      leading: brand.logo != null && brand.logo!.isNotEmpty
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.network(
+                brand.logo!,
+                width: 32,
+                height: 32,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: ds.surfaceMuted,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(Icons.image_outlined, size: 16, color: ds.textMuted),
+                  );
+                },
               ),
-            ),
-            SizedBox(width: 12.w),
-          ],
-          Expanded(
-            child: Text(
-              brand.title ??
-                  AppLocalizations.of(context)?.cmnUnknown ??
-                  'Unknown',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isEnabled
-                    ? (isSelected ? AppTheme.primaryColor : Theme.of(context).textTheme.bodyMedium?.color)
-                    : Theme.of(context).colorScheme.onSecondaryContainer,
-                fontFamily: AppTheme.fontFamily,
-              ),
-            ),
-          ),
-        ],
-      ),
-      value: isSelected,
-      onChanged: isEnabled
-          ? (bool? value) {
+            )
+          : null,
+      onChanged: (bool? value) {
         context.read<FilterBloc>().add(
           ToggleBrandSelection(brand.slug!),
         );
-      }
-          : null,
-      activeColor: AppTheme.primaryColor,
-      checkColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      tileColor: isEnabled ? null : Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.06),
+      },
     );
   }
 
   Widget _buildEmptyState(String message) {
+    final ds = context.ds;
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.filter_list_off,
-            size: 48.sp,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            message,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 14.sp,
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-              fontFamily: AppTheme.fontFamily,
+      child: Padding(
+        padding: const EdgeInsets.all(DsSpace.xl),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.filter_list_off_rounded, size: 40, color: ds.textMuted),
+            const SizedBox(height: DsSpace.md),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: DsText.subtitle(ds).copyWith(fontFamily: AppTheme.fontFamily),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildErrorState(String message) {
+    final ds = context.ds;
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: 48.sp,
-            color: Colors.red[300],
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            message,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 14.sp,
-              color: Colors.red[400],
-              fontFamily: AppTheme.fontFamily,
+      child: Padding(
+        padding: const EdgeInsets.all(DsSpace.xl),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 40, color: ds.error),
+            const SizedBox(height: DsSpace.md),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: ds.error, fontFamily: AppTheme.fontFamily),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
-
-
-
-
-
-
-
-//
