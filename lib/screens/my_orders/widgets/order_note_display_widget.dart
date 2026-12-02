@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import '../../../config/helper.dart';
-import '../../../config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class OrderNoteDisplayWidget extends StatelessWidget {
   final String? orderNote;
@@ -17,76 +15,37 @@ class OrderNoteDisplayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    // If no note, show nothing (or optional placeholder)
+    // If no note, show nothing.
     if (orderNote == null || orderNote!.trim().isEmpty) {
       return const SizedBox.shrink();
     }
+    final ds = context.ds;
 
-    return Container(
-      margin: margin ?? EdgeInsets.symmetric(vertical: 12.h),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: isDarkMode(context)
-            ? Theme.of(context).colorScheme.surface
-            : Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Colors.grey.shade300,
-          width: 1,
+    return Padding(
+      padding: margin ?? EdgeInsets.zero,
+      child: DsCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+              child: Icon(TablerIcons.note, size: 20, color: ds.brandText),
+            ),
+            const SizedBox(width: DsSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(AppLocalizations.of(context)!.orderNote, style: DsText.label(ds)),
+                  const SizedBox(height: DsSpace.xs),
+                  Text(orderNote!.trim(), style: DsText.body(ds)),
+                ],
+              ),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            children: [
-              Icon(
-                TablerIcons.note,
-                size: 20.sp,
-                color: AppTheme.primaryColor,
-              ),
-              SizedBox(width: 10.w),
-              Text(
-                AppLocalizations.of(context)!.orderNote,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isDarkMode(context) ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 10.h),
-
-          // Note content
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: isDarkMode(context)
-                  ? Colors.grey.shade900.withValues(alpha: 0.4)
-                  : Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Text(
-              orderNote!.trim(),
-              style: TextStyle(
-                fontSize: 13.sp,
-                height: 1.5,
-                color: isDarkMode(context) ? Colors.white70 : Colors.black87,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

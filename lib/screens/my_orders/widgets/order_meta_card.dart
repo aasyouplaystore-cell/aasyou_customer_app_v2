@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/date_formatter.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../model/payment_label.dart';
 
+/// Order id (with copy), payment, placed-on date and the invoice link, as label / value rows.
 class OrderMetaCard extends StatelessWidget {
   final String orderId;
   final String paymentMethod;
@@ -27,40 +27,25 @@ class OrderMetaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     final placedOn = createdAt != null ? DateFormatter.fullDate(createdAt!) : null;
-    final divider = Divider(
-      height: 1.h,
-      thickness: 0.5,
-      color: Theme.of(context).colorScheme.outline,
-    );
+    final divider = Divider(height: 1, thickness: 1, color: ds.divider);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 14.w),
+    return DsCard(
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
       child: Column(
         children: [
           _row(
             context: context,
             label: l10n?.orderId ?? 'Order ID',
             value: '#$orderId',
-            trailing: Semantics(
-              label: l10n?.ordCopyOrderId ?? 'Copy order ID',
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8.r),
-                onTap: () => _copyOrderId(context, l10n),
-                child: Padding(
-                  padding: EdgeInsets.all(4.w),
-                  child: Icon(
-                    TablerIcons.copy,
-                    size: 13.sp,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+            trailing: IconButton(
+              tooltip: l10n?.ordCopyOrderId ?? 'Copy order ID',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: DsSize.tapTarget, minHeight: DsSize.tapTarget),
+              padding: EdgeInsets.zero,
+              onPressed: () => _copyOrderId(context, l10n),
+              icon: Icon(TablerIcons.copy, size: 18, color: ds.textMuted),
             ),
           ),
           divider,
@@ -83,11 +68,10 @@ class OrderMetaCard extends StatelessWidget {
               context: context,
               label: l10n?.invoiceLabel ?? 'Invoice',
               value: l10n?.downloadLabel ?? 'Download',
-              valueColor: AppTheme.primaryColor,
-              trailing: Icon(
-                TablerIcons.download,
-                size: 13.sp,
-                color: AppTheme.primaryColor,
+              valueColor: ds.brandText,
+              trailing: Padding(
+                padding: const EdgeInsets.only(left: DsSpace.xs),
+                child: Icon(TablerIcons.download, size: 18, color: ds.brandText),
               ),
               onTap: onDownloadInvoice,
             ),
@@ -105,38 +89,32 @@ class OrderMetaCard extends StatelessWidget {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
-    final content = Padding(
-      padding: EdgeInsets.symmetric(vertical: 11.h),
+    final ds = context.ds;
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Text(label, style: DsText.subtitle(ds)),
+          const SizedBox(width: DsSpace.md),
+          // Label keeps its width; a long value shrinks and ellipsises instead of overflowing the row.
           Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.sp,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Flexible(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w500,
-                    color: valueColor ?? Theme.of(context).colorScheme.onSurface,
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: valueColor ?? ds.textStrong,
+                    ),
                   ),
                 ),
-                if (trailing != null) ...[
-                  SizedBox(width: 6.w),
-                  trailing,
-                ],
+                if (trailing != null) trailing,
               ],
             ),
           ),
@@ -147,8 +125,7 @@ class OrderMetaCard extends StatelessWidget {
     return InkWell(onTap: onTap, child: content);
   }
 
-  String _paymentLabel(AppLocalizations? l10n) =>
-      friendlyPaymentLabel(paymentMethod, l10n);
+  String _paymentLabel(AppLocalizations? l10n) => friendlyPaymentLabel(paymentMethod, l10n);
 
   void _copyOrderId(BuildContext context, AppLocalizations? l10n) {
     Clipboard.setData(ClipboardData(text: orderId));
