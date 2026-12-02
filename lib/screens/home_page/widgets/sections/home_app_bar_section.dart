@@ -35,13 +35,24 @@ class HomeAppBarSection extends StatelessWidget {
     this.notificationsAction,
   });
 
+  /// Toolbar row: the delivery location (two lines) with the bell and cart on the same centre line.
+  static const double toolbarHeight = 64;
+
+  /// Search pill (48) + 12 below it.
+  static const double searchBarHeight = 60;
+
   @override
   Widget build(BuildContext context) {
+    // Customer redesign: a fixed-height white header (location row + search pill), pinned. The bottom's
+    // preferred size is its real height, so the location row never gets squeezed when the page scrolls.
     return SliverAppBar(
-      expandedHeight: canUseTabController ? 210.0 : 120,
+      expandedHeight: canUseTabController ? 210.0 : null,
+      toolbarHeight: toolbarHeight,
       floating: false,
       pinned: true,
-      // Customer redesign: flat white header; once scrolled it settles on the surface colour with a hairline.
+      centerTitle: false,
+      titleSpacing: DsSpace.lg,
+      // Flat white header; once scrolled it settles on the surface colour with a hairline.
       elevation: 0,
       scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
@@ -67,7 +78,7 @@ class HomeAppBarSection extends StatelessWidget {
       actions: [
         if (notificationsAction != null) notificationsAction!,
         _buildCartAction(context),
-        const SizedBox(width: 10),
+        const SizedBox(width: DsSpace.sm),
       ],
       bottom: canUseTabController
           ? PreferredSize(
@@ -81,9 +92,9 @@ class HomeAppBarSection extends StatelessWidget {
               ),
             )
           : PreferredSize(
-              preferredSize: const Size.fromHeight(30),
+              preferredSize: const Size.fromHeight(searchBarHeight),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.only(bottom: DsSpace.md),
                 child: searchField,
               ),
             ),

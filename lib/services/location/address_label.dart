@@ -21,6 +21,29 @@ class AddressLabel {
   static final RegExp _placeholder =
       RegExp(r'^(sample address|नमूना पता)$', caseSensitive: false);
 
+  // A run of digits with optional +, spaces or hyphens ("+91 97995-69238"); a phone number when it holds
+  // 10+ digits (mobile, or landline with STD code). Shorter runs are house numbers / pincodes ("12 302001").
+  static final RegExp _digitRun = RegExp(r'\+?\d[\d\s\-]{6,}\d');
+
+  static bool _isPhoneRun(String run) =>
+      run.replaceAll(RegExp(r'\D'), '').length >= 10;
+
+  /// True when [text] holds a phone number. A saved address's first line is free text that some
+  /// customers fill with a contact number; it must never become the place name in a header.
+  static bool hasPhoneNumber(String? text) =>
+      _digitRun.allMatches(text ?? '').any((m) => _isPhoneRun(m[0]!));
+
+  /// [text] without phone numbers ("9799569238 Shanti Nagar" -> "Shanti Nagar"); text without one is
+  /// returned unchanged.
+  static String stripPhoneNumbers(String text) {
+    if (!hasPhoneNumber(text)) return text;
+    return text
+        .replaceAllMapped(_digitRun, (m) => _isPhoneRun(m[0]!) ? ' ' : m[0]!)
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(RegExp(r'^[\s\-/:;.]+|[\s\-/:;.]+$'), '')
+        .trim();
+  }
+
   /// True when [token] is not a place name a customer would recognise.
   static bool isJunkToken(String? token) {
     final t = (token ?? '').trim();
@@ -28,6 +51,11 @@ class AddressLabel {
     if (_plusCode.hasMatch(t)) return true;
     if (_numeric.hasMatch(t)) return true;
     if (_placeholder.hasMatch(t)) return true;
+    // "9799569238 9829012345" or "+91 97995 69238": junk once the numbers go.
+    if (hasPhoneNumber(t)) {
+      final rest = stripPhoneNumbers(t);
+      return rest.isEmpty || isJunkToken(rest);
+    }
     // A token like "5Q8G+X3 Chomu": keep only if something real remains.
     if (t.contains('+')) {
       final rest = t
@@ -40,12 +68,12 @@ class AddressLabel {
     return false;
   }
 
-  /// Removes a leading/embedded plus code word from a token ("5Q8G+X3 Chomu" -> "Chomu").
-  static String _stripPlusCodeWords(String token) => token
+  /// Removes plus code words and phone numbers from a token ("5Q8G+X3 Chomu" -> "Chomu").
+  static String _stripPlusCodeWords(String token) => stripPhoneNumbers(token
       .split(RegExp(r'\s+'))
       .where((w) => !_plusCode.hasMatch(w))
       .join(' ')
-      .trim();
+      .trim());
 
   /// Splits an address on commas, drops junk tokens and duplicates.
   static List<String> cleanTokens(String? address) {

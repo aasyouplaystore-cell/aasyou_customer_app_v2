@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/adapters.dart';
 
 import '../../../../config/app_locales.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../model/user_location/user_location_model.dart';
 import '../../../../services/location/address_label.dart';
 import '../../../../services/location/location_service.dart';
+import '../../../address_list_page/bloc/get_address_list_bloc/get_address_list_bloc.dart';
+import '../../../address_list_page/model/get_address_list_model.dart';
+import '../../../address_list_page/widgets/address_card.dart';
 import '../location_bottom_sheet.dart';
 import '../../../../config/theme.dart';
+import 'home_delivery_label.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
-
+/// Home header's delivery location: "Deliver to HOME ▾" + the address line (customer redesign, Dec 2026).
+/// One button that opens the location sheet. Reads the stored location (Hive `userLocationBox`) and the
+/// saved addresses ([GetAddressListBloc], fetched by the home page) — see [HomeDeliveryLabel].
 class HomeTopAddressSection extends StatelessWidget {
   final Color? textColor;
   final ValueChanged<String?> onLocationChanged;
@@ -31,17 +38,6 @@ class HomeTopAddressSection extends StatelessWidget {
             ? null
             : '${storedLocation.latitude}_${storedLocation.longitude}_${storedLocation.fullAddress}_${storedLocation.area}_${storedLocation.city}_${storedLocation.pincode}';
 
-        final label = AddressLabel.forHeader(storedLocation);
-        // Customer redesign: strong place name + muted address, brand pin. An admin header colour
-        // (textColor other than the default black / white) still colours all of it.
-        final ds = context.ds;
-        final defaultInk = textColor == null ||
-            textColor == AppTheme.lightFontColor ||
-            textColor == AppTheme.darkFontColor;
-        final ink = defaultInk ? ds.textStrong : textColor;
-        final subInk = defaultInk ? ds.textMuted : textColor;
-        final pinInk = defaultInk ? ds.brandText : textColor;
-
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
             onLocationChanged(locationIdentifier);
@@ -52,73 +48,64 @@ class HomeTopAddressSection extends StatelessWidget {
           }
         });
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () => showHomeLocationBottomSheet(
-                  context,
-                  verticalPadding: 50,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 180.w,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Icon(
-                            TablerIcons.map_pin_filled,
-                            size: 22,
-                            color: pinInk,
-                          ),
-                          const SizedBox(width: 2),
-                          Flexible(
-                            child: Text(
-                              label.title.isNotEmpty
-                                  ? label.title
-                                  : AppLocales.current.selectLocation,
-                              style: TextStyle(
-                                fontSize: 17,
-                                color: ink,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          Icon(
-                            TablerIcons.chevron_down,
-                            size: 20,
-                            color: ink,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    SizedBox(
-                      width: 230.w,
-                      child: Text(
-                        label.subtitle,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          overflow: TextOverflow.ellipsis,
-                          fontWeight: FontWeight.w400,
-                          color: subInk,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+        // An admin header colour (textColor other than the default black / white) colours all of it.
+        final defaultInk = textColor == null ||
+            textColor == AppTheme.lightFontColor ||
+            textColor == AppTheme.darkFontColor;
+
+        return BlocBuilder<GetAddressListBloc, GetAddressListState>(
+          builder: (context, addressState) {
+            final saved = addressState is GetAddressListLoaded
+                ? addressState.addressList
+                : const <AddressListData>[];
+            return HomeDeliveryHeader(
+              label: HomeDeliveryLabel.resolve(storedLocation as UserLocation?, saved),
+              foreground: defaultInk ? null : textColor,
+              onTap: () => showHomeLocationBottomSheet(
+                context,
+                verticalPadding: 50,
               ),
-            ),
-          ],
+            );
+          },
         );
       },
+    );
+  }
+}
+
+/// The header's look for a resolved [HomeDeliveryLabel]: brand pin, "Deliver to" (muted) + the address type
+/// or area (bold) + a brand chevron, the address line under it. "Select Location" when nothing is stored.
+class HomeDeliveryHeader extends StatelessWidget {
+  const HomeDeliveryHeader({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.foreground,
+  });
+
+  final HomeDeliveryLabel label;
+  final VoidCallback onTap;
+
+  /// Admin header text colour; null = the design tokens.
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (!label.hasLocation) {
+      return DsAddressHeader(
+        place: l10n?.selectLocation ?? AppLocales.current.selectLocation,
+        address: label.address,
+        foreground: foreground,
+        onTap: onTap,
+      );
+    }
+    return DsAddressHeader(
+      label: l10n?.deliverTo ?? 'Deliver to',
+      place: label.addressType != null ? addressKindLabel(context, label.addressType) : label.place,
+      address: label.address,
+      foreground: foreground,
+      onTap: onTap,
     );
   }
 }

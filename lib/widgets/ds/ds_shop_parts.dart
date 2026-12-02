@@ -552,6 +552,7 @@ class DsOfferCard extends StatelessWidget {
 
 /// Home header: delivery place + address (one button that opens the location sheet) with optional
 /// actions on the right. With [etaMinutes] the first line reads "Delivery in 25 min" (Blinkit).
+/// With [label] the first line reads "Deliver to HOME" (muted label, bold place).
 ///
 /// ```dart
 /// DsAddressHeader(place: 'C-Scheme', address: 'B-42, Shanti Nagar, Jaipur', onTap: openLocationSheet,
@@ -566,9 +567,12 @@ class DsAddressHeader extends StatelessWidget {
     this.etaMinutes,
     this.actions = const [],
     this.foreground,
+    this.label,
   });
 
   final String place;
+
+  /// The line under the place; an empty address hides the line.
   final String address;
   final VoidCallback onTap;
   final String? etaMinutes;
@@ -577,6 +581,9 @@ class DsAddressHeader extends StatelessWidget {
   /// Text colour over a coloured / photo header (admin home background); defaults to the strong text.
   final Color? foreground;
 
+  /// Muted words before [place] on the first line ("Deliver to"); not shown with [etaMinutes].
+  final String? label;
+
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
@@ -584,14 +591,16 @@ class DsAddressHeader extends StatelessWidget {
     final fg = foreground ?? ds.textStrong;
     final sub = foreground ?? ds.textMuted;
     final first = etaMinutes != null ? l10n.dsDeliveryIn(etaMinutes!) : place;
-    final second = etaMinutes != null ? '$place · $address' : address;
+    final second = etaMinutes != null ? (address.isEmpty ? place : '$place · $address') : address;
+    final lead = etaMinutes == null && label != null && label!.isNotEmpty ? label : null;
+    const firstStyle = TextStyle(fontSize: 17, fontWeight: FontWeight.w800, height: 1.2);
     return Row(
       children: [
         Expanded(
           child: Semantics(
             container: true,
             button: true,
-            label: '${l10n.deliverTo}, $first, $second, ${l10n.change}',
+            label: [l10n.deliverTo, first, if (second.isNotEmpty) second, l10n.change].join(', '),
             onTap: onTap,
             excludeSemantics: true,
             child: InkWell(
@@ -613,22 +622,38 @@ class DsAddressHeader extends StatelessWidget {
                             Row(
                               children: [
                                 Flexible(
-                                  child: Text(
-                                    first,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: fg, height: 1.2),
-                                  ),
+                                  child: lead == null
+                                      ? Text(
+                                          first,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: firstStyle.copyWith(color: fg),
+                                        )
+                                      : Text.rich(
+                                          TextSpan(children: [
+                                            TextSpan(
+                                              text: '$lead ',
+                                              style: TextStyle(
+                                                  fontSize: 14, fontWeight: FontWeight.w500, color: sub, height: 1.2),
+                                            ),
+                                            TextSpan(text: first, style: firstStyle.copyWith(color: fg)),
+                                          ]),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                 ),
-                                Icon(Icons.keyboard_arrow_down_rounded, color: fg, size: 22),
+                                Icon(Icons.keyboard_arrow_down_rounded, color: foreground ?? ds.brandText, size: 22),
                               ],
                             ),
-                            Text(
-                              second,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12.5, color: sub, height: 1.3),
-                            ),
+                            if (second.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                second,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: sub, height: 1.3),
+                              ),
+                            ],
                           ],
                         ),
                       ),
