@@ -8,13 +8,10 @@ import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
-import 'package:aasyou/screens/near_by_stores/widgets/pickup_only_tag.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_banner_card.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
-import 'package:aasyou/utils/widgets/store_follow_heart.dart';
-import '../../../screens/store_follow/bloc/store_follow_bloc.dart';
-import '../../../utils/store_name_display.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 
 class NearbyStoresPage extends StatefulWidget {
@@ -268,6 +265,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
 /* -------------------------------------------------------------------------- */
 /*                               STORE CARD WIDGET                              */
 /* -------------------------------------------------------------------------- */
+/// One store on the Stores tab (also the market-detail stores list): the big cover-photo card.
 class StoreCardBanner extends StatelessWidget {
   final StoreData store;
   final VoidCallback? onTap;
@@ -282,80 +280,7 @@ class StoreCardBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double distance = store.distance ?? 0.0;
-    final double rating = double.tryParse(store.avgStoreRating ?? '0.0') ?? 0.0;
-
-    // Seed the Shop-Follow controller from the server snapshot so this
-    // card and every other card showing the same store flip together
-    // the moment any one of them is tapped.
-    final int? storeId = store.id;
-    if (storeId != null) {
-      StoreFollowController.instance.seedFromStore(
-        storeId: storeId,
-        isFollowed: store.isFollowed,
-        followersCount: store.followersCount,
-      );
-    }
-
-    final String name = store.name?.toStoreDisplayName() ??
-        (AppLocalizations.of(context)?.shopUnknownStore ?? 'Unknown Store');
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.xs + 2),
-      child: DsStoreCard(
-        image: DsNetImage(
-          path: store.logo,
-          fallbackText: store.name ?? '',
-          fit: BoxFit.cover,
-          borderRadius: BorderRadius.circular(DsRadius.card),
-          memCacheWidth: 200,
-        ),
-        name: name,
-        subtitle: store.address ?? (AppLocalizations.of(context)?.shopNoAddress ?? 'No address'),
-        rating: rating,
-        distance: distance > 0 ? '${distance.toStringAsFixed(1)} km' : null,
-        isOpen: store.status?.isOpen,
-        tags: [
-          if (isRecommended) const _RecommendedTag(),
-          if (store.isPickupOnly) const PickupOnlyTag(),
-        ],
-        trailing: storeId == null
-            ? null
-            : StoreFollowHeart(
-                storeId: storeId,
-                fallbackIsFollowed: store.isFollowed ?? false,
-                fallbackFollowersCount: store.followersCount ?? 0,
-                iconSize: 22,
-                hitSize: DsSize.tapTarget,
-              ),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-/// "Recommended" tag on a store row (soft brand pill, AA text).
-class _RecommendedTag extends StatelessWidget {
-  const _RecommendedTag();
-
-  @override
-  Widget build(BuildContext context) {
-    final ds = context.ds;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.pillAll),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.auto_awesome, size: 12, color: ds.onBrandSoft),
-          const SizedBox(width: 4),
-          Text(
-            AppLocalizations.of(context)?.recommended ?? 'Recommended',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ds.onBrandSoft),
-          ),
-        ],
-      ),
-    );
+    return StoreBannerCard(store: store, onTap: onTap, isRecommended: isRecommended);
   }
 }
 
@@ -369,27 +294,29 @@ class ShimmerStoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.xs + 2),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
       child: Container(
-        padding: const EdgeInsets.all(DsSpace.md),
         decoration: BoxDecoration(
           color: ds.surface,
           borderRadius: DsRadius.cardAll,
           boxShadow: DsShadow.card(ds),
         ),
-        child: const Row(
+        clipBehavior: Clip.antiAlias,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DsSkeleton(width: 64, height: 64, borderRadius: DsRadius.cardAll),
-            SizedBox(width: DsSpace.md),
-            Expanded(
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: DsSkeleton(width: double.infinity, height: double.infinity, borderRadius: BorderRadius.zero),
+            ),
+            Padding(
+              padding: EdgeInsets.all(DsSpace.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DsSkeleton(width: 180, height: 16),
+                  DsSkeleton(width: 180, height: 18),
                   SizedBox(height: DsSpace.sm),
                   DsSkeleton(width: 120, height: 12),
-                  SizedBox(height: DsSpace.sm),
-                  DsSkeleton(width: 90, height: 12),
                 ],
               ),
             ),
