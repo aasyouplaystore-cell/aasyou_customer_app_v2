@@ -202,6 +202,28 @@ Map<String, Object?> _filters() => _ok({
       ],
     });
 
+/// `GET products/search-by-keywords?keywords=a,b`: one block of matching products per keyword (shopping list).
+Map<String, Object?> _shoppingList(String keywords) {
+  final blocks = <Object?>[];
+  for (final keyword in keywords.split(',').map((k) => k.trim()).where((k) => k.isNotEmpty)) {
+    final words = keyword.toLowerCase().split(RegExp(r'\s+')).where((w) => w.length > 2 && !RegExp(r'^\d+$').hasMatch(w));
+    var hits = kShotProducts
+        .where((p) => words.any((w) => '${p.title} ${p.brand} ${p.category}'.toLowerCase().contains(w)))
+        .take(6)
+        .toList();
+    if (hits.isEmpty) hits = kShotProducts.take(4).toList();
+    blocks.add({
+      'keyword': keyword,
+      'total_products': hits.length,
+      'current_page': 1,
+      'last_page': 1,
+      'per_page': 40,
+      'products': [for (final p in hits) productJson(p)],
+    });
+  }
+  return _ok(blocks);
+}
+
 void registerB2Fixtures(ShotBackend backend) {
   backend.on('GET', 'market-categories', (r) {
     final slug = r.uri.queryParameters['slug'] ?? '';
@@ -209,6 +231,8 @@ void registerB2Fixtures(ShotBackend backend) {
     return ShotResponse.json(_marketDetail(slug));
   });
   backend.getJson('products/sidebar-filters', _filters);
+  backend.on('GET', 'products/search-by-keywords',
+      (r) => ShotResponse.json(_shoppingList(r.uri.queryParameters['keywords'] ?? '')));
   backend.getJson('user/wishlists', _wishlists);
   backend.on('GET', r'user/wishlists/\d+', (r) => ShotResponse.json(_wishlistProductsJson(int.parse(r.apiPath.split('/')[2]))));
   backend.getJson('user/cart/item/save-for-later', _saved);

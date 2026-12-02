@@ -41,13 +41,26 @@ Future<void> _addShoppingItems(WidgetTester tester) async {
       await _tapText(tester, 'Add First Item');
       first = false;
     } else {
-      await tester.tap(find.byIcon(Icons.add).first);
+      await tester.tap(find.text('List item').first);
       await settleShot(tester);
     }
     await tester.enterText(find.byType(TextField).first, item);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settleShot(tester);
   }
+}
+
+Future<void> _startShopping(WidgetTester tester) async {
+  await _addShoppingItems(tester);
+  // A list loaded from Hive comes back unchecked; "Start shopping" searches the checked items.
+  final boxes = find.byType(Checkbox);
+  for (var i = 0; i < boxes.evaluate().length; i++) {
+    if (tester.widget<Checkbox>(boxes.at(i)).value != true) {
+      await tester.tap(boxes.at(i));
+      await tester.pump();
+    }
+  }
+  await _tapText(tester, 'Start Shopping');
 }
 
 final List<_B2Shot> _shots = [
@@ -69,6 +82,7 @@ final List<_B2Shot> _shots = [
   const _B2Shot('save-for-later', ShotScreen.saveForLater),
   const _B2Shot('shopping-list', ShotScreen.shoppingList),
   const _B2Shot('shopping-list-items', ShotScreen.shoppingList, prepare: _addShoppingItems),
+  const _B2Shot('shopping-list-result', ShotScreen.shoppingList, prepare: _startShopping),
 ];
 
 void main() {
