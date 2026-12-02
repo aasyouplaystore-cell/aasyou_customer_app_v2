@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
 class CustomSubCategoryCard extends StatelessWidget {
@@ -16,13 +17,14 @@ class CustomSubCategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ds = context.ds;
 
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: theme.colorScheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+      color: ds.bg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: DsRadius.cardAll,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -38,8 +40,8 @@ class CustomSubCategoryCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  color: ds.surface,
+                  borderRadius: DsRadius.tileAll,
                 ),
                 alignment: Alignment.center,
                 child: SizedBox(
@@ -60,7 +62,7 @@ class CustomSubCategoryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
-                    color: theme.colorScheme.onSurface,
+                    color: ds.text,
                   ),
                 ),
               ),

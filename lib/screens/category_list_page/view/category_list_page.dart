@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
@@ -72,6 +72,7 @@ class _CategoryListViewState extends State<_CategoryListView> {
   Widget build(BuildContext context) {
     return CustomScaffold(
       showViewCart: true,
+      backgroundColor: context.ds.bg,
       onConnectivityRestored: (_) async {
         _onRefresh();
       },
@@ -112,10 +113,14 @@ class _CategoryListViewState extends State<_CategoryListView> {
                   ? ListView(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 12.h),
+                      padding: const EdgeInsets.all(DsSpace.lg),
                       children: [
-                        CategoryGridWidget(categories: state.categoryData),
+                        DsCard(
+                          child: CategoryGridWidget(
+                            categories: state.categoryData,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
 
                         // Load more indicator at bottom
                         if (state.isLoadingMore)
@@ -125,7 +130,7 @@ class _CategoryListViewState extends State<_CategoryListView> {
                                 child: CustomCircularProgressIndicator()),
                           ),
 
-                        const SizedBox(height: 70), // Safe bottom padding
+                        const SizedBox(height: DsCartBar.reservedHeight), // Safe bottom padding
                       ],
                     )
                   : ListView(

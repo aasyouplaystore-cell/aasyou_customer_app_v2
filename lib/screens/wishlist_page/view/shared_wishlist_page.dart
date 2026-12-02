@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:aasyou/config/global.dart';
@@ -7,7 +6,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../model/wishlist_share_model.dart';
 import '../repo/wishlist_repo.dart';
@@ -77,159 +76,130 @@ class _SharedWishlistPageState extends State<SharedWishlistPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     final list = _list;
 
     Widget body;
+    Widget? bottom;
     if (_failed) {
-      body = Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.link_off, size: 40.r, color: Colors.grey),
-              SizedBox(height: 8.h),
-              Text(l10n.sharedWishlistNotFound, textAlign: TextAlign.center),
-              SizedBox(height: 8.h),
-              TextButton(onPressed: _load, child: Text(l10n.retry)),
-            ],
-          ),
-        ),
+      body = DsEmptyState(
+        icon: Icons.link_off_rounded,
+        title: l10n.sharedWishlistNotFound,
+        actionLabel: l10n.retry,
+        onAction: _load,
       );
     } else if (list == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: DsLoader());
     } else {
-      body = Column(
+      body = ListView(
+        padding: const EdgeInsets.all(DsSpace.lg),
         children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.surface,
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-            child: Text(
-              '${l10n.wishlistItemsCount(list.items.length)} · ${l10n.sharedWishlistNote}',
-              style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade700, fontFamily: AppTheme.fontFamily),
-            ),
+          Text(
+            '${l10n.wishlistItemsCount(list.items.length)} · ${l10n.sharedWishlistNote}',
+            style: DsText.subtitle(ds),
           ),
-          Expanded(
-            child: ListView.separated(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              itemCount: list.items.length,
-              separatorBuilder: (_, __) => SizedBox(height: 8.h),
-              itemBuilder: (_, i) => _itemTile(list.items[i], l10n),
-            ),
-          ),
-          if (list.items.isNotEmpty)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.all(12.w),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                    onPressed: _adding ? null : _addAll,
-                    icon: _adding
-                        ? SizedBox(
-                            width: 16.w,
-                            height: 16.w,
-                            child: const CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(_isLoggedIn ? Icons.add_shopping_cart : Icons.login),
-                    label: Text(_isLoggedIn ? l10n.wishlistAddAllToCart : l10n.sharedWishlistLoginToAdd),
-                  ),
-                ),
-              ),
-            ),
+          const SizedBox(height: DsSpace.md),
+          for (final item in list.items) ...[
+            _itemTile(item, l10n),
+            const SizedBox(height: DsSpace.md),
+          ],
         ],
       );
+      if (list.items.isNotEmpty) {
+        bottom = DsBottomBar(
+          child: DsButton(
+            label: _isLoggedIn ? l10n.wishlistAddAllToCart : l10n.sharedWishlistLoginToAdd,
+            icon: _isLoggedIn ? Icons.add_shopping_cart_rounded : Icons.login_rounded,
+            loading: _adding,
+            onPressed: _adding ? null : _addAll,
+          ),
+        );
+      }
     }
 
     return Scaffold(
+      backgroundColor: ds.bg,
       appBar: AppBar(
         title: Text(
           (list != null && list.title.isNotEmpty) ? list.title : l10n.sharedWishlistTitle,
         ),
       ),
       body: body,
+      bottomNavigationBar: bottom,
     );
   }
 
   Widget _itemTile(SharedWishlistItem item, AppLocalizations l10n) {
+    final ds = context.ds;
     final price = item.sellingPrice;
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(10.r),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10.r),
-        onTap: item.slug.isEmpty
-            ? null
-            : () => GoRouter.of(context).push(
-                  AppRoutes.productDetailPage,
-                  extra: {'productSlug': item.slug},
-                ),
-        child: Padding(
-          padding: EdgeInsets.all(8.w),
-          child: Row(
-            children: [
-              CustomImageContainer(
-                imagePath: item.image,
-                width: 64.w,
-                height: 64.w,
-                borderRadius: BorderRadius.circular(8.r),
-                memCacheWidth: 160,
+    String money(double v) => '${AppHelpers.currency}${v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2)}';
+    final subtitle = [item.variantTitle, item.storeName.toStoreDisplayName()]
+        .whereType<String>()
+        .where((s) => s.isNotEmpty)
+        .join(' · ');
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.md),
+      onTap: item.slug.isEmpty
+          ? null
+          : () => GoRouter.of(context).push(
+                AppRoutes.productDetailPage,
+                extra: {'productSlug': item.slug},
               ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        children: [
+          DsNetImage(
+            path: item.image,
+            fallbackText: item.title,
+            width: 72,
+            height: 72,
+            padding: const EdgeInsets.all(DsSpace.xs),
+            memCacheWidth: 160,
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
+                    color: ds.textStrong,
+                    fontFamily: AppTheme.fontFamily,
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
+                ],
+                const SizedBox(height: DsSpace.xs + 2),
+                Row(
                   children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, fontFamily: AppTheme.fontFamily),
-                    ),
-                    if (item.variantTitle != null || item.storeName.isNotEmpty)
-                      Text(
-                        [item.variantTitle, item.storeName.toStoreDisplayName()].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600, fontFamily: AppTheme.fontFamily),
+                    if (price != null)
+                      Flexible(
+                        child: DsPriceBlock(
+                          price: money(price),
+                          mrp: item.hasDiscount ? money(item.price!) : null,
+                          showPercent: false,
+                        ),
                       ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        if (price != null)
-                          Text(
-                            '${AppHelpers.currency}${price.toStringAsFixed(price.truncateToDouble() == price ? 0 : 2)}',
-                            style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, fontFamily: AppTheme.fontFamily),
-                          ),
-                        if (item.hasDiscount) ...[
-                          SizedBox(width: 6.w),
-                          Text(
-                            '${AppHelpers.currency}${item.price!.toStringAsFixed(item.price!.truncateToDouble() == item.price! ? 0 : 2)}',
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: Colors.grey,
-                              decoration: TextDecoration.lineThrough,
-                              fontFamily: AppTheme.fontFamily,
-                            ),
-                          ),
-                        ],
-                        const Spacer(),
-                        if (!item.inStock)
-                          Text(
-                            l10n.wishlistReasonOutOfStock,
-                            style: TextStyle(fontSize: 11.sp, color: Colors.red.shade700, fontFamily: AppTheme.fontFamily),
-                          ),
-                      ],
-                    ),
+                    if (!item.inStock) ...[
+                      const SizedBox(width: DsSpace.sm),
+                      Text(
+                        l10n.wishlistReasonOutOfStock,
+                        style: DsText.caption(ds).copyWith(color: ds.error, fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -139,6 +139,33 @@ enum ShotScreen {
   support('support', AppRoutes.supportPage),
   policy('policy', AppRoutes.policyPage, extra: {'policy-type': PolicyType.privacyPolicy}),
 
+  // B2 (browse, search and lists)
+  searchResults('search-results', AppRoutes.productListing, extra: {
+    'type': 'search',
+    'identifier': 'atta',
+    'title': 'atta',
+    'logo': '',
+    'totalProduct': '7',
+  }),
+  categoryProductsSub('category-products-sub', AppRoutes.productListing, extra: {
+    'type': 'category',
+    'identifier': 'atta-rice-dal',
+    'title': 'Atta, Rice & Dal',
+    'logo': 'shots/img/cat-atta.png',
+    'totalProduct': '88',
+    'isTheirMoreCategory': true,
+  }),
+  categories('categories', AppRoutes.categories),
+  subCategories('sub-categories', AppRoutes.subCategoryListPage, extra: {'slug': 'atta-rice-dal'}),
+  brands('brands', AppRoutes.brandsListPage, extra: {'category-slug': 'atta-rice-dal'}),
+  markets('markets', AppRoutes.marketCategoryListPage),
+  marketDetail('market-detail', AppRoutes.marketCategoryDetailPage, extra: {'slug': 'grocery-kirana'}),
+  marketDetailStores('market-detail-stores', AppRoutes.marketCategoryDetailPage, extra: {'slug': 'bapu-bazaar'}),
+  wishlist('wishlist', AppRoutes.wishlistPage),
+  wishlistProducts('wishlist-products', AppRoutes.wishlistProduct, extra: {'wishlist-id': 11}),
+  saveForLater('save-for-later', AppRoutes.saveForLater),
+  shoppingList('shopping-list', AppRoutes.shoppingList),
+
   // B6: auth, onboarding and system pages
   intro('intro', AppRoutes.introSlider),
   language('language', AppRoutes.chooseLanguage),

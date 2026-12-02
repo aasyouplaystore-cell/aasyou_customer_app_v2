@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_event.dart';
@@ -57,37 +55,38 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: true,
-      backgroundColor: Theme.of(context).colorScheme.secondary,
+      backgroundColor: ds.bg,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: ds.surface,
         centerTitle: false,
         title: BlocBuilder<WishlistProductBloc, WishlistProductState>(
           builder: (BuildContext context, WishlistProductState state) {
 
             if (state is WishlistProductLoaded) {
-              return Row(
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.wishlistName,
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 24 : 20.sp,
-                          fontFamily: AppTheme.fontFamily,
-                         ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context)!.wishlistItemsCount(state.totalProducts),
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 14 : 10.sp,
-                          color: Colors.grey,
-                          fontFamily: AppTheme.fontFamily,
-                        ),
-                      )
-                    ],
+                  Text(
+                    state.wishlistName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: ds.textStrong,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations.of(context)!.wishlistItemsCount(state.totalProducts),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ds.textMuted,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
                   ),
                 ],
               );
@@ -113,6 +112,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                     ),
                   ),
                   PopupMenuButton<String>(
+                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
                     onSelected: (value) {
                       if (value == 'stop') {
                         WishlistCartActions.stopSharing(context, wishlistId: widget.wishlistId);
@@ -148,22 +148,14 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                           scrollInfo.metrics.maxScrollExtent - 50) {}
                   return false;
                 },
-                child: Container(
-                  color: Theme.of(context).colorScheme.primary,
-                  child: Column(
-                    children: [
-                      Container(
-                        height: 1,
-                        color: Colors.grey.shade200,
-                        width: double.infinity,
-                      ),
-                      if (state.wishlistProductItems.isNotEmpty) _addAllButton(),
-                      productList(
-                        productData: state.wishlistProductItems,
-                        hasReachedMax: state.hasReachedMax,
-                      ),
-                    ],
-                  ),
+                child: Column(
+                  children: [
+                    if (state.wishlistProductItems.isNotEmpty) _addAllButton(),
+                    productList(
+                      productData: state.wishlistProductItems,
+                      hasReachedMax: state.hasReachedMax,
+                    ),
+                  ],
                 ),
               );
             }
@@ -185,22 +177,16 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
     );
   }
 
+  /// "Add all to cart": one full-width brand pill above the list.
   Widget _addAllButton() {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: _addingAll ? null : _addAllToCart,
-          icon: _addingAll
-              ? SizedBox(
-                  width: 16.w,
-                  height: 16.w,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.add_shopping_cart),
-          label: Text(AppLocalizations.of(context)!.wishlistAddAllToCart),
-        ),
+    return Container(
+      color: context.ds.surface,
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, DsSpace.md),
+      child: DsButton(
+        label: AppLocalizations.of(context)!.wishlistAddAllToCart,
+        icon: Icons.add_shopping_cart_rounded,
+        loading: _addingAll,
+        onPressed: _addingAll ? null : _addAllToCart,
       ),
     );
   }
@@ -238,20 +224,13 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
   }
 
   Widget _buildProductGrid(List<WishlistProductItems> productData, bool hasReachedMax) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      child: GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isTablet(context) ? 4 : 3,
-          crossAxisSpacing: 14.w,
-          mainAxisSpacing: 10.h,
-          // +22.h to leave room for the "Recommended" chip in the card.
-          mainAxisExtent: 222.h,
-        ),
-        itemCount: productData.length,
-        itemBuilder: (context, index) => _buildGridItem(productData, index),
-      ),
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+          DsSpace.lg, DsSpace.md, DsSpace.lg, DsCartBar.reservedHeight),
+      itemCount: productData.length,
+      separatorBuilder: (_, __) => const SizedBox(height: DsSpace.md),
+      itemBuilder: (context, index) => _buildGridItem(productData, index),
     );
   }
 
@@ -259,6 +238,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
 
     final product = productData[index];
     return CustomProductCard(
+      variant: ProductCardVariant.horizontal,
       productId: product.product!.id!,
       productImage: product.product!.image!,
       productSlug: product.product!.slug!,
@@ -307,25 +287,4 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
       isRecommended: false,
     );
   }
-
-  Widget productShimmer() {
-    return Column(
-      children: [
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 130,
-          width: 130,
-          borderRadius: 15,
-        ),
-        const SizedBox(height: 10.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 130,
-          borderRadius: 15,
-        ),
-      ],
-    );
-  }
-
 }

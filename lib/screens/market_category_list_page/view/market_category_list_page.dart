@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,6 +19,7 @@ import '../bloc/all_market_categories_bloc/all_market_categories_bloc.dart';
 import '../bloc/all_market_categories_bloc/all_market_categories_event.dart';
 import '../bloc/all_market_categories_bloc/all_market_categories_state.dart';
 import '../widgets/market_category_grid_widget.dart';
+import '../widgets/markets_address_row.dart';
 
 /// Full-screen listing of all Market Categories.
 ///
@@ -95,6 +96,7 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
     final l10n = AppLocalizations.of(context);
     return CustomScaffold(
       showViewCart: true,
+      backgroundColor: context.ds.bg,
       onConnectivityRestored: (_) async {
         _onRefresh();
       },
@@ -135,11 +137,13 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
                   ? ListView(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 12.h),
+                      padding: const EdgeInsets.all(DsSpace.lg),
                       children: [
+                        const MarketsAddressRow(),
+                        const SizedBox(height: DsSpace.lg),
                         MarketCategoryGridWidget(
                           categories: state.categoryData,
+                          padding: EdgeInsets.zero,
                         ),
                         if (state.isLoadingMore)
                           const Padding(
@@ -147,7 +151,7 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
                             child: Center(
                                 child: CustomCircularProgressIndicator()),
                           ),
-                        const SizedBox(height: 70), // safe bottom inset
+                        const SizedBox(height: DsCartBar.reservedHeight), // safe bottom inset
                       ],
                     )
                   : ListView(
