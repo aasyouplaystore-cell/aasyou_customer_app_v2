@@ -1298,5 +1298,10 @@
   "addrSelected": "Selected",
   "addrFullScreenMap": "Full screen map kholo",
   "homePopularMarkets": "Popular markets",
-  "homeFeaturedStores": "Khaas dukaanein"
+  "homeFeaturedStores": "Khaas dukaanein",
+  "ordCancelNotAllowedNote": "Is order ke items ab cancel nahi ho sakte",
+  "cartOrderingFromShop": "{shop} se order kar rahe hain",
+  "cartOrderingFromShops": "Aap {count} dukaanon se order kar rahe hain",
+  "cartUpdatedCheckBeforeOrder": "Aapka cart abhi update hua hai. Ek baar dekh lo, phir aage badhne ke liye dobara tap karo.",
+  "cartItemsNotAddedYet": "{items} abhi cart mein nahi jud paaya. Internet check karo, ya iske bina aage badhne ke liye dobara tap karo."
 }

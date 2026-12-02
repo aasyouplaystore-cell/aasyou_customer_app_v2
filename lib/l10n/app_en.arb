@@ -2343,5 +2343,31 @@
   "addrSelected": "Selected",
   "addrFullScreenMap": "Open full screen map",
   "homePopularMarkets": "Popular Markets",
-  "homeFeaturedStores": "Featured Stores"
+  "homeFeaturedStores": "Featured Stores",
+  "ordCancelNotAllowedNote": "Items in this order can't be cancelled now",
+  "cartOrderingFromShop": "Ordering from {shop}",
+  "@cartOrderingFromShop": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "cartOrderingFromShops": "You are ordering from {count} shops",
+  "@cartOrderingFromShops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartUpdatedCheckBeforeOrder": "Your cart was just updated. Check it, then tap again to continue.",
+  "cartItemsNotAddedYet": "{items} couldn't be added to your cart yet. Check your internet, or tap again to continue without it.",
+  "@cartItemsNotAddedYet": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  }
 }

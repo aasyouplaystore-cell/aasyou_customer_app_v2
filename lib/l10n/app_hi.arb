@@ -1298,5 +1298,10 @@
   "addrSelected": "चुना हुआ",
   "addrFullScreenMap": "फुल स्क्रीन मैप खोलें",
   "homePopularMarkets": "लोकप्रिय मार्केट",
-  "homeFeaturedStores": "चुनिंदा दुकानें"
+  "homeFeaturedStores": "चुनिंदा दुकानें",
+  "ordCancelNotAllowedNote": "इस ऑर्डर के आइटम अब रद्द नहीं हो सकते",
+  "cartOrderingFromShop": "{shop} से ऑर्डर कर रहे हैं",
+  "cartOrderingFromShops": "आप {count} दुकानों से ऑर्डर कर रहे हैं",
+  "cartUpdatedCheckBeforeOrder": "आपका कार्ट अभी अपडेट हुआ है। एक बार देख लें, फिर आगे बढ़ने के लिए दोबारा टैप करें।",
+  "cartItemsNotAddedYet": "{items} अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।"
 }

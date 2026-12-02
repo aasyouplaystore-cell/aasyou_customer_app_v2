@@ -4425,6 +4425,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeFeaturedStores => 'चुनिंदा दुकानें';
+
+  @override
+  String get ordCancelNotAllowedNote => 'इस ऑर्डर के आइटम अब रद्द नहीं हो सकते';
+
+  @override
+  String cartOrderingFromShop(String shop) {
+    return '$shop से ऑर्डर कर रहे हैं';
+  }
+
+  @override
+  String cartOrderingFromShops(int count) {
+    return 'आप $count दुकानों से ऑर्डर कर रहे हैं';
+  }
+
+  @override
+  String get cartUpdatedCheckBeforeOrder =>
+      'आपका कार्ट अभी अपडेट हुआ है। एक बार देख लें, फिर आगे बढ़ने के लिए दोबारा टैप करें।';
+
+  @override
+  String cartItemsNotAddedYet(String items) {
+    return '$items अभी कार्ट में नहीं जुड़ पाया। इंटरनेट देखें, या इसके बिना आगे बढ़ने के लिए दोबारा टैप करें।';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8872,4 +8894,27 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get homeFeaturedStores => 'Khaas dukaanein';
+
+  @override
+  String get ordCancelNotAllowedNote =>
+      'Is order ke items ab cancel nahi ho sakte';
+
+  @override
+  String cartOrderingFromShop(String shop) {
+    return '$shop se order kar rahe hain';
+  }
+
+  @override
+  String cartOrderingFromShops(int count) {
+    return 'Aap $count dukaanon se order kar rahe hain';
+  }
+
+  @override
+  String get cartUpdatedCheckBeforeOrder =>
+      'Aapka cart abhi update hua hai. Ek baar dekh lo, phir aage badhne ke liye dobara tap karo.';
+
+  @override
+  String cartItemsNotAddedYet(String items) {
+    return '$items abhi cart mein nahi jud paaya. Internet check karo, ya iske bina aage badhne ke liye dobara tap karo.';
+  }
 }

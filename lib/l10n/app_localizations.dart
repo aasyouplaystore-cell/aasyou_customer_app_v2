@@ -7892,6 +7892,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Featured Stores'**
   String get homeFeaturedStores;
+
+  /// No description provided for @ordCancelNotAllowedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in this order can\'t be cancelled now'**
+  String get ordCancelNotAllowedNote;
+
+  /// No description provided for @cartOrderingFromShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering from {shop}'**
+  String cartOrderingFromShop(String shop);
+
+  /// No description provided for @cartOrderingFromShops.
+  ///
+  /// In en, this message translates to:
+  /// **'You are ordering from {count} shops'**
+  String cartOrderingFromShops(int count);
+
+  /// No description provided for @cartUpdatedCheckBeforeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart was just updated. Check it, then tap again to continue.'**
+  String get cartUpdatedCheckBeforeOrder;
+
+  /// No description provided for @cartItemsNotAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.'**
+  String cartItemsNotAddedYet(String items);
 }
 
 class _AppLocalizationsDelegate

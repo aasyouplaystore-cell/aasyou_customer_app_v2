@@ -4443,4 +4443,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFeaturedStores => 'Featured Stores';
+
+  @override
+  String get ordCancelNotAllowedNote =>
+      'Items in this order can\'t be cancelled now';
+
+  @override
+  String cartOrderingFromShop(String shop) {
+    return 'Ordering from $shop';
+  }
+
+  @override
+  String cartOrderingFromShops(int count) {
+    return 'You are ordering from $count shops';
+  }
+
+  @override
+  String get cartUpdatedCheckBeforeOrder =>
+      'Your cart was just updated. Check it, then tap again to continue.';
+
+  @override
+  String cartItemsNotAddedYet(String items) {
+    return '$items couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.';
+  }
 }
