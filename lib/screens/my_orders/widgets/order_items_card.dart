@@ -346,7 +346,9 @@ class StoreCartSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${item.variant?.title! ?? item.variantTitle!}, $addonsText ',
+                  [item.variant?.title ?? item.variantTitle ?? '', addonsText]
+                      .where((t) => t.trim().isNotEmpty)
+                      .join(', '),
                   style: DsText.caption(context.ds),
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
