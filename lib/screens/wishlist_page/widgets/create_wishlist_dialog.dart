@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../l10n/app_localizations.dart';
 
 class CreateWishlistDialog extends StatefulWidget {
@@ -54,46 +53,37 @@ class _CreateWishlistDialogState extends State<CreateWishlistDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 40.0),
-      title: Text(l10n?.createNewWishlistTitle ?? 'Create New Wishlist'),
+    return DsDialog(
+      title: l10n?.createNewWishlistTitle ?? 'Create New Wishlist',
+      centered: false,
       content: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomTextFormField(
-              controller: _textController,
-              hintText: l10n?.enterWishlistName ?? 'Enter wishlist name',
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n?.pleaseEnterAWishlistName ?? 'Please enter a wishlist name';
-                }
-                if (value.trim().length < 2) {
-                  return l10n?.nameMustBeAtLeast2Characters ?? 'Name must be at least 2 characters';
-                }
-                return null;
-              },
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _handleConfirm(),
-            ),
-          ],
+        child: DsTextField(
+          controller: _textController,
+          hint: l10n?.enterWishlistName ?? 'Enter wishlist name',
+          autofocus: true,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return l10n?.pleaseEnterAWishlistName ?? 'Please enter a wishlist name';
+            }
+            if (value.trim().length < 2) {
+              return l10n?.nameMustBeAtLeast2Characters ?? 'Name must be at least 2 characters';
+            }
+            return null;
+          },
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _handleConfirm(),
         ),
       ),
       actions: [
-        TextButton(
+        DsButton(
+          label: l10n?.cancel ?? 'Cancel',
+          variant: DsButtonVariant.outline,
           onPressed: () => Navigator.of(context).pop(null),
-          child: Text(
-            l10n?.cancel ?? 'Cancel',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.tertiary
-            ),
-          ),
         ),
-        CustomButton(
+        DsButton(
+          label: l10n?.create ?? 'Create',
           onPressed: _handleConfirm,
-          child: Text(l10n?.create ?? 'Create'),
         ),
       ],
     );

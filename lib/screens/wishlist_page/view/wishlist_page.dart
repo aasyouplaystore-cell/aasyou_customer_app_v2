@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
@@ -31,26 +32,18 @@ class _WishlistPageState extends State<WishlistPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return CustomScaffold(
+      backgroundColor: context.ds.bg,
       appBar: AppBar(
-        title: Text(
-          l10n?.myWishlist ?? 'My Wishlist',
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n?.myWishlist ?? 'My Wishlist'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: IconButton(
-              onPressed: () {
-                _showCreateWishlistDialog(context);
-              },
-              icon: const Icon(Icons.add),
-              tooltip: l10n?.createNewWishlist ?? 'Create new wishlist',
-            ),
+          IconButton(
+            onPressed: () {
+              _showCreateWishlistDialog(context);
+            },
+            icon: const Icon(Icons.add),
+            tooltip: l10n?.createNewWishlist ?? 'Create new wishlist',
           ),
+          const SizedBox(width: DsSpace.xs),
         ],
       ),
       body: BlocBuilder<UserWishlistBloc, UserWishlistState>(
@@ -93,15 +86,15 @@ class _WishlistPageState extends State<WishlistPage> {
         },
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DsSpace.lg),
           itemCount: state.hasReachedMax ? state.wishlistData.length : state.wishlistData.length + 1,
           itemBuilder: (context, index) {
             if (index >= state.wishlistData.length) {
               return const CustomCircularProgressIndicator();
             }
             final wishlistItem = state.wishlistData[index];
-            return SizedBox(
-              height: 70,
+            return Padding(
+              padding: const EdgeInsets.only(bottom: DsSpace.md),
               child: WishlistItemCard(
                 wishlistItem: wishlistItem,
                 onEdit: (value) {
@@ -151,6 +144,7 @@ class _WishlistPageState extends State<WishlistPage> {
   }
 
   Widget _buildErrorState(BuildContext context, String message) {
+    final l10n = AppLocalizations.of(context);
     return RefreshIndicator(
       onRefresh: () async {
         final bloc = context.read<UserWishlistBloc>();
@@ -163,65 +157,14 @@ class _WishlistPageState extends State<WishlistPage> {
           height: MediaQuery.of(context).size.height -
               AppBar().preferredSize.height -
               MediaQuery.of(context).padding.top,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 80,
-                  color: Colors.red[300],
-                ),
-                const SizedBox(height: 24),
-                Builder(
-                  builder: (context) {
-                    final l10n = AppLocalizations.of(context);
-                    return Text(
-                      l10n?.somethingWentWrong ?? 'Something went wrong',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[800],
-                      ),
-                    );
-                  }
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    context.read<UserWishlistBloc>().add(GetUserWishlistRequest());
-                  },
-                  icon: const Icon(Icons.refresh),
-                  label: Builder(
-                    builder: (context) {
-                      final l10n = AppLocalizations.of(context);
-                      return Text(l10n?.tryAgain ?? 'Try Again');
-                    }
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          child: DsEmptyState(
+            icon: Icons.error_outline_rounded,
+            title: l10n?.somethingWentWrong ?? 'Something went wrong',
+            message: message,
+            actionLabel: l10n?.tryAgain ?? 'Try Again',
+            onAction: () {
+              context.read<UserWishlistBloc>().add(GetUserWishlistRequest());
+            },
           ),
         ),
       ),

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
-import '../../../utils/widgets/custom_button.dart';
-import '../../../utils/widgets/custom_textfield.dart';
 
 class EditWishlistDialog extends StatefulWidget {
   final Function(String) onConfirm;
@@ -57,58 +54,38 @@ class _EditWishlistDialogState extends State<EditWishlistDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      insetPadding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 50.h),
-      title: Row(
-        children: [
-          const Icon(Icons.edit_outlined, color: AppTheme.primaryColor, size: 24),
-          const SizedBox(width: 12),
-          Text(AppLocalizations.of(context)!.editWishlist),
-        ],
-      ),
+    return DsDialog(
+      title: l10n.editWishlist,
+      message: l10n.cmnUpdateWishlistName,
+      icon: Icons.edit_outlined,
       content: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.cmnUpdateWishlistName,
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 16),
-            CustomTextFormField(
-              controller: _textController,
-              hintText: AppLocalizations.of(context)!.enterWishlistName,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.pleaseEnterAWishlistName;
-                }
-                if (value.trim().length < 2) {
-                  return l10n.nameMustBeAtLeast2Characters;
-                }
-                return null;
-              },
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _handleConfirm(),
-            ),
-          ],
+        child: DsTextField(
+          controller: _textController,
+          hint: l10n.enterWishlistName,
+          autofocus: true,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return l10n.pleaseEnterAWishlistName;
+            }
+            if (value.trim().length < 2) {
+              return l10n.nameMustBeAtLeast2Characters;
+            }
+            return null;
+          },
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _handleConfirm(),
         ),
       ),
       actions: [
-        TextButton(
+        DsButton(
+          label: l10n.cancel,
+          variant: DsButtonVariant.outline,
           onPressed: () => Navigator.of(context).pop(null),
-          child: Text(
-            l10n.cancel,
-            style: TextStyle(
-                color: Theme.of(context).colorScheme.tertiary
-            ),
-          ),
         ),
-        CustomButton(
+        DsButton(
+          label: l10n.update,
           onPressed: _handleConfirm,
-          child: Text(AppLocalizations.of(context)!.update),
         ),
       ],
     );
