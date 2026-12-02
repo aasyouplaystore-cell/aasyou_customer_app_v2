@@ -34,3 +34,4 @@ export 'ds_sub_page_bar.dart';
 export 'ds_text_field.dart';
 export 'ds_top_bar.dart';
 export 'ds_upload_tile.dart';
+export 'ds_b2_sheet_close.dart';
