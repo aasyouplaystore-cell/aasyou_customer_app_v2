@@ -1231,5 +1231,15 @@
   "dsItemsTotal": "Items ka total",
   "dsProceedToPay": "Payment karein",
   "dsSoldBy": "{store} bech raha hai",
-  "cartAddMoreItems": "Aur items jodein"
+  "cartAddMoreItems": "Aur items jodein",
+  "ordRdStepPlaced": "Order place hua",
+  "ordRdStepConfirmed": "Confirm hua",
+  "ordRdStepPacked": "Pack ho gaya",
+  "ordRdStepOutForDelivery": "Delivery ke liye nikla",
+  "ordRdStepDelivered": "Pahunch gaya",
+  "ordRdStepReadyForPickup": "Lene ke liye ready",
+  "ordRdStepPickedUp": "Le liya gaya",
+  "ordRdOrderNo": "Order #{id}",
+  "ordRdTotalLabel": "Total",
+  "ordRdAndMore": "{first} + {count} aur"
 }

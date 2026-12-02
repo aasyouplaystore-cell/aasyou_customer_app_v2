@@ -4193,6 +4193,40 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'और सामान जोड़ें';
+
+  @override
+  String get ordRdStepPlaced => 'ऑर्डर दिया गया';
+
+  @override
+  String get ordRdStepConfirmed => 'पक्का हुआ';
+
+  @override
+  String get ordRdStepPacked => 'पैक हो गया';
+
+  @override
+  String get ordRdStepOutForDelivery => 'डिलीवरी के लिए निकला';
+
+  @override
+  String get ordRdStepDelivered => 'पहुँच गया';
+
+  @override
+  String get ordRdStepReadyForPickup => 'लेने के लिए तैयार';
+
+  @override
+  String get ordRdStepPickedUp => 'ले लिया गया';
+
+  @override
+  String ordRdOrderNo(String id) {
+    return 'ऑर्डर #$id';
+  }
+
+  @override
+  String get ordRdTotalLabel => 'कुल';
+
+  @override
+  String ordRdAndMore(String first, int count) {
+    return '$first + $count और';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8408,4 +8442,38 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get cartAddMoreItems => 'Aur items jodein';
+
+  @override
+  String get ordRdStepPlaced => 'Order place hua';
+
+  @override
+  String get ordRdStepConfirmed => 'Confirm hua';
+
+  @override
+  String get ordRdStepPacked => 'Pack ho gaya';
+
+  @override
+  String get ordRdStepOutForDelivery => 'Delivery ke liye nikla';
+
+  @override
+  String get ordRdStepDelivered => 'Pahunch gaya';
+
+  @override
+  String get ordRdStepReadyForPickup => 'Lene ke liye ready';
+
+  @override
+  String get ordRdStepPickedUp => 'Le liya gaya';
+
+  @override
+  String ordRdOrderNo(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get ordRdTotalLabel => 'Total';
+
+  @override
+  String ordRdAndMore(String first, int count) {
+    return '$first + $count aur';
+  }
 }

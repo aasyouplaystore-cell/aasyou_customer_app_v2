@@ -2204,5 +2204,32 @@
       }
     }
   },
-  "cartAddMoreItems": "Add more items"
+  "cartAddMoreItems": "Add more items",
+  "ordRdStepPlaced": "Order placed",
+  "ordRdStepConfirmed": "Confirmed",
+  "ordRdStepPacked": "Packed",
+  "ordRdStepOutForDelivery": "Out for delivery",
+  "ordRdStepDelivered": "Delivered",
+  "ordRdStepReadyForPickup": "Ready for pickup",
+  "ordRdStepPickedUp": "Picked up",
+  "ordRdOrderNo": "Order #{id}",
+  "@ordRdOrderNo": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "ordRdTotalLabel": "Total",
+  "ordRdAndMore": "{first} + {count} more",
+  "@ordRdAndMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

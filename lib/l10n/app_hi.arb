@@ -1231,5 +1231,15 @@
   "dsItemsTotal": "सामान का कुल",
   "dsProceedToPay": "भुगतान करें",
   "dsSoldBy": "{store} द्वारा बेचा गया",
-  "cartAddMoreItems": "और सामान जोड़ें"
+  "cartAddMoreItems": "और सामान जोड़ें",
+  "ordRdStepPlaced": "ऑर्डर दिया गया",
+  "ordRdStepConfirmed": "पक्का हुआ",
+  "ordRdStepPacked": "पैक हो गया",
+  "ordRdStepOutForDelivery": "डिलीवरी के लिए निकला",
+  "ordRdStepDelivered": "पहुँच गया",
+  "ordRdStepReadyForPickup": "लेने के लिए तैयार",
+  "ordRdStepPickedUp": "ले लिया गया",
+  "ordRdOrderNo": "ऑर्डर #{id}",
+  "ordRdTotalLabel": "कुल",
+  "ordRdAndMore": "{first} + {count} और"
 }

@@ -7490,6 +7490,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more items'**
   String get cartAddMoreItems;
+
+  /// No description provided for @ordRdStepPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get ordRdStepPlaced;
+
+  /// No description provided for @ordRdStepConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get ordRdStepConfirmed;
+
+  /// No description provided for @ordRdStepPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get ordRdStepPacked;
+
+  /// No description provided for @ordRdStepOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get ordRdStepOutForDelivery;
+
+  /// No description provided for @ordRdStepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get ordRdStepDelivered;
+
+  /// No description provided for @ordRdStepReadyForPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get ordRdStepReadyForPickup;
+
+  /// No description provided for @ordRdStepPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get ordRdStepPickedUp;
+
+  /// No description provided for @ordRdOrderNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{id}'**
+  String ordRdOrderNo(String id);
+
+  /// No description provided for @ordRdTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ordRdTotalLabel;
+
+  /// No description provided for @ordRdAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} + {count} more'**
+  String ordRdAndMore(String first, int count);
 }
 
 class _AppLocalizationsDelegate
