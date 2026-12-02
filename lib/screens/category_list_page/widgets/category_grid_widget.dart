@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../router/app_routes.dart';
 import '../../home_page/model/category_model.dart';
 import '../../product_listing_page/model/product_listing_type.dart';
@@ -30,14 +31,19 @@ class CategoryGridWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: padding,
-      child: GridView.builder(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = _crossAxisCount(context);
+          final tileWidth = (constraints.maxWidth - (columns - 1) * spacing) / columns;
+          return GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: _crossAxisCount(context),
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 10,
-          childAspectRatio: 0.85,
+          crossAxisCount: columns,
+          crossAxisSpacing: spacing,
+          mainAxisSpacing: DsSpace.lg,
+          // Square picture + gap + two label lines.
+          mainAxisExtent: tileWidth + 40,
         ),
         itemCount: categories.length,
         itemBuilder: (context, index) {
@@ -57,16 +63,15 @@ class CategoryGridWidget extends StatelessWidget {
             },
           );
         },
+          );
+        },
       ),
     );
   }
 }
 
-/// Tile used on the Categories list page (`/categories`).
-///
-/// Soft cream-tinted card with a visible border, a clear peach blob behind
-/// the product photo, decorative peach speckles in the corners, and the
-/// category name bold below. Matches the designer mockup.
+/// Tile used on the Categories list page (`/categories`) and the sub-category page: the category picture on a
+/// soft square with its name (two lines) under it - the kit's [DsCategoryTile].
 class _CategoryListTile extends StatelessWidget {
   final CategoryData category;
   final VoidCallback onTap;
@@ -78,130 +83,12 @@ class _CategoryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color cardBg = Color(0xFFFFF7EF);
-    const Color cardBorder = Color(0xFFFFE3CC);
-    const Color peach = Color(0xFFFFD2B0);
-    const Color peachSoft = Color(0xFFFFE0C6);
-
-    return Material(
-      color: cardBg,
-      borderRadius: BorderRadius.circular(18),
-      elevation: 0,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: cardBorder, width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFF6A1F).withValues(alpha: 0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(3, 10, 3, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      // Decorative peach circles in the corners.
-                      Positioned(
-                        top: 0,
-                        right: 4,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: peach,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 4,
-                        left: 0,
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: peach,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 10,
-                        left: 4,
-                        child: Container(
-                          width: 4,
-                          height: 4,
-                          decoration: const BoxDecoration(
-                            color: peachSoft,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      // Large peach blob behind the icon
-                      Container(
-                        width: 54,
-                        height: 54,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              peachSoft,
-                              peach,
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      // Foreground product image / icon
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: SizedBox(
-                          width: 38,
-                          height: 38,
-                          child: CustomImageContainer(
-                            imagePath: category.image ?? '',
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(
-                    category.title ?? '',
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1F1F1F),
-                      height: 1.2,
-                      letterSpacing: -0.1,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return DsCategoryTile(
+      label: category.title ?? '',
+      onTap: onTap,
+      image: CustomImageContainer(
+        imagePath: category.image ?? '',
+        fit: BoxFit.contain,
       ),
     );
   }

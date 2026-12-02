@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
@@ -30,12 +31,17 @@ class CustomBrandsCard extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Material(
-          color: Theme.of(context).colorScheme.surface,
-          child: InkWell(
-            onTap: onTap,
+      child: Material(
+        color: context.ds.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: DsRadius.tileAll,
+          side: BorderSide(color: context.ds.divider),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(DsSpace.xs),
             child: CustomImageContainer(
               imagePath: brandImage,
               width: size,
