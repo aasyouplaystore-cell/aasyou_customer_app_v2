@@ -7490,6 +7490,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more items'**
   String get cartAddMoreItems;
+
+  /// No description provided for @addrSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get addrSelected;
 }
 
 class _AppLocalizationsDelegate

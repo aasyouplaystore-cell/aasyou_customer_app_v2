@@ -1231,5 +1231,6 @@
   "dsItemsTotal": "Items ka total",
   "dsProceedToPay": "Payment karein",
   "dsSoldBy": "{store} bech raha hai",
-  "cartAddMoreItems": "Aur items jodein"
+  "cartAddMoreItems": "Aur items jodein",
+  "addrSelected": "Selected"
 }

@@ -4213,4 +4213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'Add more items';
+
+  @override
+  String get addrSelected => 'Selected';
 }

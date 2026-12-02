@@ -4193,6 +4193,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'और सामान जोड़ें';
+
+  @override
+  String get addrSelected => 'चुना हुआ';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8408,4 +8411,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get cartAddMoreItems => 'Aur items jodein';
+
+  @override
+  String get addrSelected => 'Selected';
 }

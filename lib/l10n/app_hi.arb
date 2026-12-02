@@ -1231,5 +1231,6 @@
   "dsItemsTotal": "सामान का कुल",
   "dsProceedToPay": "भुगतान करें",
   "dsSoldBy": "{store} द्वारा बेचा गया",
-  "cartAddMoreItems": "और सामान जोड़ें"
+  "cartAddMoreItems": "और सामान जोड़ें",
+  "addrSelected": "चुना हुआ"
 }

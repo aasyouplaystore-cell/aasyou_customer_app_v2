@@ -257,9 +257,12 @@ final List<B4Shot> kB4Shots = [
   const B4Shot('stores-tab', ShotScreen.storesTab),
   const B4Shot('checkout-address', ShotScreen.checkoutAddress),
   B4Shot('address-delete', ShotScreen.checkoutAddress, prepare: (tester) async {
-    await tester.tap(find.byType(PopupMenuButton<String>).first, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Delete').first, warnIfMissed: false);
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Delete').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
   }),
   B4Shot('location-sheet', ShotScreen.home, prepare: (tester) async {
     await tester.tap(find.text('C-Scheme').first, warnIfMissed: false);

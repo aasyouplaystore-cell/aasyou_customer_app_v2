@@ -2204,5 +2204,6 @@
       }
     }
   },
-  "cartAddMoreItems": "Add more items"
+  "cartAddMoreItems": "Add more items",
+  "addrSelected": "Selected"
 }
