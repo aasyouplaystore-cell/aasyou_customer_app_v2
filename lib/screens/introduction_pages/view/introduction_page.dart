@@ -1,24 +1,17 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-/// AasYou 2.0 onboarding — three composable slides tuned to the actual
-/// multi-market business (not the legacy mandi-only positioning).
+/// AasYou 2.0 onboarding: four slides that explain how shopping works for a customer (nearby shops,
+/// delivery or pickup, offers and wallet, live tracking).
 ///
-/// Design constraints:
-///   * Zero baked PNGs. Every illustration is built from [Icon],
-///     [Container] and tiny [CustomPainter]s so the whole flow fits in
-///     ~10KB of code and renders in vector form on any DPI.
-///   * One shared [AnimationController] for ambient motion — no per-page
-///     resets, no fade/slide stacks on swipe.
-///   * Localized via [AppLocalizations] when keys exist; sensible
-///     en-IN fallbacks otherwise so the screen still ships on any locale.
-///   * Skip + dot indicators + primary CTA stay sticky at the bottom.
+/// Every illustration is built from widgets in the app's own style (cards, pills, the order timeline), so
+/// it follows the light / dark theme and costs no picture assets. Skip, the dots and the primary button
+/// stay at fixed places; the slides themselves scroll if the text is very large.
 class IntroductionPage extends StatefulWidget {
   const IntroductionPage({super.key});
 
@@ -26,29 +19,15 @@ class IntroductionPage extends StatefulWidget {
   State<IntroductionPage> createState() => _IntroductionPageState();
 }
 
-class _IntroductionPageState extends State<IntroductionPage>
-    with SingleTickerProviderStateMixin {
+class _IntroductionPageState extends State<IntroductionPage> {
+  static const int _pageCount = 4;
+
   final PageController _pageController = PageController();
   int _currentIndex = 0;
-
-  // Shared ambient controller — drives the slide-1 orbit + slide-2 dotted
-  // delivery path + slide-3 OTP cursor blink. Runs forever, swipes never
-  // recreate it.
-  late final AnimationController _ambient;
-
-  @override
-  void initState() {
-    super.initState();
-    _ambient = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 6),
-    )..repeat();
-  }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _ambient.dispose();
     super.dispose();
   }
 
@@ -57,7 +36,7 @@ class _IntroductionPageState extends State<IntroductionPage>
   }
 
   void _advance() {
-    if (_currentIndex < 2) {
+    if (_currentIndex < _pageCount - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeInOut,
@@ -76,542 +55,500 @@ class _IntroductionPageState extends State<IntroductionPage>
     }
   }
 
-  // ── Per-page background gradients ─────────────────────────────────────
-  static const List<List<Color>> _gradients = [
-    [Color(0xFFFFF0E5), Color(0xFFFFFFFF)], // peach cream
-    [Color(0xFFFFF6F0), Color(0xFFFFE9D6)], // warm wash
-    [Color(0xFFFFFFFF), Color(0xFFFFE0CC)], // light → peach
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final topPad = MediaQuery.of(context).padding.top;
-    final isLast = _currentIndex == 2;
+    final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
+    final pages = <_IntroPage>[
+      _IntroPage(l10n.b6IntroShopsTitle, l10n.b6IntroShopsBody, const _ShopsArt()),
+      _IntroPage(l10n.b6IntroFastTitle, l10n.b6IntroFastBody, const _FastArt()),
+      _IntroPage(l10n.b6IntroOffersTitle, l10n.b6IntroOffersBody, const _OffersArt()),
+      _IntroPage(l10n.b6IntroTrackTitle, l10n.b6IntroTrackBody, const _TrackArt()),
+    ];
+    final isLast = _currentIndex == _pageCount - 1;
+
     return Scaffold(
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: _gradients[_currentIndex.clamp(0, 2)],
-          ),
-        ),
-        child: Column(
-          children: [
-            _buildTopBar(topPad),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: 3,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (context, i) {
-                  switch (i) {
-                    case 0:
-                      return _Slide(
-                        illustration: _OrbitIllustration(ambient: _ambient),
-                        title: l10n?.introAllInOneTitle ??
-                            'Everything in one app',
-                        subtitle: l10n?.introAllInOneBody ??
-                            'Electronics, fashion, fresh produce, malls, bakery and building material — all local shops in one place.',
-                      );
-                    case 1:
-                      return _Slide(
-                        illustration:
-                            _DeliveryIllustration(ambient: _ambient),
-                        title: l10n?.introFastTitle ??
-                            'Super fast, right to your area',
-                        subtitle: l10n?.introFastBody ??
-                            'We only show nearby shops — the quickest delivery to your address.',
-                      );
-                    case 2:
-                    default:
-                      return _Slide(
-                        illustration: _LoginIllustration(ambient: _ambient),
-                        title: l10n?.introLoginTitle ??
-                            'Log in within 10 seconds',
-                        subtitle: l10n?.introLoginBody ??
-                            "Enter your phone number and the OTP, and you're in. No account? One is made for you.",
-                      );
-                  }
-                },
+      backgroundColor: ds.surface,
+      body: SafeArea(
+        child: DsContent(
+          child: Column(
+            children: [
+              // Brand + skip
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DsSpace.xxl, DsSpace.sm, DsSpace.sm, 0),
+                child: Row(
+                  children: [
+                    const AuthLogo(height: 30),
+                    const Spacer(),
+                    AnimatedOpacity(
+                      opacity: isLast ? 0 : 1,
+                      duration: DsMotion.normal,
+                      child: IgnorePointer(
+                        ignoring: isLast,
+                        child: TextButton(
+                          onPressed: _finish,
+                          style: TextButton.styleFrom(
+                            foregroundColor: ds.textMuted,
+                            minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+                          ),
+                          child: Text(l10n.skip, style: DsText.button),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            // Dot indicators
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 8),
-              child: Row(
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: pages.length,
+                  onPageChanged: _onPageChanged,
+                  itemBuilder: (context, i) => _IntroPageView(page: pages[i]),
+                ),
+              ),
+              // Dots
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(3, (i) {
+                children: List.generate(_pageCount, (i) {
                   final active = i == _currentIndex;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 22 : 8,
+                    duration: DsMotion.normal,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: active ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: active
-                          ? AppTheme.primaryColor
-                          : AppTheme.primaryColor.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(4),
+                      color: active ? ds.brand : ds.divider,
+                      borderRadius: DsRadius.pillAll,
                     ),
                   );
                 }),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                12,
-                24,
-                MediaQuery.of(context).padding.bottom + 20,
-              ),
-              child: GestureDetector(
-                onTap: _advance,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        AppTheme.primaryColor,
-                        Color(0xFFFF8A4C),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(50),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.35),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      isLast
-                          ? (AppLocalizations.of(context)?.startShopping ??
-                              'Start Shopping')
-                          : (AppLocalizations.of(context)?.next ?? 'Next'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
+              const SizedBox(height: DsSpace.xxl),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
+                child: DsButton(
+                  height: 52,
+                  label: isLast ? l10n.startShopping : l10n.next,
+                  onPressed: _advance,
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar(double topPad) {
-    return SizedBox(
-      height: topPad + 56,
-      child: Padding(
-        padding: EdgeInsets.only(top: topPad, left: 16, right: 16),
-        child: Row(
-          children: [
-            // Brand wordmark (text only — keeps the splash logo asset
-            // optional; falls back gracefully if the asset is unavailable).
-            const Text(
-              'AasYou',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: AppTheme.primaryColor,
-                letterSpacing: 1,
-              ),
-            ),
-            const Spacer(),
-            InkWell(
-              onTap: _finish,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  AppLocalizations.of(context)?.skip ?? 'Skip',
-                  style: const TextStyle(
-                    color: AppTheme.primaryColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+              const SizedBox(height: DsSpace.xxl),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Generic slide layout: illustration on top, title + subtitle below.
-class _Slide extends StatelessWidget {
-  final Widget illustration;
+class _IntroPage {
   final String title;
-  final String subtitle;
-
-  const _Slide({
-    required this.illustration,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Column(
-        children: [
-          Expanded(child: Center(child: illustration)),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A1A1A),
-              height: 1.25,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Color(0xFF555555),
-                height: 1.55,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
+  final String body;
+  final Widget art;
+  const _IntroPage(this.title, this.body, this.art);
 }
 
-// ──────────────────────────────────────────────────────────────────────────
-// SLIDE 1 — Multi-category orbit
-// 6 category icons orbiting the AasYou logo. Drives a quiet sense of
-// "everything in one app" without needing a baked PNG.
-// ──────────────────────────────────────────────────────────────────────────
-class _OrbitIllustration extends StatelessWidget {
-  final AnimationController ambient;
-  const _OrbitIllustration({required this.ambient});
-
-  static const List<_OrbitItem> _items = [
-    _OrbitItem(Icons.devices_other_rounded, 'Electronics', Color(0xFF42A5F5)),
-    _OrbitItem(Icons.checkroom_rounded, 'Fashion', Color(0xFFEC407A)),
-    _OrbitItem(Icons.eco_rounded, 'Mandi', Color(0xFF66BB6A)),
-    _OrbitItem(Icons.bakery_dining_rounded, 'Bakery', Color(0xFFFFB300)),
-    _OrbitItem(Icons.storefront_rounded, 'Malls', Color(0xFFAB47BC)),
-    _OrbitItem(Icons.handyman_rounded, 'Building', Color(0xFF8D6E63)),
-  ];
+class _IntroPageView extends StatelessWidget {
+  final _IntroPage page;
+  const _IntroPageView({required this.page});
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: ambient,
-      builder: (_, __) {
-        final t = ambient.value * 2 * math.pi;
-        return LayoutBuilder(builder: (ctx, box) {
-          final size = math.min(box.maxWidth, box.maxHeight) * 0.86;
-          final radius = size * 0.38;
-          return SizedBox(
-            width: size,
-            height: size,
-            child: Stack(
-              alignment: Alignment.center,
+    final ds = context.ds;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final artHeight = (box.maxHeight * 0.56).clamp(200.0, 380.0);
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Soft halo
+                // Soft brand stage behind the illustration.
                 Container(
-                  width: size * 0.65,
-                  height: size * 0.65,
+                  height: artHeight,
+                  width: double.infinity,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppTheme.primaryColor.withValues(alpha: 0.18),
-                        AppTheme.primaryColor.withValues(alpha: 0.0),
-                      ],
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [ds.surfaceTint, ds.isDark ? ds.bg : ds.surface],
                     ),
+                    borderRadius: BorderRadius.circular(DsRadius.sheet + 4),
+                  ),
+                  padding: const EdgeInsets.all(DsSpace.lg),
+                  child: ExcludeSemantics(
+                    child: Center(child: FittedBox(fit: BoxFit.contain, child: page.art)),
                   ),
                 ),
-                // Center pill — wordmark
-                Container(
-                  width: size * 0.4,
-                  height: size * 0.18,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        AppTheme.primaryColor,
-                        Color(0xFFFF8A4C),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(36),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.35),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'AasYou',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
+                const SizedBox(height: DsSpace.xxl + DsSpace.sm),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    page.title,
+                    style: DsText.stat(ds).copyWith(fontSize: 24, height: 1.2),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                // Orbit chips
-                ...List.generate(_items.length, (i) {
-                  final angle = (i / _items.length) * 2 * math.pi + t * 0.15;
-                  final dx = radius * math.cos(angle);
-                  final dy = radius * math.sin(angle);
-                  return Transform.translate(
-                    offset: Offset(dx, dy),
-                    child: _OrbitChip(item: _items[i]),
-                  );
-                }),
+                const SizedBox(height: DsSpace.md),
+                Text(
+                  page.body,
+                  style: DsText.body(ds).copyWith(color: ds.textMuted, height: 1.5, fontSize: 15),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: DsSpace.lg),
               ],
             ),
-          );
-        });
+          ),
+        );
       },
     );
   }
 }
 
-class _OrbitItem {
+// ---------------------------------------------------------------------------
+// Illustrations (fixed design size; the stage scales them down to fit).
+// ---------------------------------------------------------------------------
+
+/// A white floating card used by every illustration.
+class _ArtCard extends StatelessWidget {
+  final Widget child;
+  final double width;
+  final EdgeInsets padding;
+  const _ArtCard({required this.child, required this.width, this.padding = const EdgeInsets.all(14)});
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Container(
+      width: width,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: ds.surface,
+        borderRadius: BorderRadius.circular(DsRadius.card),
+        border: ds.isDark ? Border.all(color: ds.divider) : null,
+        boxShadow: ds.isDark ? const [] : DsShadow.floating(ds),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
-  const _OrbitItem(this.icon, this.label, this.color);
-}
-
-class _OrbitChip extends StatelessWidget {
-  final _OrbitItem item;
-  const _OrbitChip({required this.item});
+  final Color bg;
+  final Color fg;
+  const _Badge({required this.icon, required this.label, required this.bg, required this.fg});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 70,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: item.color.withValues(alpha: 0.25), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.07),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: item.color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(item.icon, color: item.color, size: 22),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            item.label,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF333333),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────────────────────────────
-// SLIDE 2 — Hyperlocal delivery path
-// Map pin → dotted curve → home icon, with a scooter glyph travelling
-// along the path. Pure CustomPainter; no asset weight.
-// ──────────────────────────────────────────────────────────────────────────
-class _DeliveryIllustration extends StatelessWidget {
-  final AnimationController ambient;
-  const _DeliveryIllustration({required this.ambient});
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: ambient,
-      builder: (_, __) {
-        return LayoutBuilder(builder: (ctx, box) {
-          final w = math.min(box.maxWidth, 340.0);
-          final h = w * 0.7;
-          return SizedBox(
-            width: w,
-            height: h,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _DeliveryPathPainter(
-                      progress: ambient.value,
-                    ),
-                  ),
-                ),
-                // Origin pin
-                Positioned(
-                  left: 16,
-                  top: h * 0.25,
-                  child: _LabelPill(
-                    icon: Icons.storefront_rounded,
-                    text: 'Local shop',
-                    iconColor: AppTheme.primaryColor,
-                  ),
-                ),
-                // Destination home
-                Positioned(
-                  right: 16,
-                  bottom: h * 0.18,
-                  child: _LabelPill(
-                    icon: Icons.home_rounded,
-                    text: 'Your door',
-                    iconColor: const Color(0xFF42A5F5),
-                  ),
-                ),
-                // Moving scooter (interpolated along the same Bezier)
-                Builder(builder: (_) {
-                  final p = _bezierPoint(
-                    Offset(40, h * 0.32),
-                    Offset(w * 0.55, h * 0.05),
-                    Offset(w * 0.45, h * 0.85),
-                    Offset(w - 60, h * 0.6),
-                    ambient.value,
-                  );
-                  return Positioned(
-                    left: p.dx - 22,
-                    top: p.dy - 22,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.delivery_dining_rounded,
-                        color: AppTheme.primaryColor,
-                        size: 24,
-                      ),
-                    ),
-                  );
-                }),
-              ],
-            ),
-          );
-        });
-      },
-    );
-  }
-
-  static Offset _bezierPoint(
-    Offset p0,
-    Offset p1,
-    Offset p2,
-    Offset p3,
-    double t,
-  ) {
-    final u = 1 - t;
-    final x = (u * u * u) * p0.dx +
-        3 * (u * u) * t * p1.dx +
-        3 * u * (t * t) * p2.dx +
-        (t * t * t) * p3.dx;
-    final y = (u * u * u) * p0.dy +
-        3 * (u * u) * t * p1.dy +
-        3 * u * (t * t) * p2.dy +
-        (t * t * t) * p3.dy;
-    return Offset(x, y);
-  }
-}
-
-class _LabelPill extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final Color iconColor;
-  const _LabelPill({
-    required this.icon,
-    required this.text,
-    required this.iconColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: DsRadius.pillAll),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 16, color: iconColor),
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 4),
+          Text(label, style: DsText.pill(fg)),
+        ],
+      ),
+    );
+  }
+}
+
+class _IconBubble extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color bg;
+  final Color fg;
+  const _IconBubble({required this.icon, required this.bg, required this.fg, this.size = 40});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Icon(icon, size: size * 0.5, color: fg),
+    );
+  }
+}
+
+/// A small store card of slide 1: picture tile, CAPS name, rating pill, distance and ETA.
+class _StoreRow extends StatelessWidget {
+  final IconData icon;
+  final String name;
+  final double rating;
+  final String distance;
+  final String eta;
+  const _StoreRow({
+    required this.icon,
+    required this.name,
+    required this.rating,
+    required this.distance,
+    required this.eta,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.tileAll),
+          child: Icon(icon, size: 26, color: ds.brandText),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.cardTitle(ds).copyWith(fontSize: 14)),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(Icons.circle, size: 8, color: ds.success),
+                  const SizedBox(width: 3),
+                  Text(l10n.b6IntroOpen, style: DsText.pill(ds.success).copyWith(fontSize: 11)),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Row(
+                children: [
+                  DsRating(rating: rating, pill: true),
+                  const SizedBox(width: 6),
+                  Text(distance, style: DsText.caption(ds)),
+                  const SizedBox(width: 6),
+                  DsEtaChip(label: eta),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF333333),
+        ),
+      ],
+    );
+  }
+}
+
+/// Slide 1: the "deliver to" address and a couple of nearby stores.
+class _ShopsArt extends StatelessWidget {
+  const _ShopsArt();
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 310,
+      height: 262,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            child: _ArtCard(
+              width: 196,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  _IconBubble(icon: Icons.location_on_rounded, size: 34, bg: ds.brandSoft, fg: ds.brandText),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.b6IntroDeliverTo, style: DsText.caption(ds)),
+                        Text('C-Scheme, Jaipur', maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.cardTitle(ds).copyWith(fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Positioned(
+            top: 78,
+            left: 0,
+            child: _ArtCard(
+              width: 310,
+              child: _StoreRow(
+                icon: Icons.storefront_rounded,
+                name: 'SHARMA KIRANA',
+                rating: 4.6,
+                distance: '0.8 km',
+                eta: '12 min',
+              ),
+            ),
+          ),
+          const Positioned(
+            top: 168,
+            left: 0,
+            child: _ArtCard(
+              width: 310,
+              child: _StoreRow(
+                icon: Icons.eco_rounded,
+                name: 'FRESH MANDI',
+                rating: 4.4,
+                distance: '1.2 km',
+                eta: '18 min',
+              ),
+            ),
+          ),
+          Positioned(
+            top: 14,
+            right: 0,
+            child: _Badge(icon: Icons.near_me_rounded, label: l10n.b6IntroNearby, bg: ds.brand, fg: ds.onBrand),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Slide 2: Delivery / Pickup switch and a rider on the way.
+class _FastArt extends StatelessWidget {
+  const _FastArt();
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+
+    Widget segment(String label, IconData icon, bool selected) => Expanded(
+          child: Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: selected ? ds.brand : Colors.transparent,
+              borderRadius: DsRadius.pillAll,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: selected ? ds.onBrand : ds.textMuted),
+                const SizedBox(width: 6),
+                Text(label, style: DsText.button.copyWith(fontSize: 13.5, color: selected ? ds.onBrand : ds.text)),
+              ],
+            ),
+          ),
+        );
+
+    return SizedBox(
+      width: 300,
+      height: 236,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 10,
+            child: _ArtCard(
+              width: 280,
+              padding: const EdgeInsets.all(6),
+              child: Container(
+                decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.pillAll),
+                padding: const EdgeInsets.all(3),
+                child: Row(
+                  children: [
+                    segment(l10n.b6IntroDelivery, Icons.delivery_dining_rounded, true),
+                    segment(l10n.b6IntroPickup, Icons.shopping_bag_outlined, false),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 76,
+            left: 0,
+            child: _ArtCard(
+              width: 300,
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 52,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Row(
+                                children: [
+                                  for (var i = 0; i < 18; i++)
+                                    Expanded(
+                                      child: Center(
+                                        child: Container(
+                                          width: 6,
+                                          height: 3,
+                                          decoration: BoxDecoration(
+                                            color: i < 10 ? ds.brand : ds.divider,
+                                            borderRadius: DsRadius.pillAll,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: _IconBubble(icon: Icons.storefront_rounded, size: 44, bg: ds.brandSoft, fg: ds.brandText),
+                        ),
+                        Align(
+                          alignment: const Alignment(0.15, 0),
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(color: ds.surface, shape: BoxShape.circle, boxShadow: DsShadow.floating(ds)),
+                            child: _IconBubble(icon: Icons.two_wheeler_rounded, size: 38, bg: ds.brand, fg: ds.onBrand),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _IconBubble(icon: Icons.home_rounded, size: 44, bg: ds.successSoft, fg: ds.success),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.b6IntroRiderOnWay,
+                          style: DsText.body(ds).copyWith(fontWeight: FontWeight.w600, color: ds.textStrong),
+                        ),
+                      ),
+                      const DsEtaChip(label: '12 min'),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: DsRadius.pillAll,
+                    child: LinearProgressIndicator(
+                      value: 0.58,
+                      minHeight: 6,
+                      backgroundColor: ds.divider,
+                      color: ds.brand,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -620,218 +557,165 @@ class _LabelPill extends StatelessWidget {
   }
 }
 
-class _DeliveryPathPainter extends CustomPainter {
-  final double progress;
-  _DeliveryPathPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppTheme.primaryColor.withValues(alpha: 0.55)
-      ..strokeWidth = 2.4
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final path = Path()
-      ..moveTo(40, size.height * 0.32)
-      ..cubicTo(
-        size.width * 0.55, size.height * 0.05,
-        size.width * 0.45, size.height * 0.85,
-        size.width - 60, size.height * 0.6,
-      );
-
-    // Dashed walk so the path feels animated (rotating dashes via offset).
-    final metrics = path.computeMetrics().toList();
-    if (metrics.isEmpty) return;
-    final metric = metrics.first;
-    const dash = 8.0;
-    const gap = 6.0;
-    double dist = (progress * (dash + gap)) % (dash + gap);
-    while (dist < metric.length) {
-      final extract =
-          metric.extractPath(dist, math.min(dist + dash, metric.length));
-      canvas.drawPath(extract, paint);
-      dist += dash + gap;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DeliveryPathPainter old) => old.progress != progress;
-}
-
-// ──────────────────────────────────────────────────────────────────────────
-// SLIDE 3 — Quick login
-// A phone outline with masked-OTP boxes and a checkmark beneath. Vectors
-// only.
-// ──────────────────────────────────────────────────────────────────────────
-class _LoginIllustration extends StatelessWidget {
-  final AnimationController ambient;
-  const _LoginIllustration({required this.ambient});
+/// Slide 3: a coupon ticket, the wallet and the savings.
+class _OffersArt extends StatelessWidget {
+  const _OffersArt();
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: ambient,
-      builder: (_, __) {
-        // Blink the last OTP digit caret.
-        final showCaret = (ambient.value * 2) % 1 < 0.5;
-        return LayoutBuilder(builder: (ctx, box) {
-          final w = math.min(box.maxWidth, 260.0);
-          final h = w * 1.5;
-          return SizedBox(
-            width: w,
-            height: h,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Status bar mock
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        width: 24,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5E5E5),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 300,
+      height: 250,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            child: _ArtCard(
+              width: 300,
+              padding: EdgeInsets.zero,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      width: 70,
+                      decoration: BoxDecoration(
+                        color: ds.brand,
+                        borderRadius: const BorderRadius.horizontal(left: Radius.circular(DsRadius.card)),
                       ),
-                      Container(
-                        width: 14,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5E5E5),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Verify OTP',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A1A1A),
+                      child: Icon(Icons.percent_rounded, size: 32, color: ds.onBrand),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Sent to +91 9•••••••89',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(4, (i) {
-                      final filled = i < 3;
-                      final isCaret = i == 3 && showCaret;
-                      return Container(
-                        width: 36,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: filled
-                              ? AppTheme.primaryColor.withValues(alpha: 0.08)
-                              : Colors.white,
-                          border: Border.all(
-                            color: filled || isCaret
-                                ? AppTheme.primaryColor
-                                : const Color(0xFFE0E0E0),
-                            width: 1.5,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: filled
-                            ? const Text(
-                                '•',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  color: AppTheme.primaryColor,
-                                  fontWeight: FontWeight.w900,
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.b6IntroCouponTitle, style: DsText.stat(ds)),
+                            const SizedBox(height: 2),
+                            Text(l10n.b6IntroCouponBody, style: DsText.caption(ds)),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: ds.brandText),
+                                    borderRadius: DsRadius.tileAll,
+                                  ),
+                                  child: Text('WELCOME50', style: DsText.pill(ds.brandText).copyWith(letterSpacing: 0.6)),
                                 ),
-                              )
-                            : (isCaret
-                                ? Container(
-                                    width: 2,
-                                    height: 18,
-                                    color: AppTheme.primaryColor,
-                                  )
-                                : const SizedBox.shrink()),
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'Verify & continue',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                                const Spacer(),
+                                Container(
+                                  height: 34,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(color: ds.brand, borderRadius: DsRadius.pillAll),
+                                  child: Text(l10n.b6IntroApply, style: DsText.button.copyWith(fontSize: 13, color: ds.onBrand)),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 128,
+            left: 28,
+            child: _ArtCard(
+              width: 244,
+              child: Row(
+                children: [
+                  _IconBubble(icon: Icons.account_balance_wallet_rounded, size: 44, bg: ds.brandSoft, fg: ds.brandText),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.b6IntroWallet, style: DsText.caption(ds)),
+                        Text('₹1,250', style: DsText.stat(ds)),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFE8F5E9),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          color: Color(0xFF43A047),
-                          size: 16,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Auto-account, no signup needed',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.grey.shade700,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+                  Icon(Icons.add_circle_rounded, size: 28, color: ds.brandText),
                 ],
               ),
             ),
-          );
-        });
-      },
+          ),
+          Positioned(
+            bottom: 4,
+            left: 50,
+            child: _Badge(icon: Icons.savings_rounded, label: l10n.b6IntroSaved, bg: ds.successSoft, fg: ds.success),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Slide 4: the order timeline and the rider card.
+class _TrackArt extends StatelessWidget {
+  const _TrackArt();
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 300,
+      height: 250,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 20,
+            child: _ArtCard(
+              width: 260,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+              child: DsOrderTimeline(
+                steps: [
+                  DsTimelineStep(title: l10n.b6IntroStepPlaced, state: DsStepState.done),
+                  DsTimelineStep(title: l10n.b6IntroStepPacked, state: DsStepState.done),
+                  DsTimelineStep(title: l10n.b6IntroStepOut, state: DsStepState.current),
+                  DsTimelineStep(title: l10n.b6IntroStepDelivered),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: _ArtCard(
+              width: 232,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  _IconBubble(icon: Icons.two_wheeler_rounded, size: 38, bg: ds.successSoft, fg: ds.success),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.b6IntroRiderOnWay,
+                      style: DsText.body(ds).copyWith(fontWeight: FontWeight.w600, color: ds.textStrong),
+                    ),
+                  ),
+                  const DsEtaChip(label: '8 min'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
