@@ -7,29 +7,29 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
 import '../../../utils/widgets/custom_shimmer.dart';
 import '../bloc/banner/banner_bloc.dart';
 import '../bloc/banner/banner_state.dart';
 import '../model/banner_model.dart';
+import 'home_blur_fill_image.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Auto-playing carousel slider used for both the top hero banner and the
 /// middle banner section on the home tab.
 ///
-/// Responsive behavior (Phase C/D):
-///   - Each slide is wrapped in an [AspectRatio] so the artwork keeps a
-///     predictable aspect across form factors:
-///       * phone   (<600w)         -> 16:10
+/// Responsive behavior (customer redesign, Dec 2026):
+///   - Each slide keeps a predictable aspect across form factors:
+///       * phone   (<600w)         -> 2:1 (the admin banner form crops to 2:1;
+///                                    ideal artwork 1200 x 600 px)
 ///       * tablet  (600w - 1024w)  -> 3:1
 ///       * desktop (>=1024w)       -> 4:1
-///   - [CarouselOptions.viewportFraction] is `1.0` on mobile/tablet (single
-///     banner fills the viewport) and `0.5` on desktop (two banners visible).
-///   - Pagination dots are clamped to `min(banners.length, 5)`, so collections
-///     with >5 banners never render a runaway dot row.
-///   - The previous full-bleed overlay decoration and the 25px outer chrome
-///     have been removed. The image now fills the slide edge-to-edge.
+///   - One banner fills the width inside 16dp margins and stays still; with
+///     several, the next one peeks in by 8dp and the slider auto-plays.
+///     Desktop shows two banners side by side.
+///   - A small page indicator (max 5 dots) floats on the banner's bottom edge
+///     (hidden for a single banner).
+///   - Rounded 16dp card, no border or shadow (a hairline in dark mode).
 ///   - On tap, [BannerData.customUrl] (the cta link) wins when present:
 ///     internal URLs are routed via [GoRouter] (path-only segment), and
 ///     external URLs are opened with `url_launcher`. When no cta link is set,
@@ -64,16 +64,25 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
     return 2 / 1;
   }
 
-  double _viewportFractionForWidth(double width) {
-    // Desktop: show 2 banners side-by-side. Phone/tablet: single banner.
-    return width >= _desktopBreakpoint ? 0.5 : 1.0;
+  double _viewportFractionForWidth(double width, int count) {
+    // Desktop: show 2 banners side-by-side.
+    if (width >= _desktopBreakpoint) return 0.5;
+    // Phone / tablet with more than one banner: the next banner peeks in by a few dp (a quiet "there is
+    // more" cue) while the current one keeps the page's 16dp side margins.
+    if (count > 1 && width > 0) return 1 - (2 * (DsSpace.lg - _slideGap)) / width;
+    return 1.0;
   }
+
+  /// Space on each side of a slide (8dp between two banners).
+  static const double _slideGap = 4;
 
   @override
   Widget build(BuildContext context) {
     if (widget.banners.isEmpty) {
       return const SizedBox.shrink();
     }
+    final ds = context.ds;
+    final int count = widget.banners.length;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -81,41 +90,46 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
             ? constraints.maxWidth
             : MediaQuery.of(context).size.width;
         final double aspect = _aspectRatioForWidth(width);
-        final double viewportFraction = _viewportFractionForWidth(width);
-        // Per-slide width once viewportFraction is applied.
+        final double viewportFraction = _viewportFractionForWidth(width, count);
+        // One banner: the page's 16dp margins; several: [_slideGap] each side inside the peeking viewport.
+        final double sidePad = count > 1 && width < _desktopBreakpoint ? _slideGap : DsSpace.lg;
         final double slideWidth = width * viewportFraction;
-        final double sliderHeight = slideWidth / aspect;
+        final double sliderHeight = (slideWidth - 2 * sidePad) / aspect;
 
         // Max 5 pagination dots; if >5 banners only first 5 get dots.
-        final int dotCount =
-            widget.banners.length < 5 ? widget.banners.length : 5;
+        final int dotCount = count < 5 ? count : 5;
 
-        return Column(
-          children: [
-            SizedBox(
-              height: sliderHeight,
-              child: CarouselSlider.builder(
+        // Customer redesign: a clean rounded card (no border / shadow; a hairline in dark mode), the
+        // server artwork shown whole, and a small page indicator floating on the picture's bottom edge
+        // instead of a row under it.
+        return SizedBox(
+          height: sliderHeight,
+          child: Stack(
+            children: [
+              CarouselSlider.builder(
                 carouselController: _carouselController,
-                itemCount: widget.banners.length,
+                itemCount: count,
                 itemBuilder: (context, index, realIndex) {
                   final banner = widget.banners[index];
-                  return GestureDetector(
-                    onTap: () => _handleBannerTap(banner, context),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DsSpace.lg,
-                        vertical: 4,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: AspectRatio(
-                          aspectRatio: aspect,
-                          child: CustomImageContainer(
-                            imagePath: banner.bannerImage ?? '',
-                            width: double.infinity,
-                            height: double.infinity,
-                            // Admin banner: full art visible, letterboxed.
-                            fit: BoxFit.contain,
+                  return Semantics(
+                    button: true,
+                    label: banner.title,
+                    child: GestureDetector(
+                      onTap: () => _handleBannerTap(banner, context),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: sidePad),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: ds.surfaceMuted,
+                            borderRadius: DsRadius.cardAll,
+                            border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          // Admin banner: full art visible. The admin form crops it to 2:1, which fills
+                          // the phone slot exactly; older art of another shape gets a blurred fill, never
+                          // grey bands or a crop.
+                          child: HomeBlurFillImage(
+                            path: banner.bannerImage ?? '',
                             memCacheWidth: 1200,
                           ),
                         ),
@@ -127,7 +141,9 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
                   height: sliderHeight,
                   viewportFraction: viewportFraction,
                   enlargeCenterPage: false,
-                  autoPlay: true,
+                  // One banner stays still (auto-play would slide it onto itself).
+                  autoPlay: count > 1,
+                  enableInfiniteScroll: count > 1,
                   autoPlayInterval: widget.autoPlayInterval,
                   autoPlayAnimationDuration: const Duration(milliseconds: 600),
                   autoPlayCurve: Curves.easeInOut,
@@ -138,29 +154,41 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
                   },
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                dotCount,
-                (index) {
-                  final bool isActive = _currentIndex == index;
-                  // Customer redesign: the active page is a short brand pill.
-                  return AnimatedContainer(
-                    duration: DsMotion.fast,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    height: 6,
-                    width: isActive ? 16 : 6,
-                    decoration: BoxDecoration(
-                      color: isActive ? context.ds.brandText : context.ds.fieldBorder,
-                      borderRadius: DsRadius.pillAll,
+              if (dotCount > 1)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: DsSpace.sm,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.32),
+                          borderRadius: DsRadius.pillAll,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(dotCount, (index) {
+                            final bool isActive = _currentIndex == index;
+                            return AnimatedContainer(
+                              duration: DsMotion.fast,
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              height: 5,
+                              width: isActive ? 14 : 5,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: isActive ? 1 : 0.6),
+                                borderRadius: DsRadius.pillAll,
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ],
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -268,12 +296,32 @@ Widget middleBannersWidget() {
       if (state is BannerLoaded) {
         return AutoPlayCarouselSlider(banners: state.middleBannerData);
       } else if (state is BannerLoading) {
-        return Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: ShimmerWidget.rectangular(isBorder: true, height: 220),
-        );
+        return const BannerSliderSkeleton();
       }
       return const SizedBox.shrink();
     },
   );
+}
+
+/// Loading stand-in with the banner's own size (16dp margins, 2:1 on phones), so nothing jumps when the
+/// artwork arrives.
+class BannerSliderSkeleton extends StatelessWidget {
+  const BannerSliderSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.of(context).size.width;
+          return ShimmerWidget.rectangular(
+            isBorder: true,
+            height: width / 2,
+            borderRadius: DsRadius.card,
+          );
+        },
+      ),
+    );
+  }
 }
