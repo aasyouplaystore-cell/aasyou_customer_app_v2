@@ -7892,12 +7892,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Featured Stores'**
   String get homeFeaturedStores;
-
-  /// No description provided for @homeBestDeals.
-  ///
-  /// In en, this message translates to:
-  /// **'Best Deals'**
-  String get homeBestDeals;
 }
 
 class _AppLocalizationsDelegate

@@ -4425,9 +4425,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeFeaturedStores => 'चुनिंदा दुकानें';
-
-  @override
-  String get homeBestDeals => 'बेहतरीन ऑफ़र';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8875,7 +8872,4 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get homeFeaturedStores => 'Khaas dukaanein';
-
-  @override
-  String get homeBestDeals => 'Best deals';
 }

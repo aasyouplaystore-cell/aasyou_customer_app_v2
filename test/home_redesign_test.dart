@@ -3,9 +3,7 @@
 // stores, best deals) choose and order what the brief asks for.
 import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
-import 'package:aasyou/screens/home_page/model/featured_section_product_model.dart';
 import 'package:aasyou/screens/home_page/model/market_category_model.dart';
-import 'package:aasyou/screens/home_page/widgets/sections/home_best_deals_section.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_delivery_label.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_featured_stores_section.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_market_categories_section.dart';
@@ -14,7 +12,6 @@ import 'package:aasyou/screens/home_page/widgets/sections/home_popular_markets_s
 import 'package:aasyou/screens/home_page/widgets/sections/home_section_frame.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_top_address_section.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
-import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/services/location/address_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,11 +64,6 @@ StoreData _store(ShotStore s, {bool recommended = false, bool? open}) => StoreDa
       'is_recommended': recommended,
       if (open != null) 'status': {'is_open': open, 'status': open ? 'online' : 'offline'},
     });
-
-ProductData _product(ShotProduct p, {int? stock}) => ProductData.fromJson(productJson(p)
-  ..['variants'] = [variantJson(p, stock: stock)]);
-
-FeaturedSectionData _section(List<ProductData> products) => FeaturedSectionData(products: products);
 
 /// Every piece of text on screen, joined.
 String _allText(WidgetTester tester) => tester
@@ -215,13 +207,11 @@ void main() {
             child: const Column(children: [
               HomePopularMarketsRail(markets: [], onOpen: _noop),
               HomeFeaturedStoresRail(stores: []),
-              HomeBestDealsRail(products: []),
             ]));
         expect(find.byType(HomeSectionHeader), findsNothing);
         expect(find.text('Popular Markets'), findsNothing);
         expect(find.text('Featured Stores'), findsNothing);
-        expect(find.text('Best Deals'), findsNothing);
-        for (final type in [HomePopularMarketsRail, HomeFeaturedStoresRail, HomeBestDealsRail]) {
+        for (final type in [HomePopularMarketsRail, HomeFeaturedStoresRail]) {
           expect(tester.getSize(find.byType(type)).height, 0, reason: '$type');
         }
       });
@@ -282,15 +272,6 @@ void main() {
       ]);
     });
 
-    test('Best Deals: biggest % off first; no discount, out of stock and duplicates left out', () {
-      final deals = homeBestDeals([
-        _section([_product(kAtta), _product(kSalt), _product(kTomato)]),
-        _section([_product(kTomato), _product(kOnion), _product(kApple, stock: 0)]),
-      ]);
-      expect(deals.map((p) => p.slug), [kTomato.slug, kOnion.slug, kAtta.slug]);
-      expect(deals.map(homePercentOff), [20, 16, 7]);
-      expect(homeBestDeals(const []), isEmpty);
-    });
   });
 }
 

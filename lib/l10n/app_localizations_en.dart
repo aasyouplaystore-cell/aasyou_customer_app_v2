@@ -4443,7 +4443,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFeaturedStores => 'Featured Stores';
-
-  @override
-  String get homeBestDeals => 'Best Deals';
 }

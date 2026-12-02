@@ -16,7 +16,6 @@ import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:aasyou/utils/widgets/web_settings_gate.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
-import 'home_best_deals_section.dart';
 import 'home_featured_products_section.dart';
 import 'home_featured_stores_section.dart';
 import 'home_mango_mania_section.dart';
@@ -96,17 +95,13 @@ class HomeTabContentSection extends StatelessWidget {
                         const SliverToBoxAdapter(
                           child: HomeFeaturedStoresSection(),
                         ),
-                        // 5. Best Deals: biggest % off from the loaded featured sections.
-                        const SliverToBoxAdapter(
-                          child: HomeBestDealsSection(),
-                        ),
-                        // 6. Followed Shops - only stores the signed-in user
+                        // 5. Followed Shops - only stores the signed-in user
                         //    follows (owner decision 2026-09-08). Hidden when
                         //    nothing is followed.
                         const SliverToBoxAdapter(
                           child: HomePopularShopsSection(),
                         ),
-                        // 7. Middle Banner (same AutoPlayCarouselSlider as #1).
+                        // 6. Middle Banner (same AutoPlayCarouselSlider as #1).
                         const SliverToBoxAdapter(
                           child: HomeMiddleBannerSection(),
                         ),
