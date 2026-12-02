@@ -198,7 +198,19 @@ enum ShotScreen {
   // Home redesign (Dec 2026): data variants of the home page (fixtures_home.dart answers by screen).
   homeFewCategories('home-few-categories', AppRoutes.home, size: kShotTallSize),
   homeOneCategory('home-one-category', AppRoutes.home),
-  homeEmptySections('home-empty-sections', AppRoutes.home, size: kShotTallSize);
+  homeEmptySections('home-empty-sections', AppRoutes.home, size: kShotTallSize),
+
+  // Client bug fixes (Dec 2026): an order the store has not answered yet (fixtures_fix.dart).
+  orderDetailsPlaced('order-details-placed', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30533'}),
+  productDetailsOtherShop('product-details-other-shop', AppRoutes.productDetailPage, extra: {
+    'productSlug': 'shimla-apple-1kg',
+    'title': 'Shimla Apple 1 kg',
+    'mainImage': 'shots/img/apple.png',
+  }),
+  paymentShops('payment-shops', AppRoutes.paymentOptions, extra: {
+    'totalAmount': 695.0,
+    'shopNames': ['Sharma Kirana Store', 'Gupta General Store'],
+  });
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize, this.settleRounds = 0});
 
