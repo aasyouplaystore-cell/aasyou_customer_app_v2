@@ -2204,5 +2204,26 @@
       }
     }
   },
-  "cartAddMoreItems": "Add more items"
+  "cartAddMoreItems": "Add more items",
+  "pdpAddToCart": "Add to cart",
+  "pdpRatingCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "@pdpRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdpSoldByCaption": "Sold by",
+  "pdpPhotoOf": "Photo {current} of {total}",
+  "@pdpPhotoOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

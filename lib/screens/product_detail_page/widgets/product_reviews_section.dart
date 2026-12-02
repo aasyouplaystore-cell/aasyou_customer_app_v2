@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/product_detail_page/bloc/product_review_bloc/product_review_bloc.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/rating_info_card.dart';
 import 'package:aasyou/screens/product_detail_page/widgets/review_rating_card.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-/// Customer reviews section for the product detail page.
+/// Customer reviews section for the product detail page: summary card and the latest reviews side by side.
 class ProductReviewsSection extends StatelessWidget {
   final ProductData product;
 
@@ -25,103 +24,67 @@ class ProductReviewsSection extends StatelessWidget {
     return BlocBuilder<ProductReviewBloc, ProductReviewState>(
       builder: (BuildContext context, ProductReviewState state) {
         if (state is ProductReviewLoaded) {
-          if (state.productReview.first.data.totalReviews > 0 ||
-              state.productReview.first.data.reviews.isNotEmpty) {
-            return Column(
-              children: [
-                Card(
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(0.r),
-                  ),
-                  margin: EdgeInsets.only(left: 0.w, right: 0.w, top: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+          final data = state.productReview.first.data;
+          if (data.totalReviews > 0 || data.reviews.isNotEmpty) {
+            return Padding(
+              padding: const EdgeInsets.only(top: DsSpace.sm),
+              child: DsCard(
+                padding: const EdgeInsets.only(top: DsSpace.xs, bottom: DsSpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DsSectionHeader(
+                      title: l10n.customerReviews,
+                      viewAllLabel: l10n.seeAll,
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                      onViewAll: () {
+                        GoRouter.of(context).push(
+                          AppRoutes.reviewRatingPage,
+                          extra: {'productSlug': product.slug},
+                        );
+                      },
+                    ),
+                    if (data.totalReviews > 0)
                       Padding(
-                        padding: EdgeInsets.only(
-                          left: 10.w,
-                          right: 10.w,
-                          top: 10.w,
+                        padding: const EdgeInsets.fromLTRB(
+                            DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
+                        child: RatingInfoCard(
+                          reviewModel: state.productReview.first,
                         ),
+                      ),
+                    const SizedBox(height: DsSpace.sm),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
+                      child: IntrinsicHeight(
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.customerReviews,
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                                color:
-                                    Theme.of(context).colorScheme.tertiary,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: data.reviews
+                              .take(5)
+                              .toList()
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                            final review = entry.value;
+                            return SizedBox(
+                              width: 280,
+                              child: ReviewRatingCard(
+                                rating: review.rating.toDouble(),
+                                date: review.createdAt,
+                                reviewText: review.comment,
+                                index: entry.key,
+                                images: review.reviewImages,
+                                maxLines: 10,
                               ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                GoRouter.of(context).push(
-                                  AppRoutes.reviewRatingPage,
-                                  extra: {'productSlug': product.slug},
-                                );
-                              },
-                              child: Text(
-                                l10n.seeAll,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: AppTheme.primaryColor,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
+                            );
+                          }).toList(),
                         ),
                       ),
-                      if (state.productReview.first.data.totalReviews > 0)
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 15.w, vertical: 8.h),
-                          child: RatingInfoCard(
-                            reviewModel: state.productReview.first,
-                          ),
-                        ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 0.w,
-                          vertical: 12.w,
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          padding: EdgeInsets.only(right: 12.w),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: state.productReview.first.data.reviews
-                                .take(5)
-                                .toList()
-                                .asMap()
-                                .entries
-                                .map((entry) {
-                              final int index = entry.key;
-                              final review = entry.value;
-                              return SizedBox(
-                                width: 280.w,
-                                child: ReviewRatingCard(
-                                  rating: review.rating.toDouble(),
-                                  date: review.createdAt,
-                                  reviewText: review.comment,
-                                  index: index,
-                                  images: review.reviewImages,
-                                  maxLines: 10,
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 10.h),
-              ],
+              ),
             );
           }
           return const SizedBox.shrink();

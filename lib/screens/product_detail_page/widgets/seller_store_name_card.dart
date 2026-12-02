@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/store_name_display.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// "Sold by" row: shop initial, the shop name in capitals, chevron; one button that opens the store page.
 class SellerStoreNameCard extends StatelessWidget {
   final String storeName;
   final String storeSlug;
@@ -22,50 +21,65 @@ class SellerStoreNameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
-      onTap: () {
-        GoRouter.of(context).push(
-          AppRoutes.nearbyStoreDetails,
-          extra: {
-            'store-slug': storeSlug,
-            'store-name': storeName,
-          },
-        );
-      },
-      child: Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(0.r),
-        ),
-        margin: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
+    final ds = context.ds;
+    final name = storeName.toStoreDisplayName();
+    final (tileBg, tileInk) = DsTileTints.forTitle(ds, name);
+    final letter = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${l10n.pdpSoldByCaption} $name',
+      excludeSemantics: true,
+      onTap: () => _open(context),
+      child: InkWell(
+        onTap: () => _open(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${l10n.soldBy} ',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: isTablet(context) ? 20 : 14.sp,
-                ),
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: tileBg, borderRadius: DsRadius.tileAll),
+                child: Text(letter, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tileInk)),
               ),
+              const SizedBox(width: DsSpace.md),
               Expanded(
-                child: Text(
-                  storeName.toStoreDisplayName(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: isTablet(context) ? 20 : 14.sp,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.pdpSoldByCaption, style: DsText.caption(ds)),
+                    const SizedBox(height: 2),
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.25),
+                    ),
+                  ],
                 ),
               ),
-              Directionality.of(context) == TextDirection.ltr
-                  ? const Icon(TablerIcons.chevron_right, color: Colors.grey)
-                  : const Icon(TablerIcons.chevron_left, color: Colors.grey),
+              Icon(
+                Directionality.of(context) == TextDirection.ltr
+                    ? Icons.chevron_right_rounded
+                    : Icons.chevron_left_rounded,
+                color: ds.textMuted,
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  void _open(BuildContext context) {
+    GoRouter.of(context).push(
+      AppRoutes.nearbyStoreDetails,
+      extra: {
+        'store-slug': storeSlug,
+        'store-name': storeName,
+      },
     );
   }
 }

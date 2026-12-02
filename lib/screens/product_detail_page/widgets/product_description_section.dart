@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-/// Expandable "View product details" section containing a striped.
+/// Expandable "View product details" section: a label / value table, then the seller's descriptions.
 class ProductDescriptionSection extends StatelessWidget {
   final ProductData product;
 
@@ -17,48 +17,42 @@ class ProductDescriptionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ExpansionTile(
-      expansionAnimationStyle: const AnimationStyle(
-        duration: Duration(milliseconds: 350),
-        curve: Curves.easeInOutCubic,
-        reverseDuration: Duration(milliseconds: 250),
+    final ds = context.ds;
+    final htmlStyle = {
+      'body': Style(
+        margin: Margins.zero,
+        padding: HtmlPaddings.zero,
+        color: ds.text,
+        fontSize: FontSize(14),
+        lineHeight: const LineHeight(1.5),
       ),
-      title: Text(
-        l10n.viewProductDetails,
-        style: TextStyle(
-          fontSize: isTablet(context) ? 18 : 14.sp,
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.tertiary,
+    };
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        expansionAnimationStyle: const AnimationStyle(
+          duration: Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+          reverseDuration: Duration(milliseconds: 250),
         ),
+        title: Text(l10n.viewProductDetails, style: DsText.cardTitle(ds)),
+        collapsedIconColor: ds.textStrong,
+        iconColor: ds.textStrong,
+        initiallyExpanded: false,
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        children: [
+          Divider(height: 1, color: ds.divider),
+          const SizedBox(height: DsSpace.sm),
+          Column(children: _buildSpecTableRows(context, product, l10n)),
+          const SizedBox(height: DsSpace.sm),
+          Html(data: product.shortDescription, shrinkWrap: true, style: htmlStyle),
+          Html(data: product.description, shrinkWrap: true, style: htmlStyle),
+          const SizedBox(height: DsSpace.sm),
+        ],
       ),
-      collapsedIconColor: Theme.of(context).colorScheme.tertiary,
-      iconColor: Theme.of(context).colorScheme.tertiary,
-      initiallyExpanded: false,
-      tilePadding: EdgeInsets.symmetric(horizontal: 0.w),
-      childrenPadding: EdgeInsets.symmetric(horizontal: 0.w),
-      shape: const Border(),
-      children: [
-        Divider(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
-          thickness: 1,
-        ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
-          child: Column(
-            children: _buildSpecTableRows(context, product, l10n),
-          ),
-        ),
-        const SizedBox(height: 5,),
-        Html(
-          data: product.shortDescription,
-          shrinkWrap: true,
-        ),
-        Html(
-          data: product.description,
-          shrinkWrap: true,
-        ),
-      ],
     );
   }
 
@@ -67,10 +61,7 @@ class ProductDescriptionSection extends StatelessWidget {
     ProductData product,
     AppLocalizations l10n,
   ) {
-    final theme = Theme.of(context);
-    final textColor = theme.colorScheme.tertiary;
-    final labelColor = textColor.withValues(alpha: 0.75);
-    final valueColor = textColor.withValues(alpha: 0.95);
+    final ds = context.ds;
 
     final List<MapEntry<String, String>> specs = [];
 
@@ -125,72 +116,34 @@ class ProductDescriptionSection extends StatelessWidget {
       return [const SizedBox.shrink()];
     }
 
-    // Build striped table rows
+    // Label / value rows with hairline dividers.
     return List.generate(specs.length, (index) {
       final entry = specs[index];
-      final isEven = index % 2 == 0;
       final isLast = index == specs.length - 1;
 
       return Container(
-        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 4.w),
+        padding: const EdgeInsets.symmetric(vertical: DsSpace.md - 2),
         decoration: BoxDecoration(
-          color: isEven
-              ? theme.colorScheme.onSurface.withValues(alpha: 0.05)
-              : theme.colorScheme.onPrimary.withValues(alpha: 0.3),
-          border: isLast
-              ? Border(
-                  bottom: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                  left: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                  right: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                )
-              : Border(
-                  top: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                  left: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                  right: BorderSide(
-                    color: theme.colorScheme.secondary.withValues(alpha: 0.4),
-                    width: 0.8,
-                  ),
-                ),
+          border: isLast ? null : Border(bottom: BorderSide(color: ds.divider)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Label column
             SizedBox(
-              width: 140.w,
+              width: 128,
               child: Text(
                 entry.key,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w500,
-                  color: labelColor,
-                ),
+                style: TextStyle(fontSize: 13, color: ds.textMuted, height: 1.4),
               ),
             ),
-            SizedBox(width: 16.w),
-            // Value column
+            const SizedBox(width: DsSpace.md),
             Expanded(
               child: Text(
                 entry.value,
                 style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w400,
-                  color: valueColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: ds.textStrong,
                   height: 1.4,
                 ),
               ),

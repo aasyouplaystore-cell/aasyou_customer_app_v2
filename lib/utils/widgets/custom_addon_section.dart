@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/product_indicator.dart';
 import 'package:aasyou/utils/widgets/shake_widget.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../../config/helper.dart';
 
+/// One add-on group (e.g. "Spice level", "Add extras"): title, a "Required" tag, the "select 1 / any" hint, a
+/// shaking error when a required group is empty, and the items in a white card with radio / check marks.
 class CustomAddonSection extends StatefulWidget {
   final AddonGroup group;
 
@@ -45,9 +46,6 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
       widget.group.selectionType.toLowerCase() == 'single';
 
   bool get _shouldShowError => widget.showError && widget.group.isRequired;
-
-  Color _mutedTextColor(BuildContext context) =>
-      Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6);
 
   @override
   void didUpdateWidget(covariant CustomAddonSection oldWidget) {
@@ -90,85 +88,67 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     final group = widget.group;
 
     if (group.items.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 18.h, 14.w, 4.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section header
           Padding(
-            padding: EdgeInsets.only(left: 4.w, right: 4.w, bottom: 12.h),
-            child: Row(
+            padding: const EdgeInsets.only(bottom: DsSpace.sm),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              group.title.isEmpty
-                                  ? (l10n?.addonsTitle ?? 'Add-ons')
-                                  : group.title,
-                              style: TextStyle(
-                                fontSize: 17.sp,
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.tertiary,
-                              ),
-                            ),
-                          ),
-                          if (group.isRequired) ...[
-                            SizedBox(width: 8.w),
-                            _buildRequiredBadge(context),
-                          ],
-                        ],
-                      ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        _buildHint(),
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w400,
-                          color: _mutedTextColor(context),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          group.title.isEmpty
+                              ? (l10n?.addonsTitle ?? 'Add-ons')
+                              : group.title,
+                          style: DsText.cardTitle(ds),
                         ),
                       ),
-                      SizedBox(height: 2.h),
-                      // Shaking error message between the title and the hint.
-                      ShakeWidget(
-                        key: _shakeKey,
-                        shakeOffset: 10.0,
-                        child: AnimatedSize(
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOut,
-                          alignment: Alignment.topLeft,
-                          child: _shouldShowError
-                              ? Padding(
-                            padding: EdgeInsets.only(
-                                top: 4.h, bottom: 2.h),
+                    ),
+                    if (group.isRequired) ...[
+                      const SizedBox(width: DsSpace.sm),
+                      _buildRequiredBadge(context),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(_buildHint(), style: DsText.caption(ds)),
+                // Shaking error message between the title and the items.
+                ShakeWidget(
+                  key: _shakeKey,
+                  shakeOffset: 10.0,
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    alignment: AlignmentDirectional.topStart,
+                    child: _shouldShowError
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: DsSpace.xs),
                             child: Text(
                               AppLocalizations.of(context)!
                                   .addonGroupRequiredError,
                               style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: theme.colorScheme.error,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: ds.error,
                               ),
                             ),
                           )
-                              : const SizedBox(
-                              width: double.infinity, height: 0),
-                        ),
-                      ),
-                    ],
+                        : const SizedBox(width: double.infinity, height: 0),
                   ),
                 ),
               ],
@@ -178,25 +158,21 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
           // Items card
           Container(
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12.r),
-              // border: _shouldShowError
-            ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.symmetric(vertical: 4.h),
-              itemCount: group.items.length,
-              separatorBuilder: (context, index) => Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                child: Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: theme.colorScheme.outlineVariant,
-                ),
+              color: ds.surface,
+              borderRadius: DsRadius.cardAll,
+              border: Border.all(
+                color: _shouldShowError ? ds.error : ds.divider,
+                width: _shouldShowError ? 1.5 : 1,
               ),
-              itemBuilder: (context, index) =>
-                  _buildAddonRow(context, group.items[index]),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < group.items.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 1, color: ds.divider, indent: DsSpace.lg, endIndent: DsSpace.lg),
+                  _buildAddonRow(context, group.items[i]),
+                ],
+              ],
             ),
           ),
         ],
@@ -218,92 +194,96 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
   }
 
   Widget _buildRequiredBadge(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: theme.colorScheme.error.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4.r),
+        color: ds.errorSoft,
+        borderRadius: DsRadius.pillAll,
       ),
       child: Text(
         l10n?.addonRequiredBadge ?? 'Required',
-        style: TextStyle(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.w600,
-          color: theme.colorScheme.error,
-        ),
+        style: DsText.pill(ds.error),
       ),
     );
   }
 
   Widget _buildAddonRow(BuildContext context, AddonItem item) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context);
     final bool isSelected = widget.selectedItemIds.contains(item.id);
     final bool isDisabled = !item.isAvailable;
+    final String price = item.price > 0
+        ? '+ ${AppHelpers.currency}${formatPrice(item.price, locale: AppHelpers.defaultLocalCurrency)}'
+        : '';
 
     final titleStyle = TextStyle(
-      fontSize: 14.sp,
-      fontWeight: FontWeight.w600,
-      color: isDisabled
-          ? _mutedTextColor(context)
-          : theme.colorScheme.tertiary,
-      decoration:
-          isDisabled ? TextDecoration.lineThrough : TextDecoration.none,
+      fontSize: 14.5,
+      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+      color: isDisabled ? ds.textMuted : ds.textStrong,
+      decoration: isDisabled ? TextDecoration.lineThrough : TextDecoration.none,
+      decorationColor: ds.textMuted,
     );
 
-    final priceStyle = TextStyle(
-      fontSize: 14.sp,
-      fontWeight: FontWeight.w500,
-      color: isDisabled
-          ? _mutedTextColor(context)
-          : theme.colorScheme.tertiary,
-    );
-
-    return Opacity(
-      opacity: isDisabled ? 0.55 : 1.0,
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !isDisabled,
+      selected: isSelected,
+      label: [
+        item.title,
+        if (price.isNotEmpty) price,
+        if (isDisabled) (l10n?.addonUnavailable ?? 'Unavailable'),
+      ].join(', '),
+      excludeSemantics: true,
+      onTap: isDisabled ? null : () => _handleTap(item),
       child: InkWell(
         onTap: isDisabled ? null : () => _handleTap(item),
-        borderRadius: BorderRadius.circular(8.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              productIndicator(item.indicator),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(item.title, style: titleStyle),
-                    if (isDisabled)
-                      Padding(
-                        padding: EdgeInsets.only(top: 2.h),
-                        child: Text(
-                          AppLocalizations.of(context)?.addonUnavailable ??
-                              'Unavailable',
-                          style: TextStyle(
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.error
-                                .withValues(alpha: 0.85),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                productIndicator(item.indicator),
+                if (item.indicator.isNotEmpty) const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(item.title, style: titleStyle),
+                      if (isDisabled)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            l10n?.addonUnavailable ?? 'Unavailable',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: ds.error,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              if (item.price > 0)
-                Text(
-                  '+ ${AppHelpers.currency}${formatPrice(item.price, locale: AppHelpers.defaultLocalCurrency)}',
-                  style: priceStyle,
-                ),
-              SizedBox(width: 12.w),
-              _buildSelectorControl(context, item, isSelected, isDisabled),
-            ],
+                const SizedBox(width: DsSpace.sm),
+                if (price.isNotEmpty)
+                  Text(
+                    price,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDisabled ? ds.textMuted : ds.textStrong,
+                    ),
+                  ),
+                const SizedBox(width: DsSpace.sm),
+                ExcludeSemantics(child: _buildSelectorControl(context, item, isSelected, isDisabled)),
+              ],
+            ),
           ),
         ),
       ),
@@ -316,7 +296,7 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
     bool isSelected,
     bool isDisabled,
   ) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
 
     if (_isSingle) {
       // Radio for single-selection groups
@@ -327,7 +307,7 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
             : widget.selectedItemIds.first,
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         visualDensity: VisualDensity.compact,
-        activeColor: AppTheme.primaryColor,
+        activeColor: ds.brand,
         onChanged: isDisabled ? null : (_) => _handleTap(item),
       );
     }
@@ -335,16 +315,12 @@ class _CustomAddonSectionState extends State<CustomAddonSection> {
     // Checkbox for multiple-selection groups
     return Checkbox(
       value: isSelected,
-      activeColor: AppTheme.primaryColor,
+      activeColor: ds.brand,
+      checkColor: ds.onBrand,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       visualDensity: VisualDensity.compact,
-      side: BorderSide(
-        color: theme.colorScheme.outline,
-        width: 1.5,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(4.r),
-      ),
+      side: BorderSide(color: ds.textMuted, width: 1.5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       onChanged: isDisabled ? null : (_) => _handleTap(item),
     );
   }

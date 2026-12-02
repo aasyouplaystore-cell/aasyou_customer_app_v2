@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// One row of the rating breakdown: "5 ★", a green bar and the share of reviews.
 class RatingBarWidget extends StatelessWidget {
   final int score;
   final double percentage;
@@ -8,43 +9,45 @@ class RatingBarWidget extends StatelessWidget {
       {required this.score, required this.percentage, super.key});
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          '$score',
-          style: const TextStyle(color: Colors.grey, fontSize: 14),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Stack(
-            children: [
-              Container(
-                height: 6,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              FractionallySizedBox(
-                widthFactor: percentage / 100,
-                child: Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-            ],
+    final ds = context.ds;
+    final share = (percentage / 100).clamp(0.0, 1.0);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 16,
+            child: Text(
+              '$score',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ds.textMuted),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          '${percentage.toInt()}%',
-          style: TextStyle(
-              color: Theme.of(context).colorScheme.tertiary, fontSize: 14),
-        ),
-      ],
+          const SizedBox(width: DsSpace.sm),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: DsRadius.pillAll,
+              child: Stack(
+                children: [
+                  Container(height: 6, color: ds.divider),
+                  FractionallySizedBox(
+                    widthFactor: share,
+                    child: Container(height: 6, color: ds.success),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: DsSpace.sm),
+          SizedBox(
+            width: 36,
+            child: Text(
+              '${percentage.toInt()}%',
+              textAlign: TextAlign.end,
+              style: TextStyle(fontSize: 13, color: ds.textStrong),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

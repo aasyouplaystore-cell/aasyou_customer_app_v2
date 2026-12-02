@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_top_address_section.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_state.dart';
 import 'package:aasyou/config/helper.dart';
@@ -135,6 +135,30 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     await RecentlyViewedService.addProduct(product);
   }
 
+  Widget _variantSelector(ProductData product, ProductAttributes attribute) {
+    return ProductVariantSelector(
+      label: attribute.name,
+      attributeSlug: attribute.slug,
+      variantType: attribute.swatcheType,
+      selectedValue: selectedVariants[attribute.name],
+      onSelected: (SwatchValues value) {
+        setState(() {
+          selectedVariants[attribute.name] = value;
+        });
+      },
+      productAttributes: attribute.swatchValues,
+      variants: product.variants,
+      // Every axis' current pick, so each
+      // option prices the real combination
+      // instead of the first colour's row.
+      selectedBySlug: {
+        for (final a in product.attributes)
+          if (selectedVariants[a.name] != null)
+            a.slug: selectedVariants[a.name]!.value.toString(),
+      },
+    );
+  }
+
   void _hydrateSelectedVariantsIfEmpty(ProductData product) {
     if (selectedVariants.isNotEmpty || _currentVariant == null) return;
     for (var attr in product.attributes) {
@@ -180,7 +204,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
       ],
       child: CustomScaffold(
         showViewCart: true,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+        backgroundColor: context.ds.bg,
         body: MultiBlocListener(
           listeners: [
             // Pre-existing (kept as a no-op slot — some downstream code
@@ -241,7 +265,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                   );
                 }
 
-                final surfaceColor = Theme.of(context).colorScheme.surface;
+                final ds = context.ds;
 
                 return NestedScrollView(
                   headerSliverBuilder:
@@ -269,15 +293,20 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                             if (!product.isDeliverable)
                               _DeliveryUnavailableBanner(),
 
-                            // Card 1 — Title + rating + pricing
+                            // Title + rating + pricing: white, flowing out of the photo.
                             Container(
                               width: double.infinity,
-                              color: surfaceColor,
-                              padding: EdgeInsets.fromLTRB(
-                                12.w,
-                                15.h,
-                                12.w,
-                                12.h,
+                              decoration: BoxDecoration(
+                                color: ds.surface,
+                                borderRadius: const BorderRadius.vertical(
+                                  bottom: Radius.circular(DsRadius.sheet),
+                                ),
+                              ),
+                              padding: const EdgeInsets.fromLTRB(
+                                DsSpace.lg,
+                                DsSpace.sm,
+                                DsSpace.lg,
+                                DsSpace.lg,
                               ),
                               child: ProductTitleHeader(
                                 product: product,
@@ -286,101 +315,101 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                               ),
                             ),
 
-                            // Card 2 — Variant selector
-                            if (product.attributes.isNotEmpty) ...[
-                              SizedBox(height: 10.h),
-                              Container(
-                                width: double.infinity,
-                                color: surfaceColor,
-                                padding: EdgeInsets.fromLTRB(
-                                  12.w,
-                                  12.h,
-                                  12.w,
-                                  12.h,
-                                ),
-                                child: ListView.builder(
-                                  padding: EdgeInsets.zero,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  shrinkWrap: true,
-                                  itemCount: product.attributes.length,
-                                  itemBuilder: (context, index) {
-                                    final attribute =
-                                        product.attributes[index];
-                                    return ProductVariantSelector(
-                                      label: attribute.name,
-                                      attributeSlug: attribute.slug,
-                                      variantType: attribute.swatcheType,
-                                      selectedValue:
-                                          selectedVariants[attribute.name],
-                                      onSelected: (SwatchValues value) {
-                                        setState(() {
-                                          selectedVariants[attribute.name] =
-                                              value;
-                                        });
-                                      },
-                                      productAttributes:
-                                          attribute.swatchValues,
-                                      variants: product.variants,
-                                      // Every axis' current pick, so each
-                                      // option prices the real combination
-                                      // instead of the first colour's row.
-                                      selectedBySlug: {
-                                        for (final a in product.attributes)
-                                          if (selectedVariants[a.name] != null)
-                                            a.slug: selectedVariants[a.name]!
-                                                .value
-                                                .toString(),
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: DsSpace.md),
+                              child: Column(
+                                children: [
+                                  // Variant selector
+                                  if (product.attributes.isNotEmpty) ...[
+                                    const SizedBox(height: DsSpace.sm),
+                                    DsCard(
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            for (var index = 0;
+                                                index <
+                                                    product.attributes.length;
+                                                index++) ...[
+                                              if (index > 0)
+                                                const SizedBox(
+                                                    height: DsSpace.lg),
+                                              _variantSelector(product,
+                                                  product.attributes[index]),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
 
+                                  // Product description / details
+                                  const SizedBox(height: DsSpace.sm),
+                                  DsCard(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: DsSpace.lg),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: ProductDescriptionSection(
+                                          product: product),
+                                    ),
+                                  ),
 
-                            // Card 4 — Product description / details
-                            SizedBox(height: 10.h),
-                            Container(
-                              width: double.infinity,
-                              color: surfaceColor,
-                              padding: EdgeInsets.fromLTRB(
-                                12.w,
-                                0.h,
-                                12.w,
-                                0.h,
+                                  // Store Name
+                                  if (!AppHelpers.systemVendorTypeIsSingle) ...[
+                                    const SizedBox(height: DsSpace.sm),
+                                    DsCard(
+                                      padding: EdgeInsets.zero,
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: SellerStoreNameCard(
+                                          storeName:
+                                              product.variants.first.storeName,
+                                          storeSlug:
+                                              product.variants.first.storeSlug,
+                                          sellerName: product.seller,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (product.customProductFeaturedSections
+                                      .isNotEmpty) ...[
+                                    CustomProductFeatureSectionWidget(
+                                      sections:
+                                          product.customProductFeaturedSections,
+                                    ),
+                                  ],
+                                  ProductReviewsSection(product: product),
+                                  ProductFaqSection(product: product),
+                                  BlocBuilder<SimilarProductBloc,
+                                      SimilarProductState>(
+                                    builder: (context, state) {
+                                      if (state is SimilarProductLoaded) {
+                                        return SimilarProductWidget(
+                                          product: state.similarProduct,
+                                        );
+                                      }
+                                      return const SizedBox.shrink();
+                                    },
+                                  ),
+                                  // The sticky "View cart" bar floats over the bottom of the page: leave room
+                                  // for it so the last section is never hidden under it.
+                                  BlocBuilder<CartBloc, CartState>(
+                                    builder: (context, cartState) {
+                                      final hasCart = cartState is CartLoaded &&
+                                          cartState.items.isNotEmpty;
+                                      return SizedBox(
+                                        height: hasCart
+                                            ? DsCartBar.reservedHeight
+                                            : DsSpace.lg,
+                                      );
+                                    },
+                                  ),
+                                ],
                               ),
-                              child: ProductDescriptionSection(product: product),
-                            ),
-
-                            SizedBox(height: 10.h),
-                            // Store Name
-                            if (!AppHelpers.systemVendorTypeIsSingle) ...[
-                              SellerStoreNameCard(
-                                storeName: product.variants.first.storeName,
-                                storeSlug: product.variants.first.storeSlug,
-                                sellerName: product.seller,
-                              ),
-                              SizedBox(height: 10.h),
-                            ],
-                            if (product.customProductFeaturedSections
-                                .isNotEmpty) ...[
-                              CustomProductFeatureSectionWidget(
-                                sections:
-                                    product.customProductFeaturedSections,
-                              ),
-                            ],
-                            ProductReviewsSection(product: product),
-                            ProductFaqSection(product: product),
-                            BlocBuilder<SimilarProductBloc,
-                                SimilarProductState>(
-                              builder: (context, state) {
-                                if (state is SimilarProductLoaded) {
-                                  return SimilarProductWidget(
-                                    product: state.similarProduct,
-                                  );
-                                }
-                                return const SizedBox.shrink();
-                              },
                             ),
                           ],
                         ),
@@ -412,27 +441,26 @@ class _DeliveryUnavailableBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm, DsSpace.md, DsSpace.sm),
+      padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.md, DsSpace.xs, DsSpace.xs, DsSpace.xs),
       decoration: BoxDecoration(
-        color: scheme.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.error.withValues(alpha: 0.25)),
+        color: ds.errorSoft,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Row(
         children: [
-          Icon(Icons.location_off_outlined, color: scheme.error, size: 20),
-          const SizedBox(width: 8),
+          Icon(Icons.location_off_outlined, color: ds.error, size: 20),
+          const SizedBox(width: DsSpace.sm),
           Expanded(
             child: Text(
               l10n.deliveryNotAvailableAtThisLocation,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: scheme.error,
+                color: ds.error,
               ),
             ),
           ),
@@ -440,8 +468,8 @@ class _DeliveryUnavailableBanner extends StatelessWidget {
             onPressed: () => showHomeLocationBottomSheet(context),
             child: Text(
               l10n.changeLocation,
-              style: const TextStyle(
-                  fontSize: 12.5, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w700, color: ds.brandText),
             ),
           ),
         ],

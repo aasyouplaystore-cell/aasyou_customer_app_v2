@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
@@ -25,31 +25,33 @@ class SimilarProductWidget extends StatelessWidget {
       return SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
         child: Container(
-          color: Theme.of(context).colorScheme.surface,
+          margin: const EdgeInsets.only(top: DsSpace.sm),
+          padding: const EdgeInsets.only(bottom: DsSpace.sm),
+          decoration: BoxDecoration(color: context.ds.surface, borderRadius: DsRadius.cardAll),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 15, left: 15, right: 15, ),
-                child: Text(
-                  AppLocalizations.of(context)!.similarProducts,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 20 : 15.sp,
-                    fontWeight: FontWeight.w600,
+                padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    AppLocalizations.of(context)!.similarProducts,
+                    style: DsText.sectionTitle(context.ds),
                   ),
                 ),
               ),
-              SizedBox(height: 10.h),
+              const SizedBox(height: DsSpace.md),
               GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 // padding: EdgeInsets.only(left: 15.0, right: 15.0),
                 scrollDirection: Axis.vertical,
-                padding: const EdgeInsets.only(left: 15, right: 15,),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: isTablet(context) ? 4 : 3,
-                  mainAxisSpacing: 8.0.w,
-                  crossAxisSpacing: 8.0.h,
+                  mainAxisSpacing: 8.0,
+                  crossAxisSpacing: 8.0,
                   // Tightened slightly to leave room for the
                   // "Recommended" chip in the card.
                   childAspectRatio: isTablet(context) ? 0.55 : 0.42,

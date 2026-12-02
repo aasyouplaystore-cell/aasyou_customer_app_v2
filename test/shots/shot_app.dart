@@ -63,6 +63,7 @@ import '../support/shot_http.dart';
 import '../support/shot_images.dart';
 import '../support/shot_platform.dart';
 import 'fixtures.dart';
+import 'fixtures_b1.dart';
 import 'fixtures_catalog.dart';
 
 /// The shot screens: file name, route and the `extra` the app passes when it navigates there.
@@ -106,7 +107,23 @@ enum ShotScreen {
     'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
     'addressType': 'home',
     'orderSlug': 'ord-30512',
-  });
+  }),
+  // B1 (product details + add sheets). The sheets (variant-sheet, addon-sheet, customisations-sheet) are shot by
+  // b1_shots_test.dart on top of productDetailsFull.
+  productDetailsFull('product-details-full', AppRoutes.productDetailPage, size: kShotTallSize, extra: {
+    'productSlug': kB1RichSlug,
+    'title': 'Aashirvaad Shudh Chakki Atta 5 kg',
+    'mainImage': 'shots/img/atta.png',
+  }),
+  productDetailsAdd('product-details-add', AppRoutes.productDetailPage, extra: {
+    'productSlug': 'amul-taaza-toned-milk-1l',
+    'title': 'Amul Taaza Toned Milk 1 L',
+    'mainImage': 'shots/img/milk.png',
+  }),
+  reviewsList('reviews-list', AppRoutes.reviewRatingPage, extra: <String, String>{
+    'productSlug': 'aashirvaad-shudh-chakki-atta-5kg',
+  }),
+  faqList('faq-list', AppRoutes.faqPage, extra: <String, String>{'productSlug': kB1RichSlug});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize});
 

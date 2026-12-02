@@ -3,12 +3,11 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/model/user_cart_model/cart_addon.dart';
 import 'package:aasyou/model/user_cart_model/cart_sync_action.dart';
@@ -92,34 +91,33 @@ String variantThumbPath(ProductVariants variant, String mainImage) =>
 /// hard-coded green "veg" mark, shown on phones and every other product.
 class VariantThumb extends StatelessWidget {
   final String imagePath;
+  final double size;
 
-  const VariantThumb({super.key, required this.imagePath});
+  const VariantThumb({super.key, required this.imagePath, this.size = 48});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     return Container(
       key: const ValueKey('variant-thumb'),
-      width: 44.w,
-      height: 44.w,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.r),
-        color: theme.colorScheme.onPrimary,
+        borderRadius: DsRadius.tileAll,
+        color: ds.isDark ? ds.surfaceMuted : ds.bg,
       ),
       clipBehavior: Clip.antiAlias,
       child: imagePath.trim().isNotEmpty
           ? CustomImageContainer(
               imagePath: imagePath,
-              width: 44.w,
-              height: 44.w,
+              width: size,
+              height: size,
               fit: BoxFit.contain,
               memCacheWidth: 132,
               placeholder:
                   const Center(child: CustomCircularProgressIndicator()),
             )
-          : Icon(Icons.image_outlined,
-              color: theme.colorScheme.tertiary.withValues(alpha: 0.5),
-              size: 22.sp),
+          : Icon(Icons.image_outlined, color: ds.textMuted, size: 22),
     );
   }
 }
@@ -184,9 +182,6 @@ class _VariantSelectionBottomSheetState
 
   /// Increments every time [_validateRequiredGroups] flags at least one.
   int _shakeSeed = 0;
-
-  Color _mutedTextColor(BuildContext context) =>
-      Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6);
 
   @override
   void initState() {
@@ -370,124 +365,72 @@ class _VariantSelectionBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
+    final ds = context.ds;
     log('Addon List $_currentAddonGroups');
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        // Floating dark close button (sits above sheet, like Swiggy)
-        Positioned(
-          top: -50,
-          child: GestureDetector(
-            onTap: widget.onClose,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? theme.colorScheme.surface
-                    : Colors.black.withValues(alpha: 0.7),
-                shape: BoxShape.circle,
-                border: isDark
-                    ? Border.all(color: theme.colorScheme.outline, width: 1)
-                    : null,
-              ),
-              child: Icon(
-                Icons.close,
-                color: isDark ? theme.colorScheme.tertiary : Colors.white,
-                size: 20,
-              ),
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: widget.height! * 0.85,
+      ),
+      decoration: BoxDecoration(
+        color: ds.surface,
+        borderRadius: DsRadius.sheetTop,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: DsSpace.sm),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: ds.divider,
+              borderRadius: DsRadius.pillAll,
             ),
           ),
-        ),
+          _buildHeader(),
+          Divider(height: 1, color: ds.divider),
 
-        // Main sheet
-        Container(
-          constraints: BoxConstraints(
-            maxHeight: widget.height! * 0.85,
-          ),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainer,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
+          // Body
+          Flexible(
+            child: ListView(
+              clipBehavior: Clip.antiAlias,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: DsSpace.lg),
+              children: [
+                _buildVariantSection(),
+                _buildAddonsList(_currentAddonGroups),
+              ],
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildHeader(),
 
-              // Body
-              Flexible(
-                child: ListView(
-                  clipBehavior: Clip.antiAliasWithSaveLayer,
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.only(bottom: 16.h),
-                  children: [
-                    _buildVariantSection(),
-                    _buildAddonsList(_currentAddonGroups),
-                  ],
-                ),
-              ),
-
-              _buildBottomBar(),
-            ],
-          ),
-        ),
-      ],
+          _buildBottomBar(),
+        ],
+      ),
     );
   }
 
   Widget _buildHeader() {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 18.h),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-      ),
+    final ds = context.ds;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.sm, DsSpace.xs, DsSpace.sm),
       child: Row(
         children: [
-          Container(
-            width: 44.w,
-            height: 44.w,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8.r),
-              color: theme.colorScheme.onPrimary,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: widget.productImage.isNotEmpty
-                ? CustomImageContainer(
-                    imagePath: widget.productImage,
-                    width: 44.w,
-                    height: 44.w,
-                    fit: BoxFit.contain,
-                    memCacheWidth: 132,
-                    placeholder:
-                        const Center(child: CustomCircularProgressIndicator()),
-                  )
-                : Icon(Icons.image_outlined,
-                    color: theme.colorScheme.tertiary.withValues(alpha: 0.5),
-                    size: 22.sp),
-          ),
-          SizedBox(width: 14.w),
+          VariantThumb(imagePath: widget.productImage, size: 52),
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: Text(
               widget.productTitle,
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.tertiary,
-                height: 1.2,
-              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: DsText.cardTitle(ds),
             ),
+          ),
+          IconButton(
+            tooltip: AppLocalizations.of(context)!.close,
+            onPressed: widget.onClose,
+            icon: Icon(Icons.close_rounded, color: ds.textStrong),
+            constraints: const BoxConstraints(minWidth: DsSize.tapTarget, minHeight: DsSize.tapTarget),
           ),
         ],
       ),
@@ -495,63 +438,58 @@ class _VariantSelectionBottomSheetState
   }
 
   Widget _buildVariantSection() {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 18.h, 14.w, 4.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(left: 4.w, bottom: 12.h),
+            padding: const EdgeInsets.only(bottom: DsSpace.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppLocalizations.of(context)!.selectVariant,
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.tertiary,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    AppLocalizations.of(context)!.selectVariant,
+                    style: DsText.cardTitle(ds),
                   ),
                 ),
-                SizedBox(height: 2.h),
+                const SizedBox(height: 2),
                 Text(
                   AppLocalizations.of(context)?.addonHintSelectOne ??
                       'Select any 1',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w400,
-                    color: _mutedTextColor(context),
-                  ),
+                  style: DsText.caption(ds),
                 ),
               ],
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12.r),
+              color: ds.surface,
+              borderRadius: DsRadius.cardAll,
+              border: Border.all(color: ds.divider),
             ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.symmetric(vertical: 4.h),
-              itemCount: widget.variants.length,
-              separatorBuilder: (context, index) => Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                child: Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: theme.colorScheme.outlineVariant,
-                ),
-              ),
-              itemBuilder: (context, index) {
-                return _buildVariantItem(
-                  widget.variants[index],
-                  widget.productData.mainImage,
-                  widget.productData,
-                );
-              },
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < widget.variants.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: ds.divider,
+                      indent: DsSpace.lg,
+                      endIndent: DsSpace.lg,
+                    ),
+                  _buildVariantItem(
+                    widget.variants[i],
+                    widget.productData.mainImage,
+                    widget.productData,
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -560,7 +498,7 @@ class _VariantSelectionBottomSheetState
   }
 
   Widget _buildBottomBar() {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     // Stepper bounds sourced from the live product/variant instead of
     final ProductVariants? activeVariant = _currentVariant;
     final int stepSize = widget.productData.quantityStepSize > 0
@@ -577,37 +515,25 @@ class _VariantSelectionBottomSheetState
         widget.productData.storeStatus?.isOpen ?? true;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.3 : 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, -2),
-          ),
-        ],
+        color: ds.surface,
+        border: Border(top: BorderSide(color: ds.divider)),
       ),
       child: SafeArea(
         top: false,
-        bottom: false,
         child: Row(
           children: [
             // Quantity stepper
             Container(
-              width: 110.w,
-              height: (isTablet(context) ? 40.h : 48),
+              width: 120,
+              height: DsSize.tapTarget,
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(6.r),
-                border: Border.all(
-                  color: AppTheme.primaryColor,
-                  width: 1.5,
-                ),
+                color: ds.brand,
+                borderRadius: DsRadius.pillAll,
               ),
               child: QuantityStepperInner(
-                color: AppTheme.primaryColor,
+                color: ds.onBrand,
                 key: const ValueKey('stepper_inner'),
                 quantity: _qty,
                 currentLocalQty: _qty,
@@ -628,39 +554,40 @@ class _VariantSelectionBottomSheetState
                 },
               ),
             ),
-            SizedBox(width: 12.w),
+            const SizedBox(width: DsSpace.md),
             Expanded(
-              child: SizedBox(
-                // height: 4.h,
-                child: CustomButton(
-                  onPressed: _onAddPressed,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.add,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+              child: CustomButton(
+                onPressed: _onAddPressed,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.add,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                       ),
-                      SizedBox(width: 10.w),
-                      Container(
-                        height: 18.h,
-                        width: 1,
-                        color: Colors.white.withValues(alpha: 0.6),
-                      ),
-                      SizedBox(width: 10.w),
-                      Text(
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      height: 18,
+                      width: 1,
+                      color: Colors.white.withValues(alpha: 0.6),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
                         '${AppHelpers.currency}${formatPrice(_displayTotal(), locale: AppHelpers.defaultLocalCurrency)}',
-                        style: TextStyle(
-                          fontSize: 16.sp,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -672,7 +599,8 @@ class _VariantSelectionBottomSheetState
 
   Widget _buildVariantItem(
       ProductVariants variant, String mainImage, ProductData product) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
     final double regular = double.tryParse(variant.price.toString()) ?? 0.0;
     final double special =
         double.tryParse(variant.specialPrice.toString()) ?? 0.0;
@@ -682,6 +610,16 @@ class _VariantSelectionBottomSheetState
     final formattedDisplay =
         formatPrice(double.parse(displayPrice),
             locale: AppHelpers.defaultLocalCurrency);
+    final String formattedRegular = formatPrice(regular, locale: AppHelpers.defaultLocalCurrency);
+    final bool selected = variant.id.toString() == selectedVariant;
+
+    void select() {
+      setState(() {
+        selectedVariant = variant.id.toString();
+        // Each variant ships its own addon groups — reset selections.
+        _initSelectionsForCurrentVariant();
+      });
+    }
 
     return RadioGroup<String>(
       groupValue: selectedVariant,
@@ -694,61 +632,90 @@ class _VariantSelectionBottomSheetState
           });
         }
       },
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            selectedVariant = variant.id.toString();
-            _initSelectionsForCurrentVariant();
-          });
-        },
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-          child: Row(
-            children: [
-              // The variant's own photo, else the product's (client report
-              // 2026-11-14 "photo nahi aa rahi"). This slot used to hold a
-              // hard-coded green "veg" mark, shown on every product.
-              VariantThumb(imagePath: variantThumbPath(variant, mainImage)),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Text(
-                  variant.title,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 18 : 14.sp,
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.tertiary,
-                  ),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                '${AppHelpers.currency}$formattedDisplay',
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 18 : 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: theme.colorScheme.tertiary,
-                ),
-              ),
-              if (hasDiscount)
-                Padding(
-                  padding: EdgeInsets.only(left: 6.w),
-                  child: Text(
-                    '${AppHelpers.currency}${formatPrice(regular, locale: AppHelpers.defaultLocalCurrency)}',
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: _mutedTextColor(context),
-                      decoration: TextDecoration.lineThrough,
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        label: [
+          variant.title,
+          '${AppHelpers.currency}$formattedDisplay',
+          if (hasDiscount)
+            l10n.dsPriceA11y('${AppHelpers.currency}$formattedDisplay', '${AppHelpers.currency}$formattedRegular'),
+        ].join(', '),
+        excludeSemantics: true,
+        onTap: select,
+        child: Material(
+          color: selected ? ds.brandSoft : ds.surface,
+          child: InkWell(
+            onTap: select,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: DsSize.tapTarget + 12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
+                child: Row(
+                  children: [
+                    // The variant's own photo, else the product's (client report
+                    // 2026-11-14 "photo nahi aa rahi"). This slot used to hold a
+                    // hard-coded green "veg" mark, shown on every product.
+                    VariantThumb(imagePath: variantThumbPath(variant, mainImage)),
+                    const SizedBox(width: DsSpace.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            variant.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: selected ? ds.onBrandSoft : ds.textStrong,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Text(
+                                '${AppHelpers.currency}$formattedDisplay',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: ds.textStrong,
+                                ),
+                              ),
+                              if (hasDiscount)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(start: DsSpace.sm),
+                                  child: Text(
+                                    '${AppHelpers.currency}$formattedRegular',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: ds.textMuted,
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationColor: ds.textMuted,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: DsSpace.sm),
+                    ExcludeSemantics(
+                      child: Radio<String>(
+                        value: variant.id.toString(),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        activeColor: ds.brand,
+                      ),
+                    ),
+                  ],
                 ),
-              SizedBox(width: 12.w),
-              Radio<String>(
-                value: variant.id.toString(),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
-                activeColor: AppTheme.primaryColor,
               ),
-            ],
+            ),
           ),
         ),
       ),

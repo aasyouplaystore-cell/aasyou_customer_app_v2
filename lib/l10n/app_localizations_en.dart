@@ -4213,4 +4213,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'Add more items';
+
+  @override
+  String get pdpAddToCart => 'Add to cart';
+
+  @override
+  String pdpRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdpSoldByCaption => 'Sold by';
+
+  @override
+  String pdpPhotoOf(int current, int total) {
+    return 'Photo $current of $total';
+  }
 }

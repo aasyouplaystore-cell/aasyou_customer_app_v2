@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/product_detail_page/bloc/product_faq_bloc/product_faq_bloc.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Product FAQ (Q&A) section.
 class ProductFaqSection extends StatelessWidget {
@@ -25,96 +24,55 @@ class ProductFaqSection extends StatelessWidget {
         if (state is ProductFAQLoaded) {
           final faqData = state.productData.first.faqs;
           if (faqData.isEmpty) return const SizedBox.shrink();
-          return Column(
-            children: [
-              Card(
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(0.r),
-                ),
-                margin: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: 10.w,
-                        right: 10.w,
-                        top: 10.w,
-                      ),
+          void openAll() {
+            GoRouter.of(context).push(
+              AppRoutes.faqPage,
+              extra: {'productSlug': product.slug},
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.only(top: DsSpace.sm),
+            child: DsCard(
+              padding: const EdgeInsets.only(top: DsSpace.xs, bottom: DsSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DsSectionHeader(
+                    title: l10n.questionAndAnswers,
+                    viewAllLabel: l10n.seeAll,
+                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                    onViewAll: openAll,
+                  ),
+                  const SizedBox(height: DsSpace.md),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                    // The row sits in an unbounded-height parent (the page's scroll column), so the cards are
+                    // sized by their content and stretched to the tallest one, never by Expanded.
+                    child: IntrinsicHeight(
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l10n.questionAndAnswers,
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.tertiary,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              GoRouter.of(context).push(
-                                AppRoutes.faqPage,
-                                extra: {'productSlug': product.slug},
-                              );
-                            },
-                            child: Text(
-                              l10n.seeAll,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: AppTheme.primaryColor,
-                                fontWeight: FontWeight.w500,
+                          for (var index = 0; index < (faqData.length > 5 ? 5 : faqData.length); index++)
+                            Padding(
+                              padding: EdgeInsetsDirectional.only(end: index == 4 || index == faqData.length - 1 ? 0 : DsSpace.md),
+                              child: GestureDetector(
+                                onTap: openAll,
+                                child: _QaItem(
+                                  question: faqData[index].question,
+                                  answer: faqData[index].answer,
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 0.w,
-                        vertical: 12.w,
-                      ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: List.generate(
-                            faqData.length > 5 ? 5 : faqData.length,
-                            (index) {
-                              final qa = faqData[index];
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  right: index == (faqData.length - 1)
-                                      ? 0.w
-                                      : 12.w,
-                                  left: index == 0 ? 12.w : 0.w,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    GoRouter.of(context).push(
-                                      AppRoutes.faqPage,
-                                      extra: {'productSlug': product.slug},
-                                    );
-                                  },
-                                  child: _QaItem(
-                                    question: qa.question,
-                                    answer: qa.answer,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           );
         }
         return const SizedBox.shrink();
@@ -134,62 +92,30 @@ class _QaItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Container(
-      width: 250.w,
-      constraints: BoxConstraints(minHeight: 135.h),
+      width: 260,
+      padding: const EdgeInsets.all(DsSpace.lg),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1,
-        ),
+        color: ds.isDark ? ds.surfaceMuted : ds.bg,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Question Section (Top Partition)
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainer
-                  .withValues(alpha: 0.4),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(11.r),
-                topRight: Radius.circular(11.r),
-              ),
-            ),
-            child: Text(
-              question,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                height: 1.3,
-              ),
-            ),
+          Text(
+            question,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.35),
           ),
-          // Divider
-          Container(
-            width: double.infinity,
-            height: 1,
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Text(
-                answer,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w300,
-                  height: 1.4,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                maxLines: 3,
-              ),
-            ),
+          const SizedBox(height: DsSpace.sm),
+          Text(
+            answer,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: ds.text, height: 1.4),
           ),
         ],
       ),
