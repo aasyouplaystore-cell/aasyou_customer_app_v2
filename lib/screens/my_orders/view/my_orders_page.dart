@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/my_orders/bloc/get_my_order/get_my_order_bloc.dart';
 import 'package:aasyou/screens/my_orders/bloc/get_my_order/get_my_order_event.dart';
@@ -13,6 +12,7 @@ import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../config/helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../model/order_filter_model.dart';
@@ -60,7 +60,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       showViewCart: false,
       title: l10n?.myOrders,
       showAppBar: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      backgroundColor: context.ds.bg,
       appBarActions: [
         Stack(
           alignment: Alignment.topRight,
@@ -77,8 +77,8 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                 child: Container(
                   width: 16,
                   height: 16,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.primaryColor,
+                  decoration: BoxDecoration(
+                    color: context.ds.brand,
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -103,27 +103,13 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             );
           } else if (state is GetMyOrderLoaded) {
             log('Total Orders ${state.myOrderData.length}');
-            if (state.myOrderData.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 80,
-                      color: Colors.grey[400],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n?.noOrdersYet ?? 'No orders yet',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+            if (state.myOrderData.isEmpty && !_filter.hasFilters) {
+              return DsEmptyState(
+                illustration: ExcludeSemantics(
+                  child: Image.asset('assets/images/empty-states/no-product-found.png', height: 160),
                 ),
+                title: l10n?.noOrdersYet ?? 'No orders yet',
+                message: l10n?.noOrdersYetDescription,
               );
             }
             return CustomRefreshIndicator(
@@ -150,11 +136,26 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                   return false;
                 },
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: state.hasReachedMax
-                      ? state.myOrderData.length
-                      : state.myOrderData.length + 1,
-                  itemBuilder: (context, index) {
+                  padding: const EdgeInsets.only(bottom: DsSpace.xl),
+                  itemCount: 1 +
+                      (state.myOrderData.isEmpty
+                          ? 1
+                          : (state.hasReachedMax
+                              ? state.myOrderData.length
+                              : state.myOrderData.length + 1)),
+                  itemBuilder: (context, listIndex) {
+                    if (listIndex == 0) return _buildFilterRow(context, l10n);
+                    final index = listIndex - 1;
+                    if (state.myOrderData.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(DsSpace.xxl),
+                        child: Text(
+                          l10n?.noOrdersYet ?? 'No orders yet',
+                          textAlign: TextAlign.center,
+                          style: DsText.body(context.ds),
+                        ),
+                      );
+                    }
                     if (index == state.myOrderData.length) {
                       return state.isLoadingMore
                           ? const SizedBox(
@@ -164,19 +165,18 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                           : const SizedBox.shrink();
                     }
                     final order = state.myOrderData[index];
-                    return GestureDetector(
-                      onTap: () {
-                        // Self pickup has nothing to track on a map (#92).
-                        if (order.status == 'delivered' ||
-                            (order.deliveryMode ?? '') == 'self_pickup') {
-                          GoRouter.of(context).push(AppRoutes.orderDetail,
-                              extra: {'order-slug': order.slug});
-                        } else {
-                          GoRouter.of(context).push(AppRoutes.deliveryTracking,
-                              extra: {'order-slug': order.slug});
-                        }
-                      },
-                      child: OrderDeliveryCard(
+                    return OrderDeliveryCard(
+                        onTap: () {
+                          // Self pickup has nothing to track on a map (#92).
+                          if (order.status == 'delivered' ||
+                              (order.deliveryMode ?? '') == 'self_pickup') {
+                            GoRouter.of(context).push(AppRoutes.orderDetail,
+                                extra: {'order-slug': order.slug});
+                          } else {
+                            GoRouter.of(context).push(AppRoutes.deliveryTracking,
+                                extra: {'order-slug': order.slug});
+                          }
+                        },
                         status: capitalizeFirstLetter(
                             removeUnderscores(order.status ?? 'Pending')),
                         statusLabel: orderStatusLabel(
@@ -184,6 +184,15 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                         dateTime: formatDateTime(
                             DateTime.tryParse(order.createdAt.toString())),
                         productImages: _extractProductImages(order),
+                        shops: [
+                          for (final item in order.items)
+                            if ((item.store?.name ?? '').trim().isNotEmpty) item.store!.name!,
+                        ],
+                        itemTitles: [
+                          for (final item in order.items)
+                            (item.product?.name ?? item.title ?? ''),
+                        ],
+                        total: _totalLabel(order.finalTotal),
                         orderId: order.id.toString(),
                         onRateOrder: () {
                           final storeMap = {
@@ -203,7 +212,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                         isDelivered: order.status == 'delivered',
                         isDeliveryBoyAssigned: order.deliveryBoyId != null,
                         orderSlug: order.slug!,
-                      ),
                     );
                   },
                 ),
@@ -219,6 +227,39 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
           return const SizedBox.shrink();
         },
+      ),
+    );
+  }
+
+  /// "₹284.00" for the card's total line; null when the order has no total.
+  String? _totalLabel(String? raw) {
+    final value = double.tryParse(raw ?? '');
+    return value == null ? null : '${AppHelpers.currency}${value.toStringAsFixed(2)}';
+  }
+
+  /// "Filters" pill plus one selected pill per active filter; any of them opens the filter sheet.
+  Widget _buildFilterRow(BuildContext context, AppLocalizations? l10n) {
+    final labels = <String>[
+      if (_filter.selectedDateFilter != null) orderDateRangeLabel(l10n, _filter.selectedDateFilter!),
+      if (_filter.selectedStatusSort != null) orderStatusLabel(l10n, _filter.selectedStatusSort!),
+      if (_filter.selectedBilling != null) orderBillingLabel(l10n, _filter.selectedBilling!),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+      child: Row(
+        children: [
+          DsPillChip(
+            label: l10n?.filters ?? 'Filters',
+            icon: Icons.tune_rounded,
+            selected: false,
+            onTap: _openFilterSheet,
+          ),
+          for (final label in labels) ...[
+            const SizedBox(width: DsSpace.sm),
+            DsPillChip(label: label, selected: true, onTap: _openFilterSheet),
+          ],
+        ],
       ),
     );
   }

@@ -7,14 +7,12 @@ import 'package:aasyou/screens/my_orders/bloc/order_detail/order_detail_bloc.dar
 import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/product_detail_page/bloc/product_feedback/product_feedback_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/my_orders/widgets/feedback_sheet_parts.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../config/helper.dart';
-import '../../../config/theme.dart';
 import '../../../utils/widgets/dashed_container.dart';
 
 class RateYourExpComments extends StatefulWidget {
@@ -270,12 +268,16 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
       ],
       child: CustomScaffold(
         showViewCart: false,
+        backgroundColor: context.ds.bg,
         title: AppLocalizations.of(context)!.rateYourExperience,
         showAppBar: true,
         body: _items.isEmpty
-            ? Center(child: Text(AppLocalizations.of(context)!.noItemsToDisplay))
+            ? DsEmptyState(
+                icon: Icons.rate_review_outlined,
+                title: AppLocalizations.of(context)!.noItemsToDisplay,
+              )
             : ListView.builder(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.lg),
           itemCount: _items.length,
           itemBuilder: (context, index) {
             final item = _items[index];
@@ -317,28 +319,13 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
   }
 
   void _deleteReview(OrderItems item, BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.deleteReview),
-        content: Text(AppLocalizations.of(context)!.thisActionCannotBeUndone),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(
-              AppLocalizations.of(context)!.cancel,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.tertiary
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: Text(AppLocalizations.of(context)!.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showDsConfirmDialog(
+      context,
+      title: AppLocalizations.of(context)!.deleteReview,
+      message: AppLocalizations.of(context)!.thisActionCannotBeUndone,
+      confirmLabel: AppLocalizations.of(context)!.delete,
+      cancelLabel: AppLocalizations.of(context)!.cancel,
+      destructive: true,
     );
 
     if (confirmed != true) return;
@@ -362,167 +349,121 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
     final commentText = item.userReview?.comment ?? '';
     final time = item.userReview?.createdAt.toString() ?? '';
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.h),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    final ds = context.ds;
+    final name = item.variant?.title ?? item.title ?? AppLocalizations.of(context)!.ordUnknownProduct;
+
+    Widget quote(String text, {bool strong = false}) => Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(DsSpace.md),
+          decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
+          child: Text(
+            text,
+            style: strong
+                ? TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ds.textStrong)
+                : DsText.body(ds),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8.r),
-                child: CustomImageContainer(
-                  imagePath: item.product?.image ?? '',
-                  width: isTablet(context) ? 50.h : 60.w,
-                  height: isTablet(context) ? 50.h : 60.w,
-                  fit: BoxFit.contain,
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DsSpace.lg),
+      child: DsCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DsNetImage(
+                  path: item.product?.image,
+                  fallbackText: name,
+                  width: 56,
+                  height: 56,
+                  padding: const EdgeInsets.all(4),
                   memCacheWidth: 180,
                 ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.variant?.title ??
-                          item.title ??
-                          AppLocalizations.of(context)!.ordUnknownProduct,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 24 : 16.sp, fontWeight: FontWeight.w500),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: DsText.cardTitle(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: DsSpace.xs),
+                      Row(
+                        children: [
+                          RatingBarIndicator(
+                            rating: rating,
+                            itemCount: 5,
+                            itemSize: 18,
+                            itemBuilder: (context, _) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B)),
+                            unratedColor: unratedStarColor(ds),
+                          ),
+                          const SizedBox(width: DsSpace.sm),
+                          Text(
+                            rating > 1
+                                ? AppLocalizations.of(context)!.stars(rating.toInt())
+                                : AppLocalizations.of(context)!.star(rating.toInt()),
+                            style: DsText.subtitle(ds),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                  icon: Icon(Icons.more_vert_outlined, color: ds.textMuted),
+                  itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.edit, size: 20),
+                          const SizedBox(width: 8),
+                          Text(AppLocalizations.of(context)!.edit),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        RatingBarIndicator(
-                          rating: rating,
-                          itemCount: 5,
-                          itemSize: isTablet(context) ? 16.h : 18.w,
-                          itemBuilder: (context, _) =>
-                          const Icon(AppTheme.ratingStarIconFilled, color: AppTheme.ratingStarColor),
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          rating > 1
-                              ? AppLocalizations.of(context)!.stars(rating.toInt())
-                              : AppLocalizations.of(context)!.star(rating.toInt()),
-                          style: TextStyle(
-                              fontSize: isTablet(context) ? 18 : 13.sp, color: Colors.grey[600]),
-                        ),
-                      ],
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete, size: 20, color: ds.error),
+                          const SizedBox(width: 8),
+                          Text(AppLocalizations.of(context)!.delete, style: TextStyle(color: ds.error)),
+                        ],
+                      ),
                     ),
                   ],
+                  onSelected: (String value) {
+                    switch (value) {
+                      case 'edit':
+                        _editReview(item);
+                        break;
+                      case 'delete':
+                        _deleteReview(item, context);
+                        break;
+                    }
+                  },
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  offset: const Offset(0, 48),
                 ),
-              ),
-              SizedBox(width: 10.w),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert_outlined,),
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.edit, size: 20),
-                        const SizedBox(width: 8),
-                        Text(AppLocalizations.of(context)!.edit),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.delete, size: 20, color: AppTheme.errorColor),
-                        const SizedBox(width: 8),
-                        Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: AppTheme.errorColor)),
-                      ],
-                    ),
-                  ),
-                ],
-                onSelected: (String value) {
-                  switch (value) {
-                    case 'edit':
-                      _editReview(item);
-                      break;
-                    case 'delete':
-                      _deleteReview(item, context);
-                      break;
-                  }
-                },
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                offset: const Offset(0, 48),
-              ),
+              ],
+            ),
+            if (titleText.isNotEmpty || commentText.isNotEmpty) const SizedBox(height: DsSpace.md),
+            if (titleText.isNotEmpty) quote(titleText, strong: true),
+            if (titleText.isNotEmpty && commentText.isNotEmpty) const SizedBox(height: DsSpace.sm),
+            if (commentText.isNotEmpty) quote(commentText),
+            if (item.userReview?.reviewImages != null && item.userReview!.reviewImages.isNotEmpty) ...[
+              const SizedBox(height: DsSpace.md),
+              _buildReviewImagesDisplay(item.userReview!.reviewImages),
             ],
-          ),
-          SizedBox(height: 12.h),
-          // Title display
-          if (titleText.isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(12.h),
-              decoration: BoxDecoration(
-                color: isDarkMode(context) ? Theme.of(context).colorScheme.surface : Colors.grey[50],
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: isDarkMode(context) ? Theme.of(context).colorScheme.outlineVariant : Colors.grey[300]!),
-              ),
-              child: Text(
-                titleText,
-                style: TextStyle(fontSize: isTablet(context) ? 20 : 14.sp, fontWeight: FontWeight.w600),
-              ),
+            const SizedBox(height: DsSpace.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(formatIsoDateToCustomFormat(time), style: DsText.caption(ds)),
             ),
-          if (titleText.isNotEmpty && commentText.isNotEmpty)
-            SizedBox(height: 8.h),
-          // Description display
-          if (commentText.isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(12.h),
-              decoration: BoxDecoration(
-                color: isDarkMode(context) ? Theme.of(context).colorScheme.surface : Colors.grey[50],
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: isDarkMode(context) ? Theme.of(context).colorScheme.outlineVariant : Colors.grey[300]!),
-              ),
-              child: Text(
-                commentText,
-                style: TextStyle(fontSize: isTablet(context) ? 20 : 14.sp,),
-              ),
-            ),
-          // Review images display
-          if (item.userReview?.reviewImages != null && item.userReview!.reviewImages.isNotEmpty) ...[
-            if (titleText.isNotEmpty || commentText.isNotEmpty)
-              SizedBox(height: 12.h),
-            _buildReviewImagesDisplay(item.userReview!.reviewImages),
           ],
-          SizedBox(height: 8.h),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              formatIsoDateToCustomFormat(time),
-              style: TextStyle(
-                fontSize: isTablet(context) ? 16 : 12.sp,
-                color: Colors.grey[500],
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -539,119 +480,77 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
     final rating = _ratings[orderItemId] ?? 0.0;
     final isSubmitting = _submitting.contains(orderItemId);
 
-    return Container(
+    final ds = context.ds;
+    return Padding(
       key: ValueKey(orderItemId),
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.h),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.grey[50],
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8.r),
-                child: CustomImageContainer(
-                  imagePath:  imageUrl,
-                  width: isTablet(context) ? 50.h : 60.w,
-                  height: isTablet(context) ? 50.h : 60.w,
-                  fit: BoxFit.contain,
+      padding: const EdgeInsets.only(bottom: DsSpace.lg),
+      child: DsCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                DsNetImage(
+                  path: imageUrl,
+                  fallbackText: productName,
+                  width: 56,
+                  height: 56,
+                  padding: const EdgeInsets.all(4),
                   memCacheWidth: 180,
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      productName,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 24 : 16.sp, fontWeight: FontWeight.w500),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        RatingBar.builder(
-                          initialRating: rating,
-                          minRating: 1,
-                          itemCount: 5,
-                          itemSize: isTablet(context) ? 16.h : 18.w,
-                          itemPadding: EdgeInsets.symmetric(horizontal: 2.w),
-                          itemBuilder: (context, _) => const Icon(AppTheme.ratingStarIconFilled, color: AppTheme.ratingStarColor),
-                          onRatingUpdate: (newRating) {
-                            setState(() => _ratings[orderItemId] = newRating);
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          // Title field
-          CustomTextFormField(
-            controller: _titleControllers[orderItemId],
-            hintText: AppLocalizations.of(context)!.enterReviewTitle,
-            maxLines: 1,
-            enabled: !isSubmitting,
-          ),
-          SizedBox(height: 12.h),
-          // Description field
-          CustomTextFormField(
-            controller: _controllers[orderItemId],
-            hintText: AppLocalizations.of(context)!.shareYourThoughts,
-            maxLines: 3,
-            enabled: !isSubmitting,
-          ),
-          SizedBox(height: 12.h),
-          // Show API images when editing, upload section when creating new review
-          item.userReview?.id != null
-              ? _buildApiImagesSection(item.userReview?.reviewImages ?? [])
-              : _imagesSectionForItem(orderItemId, images),
-          SizedBox(height: 12.h),
-          SizedBox(
-            width: double.infinity,
-            child: CustomButton(
-              onPressed: (!isSubmitting)
-                  ? () => _submitSingle(orderItemId, productId, item)
-                  : () {},
-              child: isSubmitting
-                  ? Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: isTablet(context) ? 24.h : 16.w,
-                    height: isTablet(context) ? 24.h : 16.w,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(productName, style: DsText.cardTitle(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: DsSpace.xs),
+                      RatingBar.builder(
+                        initialRating: rating,
+                        minRating: 1,
+                        itemCount: 5,
+                        itemSize: 30,
+                        itemPadding: const EdgeInsets.symmetric(horizontal: 2),
+                        unratedColor: unratedStarColor(ds),
+                        itemBuilder: (context, _) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B)),
+                        onRatingUpdate: (newRating) {
+                          setState(() => _ratings[orderItemId] = newRating);
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              )
-                  : Text(
-                      item.userReview?.id != null ? AppLocalizations.of(context)!.update : AppLocalizations.of(context)!.submit,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 20 : 15.sp, fontWeight: FontWeight.w600),
-                    ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: DsSpace.lg),
+            DsTextField(
+              controller: _titleControllers[orderItemId],
+              hint: AppLocalizations.of(context)!.enterReviewTitle,
+              maxLines: 1,
+              enabled: !isSubmitting,
+            ),
+            const SizedBox(height: DsSpace.md),
+            DsTextField(
+              controller: _controllers[orderItemId],
+              hint: AppLocalizations.of(context)!.shareYourThoughts,
+              maxLines: 3,
+              enabled: !isSubmitting,
+            ),
+            const SizedBox(height: DsSpace.md),
+            // Show API images when editing, upload section when creating new review
+            item.userReview?.id != null
+                ? _buildApiImagesSection(item.userReview?.reviewImages ?? [])
+                : _imagesSectionForItem(orderItemId, images),
+            const SizedBox(height: DsSpace.md),
+            DsButton(
+              label: item.userReview?.id != null
+                  ? AppLocalizations.of(context)!.update
+                  : AppLocalizations.of(context)!.submit,
+              loading: isSubmitting,
+              onPressed: () => _submitSingle(orderItemId, productId, item),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -673,15 +572,13 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
           children: [
             Text(
               AppLocalizations.of(context)!.uploadImages,
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+              style: DsText.label(context.ds),
             ),
             Text(
               '$selectedCount / $maxImages',
               style: TextStyle(
-                fontSize: 11.sp,
-                color: selectedCount == maxImages
-                    ? AppTheme.errorColor
-                    : Colors.grey[700],
+                fontSize: 12,
+                color: selectedCount == maxImages ? context.ds.error : context.ds.textMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -695,7 +592,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
           strokeWidth: 1.5,
           dashWidth: 6,
           dashGap: 4,
-          color: AppTheme.primaryColor.withValues(alpha: 0.6),
+          color: context.ds.brandText.withValues(alpha: 0.6),
           padding: EdgeInsets.all(12.w),
           child: images.isEmpty
               ? _buildEmptyStateForItem(orderItemId)
@@ -708,11 +605,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
           child: Text(
             AppLocalizations.of(context)!.ordImageRulesNote(
                 maxImages, allowedExtensions, maxSizePerImage),
-            style: TextStyle(
-              fontSize: 10.sp,
-              color: Colors.grey[600],
-              height: 1.3,
-            ),
+            style: DsText.caption(context.ds),
           ),
         ),
       ],
@@ -730,24 +623,16 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.add_photo_alternate_outlined,
-              color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-              size: 32.sp,
-            ),
-            SizedBox(height: 10.h),
+            Icon(Icons.add_photo_alternate_outlined, color: context.ds.brandText, size: 32),
+            const SizedBox(height: DsSpace.sm),
             Text(
               AppLocalizations.of(context)!.tapToUploadPhotos,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, color: context.ds.brandText, fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 4.h),
+            const SizedBox(height: DsSpace.xs),
             Text(
               AppLocalizations.of(context)!.helpUsUnderstandYourExperience,
-              style: TextStyle(fontSize: 11.sp, color: Colors.grey[600]),
+              style: DsText.caption(context.ds),
             ),
           ],
         ),
@@ -807,12 +692,12 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
                   onPressed: () => _pickImagesForItem(orderItemId),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.6), width: 1.5),
+                    side: BorderSide(color: context.ds.brandText.withValues(alpha: 0.6), width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                  child: Icon(Icons.add, size: 28.sp, color: AppTheme.primaryColor),
+                  child: Icon(Icons.add, size: 28, color: context.ds.brandText),
                 ),
               ),
           ],
@@ -832,7 +717,7 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
       children: [
         Text(
           AppLocalizations.of(context)!.ordReviewImages,
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+          style: DsText.label(context.ds),
         ),
         SizedBox(height: 6.h),
         Wrap(

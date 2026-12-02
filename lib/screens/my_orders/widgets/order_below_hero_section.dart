@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
 import 'package:aasyou/screens/my_orders/widgets/rate_experience_tile.dart';
@@ -37,7 +37,7 @@ class OrderBelowHeroSection extends StatelessWidget {
         }
         return Column(
           children: [
-            SizedBox(height: 10.h),
+            const SizedBox(height: DsSpace.md),
             RateExperienceTile(
               orderId: order.id!,
               orderSlug: order.slug!,

@@ -21,15 +21,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/my_orders/bloc/pickup_otp/pickup_otp_bloc.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/store_name_display.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 // PickupOtpData is canonical in pickup_otp_bloc.dart (imported above).
 // The previous duplicate class + toDouble/toStr helpers were removed to
@@ -46,37 +45,29 @@ class PickupOtpCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(top: 10.h),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: AppTheme.primaryColor.withValues(alpha: 0.18),
+    return Padding(
+      padding: const EdgeInsets.only(top: DsSpace.md),
+      child: DsCard(
+        child: BlocBuilder<PickupOtpBloc, PickupOtpState>(
+          builder: (context, state) {
+            if (state is PickupOtpLoading || state is PickupOtpInitial) {
+              return _LoadingView(l10n: l10n);
+            }
+            if (state is PickupOtpFailed) {
+              return _ErrorView(
+                l10n: l10n,
+                onRetry: () => context
+                    .read<PickupOtpBloc>()
+                    .add(FetchPickupOtp(orderSlug: orderSlug)),
+              );
+            }
+            if (state is PickupOtpLoaded) {
+              return _LoadedView(l10n: l10n, data: state.data);
+            }
+            return const SizedBox.shrink();
+          },
         ),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      child: BlocBuilder<PickupOtpBloc, PickupOtpState>(
-        builder: (context, state) {
-          if (state is PickupOtpLoading || state is PickupOtpInitial) {
-            return _LoadingView(l10n: l10n);
-          }
-          if (state is PickupOtpFailed) {
-            return _ErrorView(
-              l10n: l10n,
-              onRetry: () => context
-                  .read<PickupOtpBloc>()
-                  .add(FetchPickupOtp(orderSlug: orderSlug)),
-            );
-          }
-          if (state is PickupOtpLoaded) {
-            return _LoadedView(l10n: l10n, data: state.data);
-          }
-          return const SizedBox.shrink();
-        },
       ),
     );
   }
@@ -89,22 +80,17 @@ class _LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SizedBox(
-          height: 18.sp,
-          width: 18.sp,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.w,
-            color: AppTheme.primaryColor,
-          ),
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: ds.brandText),
         ),
-        SizedBox(width: 10.w),
-        Text(
-          l10n?.pickupOtpLoading ?? 'Fetching pickup OTP…',
-          style: TextStyle(fontSize: 12.sp),
-        ),
+        const SizedBox(width: DsSpace.md),
+        Text(l10n?.pickupOtpLoading ?? 'Fetching pickup OTP…', style: DsText.body(ds)),
       ],
     );
   }
@@ -118,29 +104,20 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n?.pickupOtpFetchFailed ?? "Couldn't fetch pickup OTP",
-          style: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 6.h),
+        Text(l10n?.pickupOtpFetchFailed ?? "Couldn't fetch pickup OTP", style: DsText.label(ds)),
+        const SizedBox(height: DsSpace.sm),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton.icon(
+          child: DsButton(
+            label: l10n?.retry ?? 'Retry',
+            icon: TablerIcons.refresh,
+            variant: DsButtonVariant.outline,
+            expand: false,
             onPressed: onRetry,
-            icon: Icon(TablerIcons.refresh, size: 14.sp),
-            label: Text(
-              l10n?.retry ?? 'Retry',
-              style: TextStyle(fontSize: 12.sp),
-            ),
-            style: TextButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor,
-            ),
           ),
         ),
       ],
@@ -206,216 +183,121 @@ class _LoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final hasCoords = data.storeLatitude != null && data.storeLongitude != null;
     final hasPhone = data.storePhone != null && data.storePhone!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title
         Row(
           children: [
-            Icon(
-              TablerIcons.qrcode,
-              size: 16.sp,
-              color: AppTheme.primaryColor,
-            ),
-            SizedBox(width: 6.w),
+            Icon(TablerIcons.qrcode, size: 20, color: ds.brandText),
+            const SizedBox(width: DsSpace.sm),
             Expanded(
-              child: Text(
-                l10n?.pickupOtpTitle ?? 'Show this code at the counter',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w500,
-                  color: theme.colorScheme.onSurface,
-                ),
+              child: Semantics(
+                header: true,
+                child: Text(l10n?.pickupOtpTitle ?? 'Show this code at the counter', style: DsText.cardTitle(ds)),
               ),
             ),
           ],
         ),
-        SizedBox(height: 12.h),
-
-        // Big OTP display
-        Center(
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Text(
-              data.otp.isEmpty ? '----' : data.otp,
-              style: TextStyle(
-                fontSize: 48.sp,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 8.w,
-                color: AppTheme.primaryColor,
-              ),
+        const SizedBox(height: DsSpace.md),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: DsSpace.lg),
+          decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.tileAll),
+          child: Text(
+            data.otp.isEmpty ? '----' : data.otp,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 40,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 8,
+              color: ds.onBrandSoft,
             ),
           ),
         ),
-        SizedBox(height: 8.h),
-
-        // Copy OTP button
         Center(
           child: TextButton.icon(
             onPressed: data.otp.isEmpty ? null : () => _copyOtp(context),
-            icon: Icon(TablerIcons.copy, size: 14.sp),
-            label: Text(
-              l10n?.pickupOtpCopy ?? 'Copy OTP',
-              style: TextStyle(fontSize: 12.sp),
-            ),
+            icon: const Icon(TablerIcons.copy, size: 18),
+            label: Text(l10n?.pickupOtpCopy ?? 'Copy OTP'),
             style: TextButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor,
+              foregroundColor: ds.brandText,
+              minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
             ),
           ),
         ),
-
-        // Store name
         if (data.storeName != null) ...[
-          SizedBox(height: 4.h),
-          Divider(height: 16.h, thickness: 1, color: theme.dividerColor),
+          Divider(height: DsSpace.lg, color: ds.divider),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                TablerIcons.building_store,
-                size: 16.sp,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Text(
-                  data.storeName!.toStoreDisplayName(),
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w500,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-              ),
+              Icon(TablerIcons.building_store, size: 20, color: ds.textMuted),
+              const SizedBox(width: DsSpace.sm),
+              Expanded(child: Text(data.storeName!.toStoreDisplayName(), style: DsText.label(ds))),
             ],
           ),
         ],
-
-        // Store address (tap to copy)
         if (data.storeAddress != null) ...[
-          SizedBox(height: 8.h),
+          const SizedBox(height: DsSpace.xs),
           InkWell(
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: DsRadius.tileAll,
             onTap: () => _copyAddress(context, data.storeAddress!),
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 4.h),
+              padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    TablerIcons.map_pin,
-                    size: 16.sp,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      data.storeAddress!,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 6.w),
-                  Icon(
-                    TablerIcons.copy,
-                    size: 14.sp,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                  ),
+                  Icon(TablerIcons.map_pin, size: 20, color: ds.textMuted),
+                  const SizedBox(width: DsSpace.sm),
+                  Expanded(child: Text(data.storeAddress!, style: DsText.body(ds))),
+                  const SizedBox(width: DsSpace.sm),
+                  Icon(TablerIcons.copy, size: 16, color: ds.textMuted),
                 ],
               ),
             ),
           ),
         ],
-
-        // Call / Maps row
         if (hasPhone || hasCoords) ...[
-          SizedBox(height: 8.h),
+          const SizedBox(height: DsSpace.sm),
           Row(
             children: [
               if (hasPhone)
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: DsButton(
+                    label: l10n?.pickupCallStore ?? 'Call store',
+                    icon: TablerIcons.phone,
+                    variant: DsButtonVariant.outline,
                     onPressed: () => _callStore(context, data.storePhone!),
-                    icon: Icon(TablerIcons.phone, size: 14.sp),
-                    label: Text(
-                      l10n?.pickupCallStore ?? 'Call store',
-                      style: TextStyle(fontSize: 12.sp),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.primaryColor,
-                      side: BorderSide(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                      ),
-                    ),
                   ),
                 ),
-              if (hasPhone && hasCoords) SizedBox(width: 8.w),
+              if (hasPhone && hasCoords) const SizedBox(width: DsSpace.sm),
               if (hasCoords)
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openMaps(
-                      context,
-                      data.storeLatitude!,
-                      data.storeLongitude!,
-                    ),
-                    icon: Icon(TablerIcons.map_2, size: 14.sp),
-                    label: Text(
-                      l10n?.pickupOpenMaps ?? 'Directions',
-                      style: TextStyle(fontSize: 12.sp),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.primaryColor,
-                      side: BorderSide(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                      ),
-                    ),
+                  child: DsButton(
+                    label: l10n?.pickupOpenMaps ?? 'Directions',
+                    icon: TablerIcons.map_2,
+                    variant: DsButtonVariant.outline,
+                    onPressed: () => _openMaps(context, data.storeLatitude!, data.storeLongitude!),
                   ),
                 ),
             ],
           ),
         ],
-
-        // Pickup instructions
         if (data.pickupInstructions != null) ...[
-          SizedBox(height: 10.h),
+          const SizedBox(height: DsSpace.md),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
+            padding: const EdgeInsets.all(DsSpace.md),
+            decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  TablerIcons.info_circle,
-                  size: 14.sp,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-                SizedBox(width: 6.w),
-                Expanded(
-                  child: Text(
-                    data.pickupInstructions!,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: theme.colorScheme.onSurface
-                          .withValues(alpha: 0.75),
-                    ),
-                  ),
-                ),
+                Icon(TablerIcons.info_circle, size: 18, color: ds.textMuted),
+                const SizedBox(width: DsSpace.sm),
+                Expanded(child: Text(data.pickupInstructions!, style: DsText.subtitle(ds))),
               ],
             ),
           ),

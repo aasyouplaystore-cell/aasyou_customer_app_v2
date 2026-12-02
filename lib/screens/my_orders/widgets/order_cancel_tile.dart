@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class OrderCancelTile extends StatelessWidget {
   final OrderStatus status;
@@ -28,41 +27,35 @@ class OrderCancelTile extends StatelessWidget {
     if (!_isVisible) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     final isLtr = Directionality.of(context) == TextDirection.ltr;
 
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12.r),
-        onTap: onCancelTap,
+    return DsCard(
+      padding: EdgeInsets.zero,
+      onTap: onCancelTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DsSize.tapTarget + DsSpace.sm),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
           child: Row(
             children: [
-              Icon(
-                TablerIcons.circle_x,
-                size: 16.sp,
-                color: AppTheme.errorColor,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: ds.errorSoft, shape: BoxShape.circle),
+                child: Icon(TablerIcons.circle_x, size: 20, color: ds.error),
               ),
-              SizedBox(width: 10.w),
+              const SizedBox(width: DsSpace.md),
               Expanded(
                 child: Text(
                   l10n?.actionCancelOrder ?? 'Cancel order',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.errorColor,
-                  ),
+                  style: DsText.label(ds).copyWith(color: ds.error),
                 ),
               ),
               Icon(
-                isLtr
-                    ? TablerIcons.chevron_right
-                    : TablerIcons.chevron_left,
-                size: 16.sp,
-                color: AppTheme.errorColor,
+                isLtr ? TablerIcons.chevron_right : TablerIcons.chevron_left,
+                size: 20,
+                color: ds.error,
               ),
             ],
           ),

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/my_orders/bloc/re_order/re_order_bloc.dart';
 import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// Sticky actions under the order detail: Reorder + Return once delivered, Reorder for finished orders,
+/// Retry payment for failed ones.
 class OrderActionBar extends StatelessWidget {
   final OrderDetailData order;
   final OrderStatus status;
@@ -26,22 +26,17 @@ class OrderActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = _resolveActions();
     if (actions.isEmpty) return const SizedBox.shrink();
+    final ds = context.ds;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.md),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 0.5,
-          ),
-        ),
+        color: ds.surface,
+        border: Border(top: BorderSide(color: ds.divider)),
       ),
       child: SafeArea(
         top: false,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: _layoutButtons(context, actions),
         ),
       ),
@@ -51,8 +46,8 @@ class OrderActionBar extends StatelessWidget {
   List<_OrderAction> _resolveActions() {
     final list = <_OrderAction>[];
     if (status == OrderStatus.delivered) {
-      list.add(_OrderAction.reorder);
       list.add(_OrderAction.returnItems);
+      list.add(_OrderAction.reorder);
     } else if (status.allowsReorder) {
       list.add(_OrderAction.reorder);
     }
@@ -69,15 +64,9 @@ class OrderActionBar extends StatelessWidget {
     final widgets = <Widget>[];
     for (var i = 0; i < actions.length; i++) {
       final action = actions[i];
-      widgets.add(
-        Expanded(
-          flex: 1,
-          // flex: action.isPrimary ? 2 : 1,
-          child: _buildButton(context, action),
-        ),
-      );
+      widgets.add(Expanded(child: _buildButton(context, action)));
       if (i != actions.length - 1) {
-        widgets.add(SizedBox(width: 8.w));
+        widgets.add(const SizedBox(width: DsSpace.md));
       }
     }
     return widgets;
@@ -85,48 +74,11 @@ class OrderActionBar extends StatelessWidget {
 
   Widget _buildButton(BuildContext context, _OrderAction action) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final label = _labelFor(action, l10n);
-
-    if (action.isPrimary) {
-      return CustomButton(
-        onPressed: () => _handle(context, action),
-        // style: ElevatedButton.styleFrom(
-        //   backgroundColor: AppTheme.primaryColor,
-        //   foregroundColor: Colors.white,
-        //   elevation: 0,
-        //   padding: EdgeInsets.symmetric(vertical: 12.h),
-        //   shape: RoundedRectangleBorder(
-        //     borderRadius: BorderRadius.circular(8.r),
-        //   ),
-        // ),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
-        ),
-      );
-    }
-
-    final destructive = action.isDestructive;
-    final fg = destructive ? AppTheme.errorColor : scheme.onSurface;
-    final border = destructive
-        ? AppTheme.errorColor.withValues(alpha: 0.5)
-        : scheme.outline;
-
-    return OutlinedButton(
+    return DsButton(
+      label: _labelFor(action, l10n),
+      variant: action.isPrimary ? DsButtonVariant.filled : DsButtonVariant.outline,
+      destructive: action.isDestructive,
       onPressed: () => _handle(context, action),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: fg,
-        side: BorderSide(color: border),
-        padding: EdgeInsets.symmetric(vertical: 12.h),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500),
-      ),
     );
   }
 
@@ -172,8 +124,7 @@ enum _OrderAction { reorder, returnItems, retryPayment }
 
 extension on _OrderAction {
   bool get isPrimary {
-    return this == _OrderAction.reorder ||
-        this == _OrderAction.retryPayment;
+    return this == _OrderAction.reorder || this == _OrderAction.retryPayment;
   }
 
   bool get isDestructive {

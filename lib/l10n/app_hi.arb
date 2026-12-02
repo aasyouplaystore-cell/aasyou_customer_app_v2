@@ -1282,5 +1282,17 @@
   "b6IntroStepPlaced": "ऑर्डर हो गया",
   "b6IntroStepPacked": "पैक हो गया",
   "b6IntroStepOut": "डिलीवरी के लिए निकला",
-  "b6IntroStepDelivered": "डिलीवर हुआ"
+  "b6IntroStepDelivered": "डिलीवर हुआ",
+  "ordRdStepPlaced": "ऑर्डर दिया गया",
+  "ordRdStepConfirmed": "पक्का हुआ",
+  "ordRdStepPacked": "पैक हो गया",
+  "ordRdStepOutForDelivery": "डिलीवरी के लिए निकला",
+  "ordRdStepDelivered": "पहुँच गया",
+  "ordRdStepReadyForPickup": "लेने के लिए तैयार",
+  "ordRdStepPickedUp": "ले लिया गया",
+  "ordRdOrderNo": "ऑर्डर #{id}",
+  "ordRdTotalLabel": "कुल",
+  "ordRdAndMore": "{first} + {count} और",
+  "ordRdContinueShopping": "खरीदारी जारी रखें",
+  "ordRdRefreshTracking": "लोकेशन रिफ्रेश करें"
 }

@@ -2,15 +2,13 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/my_orders/widgets/order_result_view.dart';
 import 'package:aasyou/screens/my_orders/bloc/order_detail/order_detail_bloc.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
-import 'package:aasyou/screens/my_orders/model/order_labels.dart';
 
 class OrderDeliveredPage extends StatefulWidget {
   final String address;
@@ -61,60 +59,22 @@ class _OrderDeliveredPageState extends State<OrderDeliveredPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Stack(
       alignment: AlignmentGeometry.center,
       children: [
         Container(
-          color: Colors.white,
+          color: context.ds.bg,
           width: double.infinity,
           alignment: Alignment.center,
           child: Material(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  TablerIcons.circle_check_filled,
-                  color: AppTheme.primaryColor,
-                  size: 150.r,
-                ),
-                SizedBox(height: 10.h,),
-                Text(
-                  AppLocalizations.of(context)!.orderDelivered,
-                  style: TextStyle(
-                      fontSize: 18.sp
-                  ),
-                ),
-                SizedBox(height: 8.h,),
-                Padding(
-                  padding:  EdgeInsets.symmetric(
-                      horizontal: 25.w,
-                      vertical: 00
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.ordDeliveryToType(
-                            orderAddressTypeLabel(AppLocalizations.of(context)!,
-                                widget.addressType)),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 16.sp
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding:  EdgeInsets.symmetric(
-                      horizontal: 25.w,
-                      vertical: 0.0
-                  ),
-                  child: Text(
-                    widget.address,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 16.sp
-                    ),
-                  ),
-                ),
-              ],
+            color: Colors.transparent,
+            child: SafeArea(
+              child: OrderResultView(
+                title: l10n.orderDelivered,
+                address: widget.address,
+                addressType: widget.addressType,
+              ),
             ),
           ),
         ),

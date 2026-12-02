@@ -3,7 +3,6 @@ import 'package:flutter/material.dart' hide Feedback;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/my_orders/bloc/delivery_boy_feedback/delivery_boy_feedback_bloc.dart';
 import 'package:aasyou/screens/my_orders/bloc/order_detail/order_detail_bloc.dart';
@@ -17,8 +16,8 @@ import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-import '../../../config/helper.dart';
 import '../../product_detail_page/view/product_detail_page.dart';
 import '../widgets/product_not_found_widget.dart';
 import 'package:aasyou/config/app_locales.dart';
@@ -61,7 +60,7 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
       },
       child: CustomScaffold(
         showViewCart: false,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+        backgroundColor: context.ds.bg,
         title: AppLocalizations.of(context)!.rateYourExperience,
         showAppBar: true,
         body: MultiBlocListener(
@@ -111,19 +110,18 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
 
   Widget _buildBody(List<OrderItems> items, String totalItems) {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: 20.h),
+      padding: const EdgeInsets.only(bottom: DsSpace.xl),
       child: Column(
         children: [
           // Give hero feedback
           Padding(
-            padding: EdgeInsets.only(
-                left: 12.w, right: 12.w, top: 12.h, bottom: 12.h),
+            padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.md),
             child: buildDeliveryFeedbackCard(context),
           ),
 
           // seller wise cards
           Padding(
-            padding: EdgeInsets.only(left: 12.w, right: 12.w, bottom: 12.h),
+            padding: const EdgeInsets.fromLTRB(DsSpace.lg, 0, DsSpace.lg, DsSpace.md),
             child: OrderItemsCard(
               items: items,
               totalItems: totalItems,
@@ -152,12 +150,37 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
 
     if (deliveryBoyId == null) return const SizedBox.shrink();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    Future<void> openFeedbackSheet() async {
+      final result = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => BlocProvider.value(
+          value: context.read<DeliveryBoyFeedbackBloc>(),
+          child: DeliveryBoyFeedbackSheet(
+            orderSlug: widget.orderSlug,
+            orderId: widget.orderId,
+            deliveryBoyId: deliveryBoyId,
+            feedbackId: feedback?.id,
+            initialTitle: feedback?.title,
+            initialDescription: feedback?.description,
+            initialRating: feedback?.rating,
+          ),
+        ),
+      );
+
+      if (result == true) {
+        setState(() => _hasChanges = true);
+        if (context.mounted) {
+          context.read<OrderDetailBloc>().add(
+                FetchOrderDetail(orderSlug: widget.orderSlug),
+              );
+        }
+      }
+    }
+
+    final ds = context.ds;
+    return DsCard(
       child: Row(
         children: [
           Expanded(
@@ -168,59 +191,27 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
                   isFeedbackGiven
                       ? AppLocalizations.of(context)!.editYourFeedbackFor(deliveryBoyName)
                       : AppLocalizations.of(context)!.giveYourDeliveryHeroFeedback,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  style: DsText.cardTitle(ds),
                   maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () async {
-                    final result = await showModalBottomSheet<bool>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<DeliveryBoyFeedbackBloc>(),
-                        child: DeliveryBoyFeedbackSheet(
-                          orderSlug: widget.orderSlug,
-                          orderId: widget.orderId,
-                          deliveryBoyId: deliveryBoyId,
-                          feedbackId: feedback?.id,
-                          initialTitle: feedback?.title,
-                          initialDescription: feedback?.description,
-                          initialRating: feedback?.rating,
-                        ),
-                      ),
-                    );
-
-                    if (result == true) {
-                      setState(() => _hasChanges = true);
-                      if(context.mounted){
-                        context.read<OrderDetailBloc>().add(
-                          FetchOrderDetail(orderSlug: widget.orderSlug),
-                        );
-                      }
-                    }
-                  },
-                  child: Text(
-                    isFeedbackGiven ? AppLocalizations.of(context)!.editFeedback : AppLocalizations.of(context)!.leaveFeedback,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
+                const SizedBox(height: DsSpace.sm),
+                DsButton(
+                  label: isFeedbackGiven
+                      ? AppLocalizations.of(context)!.editFeedback
+                      : AppLocalizations.of(context)!.leaveFeedback,
+                  variant: DsButtonVariant.outline,
+                  expand: false,
+                  onPressed: openFeedbackSheet,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: DsSpace.md),
           const CustomImageContainer(
             imagePath: 'assets/images/delivery-feedback.png',
-            width: 90,
-            height: 90,
+            width: 80,
+            height: 80,
             fit: BoxFit.contain,
           ),
         ],
@@ -271,10 +262,11 @@ class OrderItemsCard extends StatelessWidget {
         final storeItems = entry.value;
 
         return Container(
-          margin: EdgeInsets.only(bottom: 10.h),
+          margin: const EdgeInsets.only(bottom: DsSpace.md),
           decoration: BoxDecoration(
-            color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            color: context.ds.surface,
+            borderRadius: DsRadius.cardAll,
+            boxShadow: DsShadow.card(context.ds),
           ),
           child: StoreCartSection(
             orderId: orderId,
@@ -353,91 +345,71 @@ class StoreCartSection extends StatelessWidget {
       }
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(12),
-          topRight: Radius.circular(12),
+    final ds = context.ds;
+    Future<void> openSellerSheet() async {
+      if (sellerId == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ToastManager.show(
+            context: context,
+            message: AppLocalizations.of(context)!.sellerInformationNotAvailable,
+            type: ToastType.error,
+          );
+        });
+        return;
+      }
+
+      final result = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => BlocProvider.value(
+          value: context.read<SellerFeedbackBloc>(),
+          child: SellerFeedbackSheet(
+            orderSlug: orderSlug,
+            storeName: storeName,
+            sellerId: sellerId,
+            orderItemId: items.first.id!,
+            feedbackId: existingFeedback?.id,
+            initialTitle: existingFeedback?.title,
+            initialDescription: existingFeedback?.description,
+            initialRating: existingFeedback?.rating,
+          ),
         ),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      );
+
+      if (result == true) {
+        if (context.mounted) {
+          context.read<OrderDetailBloc>().add(FetchOrderDetail(orderSlug: orderSlug));
+        }
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                children: [
-                  Text(
-                    storeName.toStoreDisplayName(),
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: AppTheme.fontFamily,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 2.h),
-              GestureDetector(
-                onTap: () async {
-                  if (sellerId == null) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ToastManager.show(
-                        context: context,
-                        message: AppLocalizations.of(context)!.sellerInformationNotAvailable,
-                        type: ToastType.error,
-                      );
-                    });
-                    return;
-                  }
-
-                  final result = await showModalBottomSheet<bool>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => BlocProvider.value(
-                      value: context.read<SellerFeedbackBloc>(),
-                      child: SellerFeedbackSheet(
-                        orderSlug: orderSlug,
-                        storeName: storeName,
-                        sellerId: sellerId,
-                        orderItemId: items.first.id!,
-                        feedbackId: existingFeedback?.id,
-                        initialTitle: existingFeedback?.title,
-                        initialDescription: existingFeedback?.description,
-                        initialRating: existingFeedback?.rating,
-                      ),
-                    ),
-                  );
-
-                  if (result == true) {
-                    if(context.mounted){
-                      context
-                          .read<OrderDetailBloc>()
-                          .add(FetchOrderDetail(orderSlug: orderSlug));
-                    }
-                  }
-                },
+              Expanded(
                 child: Text(
-                  existingFeedback != null
-                      ? AppLocalizations.of(context)!.editSellerFeedback
-                      : AppLocalizations.of(context)!.leaveSellerFeedback,
-                  style: const TextStyle(fontSize: 14, color: AppTheme.primaryColor),
+                  storeName.toStoreDisplayName(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsText.cardTitle(ds),
                 ),
               ),
+              const SizedBox(width: DsSpace.sm),
+              Text(AppLocalizations.of(context)!.ordProductCount(items.length), style: DsText.caption(ds)),
             ],
           ),
-          Text(
-            AppLocalizations.of(context)!.ordProductCount(items.length),
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 12.sp,
-              color: Colors.grey,
-              fontWeight: FontWeight.w400,
-              fontFamily: AppTheme.fontFamily,
-            ),
+          const SizedBox(height: DsSpace.sm),
+          DsPillChip(
+            icon: Icons.store_rounded,
+            label: existingFeedback != null
+                ? AppLocalizations.of(context)!.editSellerFeedback
+                : AppLocalizations.of(context)!.leaveSellerFeedback,
+            onTap: openSellerSheet,
           ),
         ],
       ),
@@ -450,7 +422,6 @@ class StoreCartSection extends StatelessWidget {
   }
 
   Widget _buildCartItem(BuildContext context, OrderItems item) {
-    final isLastItem = items.indexOf(item) == items.length - 1;
     final isValidProduct = _isValidProduct(item.product ?? OrderDetailProduct());
 
     return OpenContainer(
@@ -469,14 +440,9 @@ class StoreCartSection extends StatelessWidget {
       closedBuilder: (context, openContainer) {
         return Container(
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Colors.grey[200]!, width: 0.5),
-              bottom: isLastItem
-                  ? BorderSide(color: Colors.grey[200]!, width: 0.5)
-                  : BorderSide.none,
-            ),
+            border: Border(top: BorderSide(color: context.ds.divider)),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
           child: Column(
             children: [
               Opacity(
@@ -485,8 +451,8 @@ class StoreCartSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _buildProductImage(item.product?.image ?? ''),
-                    SizedBox(width: 10.w),
+                    _buildProductImage(item.product?.image ?? '', item.title ?? ''),
+                    const SizedBox(width: DsSpace.md),
                     Expanded(child: _buildProductInfo(item, context)),
                   ],
                 ),
@@ -495,7 +461,7 @@ class StoreCartSection extends StatelessWidget {
               if (item.status == 'rejected')
                 Text(
                   AppLocalizations.of(context)!.productNotApprovedBySeller,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: context.ds.error),
                 ),
 
               if (!isValidProduct)
@@ -517,64 +483,45 @@ class StoreCartSection extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(String imageUrl) {
-
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
-      ),
-      child: imageUrl.isNotEmpty ? ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: CustomImageContainer(
-          imagePath: imageUrl,
-          fit: BoxFit.contain,
-        ),
-      ) : const Center(
-        child: Icon(Icons.image_not_supported),
-      ),
+  Widget _buildProductImage(String imageUrl, String name) {
+    return DsNetImage(
+      path: imageUrl,
+      fallbackText: name,
+      width: 56,
+      height: 56,
+      padding: const EdgeInsets.all(4),
+      memCacheWidth: 160,
     );
   }
 
   Widget _buildProductInfo(OrderItems item, BuildContext context) {
-    return SizedBox(
-      width: 125.w,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            item.title!,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 12.sp,
-              fontWeight: FontWeight.w500,
-              fontFamily: AppTheme.fontFamily,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2,),
-          Text(
-            item.variantTitle!,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 10.sp,
-              fontFamily: AppTheme.fontFamily,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+    final ds = context.ds;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          item.title ?? '',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3, color: ds.textStrong),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if ((item.variantTitle ?? '').isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(item.variantTitle!, style: DsText.caption(ds), maxLines: 2, overflow: TextOverflow.ellipsis),
         ],
-      ),
+      ],
     );
   }
 
   Widget _buildProductFeedbackSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      child: GestureDetector(
-        onTap: () async {
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.xs, DsSpace.lg, DsSpace.lg),
+      child: DsButton(
+        label: AppLocalizations.of(context)!.leaveItemFeedback,
+        variant: DsButtonVariant.outline,
+        icon: Icons.rate_review_outlined,
+        onPressed: () async {
           await GoRouter.of(context).push(
             AppRoutes.rateYourExpComments,
             extra: {
@@ -583,13 +530,6 @@ class StoreCartSection extends StatelessWidget {
             },
           );
         },
-        child: Text(
-          AppLocalizations.of(context)!.leaveItemFeedback,
-          style: const TextStyle(
-            fontSize: 14,
-            color: AppTheme.primaryColor,
-          ),
-        ),
       ),
     );
   }

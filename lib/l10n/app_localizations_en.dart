@@ -4391,4 +4391,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get b6IntroStepDelivered => 'Delivered';
+
+  @override
+  String get ordRdStepPlaced => 'Order placed';
+
+  @override
+  String get ordRdStepConfirmed => 'Confirmed';
+
+  @override
+  String get ordRdStepPacked => 'Packed';
+
+  @override
+  String get ordRdStepOutForDelivery => 'Out for delivery';
+
+  @override
+  String get ordRdStepDelivered => 'Delivered';
+
+  @override
+  String get ordRdStepReadyForPickup => 'Ready for pickup';
+
+  @override
+  String get ordRdStepPickedUp => 'Picked up';
+
+  @override
+  String ordRdOrderNo(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get ordRdTotalLabel => 'Total';
+
+  @override
+  String ordRdAndMore(String first, int count) {
+    return '$first + $count more';
+  }
+
+  @override
+  String get ordRdContinueShopping => 'Continue shopping';
+
+  @override
+  String get ordRdRefreshTracking => 'Refresh location';
 }

@@ -20,6 +20,16 @@ import '../../../services/cart_service.dart';
 import '../../../utils/widgets/custom_toast.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
+/// Bottom-nav item that is highlighted for shell branch [shellIndex]. The bottom nav has 4 items, but My
+/// Orders is a 5th shell branch (index 4): in single-vendor mode it is the nav's 3rd item ("My Orders"); in
+/// multi-vendor mode the Account page opens it, so Account (item 3) stays highlighted. Returning 4 there
+/// failed BottomNavigationBar's currentIndex range assert.
+@visibleForTesting
+int dashboardNavIndex(int shellIndex, {required bool singleVendor}) {
+  if (shellIndex == 4) return singleVendor ? 2 : 3;
+  return shellIndex;
+}
+
 class Dashboard extends StatefulWidget {
   final int index;
   final StatefulNavigationShell navigationShell;
@@ -89,14 +99,10 @@ class _DashboardState extends State<Dashboard>
     }
   }
 
-  int _calculateCurrentIndex() {
-    int shellIndex = widget.navigationShell.currentIndex;
-    if (AppHelpers.systemVendorTypeIsSingle) {
-      if (shellIndex == 4) return 2;
-      return shellIndex;
-    }
-    return shellIndex;
-  }
+  int _calculateCurrentIndex() => dashboardNavIndex(
+        widget.navigationShell.currentIndex,
+        singleVendor: AppHelpers.systemVendorTypeIsSingle,
+      );
 
   void _goBranch(int index) {
     // Always reveal the bottom nav when user switches tabs — they'd expect

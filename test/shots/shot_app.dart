@@ -96,7 +96,7 @@ enum ShotScreen {
     'isoCode': 'IN',
     'isLogin': true,
   }),
-  orders('orders', kShotMyOrdersRoute),
+  orders('orders', AppRoutes.myOrders),
   orderDetails('order-details', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30512'}),
   store('store', AppRoutes.nearbyStoreDetails,
       extra: {'store-slug': 'sharma-kirana-store', 'store-name': 'Sharma Kirana Store'}),
@@ -138,6 +138,16 @@ enum ShotScreen {
   promoCodes('promo-codes', AppRoutes.promoCode, extra: {'cartAmount': 695.0, 'deliveryCharges': 20.0}),
   support('support', AppRoutes.supportPage),
   policy('policy', AppRoutes.policyPage, extra: {'policy-type': PolicyType.privacyPolicy}),
+  // B3 (orders and tracking)
+  orderDetailsFull('order-details-full', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30512'}, size: kShotTallSize),
+  orderDetailsDelivered('order-details-delivered', AppRoutes.orderDetail,
+      extra: {'order-slug': 'ord-30488'}, size: kShotTallSize),
+  orderDetailsCancelled('order-details-cancelled', AppRoutes.orderDetail, extra: {'order-slug': 'ord-30390'}),
+  deliveryTracking('delivery-tracking', AppRoutes.deliveryTracking, extra: {'order-slug': 'ord-30512'}),
+  deliveryTrackingFull('delivery-tracking-full', AppRoutes.deliveryTracking,
+      extra: {'order-slug': 'ord-30512'}, size: kShotTallSize),
+  rateExperience('rate-experience', AppRoutes.rateYourExp, extra: {'orderSlug': 'ord-30488', 'orderId': 30488}),
+  parcelTrack('parcel-track', AppRoutes.parcelTrack, extra: {'token': 'shotparceltoken1'}),
 
   // B2 (browse, search and lists)
   searchResults('search-results', AppRoutes.productListing, extra: {
@@ -188,17 +198,6 @@ enum ShotScreen {
   /// Extra settle rounds after the first one (screens whose bloc chains Hive writes inside the fake-async zone).
   final int settleRounds;
 }
-
-/// My Orders without the Dashboard shell (see [_shotOnlyRoutes]).
-const String kShotMyOrdersRoute = '/shot/my-orders';
-
-/// Harness-only routes, in front of the app's own. My Orders: in multi-vendor mode the Account page pushes
-/// `/my-orders`, the 5th shell branch, but the bottom nav has only 4 items, so Dashboard builds
-/// `BottomNavigationBar(currentIndex: 4)` and a debug build fails its range assert (a release build
-/// throws a RangeError there instead). The shot shows the real page on its own.
-final List<RouteBase> _shotOnlyRoutes = [
-  GoRoute(path: kShotMyOrdersRoute, builder: (_, __) => const MyOrdersPage()),
-];
 
 /// Process-wide test state: temp dir, fake network, pictures. Set up once per test file.
 class ShotWorld {
@@ -329,7 +328,7 @@ class _ShotAppState extends State<ShotApp> {
     navigatorKey: GlobalKeys.navigatorKey,
     initialLocation: widget.screen.location,
     initialExtra: widget.screen.extra,
-    routes: [..._shotOnlyRoutes, ...MyAppRoute.router.configuration.routes],
+    routes: MyAppRoute.router.configuration.routes,
   );
 
   @override
