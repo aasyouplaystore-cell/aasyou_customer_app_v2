@@ -27,7 +27,12 @@ void main() {
     if (kShotsEnabled) await ShotWorld.tearDown();
   });
 
-  for (final screen in ShotScreen.values) {
+  // Screens that need extra settling run first: a Hive write another screen started inside the fake-async
+  // zone may never finish and would block their own write (user-profile).
+  for (final screen in [
+    ...ShotScreen.values.where((s) => s.settleRounds > 0),
+    ...ShotScreen.values.where((s) => s.settleRounds == 0),
+  ]) {
     testWidgets('shot: ${screen.shotName}', (tester) async {
       ShotWorld.backend.requests.clear();
       ShotWorld.backend.unmatched.clear();
@@ -37,6 +42,7 @@ void main() {
         (_) => ShotApp(screen: screen),
         before: ShotWorld.beforePump,
         size: screen.size,
+        prepare: screen.settleRounds == 0 ? null : (t) => settleShot(t, rounds: screen.settleRounds),
       );
       if (_log) _writeLog(screen.shotName, result);
       for (final f in result.files) {

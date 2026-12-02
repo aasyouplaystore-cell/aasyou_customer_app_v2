@@ -1,13 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:intl/intl.dart';
 import '../model/order_transaction_model.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
+/// One payment made for an order: status tile, label with order and method, the amount and a status pill,
+/// then date and method, and copyable payment / order ids.
 class OrderTransactionCard extends StatelessWidget {
   final OrderTransactionsDetail transaction;
 
@@ -19,44 +19,47 @@ class OrderTransactionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     final bool isCredit = _isCreditTransaction();
     final status = transaction.paymentStatus?.toLowerCase() ?? '';
+    final tone = _statusTone(status);
+    final toneColors = dsToneColors(ds, tone);
+    final amount = double.tryParse(transaction.amount ?? '') ?? 0;
+    final hasPaymentId = transaction.transactionId != null &&
+        transaction.transactionId!.isNotEmpty;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? AppTheme.darkProductCardColor : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 0.5,
-        ),
-      ),
+    return DsCard(
+      margin: const EdgeInsets.only(bottom: DsSpace.md),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Top Section ──
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(DsSpace.lg),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Status Icon
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: _getIconBackgroundColor(isCredit, status),
-                    borderRadius: BorderRadius.circular(10),
+                    color: tone == DsTone.neutral
+                        ? ds.surfaceMuted
+                        : toneColors.background,
+                    shape: BoxShape.circle,
                   ),
                   child: Icon(
                     _getTransactionIcon(isCredit, status),
-                    color: _getIconColor(isCredit, status),
-                    size: 20,
+                    color: tone == DsTone.neutral
+                        ? ds.textStrong
+                        : toneColors.foreground,
+                    size: 22,
                   ),
                 ),
 
-                const SizedBox(width: 14),
+                const SizedBox(width: DsSpace.md),
 
                 // Label + Order context
                 Expanded(
@@ -65,52 +68,34 @@ class OrderTransactionCard extends StatelessWidget {
                     children: [
                       Text(
                         _getTransactionLabel(l10n, isCredit, status),
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
-                        ),
+                        style: DsText.cardTitle(ds).copyWith(fontSize: 15),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         _buildSubtitle(l10n),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
-                        ),
+                        style: DsText.caption(ds),
                       ),
                     ],
                   ),
                 ),
+
+                const SizedBox(width: DsSpace.sm),
 
                 // Amount + Status badge
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${_amountPrefix(isCredit, status)}${_formatAmount(transaction.amount)}',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: _getAmountColor(isCredit, status),
+                      '${_amountPrefix(isCredit, status)}${AppHelpers.currency}${NumberFormat('#,##,##0.00', 'en_IN').format(amount)}',
+                      style: DsText.amount(ds).copyWith(
+                        color: _amountColor(ds, tone, isCredit),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: DsSpace.xs),
                     if (transaction.paymentStatus != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _getStatusBackgroundColor(status),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          _formatStatus(l10n, transaction.paymentStatus),
-                          style: TextStyle(
-                            color: _getStatusTextColor(status),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                      DsStatusPill(
+                        label: _formatStatus(l10n, transaction.paymentStatus),
+                        tone: tone,
                       ),
                   ],
                 ),
@@ -119,15 +104,12 @@ class OrderTransactionCard extends StatelessWidget {
           ),
 
           // ── Divider ──
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
+          Divider(height: 1, thickness: 1, color: ds.divider),
 
           // ── Details Grid ──
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+                horizontal: DsSpace.lg, vertical: DsSpace.md),
             child: Row(
               children: [
                 Expanded(
@@ -144,7 +126,8 @@ class OrderTransactionCard extends StatelessWidget {
                     value: transaction.paymentMethod == null ||
                             transaction.paymentMethod!.isEmpty
                         ? l10n.ordUnknown
-                        : _formatPaymentMethod(l10n, transaction.paymentMethod!),
+                        : _formatPaymentMethod(
+                            l10n, transaction.paymentMethod!),
                   ),
                 ),
               ],
@@ -152,22 +135,20 @@ class OrderTransactionCard extends StatelessWidget {
           ),
 
           // ── IDs Section ──
-          if (transaction.transactionId != null && transaction.transactionId!.isNotEmpty ||
-              transaction.orderId != null)
+          if (hasPaymentId || transaction.orderId != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                  DsSpace.lg, 0, DsSpace.lg, DsSpace.lg),
               child: Column(
                 children: [
-                  if (transaction.transactionId != null && transaction.transactionId!.isNotEmpty)
+                  if (hasPaymentId)
                     _buildIdRow(
                       context,
                       label: l10n.ordPaymentId,
                       value: transaction.transactionId!,
                     ),
-                  if (transaction.transactionId != null &&
-                      transaction.transactionId!.isNotEmpty &&
-                      transaction.orderId != null)
-                    const SizedBox(height: 6),
+                  if (hasPaymentId && transaction.orderId != null)
+                    const SizedBox(height: DsSpace.sm),
                   if (transaction.orderId != null)
                     _buildIdRow(
                       context,
@@ -183,44 +164,29 @@ class OrderTransactionCard extends StatelessWidget {
   }
 
   // ── Detail Item (label + value) ──
-  Widget _buildDetailItem(BuildContext context, {required String label, required String value}) {
+  Widget _buildDetailItem(BuildContext context,
+      {required String label, required String value}) {
+    final ds = context.ds;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label.toUpperCase(),
-          style: TextStyle(
-            fontSize: 10.5,
-            letterSpacing: 0.5,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 13,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
+        Text(label, style: DsText.caption(ds)),
+        const SizedBox(height: 2),
+        Text(value, style: DsText.body(ds).copyWith(color: ds.textStrong)),
       ],
     );
   }
 
   // ── Copyable ID Row ──
-  Widget _buildIdRow(BuildContext context, {required String label, required String value}) {
+  Widget _buildIdRow(BuildContext context,
+      {required String label, required String value}) {
+    final ds = context.ds;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsetsDirectional.only(
+          start: DsSpace.md, top: DsSpace.xs, bottom: DsSpace.xs),
       decoration: BoxDecoration(
-        color: isDarkMode(context)
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 0.5,
-        ),
+        color: ds.surfaceMuted,
+        borderRadius: DsRadius.tileAll,
       ),
       child: Row(
         children: [
@@ -228,59 +194,32 @@ class OrderTransactionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
-                  ),
-                ),
+                Text(label, style: DsText.caption(ds)),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    fontFamily: 'monospace',
-                    color: Theme.of(context).colorScheme.onSurface,
-                    letterSpacing: 0.2,
+                  style: DsText.body(ds).copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: ds.textStrong,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () {
+          const SizedBox(width: DsSpace.xs),
+          TextButton(
+            onPressed: () {
               Clipboard.setData(ClipboardData(text: value));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(AppLocalizations.of(context)!.copiedToClipboard(label)),
+                  content: Text(
+                      AppLocalizations.of(context)!.copiedToClipboard(label)),
                   duration: const Duration(seconds: 2),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               );
             },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  width: 0.5,
-                ),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.ordCopy,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+            child: Text(AppLocalizations.of(context)!.ordCopy),
           ),
         ],
       ),
@@ -297,7 +236,8 @@ class OrderTransactionCard extends StatelessWidget {
     return false;
   }
 
-  String _getTransactionLabel(AppLocalizations l10n, bool isCredit, String status) {
+  String _getTransactionLabel(
+      AppLocalizations l10n, bool isCredit, String status) {
     if (status == 'pending') return l10n.ordPaymentPending;
     if (status == 'failed' || status == 'cancelled') return l10n.paymentFailed;
     if (isCredit) return l10n.ordPaymentReceived;
@@ -318,37 +258,45 @@ class OrderTransactionCard extends StatelessWidget {
 
   String _amountPrefix(bool isCredit, String status) {
     if (status == 'pending') return '';
-    return isCredit ? '+' : '-';
+    return isCredit ? '+' : '−';
   }
 
   IconData _getTransactionIcon(bool isCredit, String status) {
-    if (status == 'pending') return TablerIcons.clock;
-    if (status == 'failed' || status == 'cancelled') return TablerIcons.arrow_up_circle;
-    return isCredit ? TablerIcons.arrow_down_circle : TablerIcons.arrow_up_circle;
+    if (status == 'pending') return Icons.schedule_rounded;
+    if (status == 'failed' || status == 'cancelled') {
+      return Icons.north_east_rounded;
+    }
+    return isCredit ? Icons.south_west_rounded : Icons.north_east_rounded;
   }
 
-  Color _getIconColor(bool isCredit, String status) {
-    if (status == 'pending') return const Color(0xFF854F0B);
-    if (status == 'failed' || status == 'cancelled') return const Color(0xFFA32D2D);
-    return isCredit ? const Color(0xFF3B6D11) : const Color(0xFFA32D2D);
+  DsTone _statusTone(String status) {
+    switch (status) {
+      case 'captured':
+      case 'completed':
+      case 'success':
+        return DsTone.success;
+      case 'pending':
+        return DsTone.warning;
+      case 'failed':
+      case 'cancelled':
+        return DsTone.error;
+      default:
+        return DsTone.neutral;
+    }
   }
 
-  Color _getIconBackgroundColor(bool isCredit, String status) {
-    if (status == 'pending') return const Color(0xFFFAEEDA);
-    if (status == 'failed' || status == 'cancelled') return const Color(0xFFFCEBEB);
-    return isCredit ? const Color(0xFFEAF3DE) : const Color(0xFFFCEBEB);
-  }
-
-  Color _getAmountColor(bool isCredit, String status) {
-    if (status == 'pending') return const Color(0xFF854F0B);
-    if (status == 'failed' || status == 'cancelled') return const Color(0xFFA32D2D);
-    return isCredit ? const Color(0xFF3B6D11) : const Color(0xFFA32D2D);
-  }
-
-  String _formatAmount(String? amount) {
-    if (amount == null) return '0.00';
-    final value = double.tryParse(amount) ?? 0;
-    return '${AppHelpers.currency}${value.toStringAsFixed(2)}';
+  /// Credits green, pending amber, failed red, anything else the strong text colour.
+  Color _amountColor(DsPalette ds, DsTone tone, bool isCredit) {
+    switch (tone) {
+      case DsTone.warning:
+        return ds.warning;
+      case DsTone.error:
+        return ds.error;
+      case DsTone.success:
+        return isCredit ? ds.success : ds.textStrong;
+      default:
+        return isCredit ? ds.success : ds.textStrong;
+    }
   }
 
   String _formatDate(AppLocalizations l10n, String? dateStr) {
@@ -385,38 +333,6 @@ class OrderTransactionCard extends StatelessWidget {
         .map((w) => w.isNotEmpty ? w[0].toUpperCase() + w.substring(1).toLowerCase() : '')
         .join(' ')
         .trim();
-  }
-
-  Color _getStatusBackgroundColor(String status) {
-    switch (status) {
-      case 'captured':
-      case 'completed':
-      case 'success':
-        return const Color(0xFFEAF3DE);
-      case 'pending':
-        return const Color(0xFFFAEEDA);
-      case 'failed':
-      case 'cancelled':
-        return const Color(0xFFFCEBEB);
-      default:
-        return Colors.grey.shade100;
-    }
-  }
-
-  Color _getStatusTextColor(String status) {
-    switch (status) {
-      case 'captured':
-      case 'completed':
-      case 'success':
-        return const Color(0xFF27500A);
-      case 'pending':
-        return const Color(0xFF633806);
-      case 'failed':
-      case 'cancelled':
-        return const Color(0xFF791F1F);
-      default:
-        return Colors.grey.shade700;
-    }
   }
 
   String _formatStatus(AppLocalizations l10n, String? status) {

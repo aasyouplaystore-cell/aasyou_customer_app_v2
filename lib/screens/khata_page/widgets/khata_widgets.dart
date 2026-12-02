@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../model/khata_models.dart';
 import 'package:aasyou/utils/store_name_display.dart';
-
-const Color _oweColor = Color(0xFFD32F2F);
-const Color _advanceColor = Color(0xFF2E7D32);
 
 /// ₹10,000 / ₹1,372.88 — Indian grouping, paise only when there are any.
 String khataMoney(double value) =>
@@ -21,9 +19,10 @@ String khataBalanceLabel(AppLocalizations l10n, double balance) {
 }
 
 Color khataBalanceColor(BuildContext context, double balance) {
-  if (balance > 0.004) return _oweColor;
-  if (balance < -0.004) return _advanceColor;
-  return Theme.of(context).colorScheme.onSurfaceVariant;
+  final ds = context.ds;
+  if (balance > 0.004) return ds.error;
+  if (balance < -0.004) return ds.success;
+  return ds.textMuted;
 }
 
 /// The Mera Khata list: total udhaar, then one row per store.
@@ -40,7 +39,7 @@ class KhataSummaryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
 
     if (!summary.mobileVerified) {
       return _KhataMessage(
@@ -53,62 +52,81 @@ class KhataSummaryView extends StatelessWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: DsLayout.pageInsets(context,
+          top: DsSpace.lg, bottom: DsSpace.xxl),
       children: [
-        Container(
+        DsCard(
           key: const ValueKey('khata-total'),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          padding: const EdgeInsets.all(DsSpace.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.khataTotalDue,
-                  style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 4),
+              Text(l10n.khataTotalDue, style: DsText.subtitle(ds)),
+              const SizedBox(height: DsSpace.xs),
               Text(
                 khataMoney(summary.totalBalance),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: summary.totalBalance > 0.004
-                          ? _oweColor
-                          : scheme.onSurface,
-                    ),
+                style: DsText.stat(ds).copyWith(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                  color: summary.totalBalance > 0.004
+                      ? ds.error
+                      : ds.textStrong,
+                ),
               ),
               if (summary.totalAdvance > 0.004) ...[
-                const SizedBox(height: 4),
-                Text(
-                  '${l10n.khataAdvanceTotal}: ${khataMoney(summary.totalAdvance)}',
-                  style: const TextStyle(color: _advanceColor),
+                const SizedBox(height: DsSpace.sm),
+                DsStatusPill(
+                  label:
+                      '${l10n.khataAdvanceTotal}: ${khataMoney(summary.totalAdvance)}',
+                  tone: DsTone.success,
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: DsSpace.lg),
         for (final account in summary.accounts)
-          Card(
+          DsCard(
             key: ValueKey('khata-account-${account.id}'),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              leading: CircleAvatar(
-                child: Text(
-                  account.storeName.isNotEmpty
-                      ? account.storeName[0].toUpperCase()
-                      : '?',
+            margin: const EdgeInsets.only(bottom: DsSpace.sm),
+            padding: const EdgeInsets.symmetric(
+                horizontal: DsSpace.lg, vertical: DsSpace.md),
+            onTap: () => onOpenAccount(account),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: ds.brandSoft,
+                  child: Text(
+                    account.storeName.isNotEmpty
+                        ? account.storeName[0].toUpperCase()
+                        : '?',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: ds.onBrandSoft,
+                    ),
+                  ),
                 ),
-              ),
-              title: Text(account.storeName.toStoreDisplayName(),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                khataBalanceLabel(l10n, account.balance),
-                style: TextStyle(
-                    color: khataBalanceColor(context, account.balance)),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => onOpenAccount(account),
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(account.storeName.toStoreDisplayName(),
+                          style: DsText.cardTitle(ds)),
+                      const SizedBox(height: 2),
+                      Text(
+                        khataBalanceLabel(l10n, account.balance),
+                        style: DsText.subtitle(ds).copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: khataBalanceColor(context, account.balance),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: ds.textMuted),
+              ],
             ),
           ),
       ],
@@ -125,7 +143,7 @@ class KhataEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     final adds = entry.amount > 0;
 
     final title = switch (entry.type) {
@@ -148,26 +166,57 @@ class KhataEntryTile extends StatelessWidget {
       if ((entry.note ?? '').trim().isNotEmpty) entry.note!.trim(),
     ];
 
-    return ListTile(
+    return Padding(
       key: ValueKey('khata-entry-${entry.id}'),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: details.isEmpty ? null : Text(details.join('\n')),
-      isThreeLine: details.length > 1,
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.lg, vertical: DsSpace.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${adds ? '+' : '−'}${khataMoney(entry.amount)}',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: adds ? _oweColor : _advanceColor,
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: adds ? ds.errorSoft : ds.successSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              adds ? Icons.north_east_rounded : Icons.south_west_rounded,
+              size: 20,
+              color: adds ? ds.error : ds.success,
             ),
           ),
-          Text(
-            l10n.khataBalanceAfter(
-                '${entry.balanceAfter < -0.004 ? '−' : ''}${khataMoney(entry.balanceAfter)}'),
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: DsText.cardTitle(ds).copyWith(fontSize: 15)),
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(details.join('\n'), style: DsText.caption(ds)),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${adds ? '+' : '−'}${khataMoney(entry.amount)}',
+                style: DsText.amount(ds).copyWith(
+                  color: adds ? ds.error : ds.success,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.khataBalanceAfter(
+                    '${entry.balanceAfter < -0.004 ? '−' : ''}${khataMoney(entry.balanceAfter)}'),
+                style: DsText.caption(ds),
+              ),
+            ],
           ),
         ],
       ),
@@ -183,16 +232,17 @@ class _KhataMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(32),
-      children: [
-        const SizedBox(height: 80),
-        Icon(icon,
-            size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        const SizedBox(height: 12),
-        Text(text, textAlign: TextAlign.center),
-      ],
+    // A scrollable, so pull-to-refresh still works on an empty khata.
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: constraints.maxHeight,
+            child: DsEmptyState(icon: icon, title: text),
+          ),
+        ],
+      ),
     );
   }
 }

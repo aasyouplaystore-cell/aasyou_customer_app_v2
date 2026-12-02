@@ -8,6 +8,7 @@
 // [registerShotFixtures].
 import '../support/shot_http.dart';
 import 'fixtures_b1.dart';
+import 'fixtures_b5.dart';
 import 'fixtures_catalog.dart';
 
 // ---------------------------------------------------------------------------
@@ -1166,4 +1167,5 @@ void registerShotFixtures(ShotBackend backend) {
   backend.on('POST', 'ads/bulk-(impressions|clicks)', (_) => ShotResponse.json({'success': true}));
   backend.on('POST', 'devices/sync', (_) => ShotResponse.json({'success': true}));
   registerB1Fixtures(backend); // B1 product details + add sheets
+  registerB5Fixtures(backend);
 }

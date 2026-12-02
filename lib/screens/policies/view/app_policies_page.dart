@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
 import '../../../config/settings_data_instance.dart';
-import '../../../config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
@@ -65,77 +64,56 @@ class PolicyPage extends StatelessWidget {
     final String title = policyType.title;
     final bool isEmpty = html.trim().isEmpty;
 
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: false,
-      showAppBar: true,
-      title: title,
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10.w),
-        child: isEmpty
-            ? const _PolicyEmptyState()
-            : SingleChildScrollView(
-                child: Html(
-                  shrinkWrap: true,
-                  data: html,
+      backgroundColor: ds.bg,
+      appBar: DsSubPageBar(title: title),
+      body: isEmpty
+          ? const _PolicyEmptyState()
+          : SingleChildScrollView(
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg, bottom: DsSpace.xxl),
+              child: DsCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DsSpace.lg, vertical: DsSpace.md),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Html(
+                    shrinkWrap: true,
+                    data: html,
+                    style: {
+                      'body': Style(
+                        margin: Margins.zero,
+                        padding: HtmlPaddings.zero,
+                        color: ds.text,
+                        fontSize: FontSize(15),
+                        lineHeight: const LineHeight(1.5),
+                      ),
+                      'h1,h2,h3,h4': Style(color: ds.textStrong),
+                      'a': Style(color: ds.brandText),
+                    },
+                  ),
                 ),
               ),
-      ),
+            ),
     );
   }
 }
 
 /// Friendly placeholder shown when the policy HTML coming from
-/// `/api/settings` is missing or empty. Uses only existing brand tokens
-/// (no new dependencies, no palette changes).
+/// `/api/settings` is missing or empty.
 class _PolicyEmptyState extends StatelessWidget {
   const _PolicyEmptyState();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 96.w,
-              height: 96.w,
-              decoration: const BoxDecoration(
-                color: AppTheme.brandPrimarySoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.description_outlined,
-                size: 48.w,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              AppLocalizations.of(context)?.cmnContentComingSoon ??
-                  'Content coming soon',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              AppLocalizations.of(context)?.cmnUpdatingThisPage ??
-                  "We're updating this page. Please check back later.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: Colors.black54,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return DsEmptyState(
+      icon: Icons.description_outlined,
+      title: AppLocalizations.of(context)?.cmnContentComingSoon ??
+          'Content coming soon',
+      message: AppLocalizations.of(context)?.cmnUpdatingThisPage ??
+          "We're updating this page. Please check back later.",
     );
   }
 }

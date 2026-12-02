@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/bloc/settings_bloc/settings_bloc.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'package:aasyou/screens/notification_page/bloc/notification_bloc.dart';
 import 'package:aasyou/screens/notification_page/view/widgets/notification_card.dart';
-import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
@@ -30,9 +29,10 @@ class _NotificationPageState extends State<NotificationPage> {
     final l10n = AppLocalizations.of(context);
     return CustomScaffold(
       showViewCart: false,
-      showAppBar: true,
-      title: l10n?.notifications ?? 'Notifications',
-      appBarActions: [
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(
+        title: l10n?.notifications ?? 'Notifications',
+        actions: [
         PopupMenuButton<String>(
           onSelected: (value) {
             if (value == 'mark_all_read') {
@@ -51,14 +51,16 @@ class _NotificationPageState extends State<NotificationPage> {
               ),
             ),
           ],
+          tooltip: context.l10n.dsMoreOptions,
           icon: const Icon(Icons.more_vert),
         ),
-      ],
+        ],
+      ),
       body: BlocBuilder<NotificationBloc, NotificationState>(
         builder: (context, state) {
           // ── Loading (initial) ────────────────────────────────────────────
           if (state is NotificationLoading) {
-            return const CustomCircularProgressIndicator();
+            return const Center(child: DsLoader());
           }
 
           // ── Loaded ───────────────────────────────────────────────────────
@@ -90,18 +92,17 @@ class _NotificationPageState extends State<NotificationPage> {
                   return false;
                 },
                 child: ListView.builder(
-                  padding: EdgeInsets.only(top: 8.h, bottom: 24.h),
+                  padding: DsLayout.pageInsets(context,
+                      top: DsSpace.md, bottom: DsSpace.xxl),
                   itemCount: state.hasReachedMax
                       ? state.notifications.length
                       : state.notifications.length + 1,
                   itemBuilder: (context, index) {
                     // ── Load-more spinner at the bottom ──────────────────
                     if (index >= state.notifications.length) {
-                      return Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        child: const Center(
-                          child: CustomCircularProgressIndicator(),
-                        ),
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: DsSpace.lg),
+                        child: Center(child: DsLoader(size: 28)),
                       );
                     }
 
@@ -146,64 +147,16 @@ class _EmptyNotificationState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 90.w,
-              height: 90.w,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.notifications_off_outlined,
-                size: 44.sp,
-                color: theme.colorScheme.primary.withValues(alpha: 0.6),
-              ),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              l10n?.cmnNoNotifications ?? 'No Notifications',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 17.sp,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              message ??
-                  l10n?.cmnAllCaughtUp ??
-                  "You're all caught up! Check back later for updates.",
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13.sp,
-                color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-                height: 1.5,
-              ),
-            ),
-            SizedBox(height: 28.h),
-            OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n?.retry ?? 'Retry'),
-              style: OutlinedButton.styleFrom(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  backgroundColor: AppTheme.primaryColor),
-            ),
-          ],
-        ),
-      ),
+    return DsEmptyState(
+      icon: Icons.notifications_off_outlined,
+      title: l10n?.cmnNoNotifications ?? 'No Notifications',
+      message: message ??
+          l10n?.cmnAllCaughtUp ??
+          "You're all caught up! Check back later for updates.",
+      actionLabel: l10n?.retry ?? 'Retry',
+      onAction: onRetry,
     );
   }
 }

@@ -9,7 +9,7 @@ import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../wallet_page/widgets/empty_transaction_widget.dart';
 import '../bloc/order_transactions/order_transactions_bloc.dart';
 import '../widgets/order_transaction_card.dart';
@@ -63,58 +63,42 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
     final l10n = AppLocalizations.of(context)!;
     return CustomScaffold(
       showViewCart: false,
-      title: l10n.transactions,
-      showAppBar: true,
-      appBarActions: [
-        DropdownButton<String>(
-          value: _selectedPaymentStatus,
-          hint: Text(l10n.status),
-          underline: const SizedBox.shrink(),
-          isDense: true,
-          alignment: AlignmentGeometry.topRight,
-          iconSize: 20,
-          items: paymentStatuses.map((status) {
-            return DropdownMenuItem(
-              value: status.isEmpty ? null : status,
-              child: Text(
-                status.isEmpty
-                    ? l10n.all
-                    : _statusLabel(l10n, status).toUpperCase(),
-                style: const TextStyle(
-                    fontSize: 11
-                ),
-              ),
-
-            );
-          }).toList(),
-          onChanged: (value) {
-            setState(() {
-              _selectedPaymentStatus = value;
-            });
-            _applyFilter();
-          },
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(
+        title: l10n.transactions,
+        bottom: DsSearchField(
+          controller: _searchController,
+          hint: l10n.ordSearchTransactionsHint,
+          fillColor: context.ds.bg,
+          onSubmitted: (_) => _applyFilter(),
         ),
-        const SizedBox(width: 16,)
-      ],
+      ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Filter Bar
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                // Search Field
-                Expanded(
-                  child: CustomTextFormField(
-                    controller: _searchController,
-                    hintText: l10n.ordSearchTransactionsHint,
-                    prefixIcon: Icons.search,
-                    onFieldSubmitted: (_) => _applyFilter(),
-                  ),
-                ),
-              ],
+          // Status filter
+          SizedBox(
+            height: 52,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DsSpace.lg, vertical: DsSpace.sm + 2),
+              itemCount: paymentStatuses.length,
+              separatorBuilder: (_, __) => const SizedBox(width: DsSpace.sm),
+              itemBuilder: (context, index) {
+                final status = paymentStatuses[index];
+                final value = status.isEmpty ? null : status;
+                return DsPillChip(
+                  label: status.isEmpty ? l10n.all : _statusLabel(l10n, status),
+                  selected: _selectedPaymentStatus == value,
+                  onTap: () {
+                    setState(() {
+                      _selectedPaymentStatus = value;
+                    });
+                    _applyFilter();
+                  },
+                );
+              },
             ),
           ),
 
@@ -123,7 +107,7 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
             child: BlocBuilder<OrderTransactionsBloc, OrderTransactionsState>(
               builder: (context, state) {
                 if (state is OrderTransactionsLoading) {
-                  return const Center(child: CustomCircularProgressIndicator());
+                  return const Center(child: DsLoader());
                 }
 
                 if (state is OrderTransactionsFailure) {
@@ -156,7 +140,7 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
                         return false;
                       },
                       child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: DsLayout.pageInsets(context, top: DsSpace.sm, bottom: DsSpace.xxl),
                         itemCount: state.hasReachedMax
                             ? state.transactions.length
                             : state.transactions.length + 1,

@@ -4215,6 +4215,84 @@ class AppLocalizationsHi extends AppLocalizations {
   String pdpPhotoOf(int current, int total) {
     return 'फोटो $current / $total';
   }
+
+  @override
+  String get acctSignInHint =>
+      'अपने ऑर्डर, वॉलेट और बहुत कुछ देखने के लिए लॉग इन करें';
+
+  @override
+  String get acctGroupShopping => 'खरीदारी और भुगतान';
+
+  @override
+  String get acctGroupPreferences => 'पसंद';
+
+  @override
+  String get acctGroupHelp => 'मदद और नीतियाँ';
+
+  @override
+  String get acctWalletSub => 'बैलेंस और पैसे जोड़ें';
+
+  @override
+  String get acctReferSub => 'दोस्तों को बुलाएँ और इनाम पाएँ';
+
+  @override
+  String get acctOrderTxnSub => 'आपके ऑर्डर के भुगतान';
+
+  @override
+  String get acctSupportSub => 'हमें कॉल या ईमेल करें';
+
+  @override
+  String get acctRefreshBalance => 'बैलेंस रिफ्रेश करें';
+
+  @override
+  String get acctWalletBalanceHint =>
+      'ऑर्डर के भुगतान में बैलेंस इस्तेमाल करें';
+
+  @override
+  String get acctQuickAmounts => 'जल्दी राशि चुनें';
+
+  @override
+  String acctCouponSaveFlat(String amount) {
+    return '$amount बचाएँ';
+  }
+
+  @override
+  String acctCouponPercentOff(String percent) {
+    return '$percent% की छूट';
+  }
+
+  @override
+  String acctCouponPercentUpTo(String percent, String amount) {
+    return '$percent% की छूट, अधिकतम $amount';
+  }
+
+  @override
+  String acctCouponMinOrder(String amount) {
+    return 'न्यूनतम ऑर्डर $amount';
+  }
+
+  @override
+  String acctCouponValidTill(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get acctCopyCode => 'कोड कॉपी करें';
+
+  @override
+  String get acctReferFriendsJoined => 'जुड़े दोस्त';
+
+  @override
+  String get acctReferTotalEarned => 'आपकी कमाई';
+
+  @override
+  String get acctReferYourCode => 'आपका रेफरल कोड';
+
+  @override
+  String get acctPaymentSelectHint => 'भुगतान का तरीका चुनें';
+
+  @override
+  String get acctPaymentAddMoneyFor => 'वॉलेट में जोड़ रहे हैं';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8452,4 +8530,82 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String pdpPhotoOf(int current, int total) {
     return 'Photo $current / $total';
   }
+
+  @override
+  String get acctSignInHint =>
+      'Apne orders, wallet aur bahut kuch dekhne ke liye login karein';
+
+  @override
+  String get acctGroupShopping => 'Shopping aur payments';
+
+  @override
+  String get acctGroupPreferences => 'Preferences';
+
+  @override
+  String get acctGroupHelp => 'Help aur policies';
+
+  @override
+  String get acctWalletSub => 'Balance aur paise jodein';
+
+  @override
+  String get acctReferSub => 'Doston ko bulayein aur reward payein';
+
+  @override
+  String get acctOrderTxnSub => 'Aapke orders ke payments';
+
+  @override
+  String get acctSupportSub => 'Hamein call ya email karein';
+
+  @override
+  String get acctRefreshBalance => 'Balance refresh karein';
+
+  @override
+  String get acctWalletBalanceHint =>
+      'Orders ke payment mein balance use karein';
+
+  @override
+  String get acctQuickAmounts => 'Jaldi amount chunein';
+
+  @override
+  String acctCouponSaveFlat(String amount) {
+    return '$amount bachayein';
+  }
+
+  @override
+  String acctCouponPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String acctCouponPercentUpTo(String percent, String amount) {
+    return '$percent% off, max $amount tak';
+  }
+
+  @override
+  String acctCouponMinOrder(String amount) {
+    return 'Minimum order $amount';
+  }
+
+  @override
+  String acctCouponValidTill(String date) {
+    return '$date tak valid';
+  }
+
+  @override
+  String get acctCopyCode => 'Code copy karein';
+
+  @override
+  String get acctReferFriendsJoined => 'Jude dost';
+
+  @override
+  String get acctReferTotalEarned => 'Aapki kamai';
+
+  @override
+  String get acctReferYourCode => 'Aapka referral code';
+
+  @override
+  String get acctPaymentSelectHint => 'Payment ka tareeka chunein';
+
+  @override
+  String get acctPaymentAddMoneyFor => 'Wallet mein jod rahe hain';
 }

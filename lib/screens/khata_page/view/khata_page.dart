@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
-import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
 import '../model/khata_models.dart';
@@ -41,23 +41,25 @@ class _KhataPageState extends State<KhataPage> {
 
     return CustomScaffold(
       showViewCart: false,
-      showAppBar: true,
-      title: l10n.meraKhata,
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(title: l10n.meraKhata),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: FutureBuilder<KhataSummary>(
           future: _summary,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const CustomCircularProgressIndicator();
+              return const Center(child: DsLoader());
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(32),
                 children: [
-                  const SizedBox(height: 80),
-                  Text(l10n.khataLoadFailed, textAlign: TextAlign.center)
+                  SizedBox(
+                    height: 420,
+                    child: DsEmptyState(
+                        icon: Icons.error_outline, title: l10n.khataLoadFailed),
+                  ),
                 ],
               );
             }

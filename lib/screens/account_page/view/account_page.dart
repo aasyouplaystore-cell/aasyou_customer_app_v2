@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
 import 'package:aasyou/router/app_routes.dart';
-import 'package:aasyou/screens/account_page/widgets/account_page_app_bar.dart';
 import 'package:aasyou/screens/auth/bloc/auth/auth_state.dart';
 import 'package:aasyou/screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import 'package:aasyou/screens/policies/view/app_policies_page.dart';
@@ -14,6 +13,8 @@ import 'package:aasyou/screens/user_profile/bloc/user_profile_bloc/user_profile_
 import 'package:aasyou/services/auth_guard.dart';
 import 'package:aasyou/services/recent_product/recent_product_service.dart';
 import 'package:aasyou/services/shopping_list_hive.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import '../../../bloc/theme_bloc/theme_bloc.dart';
 import '../../../bloc/language_bloc/language_bloc.dart';
 import '../../../config/helper.dart';
@@ -23,16 +24,12 @@ import '../../../model/selected_address/selected_address_model.dart';
 import '../../../services/address/selected_address_hive.dart';
 import '../../../services/location/address_label.dart';
 import '../../../services/location/location_service.dart';
-import '../../../utils/widgets/animated_button.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../utils/widgets/language_bottom_sheet.dart';
 import '../../auth/bloc/auth/auth_bloc.dart';
 import '../../auth/bloc/auth/auth_event.dart';
-import '../widgets/icon_box_widget.dart';
-import '../widgets/quick_action_widget.dart';
-import '../widgets/section_card_widget.dart';
+import '../widgets/account_profile_card.dart';
 import '../widgets/appearance_bottom_sheet.dart';
-import '../widgets/settings_tile_widget.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -75,8 +72,8 @@ class _AccountPageState extends State<AccountPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
+    final l10n = context.l10n;
+    final ds = context.ds;
 
     return MultiBlocListener(
       listeners: [
@@ -103,389 +100,300 @@ class _AccountPageState extends State<AccountPage> {
       ],
       child: CustomScaffold(
         showViewCart: false,
+        backgroundColor: ds.bg,
         onConnectivityRestored: (_) async {
           context.read<UserProfileBloc>().add(FetchUserProfile());
         },
-        appBar: const AccountPageAppBar(),
-        body: Column(
-          children: [
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverList(
-                    delegate: SliverChildListDelegate([
-                      const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Container(
-                          width: double.infinity,
-                          height: 100,
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant,
-                                  width: 0.3),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: isDarkMode(context)
-                                        ? Colors.transparent
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .outlineVariant
-                                            .withValues(alpha: 0.5),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2)),
-                              ]),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Expanded(
-                                child: AnimatedButton(
-                                    animationType: TapAnimationType.scale,
-                                    onTap: () {
-                                      if (Global.userData == null) {
-                                        GoRouter.of(context)
-                                            .push(AppRoutes.login);
-                                      } else {
-                                        if (AppHelpers
-                                            .systemVendorTypeIsSingle) {
-                                          final navigationShell =
-                                              StatefulNavigationShell.of(
-                                                  context);
-                                          navigationShell.goBranch(4);
-                                        } else {
-                                          GoRouter.of(context)
-                                              .push(AppRoutes.myOrders);
-                                        }
-                                      }
-                                    },
-                                    child: QuickAction(
-                                        label: l10n?.myOrders ?? 'My Orders',
-                                        icon:
-                                            TablerIcons.shopping_cart_filled)),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 18),
-                                child: VerticalDivider(
-                                    width: 0.8,
-                                    color:
-                                        Theme.of(context).colorScheme.outline),
-                              ),
-                              // Top row = My Orders, Mera Khata, Wishlist
-                              // (client 2026-11-18: "My order,mera khata,
-                              // wishlist"). Wallet and Support are list items.
-                              Expanded(
-                                child: AnimatedButton(
-                                    animationType: TapAnimationType.scale,
-                                    onTap: () {
-                                      if (Global.userData == null) {
-                                        GoRouter.of(context)
-                                            .push(AppRoutes.login);
-                                      } else {
-                                        GoRouter.of(context)
-                                            .push(AppRoutes.meraKhata);
-                                      }
-                                    },
-                                    child: QuickAction(
-                                        label:
-                                            l10n?.meraKhata ?? 'Mera Khata',
-                                        icon: TablerIcons.notebook)),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 18),
-                                child: VerticalDivider(
-                                    width: 0.8,
-                                    color:
-                                        Theme.of(context).colorScheme.outline),
-                              ),
-                              Expanded(
-                                child: AnimatedButton(
-                                    animationType: TapAnimationType.scale,
-                                    onTap: () {
-                                      if (Global.userData == null) {
-                                        GoRouter.of(context)
-                                            .push(AppRoutes.login);
-                                      } else {
-                                        GoRouter.of(context)
-                                            .push(AppRoutes.wishlistPage);
-                                      }
-                                    },
-                                    child: QuickAction(
-                                        label: l10n?.wishlist ?? "Wishlist",
-                                        icon: AppHelpers.wishListedIcon)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      if (Global.userData != null) ...[
-                        ValueListenableBuilder(
-                          // Listen only to the specific key — super efficient!
-                          valueListenable: Hive.box<SelectedAddress>(
-                                  AppHelpers.selectedAddressHiveBoxName)
-                              .listenable(
-                                  keys: [AppHelpers.selectedAddressHiveBoxKey]),
-
-                          builder: (context, Box<SelectedAddress> box, _) {
-                            final selectedAddressData =
-                                box.get(AppHelpers.selectedAddressHiveBoxKey);
-
-                            return GestureDetector(
-                              onTap: () async {
-                                await GoRouter.of(context)
-                                    .push(AppRoutes.addressList);
-                                // No need to call loadSelectedAddress() → Hive listener does it instantly!
-                              },
-                              child: SectionCard(
-                                title: l10n?.yourDeliveryAddress ??
-                                    'Your Delivery Address',
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12),
-                                  leading: iconBox(
-                                    TablerIcons.map_pin_filled,
-                                    Theme.of(context)
-                                        .colorScheme
-                                        .secondary
-                                        .withValues(alpha: 0.3),
-                                  ),
-                                  title: Text(
-                                    selectedAddressData
-                                                ?.addressLine1?.isNotEmpty ==
-                                            true
-                                        ? selectedAddressData!.addressLine1!
-                                        : l10n?.pleaseAddYourDeliveryAddress ??
-                                            'Please add your delivery address',
-                                    style: const TextStyle(fontSize: 14),
-                                  ),
-                                  trailing: const Icon(TablerIcons.edit,
-                                      color: Colors.grey),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                      // Settings Section
-                      SectionCard(
-                        child: Column(
-                          children: [
-                            // "Categories" was here; removed on the client's
-                            // ask (2026-11-18: "In ka koi kam nhi hai").
-                            SettingsTile(
-                              title: l10n?.shoppingList ?? "Shopping List",
-                              icon: TablerIcons.pencil,
-                              onTap: () {
-                                GoRouter.of(context)
-                                    .push(AppRoutes.shoppingList);
-                              },
-                            ),
-                            customDivider(),
-                            // Appearance
-                            BlocBuilder<ThemeBloc, ThemeMode>(
-                              builder: (context, themeMode) {
-                                final subtitle = themeMode == ThemeMode.dark
-                                    ? l10n?.darkMode
-                                    : themeMode == ThemeMode.system
-                                        ? l10n?.systemMode
-                                        : l10n?.lightMode;
-                                return SettingsTile(
-                                  title: l10n?.appearance ?? 'Appearance',
-                                  icon: TablerIcons.palette,
-                                  subtitle: subtitle,
-                                  onTap: () => AppearanceBottomSheet.show(context),
-                                );
-                              },
-                            ),
-                            customDivider(),
-
-                            // Wallet moved here from the top row (Wishlist
-                            // took its place up there).
-                            SettingsTile(
-                              title: l10n?.wallet ?? "Wallet",
-                              icon: TablerIcons.wallet,
-                              onTap: () {
-                                if (Global.userData == null) {
-                                  GoRouter.of(context).push(AppRoutes.login);
-                                } else {
-                                  GoRouter.of(context).push(AppRoutes.wallet);
-                                }
-                              },
-                            ),
-                            customDivider(),
-
-                            ValueListenableBuilder<String?>(
-                              valueListenable: Global.tokenNotifier,
-                              builder: (context, token, _) {
-                                return Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    // Saved for later - only logged in
-                                    if (token != null) ...[
-                                      SettingsTile(
-                                        title: l10n?.savedForLater ?? "Save for later",
-                                        icon: TablerIcons.archive,
-                                        onTap: () => GoRouter.of(context).push(AppRoutes.saveForLater),
-                                      ),
-                                      customDivider(),
-                                    ],
-
-                                    // Language (always visible)
-                                    BlocBuilder<LanguageBloc, LanguageState>(
-                                      builder: (context, state) {
-                                        String currentLanguage = 'English';
-                                        if (state is LanguageLoaded) {
-                                          final language = Global.supportedLanguages.firstWhere(
-                                                (lang) => lang['code'] == state.languageCode,
-                                            orElse: () => {'nativeName': 'English'},
-                                          );
-                                          currentLanguage = language['nativeName']!;
-                                        }
-                                        return SettingsTile(
-                                          title: l10n?.language ?? "Language",
-                                          icon: TablerIcons.language,
-                                          subtitle: "${l10n?.currentLanguage ?? 'Current'}: $currentLanguage",
-                                          onTap: () => LanguageBottomSheet.show(context),
-                                        );
-                                      },
-                                    ),
-                                    customDivider(),
-
-                                    // Delivery Zones (always visible)
-                                    SettingsTile(
-                                      title: l10n?.deliveryZones ?? 'Delivery Zones',
-                                      icon: TablerIcons.map_search,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.deliveryZoneList),
-                                    ),
-                                    customDivider(),
-
-                                    // Refer & Earn + Order Transaction - only when logged in
-                                    if (token != null) ...[
-                                      if (SettingsData.instance.system?.referEarnStatus == true) ...[
-                                        SettingsTile(
-                                          title: l10n?.referAndEarn ?? 'Refer and Earn',
-                                          icon: TablerIcons.moneybag,
-                                          onTap: () => GoRouter.of(context).push(AppRoutes.referAndEarnPage),
-                                        ),
-                                        customDivider(),
-                                      ],
-                                      SettingsTile(
-                                        title: l10n?.orderTransaction ?? 'Order transactions',
-                                        icon: TablerIcons.transfer_in,
-                                        onTap: () => GoRouter.of(context).push(AppRoutes.orderTransactionsPage),
-                                      ),
-                                      customDivider(),
-                                    ],
-
-                                    // Policies - always visible (exact original order)
-                                    SettingsTile(
-                                      title: l10n?.termsCondition ?? "Terms & Condition",
-                                      icon: TablerIcons.info_circle,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
-                                          extra: {'policy-type': PolicyType.termsAndConditions}),
-                                    ),
-                                    customDivider(),
-
-                                    SettingsTile(
-                                      title: l10n?.privacyPolicy ?? "Privacy Policy",
-                                      icon: TablerIcons.lock,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
-                                          extra: {'policy-type': PolicyType.privacyPolicy}),
-                                    ),
-                                    customDivider(),
-
-                                    SettingsTile(
-                                      title: l10n?.refundPolicy ?? "Refund Policy",
-                                      icon: TablerIcons.rotate,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
-                                          extra: {'policy-type': PolicyType.refundPolicy}),
-                                    ),
-                                    customDivider(),
-
-                                    SettingsTile(
-                                      title: l10n?.shippingPolicy ?? "Shipping Policy",
-                                      icon: HeroiconsOutline.truck,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
-                                          extra: {'policy-type': PolicyType.shippingPolicy}),
-                                    ),
-                                    customDivider(),
-
-                                    SettingsTile(
-                                      title: l10n?.aboutUs ?? "About us",
-                                      icon: TablerIcons.info_circle,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.policyPage,
-                                          extra: {'policy-type': PolicyType.aboutUs}),
-                                    ),
-                                    customDivider(),
-
-                                    // Support sits near the bottom (client
-                                    // 2026-11-18); Mera Khata is in the top row.
-                                    SettingsTile(
-                                      title: l10n?.support ?? "Support",
-                                      icon: TablerIcons.headphones,
-                                      onTap: () => GoRouter.of(context).push(AppRoutes.supportPage),
-                                    ),
-                                    customDivider(),
-
-                                    // Final dynamic part: Logout/Delete vs Sign In
-                                    if (token != null) ...[
-                                      SettingsTile(
-                                        title: l10n?.logout ?? "Logout",
-                                        icon: TablerIcons.logout,
-                                        isLast: false,
-                                        onTap: () => _showLogoutConfirmationDialog(context),
-                                      ),
-                                      customDivider(),
-                                      SettingsTile(
-                                        title: l10n?.deleteAccount ?? "Delete Account",
-                                        icon: TablerIcons.trash,
-                                        isLast: true,
-                                        onTap: () => _showDeleteAccountConfirmationDialog(context),
-                                      ),
-                                    ] else
-                                      SettingsTile(
-                                        title: l10n?.signIn ?? "Sign In",
-                                        icon: TablerIcons.login,
-                                        isLast: true,
-                                        onTap: () => GoRouter.of(context).push(AppRoutes.login),
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                    ]),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: DsLayout.pageInsets(context,
+                top: DsSpace.lg, bottom: DsSpace.xxl),
+            children: [
+              const AccountProfileCard(),
+              const SizedBox(height: DsSpace.lg),
+              _buildQuickActions(context, l10n),
+              if (Global.userData != null) ...[
+                const SizedBox(height: DsSpace.lg),
+                _buildAddressCard(context, l10n),
+              ],
+              const SizedBox(height: DsSpace.lg),
+              _buildGroups(context, l10n),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget customDivider() {
-    return Divider(
-        height: 0.5,
-        color: isDarkMode(context)
-            ? Theme.of(context).colorScheme.secondary
-            : Theme.of(context).colorScheme.outline);
+  /// My Orders, Mera Khata and Wishlist (client 2026-11-18: "My order, mera khata, wishlist"); Wallet and
+  /// Support are list items.
+  Widget _buildQuickActions(BuildContext context, AppLocalizations l10n) {
+    void whenLoggedIn(VoidCallback go) {
+      if (Global.userData == null) {
+        GoRouter.of(context).push(AppRoutes.login);
+      } else {
+        go();
+      }
+    }
+
+    return DsCard(
+      padding: const EdgeInsets.symmetric(
+          vertical: DsSpace.md, horizontal: DsSpace.sm),
+      child: DsActionRow(
+        actions: [
+          DsActionCircle(
+            icon: TablerIcons.shopping_bag,
+            label: l10n.myOrders,
+            onTap: () => whenLoggedIn(() {
+              if (AppHelpers.systemVendorTypeIsSingle) {
+                final navigationShell = StatefulNavigationShell.of(context);
+                navigationShell.goBranch(4);
+              } else {
+                GoRouter.of(context).push(AppRoutes.myOrders);
+              }
+            }),
+          ),
+          DsActionCircle(
+            icon: TablerIcons.notebook,
+            label: l10n.meraKhata,
+            onTap: () => whenLoggedIn(
+                () => GoRouter.of(context).push(AppRoutes.meraKhata)),
+          ),
+          DsActionCircle(
+            icon: AppHelpers.wishListedIcon,
+            label: l10n.wishlist,
+            onTap: () => whenLoggedIn(
+                () => GoRouter.of(context).push(AppRoutes.wishlistPage)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAddressCard(BuildContext context, AppLocalizations l10n) {
+    final ds = context.ds;
+    return ValueListenableBuilder(
+      // Listen only to the specific key — super efficient!
+      valueListenable:
+          Hive.box<SelectedAddress>(AppHelpers.selectedAddressHiveBoxName)
+              .listenable(keys: [AppHelpers.selectedAddressHiveBoxKey]),
+      builder: (context, Box<SelectedAddress> box, _) {
+        final selectedAddressData =
+            box.get(AppHelpers.selectedAddressHiveBoxKey);
+        final line = selectedAddressData?.addressLine1?.isNotEmpty == true
+            ? selectedAddressData!.addressLine1!
+            : l10n.pleaseAddYourDeliveryAddress;
+        return DsCard(
+          // No need to call loadSelectedAddress(): the Hive listener updates this row.
+          onTap: () async {
+            await GoRouter.of(context).push(AppRoutes.addressList);
+          },
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration:
+                    BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                child:
+                    Icon(TablerIcons.map_pin, size: 22, color: ds.onBrandSoft),
+              ),
+              const SizedBox(width: DsSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.yourDeliveryAddress, style: DsText.caption(ds)),
+                    const SizedBox(height: 2),
+                    Text(line,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: DsText.cardTitle(ds)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: DsSpace.sm),
+              Icon(TablerIcons.edit, size: 22, color: ds.textMuted),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGroups(BuildContext context, AppLocalizations l10n) {
+    void open(String route, {Object? extra}) =>
+        GoRouter.of(context).push(route, extra: extra);
+    void policy(PolicyType type) =>
+        open(AppRoutes.policyPage, extra: {'policy-type': type});
+    const gap = SizedBox(height: DsSpace.lg);
+
+    return ValueListenableBuilder<String?>(
+      valueListenable: Global.tokenNotifier,
+      builder: (context, token, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // "Categories" was here; removed on the client's ask
+            // (2026-11-18: "In ka koi kam nhi hai").
+            DsSettingsGroup(
+              title: l10n.acctGroupShopping,
+              children: [
+                DsSettingsTile(
+                  title: l10n.shoppingList,
+                  icon: TablerIcons.pencil,
+                  onTap: () => open(AppRoutes.shoppingList),
+                ),
+                // Wallet moved here from the top row (Wishlist took its place up there).
+                DsSettingsTile(
+                  title: l10n.wallet,
+                  subtitle: l10n.acctWalletSub,
+                  icon: TablerIcons.wallet,
+                  onTap: () {
+                    if (Global.userData == null) {
+                      open(AppRoutes.login);
+                    } else {
+                      open(AppRoutes.wallet);
+                    }
+                  },
+                ),
+                if (token != null) ...[
+                  DsSettingsTile(
+                    title: l10n.savedForLater,
+                    icon: TablerIcons.archive,
+                    onTap: () => open(AppRoutes.saveForLater),
+                  ),
+                  if (SettingsData.instance.system?.referEarnStatus == true)
+                    DsSettingsTile(
+                      title: l10n.referAndEarn,
+                      subtitle: l10n.acctReferSub,
+                      icon: TablerIcons.moneybag,
+                      onTap: () => open(AppRoutes.referAndEarnPage),
+                    ),
+                  DsSettingsTile(
+                    title: l10n.orderTransaction,
+                    subtitle: l10n.acctOrderTxnSub,
+                    icon: TablerIcons.transfer_in,
+                    onTap: () => open(AppRoutes.orderTransactionsPage),
+                  ),
+                ],
+              ],
+            ),
+            gap,
+            DsSettingsGroup(
+              title: l10n.acctGroupPreferences,
+              children: [
+                BlocBuilder<ThemeBloc, ThemeMode>(
+                  builder: (context, themeMode) {
+                    final subtitle = themeMode == ThemeMode.dark
+                        ? l10n.darkMode
+                        : themeMode == ThemeMode.system
+                            ? l10n.systemMode
+                            : l10n.lightMode;
+                    return DsSettingsTile(
+                      title: l10n.appearance,
+                      icon: TablerIcons.palette,
+                      subtitle: subtitle,
+                      onTap: () => AppearanceBottomSheet.show(context),
+                    );
+                  },
+                ),
+                BlocBuilder<LanguageBloc, LanguageState>(
+                  builder: (context, state) {
+                    String currentLanguage = 'English';
+                    if (state is LanguageLoaded) {
+                      final language = Global.supportedLanguages.firstWhere(
+                        (lang) => lang['code'] == state.languageCode,
+                        orElse: () => {'nativeName': 'English'},
+                      );
+                      currentLanguage = language['nativeName']!;
+                    }
+                    return DsSettingsTile(
+                      title: l10n.language,
+                      icon: TablerIcons.language,
+                      subtitle: '${l10n.currentLanguage}: $currentLanguage',
+                      onTap: () => LanguageBottomSheet.show(context),
+                    );
+                  },
+                ),
+                DsSettingsTile(
+                  title: l10n.deliveryZones,
+                  icon: TablerIcons.map_search,
+                  onTap: () => open(AppRoutes.deliveryZoneList),
+                ),
+              ],
+            ),
+            gap,
+            DsSettingsGroup(
+              title: l10n.acctGroupHelp,
+              children: [
+                // Support sits near the bottom (client 2026-11-18); Mera Khata is in the top row.
+                DsSettingsTile(
+                  title: l10n.support,
+                  subtitle: l10n.acctSupportSub,
+                  icon: TablerIcons.headphones,
+                  onTap: () => open(AppRoutes.supportPage),
+                ),
+                DsSettingsTile(
+                  title: l10n.termsCondition,
+                  icon: TablerIcons.info_circle,
+                  onTap: () => policy(PolicyType.termsAndConditions),
+                ),
+                DsSettingsTile(
+                  title: l10n.privacyPolicy,
+                  icon: TablerIcons.lock,
+                  onTap: () => policy(PolicyType.privacyPolicy),
+                ),
+                DsSettingsTile(
+                  title: l10n.refundPolicy,
+                  icon: TablerIcons.rotate,
+                  onTap: () => policy(PolicyType.refundPolicy),
+                ),
+                DsSettingsTile(
+                  title: l10n.shippingPolicy,
+                  icon: HeroiconsOutline.truck,
+                  onTap: () => policy(PolicyType.shippingPolicy),
+                ),
+                DsSettingsTile(
+                  title: l10n.aboutUs,
+                  icon: TablerIcons.info_circle,
+                  onTap: () => policy(PolicyType.aboutUs),
+                ),
+              ],
+            ),
+            gap,
+            // Final dynamic part: Logout / Delete vs Sign In.
+            DsSettingsGroup(
+              children: [
+                if (token != null) ...[
+                  DsSettingsTile(
+                    title: l10n.logout,
+                    icon: TablerIcons.logout,
+                    onTap: () => _showLogoutConfirmationDialog(context),
+                  ),
+                  DsSettingsTile(
+                    title: l10n.deleteAccount,
+                    icon: TablerIcons.trash,
+                    destructive: true,
+                    onTap: () => _showDeleteAccountConfirmationDialog(context),
+                  ),
+                ] else
+                  DsSettingsTile(
+                    title: l10n.signIn,
+                    icon: TablerIcons.login,
+                    onTap: () => open(AppRoutes.login),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _showLogoutConfirmationDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     showDialog(
       context: context,
@@ -495,54 +403,30 @@ class _AccountPageState extends State<AccountPage> {
 
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              title: Row(
-                children: [
-                  Icon(TablerIcons.logout, color: Colors.orange[700]),
-                  const SizedBox(width: 12),
-                  Text(l10n?.logout ?? "Logout"),
-                ],
-              ),
-              content: Text(l10n?.logoutConfirmation ??
-                  "Are you sure you want to log out?"),
+            return DsDialog(
+              icon: TablerIcons.logout,
+              tone: DsTone.warning,
+              title: l10n.logout,
+              message: l10n.logoutConfirmation,
               actions: [
-                TextButton(
+                DsButton(
+                  label: l10n.cancel,
+                  variant: DsButtonVariant.outline,
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(
-                    l10n?.cancel ?? "Cancel",
-                    style: TextStyle(color: Colors.grey[700]),
-                  ),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 12),
-                  ),
+                DsButton(
+                  label: l10n.logout,
+                  destructive: true,
+                  loading: isLoading,
+                  // Disabled while loading.
                   onPressed: isLoading
-                      ? null // Disable button while loading
+                      ? null
                       : () async {
                           setState(() => isLoading = true);
 
                           // Trigger logout
                           context.read<AuthBloc>().add(LogoutUserRequest());
                         },
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : Text(l10n?.logout ?? 'Logout'),
                 ),
               ],
             );
@@ -553,7 +437,7 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _showDeleteAccountConfirmationDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     bool isLoading = false;
 
     showDialog(
@@ -562,36 +446,22 @@ class _AccountPageState extends State<AccountPage> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              title: Row(
-                children: [
-                  Icon(TablerIcons.trash, color: Colors.red[700]),
-                  const SizedBox(width: 12),
-                  Text(
-                    l10n?.deleteAccount ?? "Delete Account",
-                  ),
-                ],
-              ),
-              content: Text(
-                "${AppLocalizations.of(context)!.thisActionIsPermanent}\n${AppLocalizations.of(context)!.allYourDataWillBeLostForever}\n",
-                textAlign: TextAlign.center,
-              ),
+            return DsDialog(
+              icon: TablerIcons.trash,
+              tone: DsTone.error,
+              title: l10n.deleteAccount,
+              message:
+                  '${l10n.thisActionIsPermanent}\n${l10n.allYourDataWillBeLostForever}',
               actions: [
-                TextButton(
+                DsButton(
+                  label: l10n.cancel,
+                  variant: DsButtonVariant.outline,
                   onPressed: isLoading ? null : () => Navigator.of(ctx).pop(),
-                  child: Text(l10n?.cancel ?? "Cancel"),
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 14),
-                  ),
+                DsButton(
+                  label: l10n.delete,
+                  destructive: true,
+                  loading: isLoading,
                   onPressed: isLoading
                       ? null
                       : () async {
@@ -602,18 +472,6 @@ class _AccountPageState extends State<AccountPage> {
 
                           // Dialog will be closed automatically by BlocListener
                         },
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : Text(AppLocalizations.of(context)!.delete,
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             );

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:intl/intl.dart';
+import 'package:aasyou/config/helper.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
+import '../model/promo_code_model.dart';
 import 'package:aasyou/screens/cart_page/bloc/promo_code/promo_code_event.dart';
 import 'package:aasyou/screens/cart_page/bloc/promo_code/promo_code_state.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
@@ -33,12 +37,11 @@ class _PromoCodePageState extends State<PromoCodePage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
     return CustomScaffold(
       showViewCart: false,
-      appBar: AppBar(
-        title: Text(l10n?.promoCodeCoupons ?? 'Promo Code & Coupons'),
-      ),
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(title: l10n.promoCodeCoupons),
       body: BlocListener<ValidatePromoCodeBloc, ValidatePromoCodeState>(
         listener: (context, state) {
           if(state is ValidatePromoCodeLoading){
@@ -58,10 +61,10 @@ class _PromoCodePageState extends State<PromoCodePage> {
               // #96: no coupons was a blank white page; say so (pull down to check again).
               return _PromoMessage(
                 icon: Icons.local_offer_outlined,
-                title: l10n?.noPromoCodesAvailable ?? 'No Promo Codes Available',
-                subtitle: l10n?.promoCodesComeLater ?? 'New offers will show here when the shops add them.',
+                title: l10n.noPromoCodesAvailable,
+                subtitle: l10n.promoCodesComeLater,
                 onRetry: () => context.read<PromoCodeBloc>().add(FetchPromoCode()),
-                retryLabel: l10n?.retry ?? 'Retry',
+                retryLabel: l10n.retry,
               );
             }
             if(state is PromoCodeLoaded) {
@@ -72,6 +75,8 @@ class _PromoCodePageState extends State<PromoCodePage> {
                       context.read<PromoCodeBloc>().add(FetchPromoCode());
                     },
                     child: ListView.builder(
+                      padding: DsLayout.pageInsets(context,
+                          top: DsSpace.lg, bottom: DsSpace.xxl),
                       itemCount: state.promoCodeData.length,
                       itemBuilder: (context, index){
                         final coupon = state.promoCodeData[index];
@@ -83,9 +88,11 @@ class _PromoCodePageState extends State<PromoCodePage> {
                               isThisCouponLoading = true;
                             }
 
+                            final headline = _headline(l10n, coupon);
                             return CouponCard(
-                              title: coupon.description ?? '',
+                              title: headline ?? coupon.description ?? '',
                               subtitle: coupon.description ?? '',
+                              footnote: _footnote(l10n, coupon),
                               couponCode: coupon.code ?? '',
                               isCollected: context.read<PromoCodeBloc>().selectedPromoCode == coupon.code,
                               isLoading: isThisCouponLoading,
@@ -112,10 +119,10 @@ class _PromoCodePageState extends State<PromoCodePage> {
             } else if(state is PromoCodeFailed) {
               return _PromoMessage(
                 icon: Icons.wifi_off_rounded,
-                title: l10n?.somethingWentWrong ?? 'Something went wrong',
-                subtitle: l10n?.tryAgain ?? 'Please try again',
+                title: l10n.somethingWentWrong,
+                subtitle: l10n.tryAgain,
                 onRetry: () => context.read<PromoCodeBloc>().add(FetchPromoCode()),
-                retryLabel: l10n?.retry ?? 'Retry',
+                retryLabel: l10n.retry,
               );
             }
             return const CustomCircularProgressIndicator();
@@ -125,6 +132,41 @@ class _PromoCodePageState extends State<PromoCodePage> {
     );
   }
 }
+
+/// "Save ₹50" / "10% off up to ₹100" from the coupon's own numbers (null when it has none to show).
+String? _headline(AppLocalizations l10n, PromoCodeData coupon) {
+  final amount = double.tryParse(coupon.discountAmount ?? '');
+  if (amount == null || amount <= 0) return null;
+  final type = (coupon.discountType ?? '').toLowerCase();
+  if (type.contains('percent')) {
+    final percent = _plain(amount);
+    final cap = double.tryParse(coupon.maxDiscountValue ?? '');
+    if (cap != null && cap > 0) {
+      return l10n.acctCouponPercentUpTo(percent, _money(cap));
+    }
+    return l10n.acctCouponPercentOff(percent);
+  }
+  return l10n.acctCouponSaveFlat(_money(amount));
+}
+
+/// "Min. order ₹499 · Valid till 31 Dec 2026".
+String? _footnote(AppLocalizations l10n, PromoCodeData coupon) {
+  final parts = <String>[];
+  final minOrder = double.tryParse(coupon.minOrderTotal ?? '');
+  if (minOrder != null && minOrder > 0) {
+    parts.add(l10n.acctCouponMinOrder(_money(minOrder)));
+  }
+  final end = DateTime.tryParse(coupon.endDate ?? '');
+  if (end != null) {
+    parts.add(l10n.acctCouponValidTill(DateFormat('d MMM yyyy').format(end)));
+  }
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+String _plain(double value) =>
+    NumberFormat('#,##,##0.##', 'en_IN').format(value);
+
+String _money(double value) => '${AppHelpers.currency}${_plain(value)}';
 
 /// Empty or failed coupon list: an icon, a line of text and a retry button
 /// instead of a blank page (#96).
@@ -145,39 +187,12 @@ class _PromoMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 16),
-            // Explicit colours: the theme's outlined button drew near-white text here (#98).
-            OutlinedButton(
-              onPressed: onRetry,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-                side: const BorderSide(color: AppTheme.primaryColor),
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-              ),
-              child: Text(retryLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ),
-      ),
+    return DsEmptyState(
+      icon: icon,
+      title: title,
+      message: subtitle,
+      actionLabel: retryLabel,
+      onAction: onRetry,
     );
   }
 }
