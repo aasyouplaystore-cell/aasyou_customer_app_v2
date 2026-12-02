@@ -15,6 +15,7 @@ import 'fixtures_b4.dart';
 import 'fixtures_catalog.dart';
 import 'fixtures_fix.dart';
 import 'fixtures_home.dart';
+import 'fixtures_store3.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -1188,4 +1189,5 @@ void registerShotFixtures(ShotBackend backend) {
   registerB4Fixtures(backend);
   registerHomeFixtures(backend); // home redesign: local markets + home data variants
   registerFixFixtures(backend); // client bug fixes: placed order + cancel endpoint
+  registerStore3Fixtures(backend); // store page redesign: a store's own products + its categories
 }
