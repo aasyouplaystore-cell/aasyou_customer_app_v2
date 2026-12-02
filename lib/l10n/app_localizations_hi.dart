@@ -4193,6 +4193,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cartAddMoreItems => 'और सामान जोड़ें';
+
+  @override
+  String get pdpAddToCart => 'कार्ट में जोड़ें';
+
+  @override
+  String pdpRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रेटिंग',
+      one: '1 रेटिंग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdpSoldByCaption => 'विक्रेता';
+
+  @override
+  String pdpPhotoOf(int current, int total) {
+    return 'फोटो $current / $total';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8408,4 +8430,26 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get cartAddMoreItems => 'Aur items jodein';
+
+  @override
+  String get pdpAddToCart => 'Cart me daalein';
+
+  @override
+  String pdpRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdpSoldByCaption => 'Bechne wale';
+
+  @override
+  String pdpPhotoOf(int current, int total) {
+    return 'Photo $current / $total';
+  }
 }

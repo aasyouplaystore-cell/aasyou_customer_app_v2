@@ -1231,5 +1231,9 @@
   "dsItemsTotal": "सामान का कुल",
   "dsProceedToPay": "भुगतान करें",
   "dsSoldBy": "{store} द्वारा बेचा गया",
-  "cartAddMoreItems": "और सामान जोड़ें"
+  "cartAddMoreItems": "और सामान जोड़ें",
+  "pdpAddToCart": "कार्ट में जोड़ें",
+  "pdpRatingCount": "{count, plural, =1{1 रेटिंग} other{{count} रेटिंग}}",
+  "pdpSoldByCaption": "विक्रेता",
+  "pdpPhotoOf": "फोटो {current} / {total}"
 }

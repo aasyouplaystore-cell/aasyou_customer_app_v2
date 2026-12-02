@@ -7490,6 +7490,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more items'**
   String get cartAddMoreItems;
+
+  /// No description provided for @pdpAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get pdpAddToCart;
+
+  /// No description provided for @pdpRatingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rating} other{{count} ratings}}'**
+  String pdpRatingCount(int count);
+
+  /// No description provided for @pdpSoldByCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by'**
+  String get pdpSoldByCaption;
+
+  /// No description provided for @pdpPhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String pdpPhotoOf(int current, int total);
 }
 
 class _AppLocalizationsDelegate
