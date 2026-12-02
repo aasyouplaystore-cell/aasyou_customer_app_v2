@@ -41,7 +41,6 @@ import 'package:aasyou/model/user_data_model/user_data_model.dart';
 import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
-import 'package:aasyou/screens/my_orders/view/my_orders_page.dart';
 import 'package:aasyou/screens/policies/view/app_policies_page.dart';
 import 'package:aasyou/services/address/selected_address_hive.dart';
 import 'package:aasyou/services/location/user_location_hive.dart';
