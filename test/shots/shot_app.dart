@@ -110,8 +110,6 @@ enum ShotScreen {
 
   // B4 (stores, location, addresses)
   storesTab('stores-tab', AppRoutes.nearbyStores),
-  storeFull('store-full', AppRoutes.nearbyStoreDetails,
-      extra: {'store-slug': 'sharma-kirana-store', 'store-name': 'Sharma Kirana Store'}, size: kShotTallSize),
   storeClosed('store-closed', AppRoutes.nearbyStoreDetails,
       extra: {'store-slug': 'shree-ram-dairy', 'store-name': 'Shree Ram Dairy'}),
   locationPicker('location-picker', AppRoutes.locationPicker, extra: {'isFromAddressPage': false, 'isEdit': false}),

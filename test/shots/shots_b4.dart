@@ -250,7 +250,6 @@ class B4Shot {
 /// Every B4 picture. The plain ones are also [ShotScreen] values (so the generic shot test takes them too).
 final List<B4Shot> kB4Shots = [
   const B4Shot('store', ShotScreen.store),
-  const B4Shot('store-full', ShotScreen.storeFull),
   const B4Shot('store-closed', ShotScreen.storeClosed),
   B4Shot('store-reviews', ShotScreen.store, prepare: (tester) async {
     await tester.tap(find.textContaining('Reviews').first, warnIfMissed: false);

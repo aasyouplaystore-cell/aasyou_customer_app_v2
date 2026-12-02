@@ -7,10 +7,20 @@
 // The Google map is replaced by a drawn stand-in (shots_b4.dart).
 import 'dart:io';
 
+import 'package:aasyou/config/app_locales.dart';
+import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
+import 'package:aasyou/utils/widgets/popular_shop_card.dart';
+import 'package:aasyou/utils/widgets/store_card_in_map.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shot_harness.dart';
 import 'shot_app.dart';
+import 'fixtures.dart';
+import 'fixtures_catalog.dart';
 import 'shots_b4.dart';
 
 const bool _log = bool.fromEnvironment('AASYOU_SHOTS_LOG');
@@ -55,4 +65,50 @@ void main() {
       }
     }, skip: !kShotsEnabled || !shotSelected(shot.name), timeout: const Timeout(Duration(minutes: 4)));
   }
+
+  // The small store cards that are not a screen of their own: the map popup and the home "popular shops" tile.
+  testWidgets('shot b4: store-cards', (tester) async {
+    StoreData store(ShotStore s) => StoreData.fromJson(storeJson(s));
+    final result = await shootLightAndDark(
+      tester,
+      'store-cards',
+      (brightness) => DefaultAssetBundle(
+        bundle: ShotWorld.bundle,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: brightness == Brightness.dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+          localizationsDelegates: AppLocales.delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              backgroundColor: context.ds.bg,
+              body: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Center(child: SizedBox(width: 280, child: StoreCardInMap(store: store(kSharmaKirana)))),
+                    const SizedBox(height: 16),
+                    Center(child: SizedBox(width: 280, child: StoreCardInMap(store: store(kAgarwalMart)))),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 210,
+                      child: Row(
+                        children: [
+                          Expanded(child: PopularShopCard(store: store(kJaipurFresh), nameLines: 2)),
+                          const SizedBox(width: 12),
+                          Expanded(child: PopularShopCard(store: store(kGuptaGeneral), nameLines: 2)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      before: ShotWorld.beforePump,
+    );
+    expect(result.errors, isEmpty, reason: result.errors.join(', '));
+  }, skip: !kShotsEnabled || !shotSelected('store-cards'));
 }
