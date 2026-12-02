@@ -39,24 +39,47 @@ void main() {
     test('delivery order walks placed > confirmed > packed > out for delivery > delivered', () {
       List<DsStepState> at(OrderStatus s) =>
           _states(buildOrderTimelineSteps(l10n, s, selfPickup: false));
-      expect(at(OrderStatus.placed), [
-        DsStepState.done,
-        DsStepState.current,
-        DsStepState.upcoming,
-        DsStepState.upcoming,
-        DsStepState.upcoming,
-      ]);
-      expect(at(OrderStatus.preparing).where((s) => s == DsStepState.done).length, 2);
-      expect(at(OrderStatus.preparing)[2], DsStepState.current);
-      expect(at(OrderStatus.readyForPickup)[3], DsStepState.current);
-      expect(at(OrderStatus.outForDelivery)[3], DsStepState.current);
-      expect(at(OrderStatus.delivered), everyElement(DsStepState.done));
+      const d = DsStepState.done, c = DsStepState.current, u = DsStepState.upcoming;
+      // Client bug (#133, 2 Dec): an order the store has not accepted yet showed "Confirmed" as the current
+      // step under an "Awaiting confirmation" hero. It is current on "Order placed" until the store accepts.
+      expect(at(OrderStatus.placed), [c, u, u, u, u]);
+      expect(at(OrderStatus.partiallyAccepted), [c, u, u, u, u]);
+      expect(at(OrderStatus.confirmed), [d, c, u, u, u]);
+      expect(at(OrderStatus.preparing), [d, c, u, u, u]);
+      expect(at(OrderStatus.readyForPickup), [d, d, c, u, u]);
+      expect(at(OrderStatus.assigned), [d, d, c, u, u]);
+      expect(at(OrderStatus.shipped), [d, d, d, c, u]);
+      expect(at(OrderStatus.outForDelivery), [d, d, d, c, u]);
+      expect(at(OrderStatus.delivered), [d, d, d, d, d]);
+    });
+
+    test('the server statuses land on the step the order is really in', () {
+      List<DsStepState> raw(String status, {bool selfPickup = false}) => _states(
+          buildOrderTimelineSteps(l10n, OrderStatusX.fromString(status), selfPickup: selfPickup));
+      const d = DsStepState.done, c = DsStepState.current, u = DsStepState.upcoming;
+      expect(raw('pending'), [c, u, u, u, u]);
+      expect(raw('awaiting_store_response'), [c, u, u, u, u]);
+      expect(raw('partially_accepted'), [c, u, u, u, u]);
+      expect(raw('accepted_by_seller'), [d, c, u, u, u]);
+      expect(raw('preparing'), [d, c, u, u, u]);
+      expect(raw('ready_for_pickup'), [d, d, c, u, u]);
+      expect(raw('assigned'), [d, d, c, u, u]);
+      expect(raw('collected'), [d, d, d, c, u]);
+      expect(raw('out_for_delivery'), [d, d, d, c, u]);
+      expect(raw('delivered'), [d, d, d, d, d]);
+      expect(raw('awaiting_store_response', selfPickup: true), [c, u, u, u]);
+      expect(raw('accepted_by_seller', selfPickup: true), [d, c, u, u]);
+      expect(raw('ready_for_customer_pickup', selfPickup: true), [d, d, c, u]);
+      expect(raw('picked_up_by_customer', selfPickup: true), [d, d, d, d]);
+      for (final off in ['cancelled', 'rejected', 'rejected_by_seller', 'failed', 'returned', 'refunded', '??']) {
+        expect(raw(off), isEmpty, reason: off);
+      }
     });
 
     test('self pickup has four steps ending in picked up', () {
       final steps = buildOrderTimelineSteps(l10n, OrderStatus.readyForCustomerPickup, selfPickup: true);
       expect(steps.map((s) => s.title), ['Order placed', 'Confirmed', 'Ready for pickup', 'Picked up']);
-      expect(_states(steps), [DsStepState.done, DsStepState.done, DsStepState.done, DsStepState.current]);
+      expect(_states(steps), [DsStepState.done, DsStepState.done, DsStepState.current, DsStepState.upcoming]);
       expect(
         buildOrderTimelineSteps(l10n, OrderStatus.pickedUpByCustomer, selfPickup: true).map((s) => s.state),
         everyElement(DsStepState.done),
@@ -81,6 +104,19 @@ void main() {
       expect(steps.last.subtitle, contains('1 Dec'));
       expect(steps[1].subtitle, isNull);
     });
+
+    test('a placed order shows when it was placed under its current first step, no finish time', () {
+      final steps = buildOrderTimelineSteps(
+        l10n,
+        OrderStatus.placed,
+        selfPickup: false,
+        placedAt: '2026-12-02T17:23:12',
+        doneAt: '2026-12-02T17:23:12',
+      );
+      expect(steps.first.state, DsStepState.current);
+      expect(steps.first.subtitle, contains('2 Dec'));
+      expect(steps.last.subtitle, isNull);
+    });
   });
 
   group('OrderStatusHeroCard', () {
@@ -101,6 +137,20 @@ void main() {
 
       await tester.pumpWidget(_app(OrderStatusHeroCard(order: order('delivered'), status: OrderStatus.delivered)));
       expect(find.text('Track your order'), findsNothing);
+    });
+
+    testWidgets('an order waiting for the store is in progress on "Order placed", not on "Confirmed"',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_app(OrderStatusHeroCard(
+        order: order('awaiting_store_response'),
+        status: OrderStatusX.fromString('awaiting_store_response'),
+      )));
+      expect(find.text('Awaiting confirmation'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Order placed, In progress')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Confirmed, Pending')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Confirmed, In progress')), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('a cancelled order has no timeline', (tester) async {

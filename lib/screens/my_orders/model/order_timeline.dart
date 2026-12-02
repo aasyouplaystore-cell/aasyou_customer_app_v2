@@ -4,8 +4,9 @@ import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:intl/intl.dart';
 
 /// The steps of the order timeline for [status]: placed, confirmed, packed, out for delivery, delivered
-/// (self-pickup: placed, confirmed, ready for pickup, picked up). Done steps are green, the next one is
-/// current, the rest upcoming.
+/// (self-pickup: placed, confirmed, ready for pickup, picked up). The step the order is in now is current
+/// (an order the store has not accepted yet is current on "Order placed", never on "Confirmed"), the steps
+/// before it are done (green) and the rest upcoming; a delivered / picked-up order has every step done.
 ///
 /// Returns an empty list for orders that left the normal path (cancelled, failed, returned, unknown) -
 /// the status pill and headline already say what happened to them.
@@ -28,43 +29,51 @@ List<DsTimelineStep> buildOrderTimelineSteps(
           l10n.ordRdStepOutForDelivery,
           l10n.ordRdStepDelivered,
         ];
-  final done = orderTimelineDoneCount(status, selfPickup: selfPickup);
-  if (done == null) return const [];
+  final current = orderTimelineCurrentStep(status, selfPickup: selfPickup);
+  if (current == null) return const [];
+  final last = labels.length - 1;
   return [
     for (var i = 0; i < labels.length; i++)
       DsTimelineStep(
         title: labels[i],
-        subtitle: i == 0 && i < done
-            ? _time(placedAt)
-            : (i == labels.length - 1 && i < done ? _time(doneAt) : null),
-        state: i < done
+        // When the order was placed shows from the start; the finish time once the last step is done.
+        subtitle: i == 0 ? _time(placedAt) : (i == last && current > last ? _time(doneAt) : null),
+        state: i < current
             ? DsStepState.done
-            : (i == done ? DsStepState.current : DsStepState.upcoming),
+            : (i == current ? DsStepState.current : DsStepState.upcoming),
       ),
   ];
 }
 
-/// How many timeline steps [status] has finished (the next one is current); null when the status is off
-/// the normal path and no timeline is shown.
-int? orderTimelineDoneCount(OrderStatus status, {required bool selfPickup}) {
+/// The index of the timeline step [status] is in now (that step is current, the ones before it done):
+/// 0 placed, 1 confirmed, 2 packed / ready for pickup, 3 out for delivery (self pickup: picked up).
+/// Returns the step count (every step done) for a delivered / picked-up order, and null when the status is
+/// off the normal path (cancelled, rejected, failed, returned, unknown) and no timeline is shown.
+int? orderTimelineCurrentStep(OrderStatus status, {required bool selfPickup}) {
+  final steps = selfPickup ? 4 : 5;
   switch (status) {
+    // Waiting for the store: pending / awaiting_store_response, or a store that has answered only some
+    // items (partially_accepted) - the order is not confirmed yet.
     case OrderStatus.placed:
     case OrderStatus.partiallyAccepted:
-      return 1;
+      return 0;
+    // Accepted by the store; preparing = still being packed, so "Packed" is not reached yet.
     case OrderStatus.confirmed:
     case OrderStatus.preparing:
-      return 2;
+      return 1;
     case OrderStatus.readyForCustomerPickup:
-      return 3;
+      return 2;
+    // Delivery: packed and waiting for / handed to the rider. (A self-pickup order never gets these
+    // rider statuses; if it does, it is past confirmation but not ready at the counter yet.)
     case OrderStatus.readyForPickup:
     case OrderStatus.assigned:
+      return selfPickup ? 1 : 2;
     case OrderStatus.shipped:
     case OrderStatus.outForDelivery:
-      return selfPickup ? 2 : 3;
+      return selfPickup ? 1 : 3;
     case OrderStatus.delivered:
-      return selfPickup ? 4 : 5;
     case OrderStatus.pickedUpByCustomer:
-      return selfPickup ? 4 : 5;
+      return steps;
     case OrderStatus.cancelled:
     case OrderStatus.failed:
     case OrderStatus.returned:
