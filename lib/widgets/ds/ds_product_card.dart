@@ -80,15 +80,17 @@ class DsProductCard extends StatelessWidget {
   /// Screen-reader name of the card; defaults to the visible texts.
   final String? semanticLabel;
 
-  /// Height the text block needs below the picture in a fixed-height grid cell (ETA + 2-line name + unit +
-  /// rating + price). Cells shorter than picture + this shrink the picture, never the text.
-  static const double infoReserve = 136;
+  /// Height the text block needs below the picture in a fixed-height grid cell (ETA + 2-line name + rating +
+  /// price + padding). Cells shorter than picture + this shrink the picture, never the text.
+  static const double infoReserve = 122;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
     final l10n = context.l10n;
     const pad = DsSpace.sm;
+    // The picture runs to the card's edges (owner's reference, 3 Dec 2026); only its top corners are rounded.
+    const pictureRadius = BorderRadius.vertical(top: Radius.circular(DsRadius.card));
 
     final picture = Stack(
       children: [
@@ -96,16 +98,16 @@ class DsProductCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             excludeFromSemantics: true,
-            borderRadius: DsRadius.tileAll,
+            borderRadius: pictureRadius,
             child: ExcludeSemantics(child: Opacity(opacity: outOfStock ? 0.45 : 1, child: image)),
           ),
         ),
-        if (percentOff > 0 && !outOfStock) Positioned(top: 6, left: 6, child: DsDiscountTag(percentOff: percentOff)),
-        if (outOfStock) Positioned(top: 6, left: 6, child: _StockLabel(label: unavailableLabel ?? l10n.outOfStock)),
+        if (percentOff > 0 && !outOfStock) Positioned(top: pad, left: pad, child: DsDiscountTag(percentOff: percentOff)),
+        if (outOfStock) Positioned(top: pad, left: pad, child: _StockLabel(label: unavailableLabel ?? l10n.outOfStock)),
         if (topEnd != null) Positioned(top: 0, right: 0, child: topEnd!),
         // left: 0 + Align: the add control gets the picture width as its max (it narrows in 3-column grids).
         if (action != null)
-          Positioned(left: 0, right: 0, bottom: 0, child: Align(alignment: Alignment.centerRight, child: action!)),
+          Positioned(left: pad, right: 2, bottom: 2, child: Align(alignment: Alignment.centerRight, child: action!)),
       ],
     );
 
@@ -123,8 +125,7 @@ class DsProductCard extends StatelessWidget {
           ],
           Text(
             title,
-            // A fixed-height cell has room for a third line; free-height cards stay at two.
-            maxLines: fill ? 3 : 2,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ds.textStrong, height: 1.3),
           ),
@@ -158,21 +159,22 @@ class DsProductCard extends StatelessWidget {
               onTap: onTap,
               excludeFromSemantics: true,
               borderRadius: DsRadius.tileAll,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-                children: [
-                  ...texts(fill),
-                  if (fill) const Spacer() else const SizedBox(height: DsSpace.sm - 2),
-                  price,
-                ],
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(pad, 0, pad, pad),
+                // The price follows the name / rating directly: no gap in the middle of the card. Any spare
+                // height of a fixed cell stays below the price.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [...texts(fill), const SizedBox(height: DsSpace.xs + 2), price],
+                ),
               ),
             ),
           ),
         );
 
     return Container(
-      padding: const EdgeInsets.all(pad),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: ds.surface,
         borderRadius: DsRadius.cardAll,
@@ -186,7 +188,7 @@ class DsProductCard extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: [AspectRatio(aspectRatio: 1, child: picture), info(false)],
+              children: [ClipRRect(borderRadius: pictureRadius, child: AspectRatio(aspectRatio: 1, child: picture)), info(false)],
             );
           }
           // Fixed-height grid cell: same picture height in every card of a row, prices aligned at the bottom.
@@ -195,8 +197,8 @@ class DsProductCard extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: side, width: width, child: picture),
-              Expanded(child: info(true)),
+              ClipRRect(borderRadius: pictureRadius, child: SizedBox(height: side, width: width, child: picture)),
+              Expanded(child: Align(alignment: Alignment.topLeft, child: info(true))),
             ],
           );
         },

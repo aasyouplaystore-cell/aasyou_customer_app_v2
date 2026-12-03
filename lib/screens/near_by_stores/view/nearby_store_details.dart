@@ -956,13 +956,14 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
 
   Widget _buildProductGrid(List<ProductData> productData, bool hasReachedMax) {
     final int columns = isTablet(context) ? 3 : 2;
-    const double gap = DsSpace.md;
-    final double width = MediaQuery.sizeOf(context).width - DsSpace.lg * 2;
+    // Tight grid (owner, 3 Dec 2026): 8dp between cards and 12dp page margins.
+    const double gap = DsSpace.sm;
+    final double width = MediaQuery.sizeOf(context).width - DsSpace.md * 2;
     final double cellWidth = (width - gap * (columns - 1)) / columns;
-    // Picture 4:5 of the card's inner width, then the card's text block (ETA, name, rating, price).
-    final double extent = (cellWidth - DsSpace.sm * 2) * 0.8 + DsProductCard.infoReserve + DsSpace.sm * 2;
+    // Edge-to-edge picture (4:5 of the card width), then the card's text block (ETA, name, rating, price).
+    final double extent = cellWidth * 0.8 + DsProductCard.infoReserve;
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, DsSpace.sm),
+      padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm, DsSpace.md, DsSpace.sm),
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,

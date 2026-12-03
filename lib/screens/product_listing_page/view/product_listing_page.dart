@@ -504,13 +504,13 @@ class _ProductListingViewState extends State<_ProductListingView> {
   }
 
   static const double _gridPadding = DsSpace.md;
-  static const double _gridSpacing = DsSpace.sm + 2;
+  static const double _gridSpacing = DsSpace.sm;
 
-  /// Height of one grid cell: the picture (about 0.8 of the card width) plus the text block the shared
+  /// Height of one grid cell: the edge-to-edge picture (0.8 of the card width) plus the text block the shared
   /// product card reserves under it.
   double _cellExtent(double gridWidth, int crossAxisCount) {
     final cardWidth = (gridWidth - 2 * _gridPadding - (crossAxisCount - 1) * _gridSpacing) / crossAxisCount;
-    return DsProductCard.infoReserve + 8 + cardWidth * 0.82;
+    return DsProductCard.infoReserve + cardWidth * 0.8;
   }
 
   Widget _buildProductGrid(
