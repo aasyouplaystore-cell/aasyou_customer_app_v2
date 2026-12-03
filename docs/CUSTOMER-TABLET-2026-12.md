@@ -3,6 +3,30 @@
 Branch `design/customer-tablet` (worktree `wt-customer-tablet`), cut from `design/customer-redesign` @ 3c3d3cc.
 Companion to `docs/CUSTOMER-APP-REDESIGN-2026-12.md` (root repo) — same tokens, same kit, same harness.
 
+## Shell helper API (built by the shell agent; every screen agent uses exactly these)
+
+All exported from `package:aasyou/widgets/ds/ds.dart`. Phones (compact) must never take a tablet branch.
+
+| Need | Use | Notes |
+|---|---|---|
+| Which window class? | `context.dsBreakpoint` → `DsBreakpoint.compact / medium / expanded`; `context.isTablet`; `context.isExpanded`; pure: `DsBreakpoint.of(size)` | compact = shortestSide < 600 (all phones, any orientation); medium = tablet & width < 840; expanded = tablet & width >= 840. `isTablet(context)` in `config/helper.dart` delegates here. |
+| Widths | `DsSize.maxContentWidth` 600 · `maxFormWidth` 720 · `maxPageWidth` 1200 · `railWidth` 80 · `masterPaneWidth` 380 | |
+| Cap + centre a page | `DsContent(maxWidth: DsSize.maxPageWidth, child: ...)` or `ListView(padding: DsLayout.pageInsets(context, maxWidth: DsSize.maxPageWidth))` | Pass-through when the screen is narrower than the cap. To keep a phone exactly as today use `DsLayout.capFor(context, tablet: DsSize.maxPageWidth)` (infinity on phones). |
+| Grid columns | `DsLayout.columns(context, phone: 2, tablet: 3, wide: 4, width: constraints.maxWidth)` | Phones always get `phone`. On tablets `width` (default: screen width) >= 840 → `wide`, else `tablet`. Pass the pane width from a `LayoutBuilder` when the grid sits in a pane. |
+| Tiles with a natural minimum size | `DsLayout.gridColumnsFor(width, minTile, spacing: DsSpace.md, min: 1, max: 6)` | Pure width maths; use inside `LayoutBuilder` on the tablet branch. |
+| List + detail | `DsTwoPane(master: ..., detail: selected == null ? null : Detail(key: ValueKey(id)), placeholder: DsEmptyState(...))` | Two panes only when `DsTwoPane.isActive(context)` (= expanded); otherwise only `master`, so keep pushing the route when `!DsTwoPane.isActive(context)`. Master keeps its state across rotation. |
+| Bottom sheets | `showDsSheet(context, builder: (_) => DsSheet(...))` | Tablet → centred dialog (max 560 wide, 85% high, radius 24, no drag handle) automatically. |
+| A screen's own `showModalBottomSheet` | `if (dsSheetAsDialog(context)) return showDsDialogSheet<T>(context, builder: ..., useRootNavigator: ..., showClose: ..., placement: DsSheetPlacement.center/side);` then the untouched phone call | Content sees a MediaQuery the size of the frame (so `MediaQuery.size` maths stay sheet-sized) and a `DsSheetScope` (DsSheet hides its handle, `DsFloatingCloseButton` hides itself, nested sheets stay dialogs). `side` = full-height 420 panel at the end edge (filters). |
+| ScreenUtil | nothing to do | On tablets the design size equals the real logical size, so `.w/.h/.sp/.r` are plain dp (scale 1.0). Phones keep 360x690. Prefer plain dp / `DsSpace` in new tablet code. |
+| Shell | `DashboardNavScaffold` (dashboard.dart) | expanded → NavigationRail (80, ds.surface, brandSoft indicator) + 1dp divider + body; compact/medium → today's bottom nav. Tab pages get the width right of the rail (1280 - 81 = 1199). |
+| Tests | pump at `Size(1280, 800)`, `Size(800, 1280)`, `Size(412, 915)` with `devicePixelRatio = 1`; wrap in `ScreenUtilInit(designSize: screenUtilDesignSize(context))` like `test/tablet_shell_test.dart`; assert `tester.takeException()` is null | |
+| Shots | `shootLightAndDark(tester, name, build, size: kShotTabletLandscape / kShotTabletPortrait, dir: tabletShotsDir)`; loop `kShotTabletSizes` (`tablet-land` / `tablet-port` suffix) like `test/shots/tablet_shell_shots_test.dart` | Writes to `D:/Current_Developments/aasyou_2.0/reports/tablet-2026-12/customer/`. Run with `--dart-define=AASYOU_SHOTS=true --dart-define=AASYOU_SHOTS_TAG=tablet`. |
+
+Shared sheets already adaptive (shell): `showDsSheet` users (language, DsSelectField, ...), `CustomFilterBottomSheet.show`
+(side panel), `CustomSortBottomSheet` show (dialog), `showCustomisationsBottomSheet`, `showVariantBottomSheetWithAddons`,
+the product-card wishlist picker. Screen-owned sheets (cart, address, rate, store reviews, addon picker, home location,
+wishlist actions, product app bar) are converted by their group with the pattern above.
+
 ## Rules
 
 - **Tablet = `MediaQuery.sizeOf(context).shortestSide >= 600`.** Phones (shortest side < 600) must render

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:aasyou/config/design_tokens.dart';
+import 'package:aasyou/widgets/ds/ds_breakpoints.dart';
 import 'package:flutter/material.dart';
 
 /// Page layout helpers (the tablet rule of the redesign): phones use the full width with 16dp side
@@ -31,6 +32,46 @@ abstract final class DsLayout {
 
   /// True when the screen is wider than the content column (tablet / landscape).
   static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width > DsSize.maxContentWidth + 2 * DsSpace.lg;
+
+  /// Adaptive grid columns. Phones (any orientation) always get [phone] - today's count. On a tablet the
+  /// count follows the [width] the grid really has (pass `constraints.maxWidth` from a `LayoutBuilder`
+  /// when the grid sits in a pane; defaults to the screen width): >= 840dp gets [wide], else [tablet].
+  /// A missing value falls back to the next smaller one.
+  ///
+  /// ```dart
+  /// final cols = DsLayout.columns(context, phone: 2, tablet: 3, wide: 4);          // products
+  /// LayoutBuilder(builder: (context, c) =>
+  ///     GridView.count(crossAxisCount: DsLayout.columns(context, phone: 2, tablet: 3, wide: 4, width: c.maxWidth), ...));
+  /// ```
+  static int columns(BuildContext context, {required int phone, int? tablet, int? wide, double? width}) {
+    if (!context.isTablet) return phone;
+    final w = width ?? MediaQuery.sizeOf(context).width;
+    final t = tablet ?? phone;
+    return w >= DsBreakpoint.expandedWidth ? (wide ?? t) : t;
+  }
+
+  /// How many tiles of at least [minTile] dp fit in [width] with [spacing] between them, clamped to
+  /// [min]..[max]. Purely width-based (works in any pane); use it for tiles with a natural minimum size.
+  ///
+  /// ```dart
+  /// LayoutBuilder(builder: (context, c) {
+  ///   final cols = context.isTablet ? DsLayout.gridColumnsFor(c.maxWidth, 180, max: 6) : 2;
+  ///   ...
+  /// })
+  /// ```
+  static int gridColumnsFor(double width, double minTile, {double spacing = DsSpace.md, int min = 1, int? max}) {
+    if (!width.isFinite || width <= 0 || minTile <= 0) return min;
+    var n = ((width + spacing) / (minTile + spacing)).floor();
+    if (n < min) n = min;
+    if (max != null && n > max) n = max;
+    return n;
+  }
+
+  /// Width cap for the current window: [compact] (default `double.infinity` = full width, today's phone
+  /// layout) on phones, else [tablet]. Use with [DsContent] / [pageInsets]:
+  /// `DsContent(maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth), child: ...)`.
+  static double capFor(BuildContext context, {required double tablet, double compact = double.infinity}) =>
+      context.isTablet ? tablet : compact;
 }
 
 /// Caps [child] at [maxWidth] (default 600dp) and centres it; on a phone (not wider than the cap) it

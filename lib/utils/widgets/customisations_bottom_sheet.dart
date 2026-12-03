@@ -39,6 +39,33 @@ Future<void> showCustomisationsBottomSheet({
   final BuildContext parentContext = context;
   final CartBloc parentCartBloc = context.read<CartBloc>();
 
+  // Tablet: the same body in a centred dialog (lib/widgets/ds/ds_sheet.dart); phones keep the sheet.
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+      context,
+      useRootNavigator: true,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      builder: (_) => _CustomisationsSheetBody(
+        productId: productId,
+        storeId: storeId,
+        productName: productName,
+        productSlug: productSlug,
+        productImage: productImage,
+        quantityStepSize: quantityStepSize,
+        minQty: minQty,
+        totalAllowedQuantity: totalAllowedQuantity,
+        isStoreOpen: isStoreOpen,
+        indicator: indicator,
+        parentContext: parentContext,
+        parentCartBloc: parentCartBloc,
+        onAddNewCustomisation: onAddNewCustomisation,
+        addressId: addressId,
+        promoCode: promoCode,
+        rushDelivery: rushDelivery,
+        useWallet: useWallet,
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

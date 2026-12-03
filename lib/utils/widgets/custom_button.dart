@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 
 class CustomButton extends StatelessWidget {
@@ -29,7 +27,7 @@ class CustomButton extends StatelessWidget {
     final effectiveOnPressed = (isDisabled || isLoading) ? null : onPressed;
 
     return SizedBox(
-      height: height ?? (isTablet(context) ? 40.h : 48),
+      height: height ?? 48, // phone and tablet: 48dp tap target (.h is 1:1 on tablets now)
       width: width,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(

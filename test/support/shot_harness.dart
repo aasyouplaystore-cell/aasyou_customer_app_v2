@@ -50,6 +50,15 @@ const Size kShotSize = Size(412, 915);
 /// Twice the phone height, for long pages in one image (`home-full`, `cart-full`).
 const Size kShotTallSize = Size(412, 1830);
 
+/// Landscape tablet (DsBreakpoint.expanded: NavigationRail, two-pane screens).
+const Size kShotTabletLandscape = Size(1280, 800);
+
+/// Portrait tablet (DsBreakpoint.medium: bottom nav, capped content, more grid columns).
+const Size kShotTabletPortrait = Size(800, 1280);
+
+/// Both tablet sizes with their file-name suffix: `<name>-tablet-land` / `<name>-tablet-port`.
+const Map<String, Size> kShotTabletSizes = {'tablet-land': kShotTabletLandscape, 'tablet-port': kShotTabletPortrait};
+
 /// Device pixel ratio of the written PNGs (824 x 1830 px).
 const double kShotPixelRatio = 2.0;
 
@@ -64,6 +73,14 @@ String get shotsDir {
   if (_shotsDirOverride.isNotEmpty) return _shotsDirOverride;
   final sep = Platform.pathSeparator;
   return [Directory.current.parent.path, 'reports', 'customer-redesign-2026-12', 'shots'].join(sep);
+}
+
+/// Tablet shots: `reports/tablet-2026-12/customer` next to the worktree (AASYOU_SHOTS_DIR overrides).
+/// Pass it as `dir:` to [shootLightAndDark].
+String get tabletShotsDir {
+  if (_shotsDirOverride.isNotEmpty) return _shotsDirOverride;
+  final sep = Platform.pathSeparator;
+  return [Directory.current.parent.path, 'reports', 'tablet-2026-12', 'customer'].join(sep);
 }
 
 /// File name for a shot: `<tag>-<name>-<light|dark>.png` (tag only when [kShotsTag] is set and [tagged]).
@@ -182,8 +199,8 @@ Future<void> settleShot(WidgetTester tester, {int frames = 6, int rounds = 5, in
 bool _precachable(ImageProvider provider) =>
     provider is AssetBundleImageProvider || provider is MemoryImage || provider is ResizeImage;
 
-/// Writes the boundary pumped by [pumpShot] to `<shotsDir>/<fileName>`. Returns the file.
-Future<File> writeShot(WidgetTester tester, String fileName) async {
+/// Writes the boundary pumped by [pumpShot] to `<dir ?? shotsDir>/<fileName>`. Returns the file.
+Future<File> writeShot(WidgetTester tester, String fileName, {String? dir}) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(kShotBoundaryKey));
   final bytes = await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: kShotPixelRatio);
@@ -194,7 +211,7 @@ Future<File> writeShot(WidgetTester tester, String fileName) async {
       image.dispose();
     }
   });
-  final file = File('$shotsDir${Platform.pathSeparator}$fileName');
+  final file = File('${dir ?? shotsDir}${Platform.pathSeparator}$fileName');
   file.parent.createSync(recursive: true);
   file.writeAsBytesSync(bytes!);
   return file;
@@ -203,7 +220,8 @@ Future<File> writeShot(WidgetTester tester, String fileName) async {
 /// Pumps `build(brightness)` once light and once dark, writing `<name>-light.png` and `<name>-dark.png`
 /// (with the [kShotsTag] prefix). [before] runs before each pump (e.g. to reset app singletons);
 /// [prepare] runs after the first settle (e.g. to scroll or open a sheet). [size] defaults to the phone
-/// size; a taller size shows a long page in one image. Exceptions the page throws while rendering are
+/// size (tablets: [kShotTabletLandscape] / [kShotTabletPortrait]); a taller size shows a long page in one
+/// image. [dir] overrides [shotsDir] (tablet shots: [tabletShotsDir]). Exceptions the page throws while rendering are
 /// collected (not fatal: the shot still shows the current look) and returned in [ShotResult.errors].
 Future<ShotResult> shootLightAndDark(
   WidgetTester tester,
@@ -213,6 +231,7 @@ Future<ShotResult> shootLightAndDark(
   Future<void> Function(WidgetTester tester)? prepare,
   Size size = kShotSize,
   bool tagged = true,
+  String? dir,
 }) async {
   await loadShotFonts();
   setShotView(tester, size: size);
@@ -237,7 +256,7 @@ Future<ShotResult> shootLightAndDark(
         await settleShot(tester);
         collect();
       }
-      result.files.add(await writeShot(tester, shotFileName(name, brightness, tagged: tagged)));
+      result.files.add(await writeShot(tester, shotFileName(name, brightness, tagged: tagged), dir: dir));
       // Dispose the tree (cancels page timers) before the next theme.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));

@@ -40,6 +40,38 @@ void showVariantBottomSheetWithAddons({
   final BuildContext parentContext = context;
   final CartBloc parentCartBloc = context.read<CartBloc>();
 
+  Widget sheet(BuildContext bottomSheetContext) => VariantSelectionBottomSheet(
+        variants: variantsList,
+        productData: productData,
+        productTitle: productData.title,
+        productImage: productImage,
+        width: MediaQuery.of(bottomSheetContext).size.width,
+        height: MediaQuery.of(bottomSheetContext).size.height,
+        storeId: storeId,
+        onVariantSelected: (ProductVariants selectedVariant) {},
+        onClose: () {
+          GoRouter.of(context).pop();
+        },
+        addressId: addressId,
+        promoCode: promoCode,
+        rushDelivery: rushDelivery,
+        useWallet: useWallet,
+        isFromCartPage: isFromCartPage,
+        parentContext: parentContext,
+        parentCartBloc: parentCartBloc,
+      );
+
+  // Tablet: a centred dialog (its MediaQuery is the dialog's size, so width/height above stay sheet-sized).
+  if (dsSheetAsDialog(context)) {
+    showDsDialogSheet<void>(
+      context,
+      useRootNavigator: true,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      builder: sheet,
+    );
+    return;
+  }
+
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -57,26 +89,7 @@ void showVariantBottomSheetWithAddons({
     useRootNavigator: true,
     builder: (BuildContext bottomSheetContext) {
       return SpringBottomSheet(
-        child: VariantSelectionBottomSheet(
-          variants: variantsList,
-          productData: productData,
-          productTitle: productData.title,
-          productImage: productImage,
-          width: MediaQuery.of(bottomSheetContext).size.width,
-          height: MediaQuery.of(bottomSheetContext).size.height,
-          storeId: storeId,
-          onVariantSelected: (ProductVariants selectedVariant) {},
-          onClose: () {
-            GoRouter.of(context).pop();
-          },
-          addressId: addressId,
-          promoCode: promoCode,
-          rushDelivery: rushDelivery,
-          useWallet: useWallet,
-          isFromCartPage: isFromCartPage,
-          parentContext: parentContext,
-          parentCartBloc: parentCartBloc,
-        ),
+        child: sheet(bottomSheetContext),
       );
     },
   );

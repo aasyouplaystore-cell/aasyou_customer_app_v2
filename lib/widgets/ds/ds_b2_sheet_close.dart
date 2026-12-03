@@ -1,4 +1,5 @@
 import 'package:aasyou/config/design_tokens.dart';
+import 'package:aasyou/widgets/ds/ds_sheet.dart';
 import 'package:flutter/material.dart';
 
 /// Round white close button that floats above a tall bottom sheet (filter, sort): 48dp tap target,
@@ -14,6 +15,7 @@ import 'package:flutter/material.dart';
 ///   ]),
 /// );
 /// ```
+/// Inside the tablet dialog frame (`showDsDialogSheet`) it renders nothing: open that with `showClose: true`.
 class DsFloatingCloseButton extends StatelessWidget {
   const DsFloatingCloseButton({super.key, this.onPressed});
 
@@ -22,6 +24,7 @@ class DsFloatingCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (DsSheetScope.inDialogOf(context)) return const SizedBox.shrink();
     final ds = context.ds;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: DsSpace.xl),

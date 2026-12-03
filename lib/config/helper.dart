@@ -7,6 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:http/http.dart' as http;
 import 'package:aasyou/config/settings_data_instance.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds_breakpoints.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -87,10 +88,18 @@ class MediaQueryHelper {
   }
 }
 
-bool isTablet(BuildContext context) {
-  final shortestSide = MediaQuery.of(context).size.shortestSide;
-  return shortestSide >= 600;
+/// Design size for `ScreenUtilInit` (lib/main.dart, test/shots/shot_app.dart). Phones keep ScreenUtil's
+/// default 360x690 (today's look, unchanged). Tablets get their real logical size, so `.w/.h/.sp/.r`
+/// scale by 1.0 and mean plain dp; with the default a 1280dp-wide tablet blew every one of them up ~3.5x.
+/// Needs a MediaQuery above (the root `View` provides one); rebuilds on rotation.
+Size screenUtilDesignSize(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  if (!DsBreakpoint.of(size).isTablet || size.isEmpty) return ScreenUtil.defaultSize;
+  return size;
 }
+
+/// Shortest side >= 600dp (medium or expanded); delegates to `DsBreakpoint` (lib/widgets/ds/ds_breakpoints.dart).
+bool isTablet(BuildContext context) => context.isTablet;
 
 bool isCartItemReachedMaxLimit(BuildContext context) {
   final int totalCartItems = context.read<GetUserCartBloc>().totalCartItems;
@@ -101,6 +110,9 @@ bool isCartItemReachedMaxLimit(BuildContext context) {
 
 double getMaxCrossAxisExtent(BuildContext context) {
   final screenWidth = MediaQuery.of(context).size.width;
+  // Tablets: plain dp so tiles stay phone-sized and the grid gets more columns (ScreenUtil's .w would
+  // scale the tile with the screen and keep the column count of a phone).
+  if (context.isTablet) return 200;
   if (screenWidth > 500) {
     return 200.w; // Large screens (e.g., desktops)
   } else if (screenWidth > 300) {
