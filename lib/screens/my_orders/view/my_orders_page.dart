@@ -19,6 +19,8 @@ import '../model/order_filter_model.dart';
 import '../model/order_labels.dart';
 import '../widgets/my_order_card.dart';
 import '../widgets/order_filter_bottom_sheet.dart';
+import '../bloc/order_detail/order_detail_bloc.dart';
+import 'order_detail_page.dart';
 
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({super.key});
@@ -29,6 +31,9 @@ class MyOrdersPage extends StatefulWidget {
 
 class _MyOrdersPageState extends State<MyOrdersPage> {
   OrderFilter _filter = const OrderFilter();
+
+  /// Landscape tablet: the order shown in the detail pane (null = the first one in the list).
+  String? _selectedSlug;
   @override
   void initState() {
     super.initState();
@@ -97,6 +102,32 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       ],
       body: BlocBuilder<GetMyOrderBloc, GetMyOrderState>(
         builder: (context, state) {
+          final list = _buildList(context, state, l10n);
+          // Landscape tablet: orders on the left, the selected order's details on the right (the first
+          // order until one is tapped). Phones and portrait tablets keep pushing the detail route.
+          if (!DsTwoPane.isActive(context)) {
+            return context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: list) : list;
+          }
+          final orders = state is GetMyOrderLoaded ? state.myOrderData : const [];
+          if (orders.isEmpty) return list;
+          final slugs = [for (final o in orders) o.slug];
+          final slug = slugs.contains(_selectedSlug) ? _selectedSlug! : orders.first.slug!;
+          return DsTwoPane(
+            master: list,
+            detail: BlocProvider(
+              key: ValueKey('order-pane-$slug'),
+              create: (_) => OrderDetailBloc(),
+              child: OrderDetailPage(orderSlug: slug, embedded: true),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildList(BuildContext context, GetMyOrderState state, AppLocalizations? l10n) {
+    return Builder(
+        builder: (context) {
           if (state is GetMyOrderLoading) {
             return const Center(
               child: CustomCircularProgressIndicator(),
@@ -166,7 +197,14 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                     }
                     final order = state.myOrderData[index];
                     return OrderDeliveryCard(
+                        selected: DsTwoPane.isActive(context) &&
+                            order.slug == (_selectedSlug ?? state.myOrderData.first.slug),
                         onTap: () {
+                          // Landscape tablet: show it in the detail pane instead of pushing a route.
+                          if (DsTwoPane.isActive(context)) {
+                            setState(() => _selectedSlug = order.slug);
+                            return;
+                          }
                           // Self pickup has nothing to track on a map (#92).
                           if (order.status == 'delivered' ||
                               (order.deliveryMode ?? '') == 'self_pickup') {
@@ -227,7 +265,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
           return const SizedBox.shrink();
         },
-      ),
     );
   }
 

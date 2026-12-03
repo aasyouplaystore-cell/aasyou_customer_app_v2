@@ -216,38 +216,41 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                 bottomNavigationBar: _showAsVerified
                     ? null
                     : DsBottomBar(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            BlocBuilder<UserVerificationBloc,
-                                UserVerificationState>(
-                              builder: (context, verState) {
-                                final isVerifying = verState is VerifyingUser;
-                                final isTaken = verState is UserVerified &&
-                                    verState.isUserVerified == true;
-                                final disabled =
-                                    isBusy || isVerifying || isTaken;
-                                return DsButton(
-                                  height: 52,
-                                  onPressed: disabled ? null : _onSendPressed,
-                                  label: hasSent
-                                      ? l10n.resendEmail
-                                      : l10n.sendVerificationEmail,
-                                );
-                              },
-                            ),
-                            if (hasSent) ...[
-                              const SizedBox(height: DsSpace.sm),
-                              DsButton(
-                                height: 52,
-                                variant: DsButtonVariant.outline,
-                                onPressed:
-                                    isBusy ? null : _onCheckStatusPressed,
-                                label: l10n.checkVerificationStatus,
+                        child: DsContent(
+                      maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                      child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              BlocBuilder<UserVerificationBloc,
+                                  UserVerificationState>(
+                                builder: (context, verState) {
+                                  final isVerifying = verState is VerifyingUser;
+                                  final isTaken = verState is UserVerified &&
+                                      verState.isUserVerified == true;
+                                  final disabled =
+                                      isBusy || isVerifying || isTaken;
+                                  return DsButton(
+                                    height: 52,
+                                    onPressed: disabled ? null : _onSendPressed,
+                                    label: hasSent
+                                        ? l10n.resendEmail
+                                        : l10n.sendVerificationEmail,
+                                  );
+                                },
                               ),
+                              if (hasSent) ...[
+                                const SizedBox(height: DsSpace.sm),
+                                DsButton(
+                                  height: 52,
+                                  variant: DsButtonVariant.outline,
+                                  onPressed:
+                                      isBusy ? null : _onCheckStatusPressed,
+                                  label: l10n.checkVerificationStatus,
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
+                          ),
+                    ),
                       ),
                 body: Stack(
                   children: [

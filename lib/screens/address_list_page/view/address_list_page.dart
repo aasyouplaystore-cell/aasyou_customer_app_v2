@@ -71,10 +71,14 @@ class _AddressListPageState extends State<AddressListPage> {
             return const SizedBox.shrink();
           }
           return DsBottomBar(
-            child: DsButton(
-              label: l10n?.addAddress ?? 'Add Address',
-              icon: Icons.add_rounded,
-              onPressed: _navigateToAddAddress,
+            // Tablets: the button centred at the form width instead of edge to edge.
+            child: DsContent(
+              maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+              child: DsButton(
+                label: l10n?.addAddress ?? 'Add Address',
+                icon: Icons.add_rounded,
+                onPressed: _navigateToAddAddress,
+              ),
             ),
           );
         },
@@ -91,13 +95,35 @@ class _AddressListPageState extends State<AddressListPage> {
       onRefresh: () async {
         context.read<GetAddressListBloc>().add(FetchUserAddressList());
       },
-      child: ListView.builder(
-        padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl),
-        itemCount: state.addressList.length,
-        itemBuilder: (context, index) {
-          final address = state.addressList[index];
-          return _buildAddressCard(address);
-        },
+      child: context.isExpanded
+          ? _buildAddressGrid(state)
+          : ListView.builder(
+              padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl),
+              itemCount: state.addressList.length,
+              itemBuilder: (context, index) {
+                final address = state.addressList[index];
+                return _buildAddressCard(address);
+              },
+            ),
+    );
+  }
+
+  /// Landscape tablet: two address cards per row inside a centred [DsSize.maxPageWidth] column.
+  Widget _buildAddressGrid(GetAddressListLoaded state) {
+    final list = state.addressList;
+    return ListView.builder(
+      key: const Key('address-grid'),
+      padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl, maxWidth: DsSize.maxPageWidth),
+      itemCount: (list.length + 1) ~/ 2,
+      itemBuilder: (context, row) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildAddressCard(list[row * 2])),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: row * 2 + 1 < list.length ? _buildAddressCard(list[row * 2 + 1]) : const SizedBox.shrink(),
+          ),
+        ],
       ),
     );
   }

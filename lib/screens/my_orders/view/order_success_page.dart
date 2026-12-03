@@ -96,7 +96,7 @@ class _OrderSuccessPageState extends State<OrderSuccessPage> {
                         if (o.slug == widget.orderSlug) orderId = o.id;
                       }
                     }
-                    return OrderResultView(
+                    final view = OrderResultView(
                       title: l10n.orderPlaced,
                       address: widget.address,
                       addressType: widget.addressType,
@@ -106,6 +106,8 @@ class _OrderSuccessPageState extends State<OrderSuccessPage> {
                       secondaryLabel: l10n.ordRdContinueShopping,
                       onSecondary: () => GoRouter.of(context).pop(),
                     );
+                    // Tablets: the result card and its buttons in a centred form-width column.
+                    return context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: view) : view;
                   },
                 ),
               ),

@@ -37,7 +37,11 @@ import '../widgets/order_note_display_widget.dart';
 
 class OrderDetailPage extends StatefulWidget {
   final String orderSlug;
-  const OrderDetailPage({super.key, required this.orderSlug});
+
+  /// Shown in the right pane of My orders on a landscape tablet (not pushed as a route): the title bar
+  /// has no back button and the action bar stays inside the pane.
+  final bool embedded;
+  const OrderDetailPage({super.key, required this.orderSlug, this.embedded = false});
 
   @override
   State<OrderDetailPage> createState() => _OrderDetailPageState();
@@ -97,17 +101,24 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         children: [
           BlocBuilder<OrderDetailBloc, OrderDetailState>(
             builder: (context, state) {
+              final bar = _buildBottomBar(state);
               return CustomScaffold(
                 showViewCart: false,
                 title: AppLocalizations.of(context)?.orderSummary ??
                     'Order Summary',
                 showAppBar: true,
+                appBar: widget.embedded ? _embeddedTitleBar(context) : null,
                 backgroundColor: context.ds.bg,
-                body: CustomRefreshIndicator(
-                  onRefresh: _fetchOrder,
-                  child: _buildBody(context, state),
+                body: _capped(
+                  context,
+                  CustomRefreshIndicator(
+                    onRefresh: _fetchOrder,
+                    child: _buildBody(context, state),
+                  ),
                 ),
-                bottomNavigationBar: _buildBottomBar(state),
+                bottomNavigationBar: bar == null || !context.isTablet
+                    ? bar
+                    : ColoredBox(color: context.ds.surface, child: _capped(context, bar)),
               );
             },
           ),
@@ -130,6 +141,34 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// Tablets: the order column centred at the form width (standalone and in the My orders pane).
+  /// Phones: unchanged.
+  Widget _capped(BuildContext context, Widget child) {
+    if (!context.isTablet) return child;
+    return DsContent(maxWidth: DsSize.maxFormWidth, child: child);
+  }
+
+  /// Title bar of the embedded detail pane: same title, no back button (nothing to go back to).
+  PreferredSizeWidget _embeddedTitleBar(BuildContext context) {
+    final ds = context.ds;
+    return AppBar(
+      key: const Key('order-detail-pane-bar'),
+      automaticallyImplyLeading: false,
+      backgroundColor: ds.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      titleSpacing: DsSpace.lg,
+      title: Text(
+        AppLocalizations.of(context)?.orderSummary ?? 'Order Summary',
+        style: DsText.sectionTitle(ds),
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: ds.divider),
       ),
     );
   }

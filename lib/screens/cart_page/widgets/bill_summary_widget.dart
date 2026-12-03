@@ -85,7 +85,7 @@ class BillSummaryWidget extends StatelessWidget {
             Text(
               l10n?.billDetails ?? 'Bill details',
               style: TextStyle(
-                fontSize: isTablet(context) ? 24 : 18,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.tertiary,
               ),

@@ -54,7 +54,7 @@ class _WalletUsageWidgetState extends State<WalletUsageWidget> {
                   Text(
                     AppLocalizations.of(context)?.shopUseWalletBalance ?? 'Use Wallet Balance',
                     style: TextStyle(
-                      fontSize: isTablet(context) ? 24 : 15.sp,
+                      fontSize: isTablet(context) ? 17 : 15.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

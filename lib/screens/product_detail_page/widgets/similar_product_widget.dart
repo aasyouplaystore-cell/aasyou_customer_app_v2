@@ -42,19 +42,25 @@ class SimilarProductWidget extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: DsSpace.md),
-              GridView.builder(
+              LayoutBuilder(builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                return GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 // padding: EdgeInsets.only(left: 15.0, right: 15.0),
                 scrollDirection: Axis.vertical,
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isTablet(context) ? 4 : 3,
+                  // Phones 3; tablets as many ~150dp cards as the column fits (4 in the 720
+                  // portrait column, 4-5 beside the landscape gallery).
+                  crossAxisCount: isTablet(context)
+                      ? DsLayout.gridColumnsFor(width - 2 * DsSpace.sm, 140, spacing: 8, min: 4, max: 5)
+                      : 3,
                   mainAxisSpacing: 8.0,
                   crossAxisSpacing: 8.0,
                   // Tightened slightly to leave room for the
                   // "Recommended" chip in the card.
-                  childAspectRatio: isTablet(context) ? 0.55 : 0.42,
+                  childAspectRatio: isTablet(context) ? 0.5 : 0.42,
                 ),
                 itemCount: product.length > 12 ? 12 : product.length,
                 itemBuilder: (context, index) {
@@ -148,7 +154,8 @@ class SimilarProductWidget extends StatelessWidget {
 
                   return card;
                 },
-              ),
+              );
+              }),
             ],
           ),
         ),

@@ -209,7 +209,10 @@ class _PosBillPageState extends State<PosBillPage> {
           bill?.storeName.isNotEmpty == true ? bill!.storeName.toStoreDisplayName() : (l10n?.billTitle ?? 'Bill'),
         ),
       ),
-      body: body,
+      body: DsContent(
+  maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+  child: body,
+),
     );
   }
 }

@@ -46,7 +46,7 @@ class DeliveryTypeWidget extends StatelessWidget {
           Text(
             l10n?.deliveryType ?? 'Delivery Type',
             style: TextStyle(
-              fontSize: isTablet(context) ? 24 : 16,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: context.ds.textStrong,
             ),
@@ -175,7 +175,7 @@ class DeliveryTypeWidget extends StatelessWidget {
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: isTablet(context) ? 18 : 14,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: context.ds.textStrong,
                               ),
@@ -196,7 +196,7 @@ class DeliveryTypeWidget extends StatelessWidget {
                         Text(
                           subtitle,
                           style: TextStyle(
-                            fontSize: isTablet(context) ? 14 : 12,
+                            fontSize: 12,
                             color: context.ds.textMuted,
                             height: 1.3,
                           ),

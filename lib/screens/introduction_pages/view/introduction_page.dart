@@ -71,6 +71,8 @@ class _IntroductionPageState extends State<IntroductionPage> {
       backgroundColor: ds.surface,
       body: SafeArea(
         child: DsContent(
+          // Landscape tablet: a wider stage (illustration beside the text); elsewhere 600 as before.
+          maxWidth: context.isExpanded ? 1000 : DsSize.maxContentWidth,
           child: Column(
             children: [
               // Brand + skip
@@ -126,10 +128,13 @@ class _IntroductionPageState extends State<IntroductionPage> {
               const SizedBox(height: DsSpace.xxl),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
-                child: DsButton(
-                  height: 52,
-                  label: isLast ? l10n.startShopping : l10n.next,
-                  onPressed: _advance,
+                child: DsContent(
+                  maxWidth: context.isExpanded ? 420 : double.infinity,
+                  child: DsButton(
+                    height: 52,
+                    label: isLast ? l10n.startShopping : l10n.next,
+                    onPressed: _advance,
+                  ),
                 ),
               ),
               const SizedBox(height: DsSpace.xxl),
@@ -157,6 +162,7 @@ class _IntroPageView extends StatelessWidget {
     final ds = context.ds;
     return LayoutBuilder(
       builder: (context, box) {
+        if (context.isExpanded) return _buildSideBySide(context, box);
         final artHeight = (box.maxHeight * 0.56).clamp(200.0, 380.0);
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
@@ -203,6 +209,63 @@ class _IntroPageView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+
+extension on _IntroPageView {
+  /// Landscape tablet: the illustration stage on the left, title and text on the right.
+  Widget _buildSideBySide(BuildContext context, BoxConstraints box) {
+    final ds = context.ds;
+    final artHeight = (box.maxHeight * 0.85).clamp(220.0, 440.0);
+    return Padding(
+      key: const Key('intro-side-by-side'),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: artHeight,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [ds.surfaceTint, ds.isDark ? ds.bg : ds.surface],
+                ),
+                borderRadius: BorderRadius.circular(DsRadius.sheet + 4),
+              ),
+              padding: const EdgeInsets.all(DsSpace.lg),
+              child: ExcludeSemantics(
+                child: Center(child: FittedBox(fit: BoxFit.contain, child: page.art)),
+              ),
+            ),
+          ),
+          const SizedBox(width: DsSpace.xxl + DsSpace.sm),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      page.title,
+                      style: DsText.stat(ds).copyWith(fontSize: 28, height: 1.2),
+                    ),
+                  ),
+                  const SizedBox(height: DsSpace.md),
+                  Text(
+                    page.body,
+                    style: DsText.body(ds).copyWith(color: ds.textMuted, height: 1.5, fontSize: 16),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -94,7 +94,10 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
               appBar: DsSubPageBar(title: l10n.addMoney),
               body: ListView(
                 padding: DsLayout.pageInsets(context,
-                    top: DsSpace.lg, bottom: DsSpace.xxl),
+                    top: DsSpace.lg,
+                    bottom: DsSpace.xxl,
+                    // Tablets: forms at the form width.
+                    maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
                 children: [
                   DsCard(
                     padding: const EdgeInsets.all(DsSpace.xl),
@@ -164,56 +167,59 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                 ],
               ),
               bottomNavigationBar: DsBottomBar(
+                child: DsContent(
+                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
                 child: DsButton(
-                  label: l10n.addMoney,
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: () async {
-                    // Validate amount
-                    if (_selectedAmount == null || _selectedAmount! < 1) {
-                      ToastManager.show(
-                        context: context,
-                        message: AppLocalizations.of(context)!
-                            .pleaseEnterAnAmountGreaterThanOrEqualTo1,
-                        type: ToastType.error,
-                      );
-                      return;
-                    }
-
-                    final paymentMethodType = await context.push(
-                      AppRoutes.paymentOptions,
-                      extra: {
-                        'totalAmount': _selectedAmount,
-                        'isFromAddMoney': true
-                      },
-                    );
-
-                    if (paymentMethodType != null &&
-                        paymentMethodType is PaymentMethodType) {
-                      final paymentMethod = PaymentConfig.getPaymentMethodByType(
-                          paymentMethodType);
-                      if (paymentMethod != null) {
-                        setState(() {
-                          selectedPaymentMethod = paymentMethod.id;
-                          selectedPaymentMethodType = paymentMethod.type;
-                        });
+                    label: l10n.addMoney,
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: () async {
+                      // Validate amount
+                      if (_selectedAmount == null || _selectedAmount! < 1) {
+                        ToastManager.show(
+                          context: context,
+                          message: AppLocalizations.of(context)!
+                              .pleaseEnterAnAmountGreaterThanOrEqualTo1,
+                          type: ToastType.error,
+                        );
+                        return;
                       }
-                    }
-                    if (context.mounted) {
-                      context.read<PaymentBloc>().add(InitiatePaymentEvent(
-                          amount: _selectedAmount!.toDouble(),
-                          paymentMethodType: selectedPaymentMethodType!,
-                          additionalData: {
-                            'customerName':
-                                Global.userData?.name.toString() ?? '',
-                            'email': Global.userData?.email.toString() ?? '',
-                            'phone': Global.userData?.mobile.toString() ?? '',
-                          },
-                          description: '',
-                          addMoneyToWallet: true,
-                          context: context));
-                    }
-                  },
-                ),
+
+                      final paymentMethodType = await context.push(
+                        AppRoutes.paymentOptions,
+                        extra: {
+                          'totalAmount': _selectedAmount,
+                          'isFromAddMoney': true
+                        },
+                      );
+
+                      if (paymentMethodType != null &&
+                          paymentMethodType is PaymentMethodType) {
+                        final paymentMethod = PaymentConfig.getPaymentMethodByType(
+                            paymentMethodType);
+                        if (paymentMethod != null) {
+                          setState(() {
+                            selectedPaymentMethod = paymentMethod.id;
+                            selectedPaymentMethodType = paymentMethod.type;
+                          });
+                        }
+                      }
+                      if (context.mounted) {
+                        context.read<PaymentBloc>().add(InitiatePaymentEvent(
+                            amount: _selectedAmount!.toDouble(),
+                            paymentMethodType: selectedPaymentMethodType!,
+                            additionalData: {
+                              'customerName':
+                                  Global.userData?.name.toString() ?? '',
+                              'email': Global.userData?.email.toString() ?? '',
+                              'phone': Global.userData?.mobile.toString() ?? '',
+                            },
+                            description: '',
+                            addMoneyToWallet: true,
+                            context: context));
+                      }
+                    },
+                  ),
+              ),
               ),
             ),
 

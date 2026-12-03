@@ -216,19 +216,22 @@ class _MobileVerificationPageState extends State<MobileVerificationPage> {
           bottomNavigationBar: _showAsVerified
               ? null
               : DsBottomBar(
-                  child: BlocBuilder<UserVerificationBloc, UserVerificationState>(
-                    builder: (context, verState) {
-                      final isVerifying = verState is VerifyingUser;
-                      final isTaken = verState is UserVerified &&
-                          verState.isUserVerified == true;
-                      final disabled = isBusy || isVerifying || isTaken;
-                      return DsButton(
-                        height: 52,
-                        label: l10n.sendOtp,
-                        onPressed: disabled ? null : _onSendPressed,
-                      );
-                    },
-                  ),
+                  child: DsContent(
+                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                child: BlocBuilder<UserVerificationBloc, UserVerificationState>(
+                      builder: (context, verState) {
+                        final isVerifying = verState is VerifyingUser;
+                        final isTaken = verState is UserVerified &&
+                            verState.isUserVerified == true;
+                        final disabled = isBusy || isVerifying || isTaken;
+                        return DsButton(
+                          height: 52,
+                          label: l10n.sendOtp,
+                          onPressed: disabled ? null : _onSendPressed,
+                        );
+                      },
+                    ),
+              ),
                 ),
           body: Stack(
             children: [
