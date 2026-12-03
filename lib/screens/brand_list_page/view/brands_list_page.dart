@@ -47,9 +47,17 @@ class _BrandsListPageState extends State<BrandsListPage> {
               return const NoProductPage();
             }
 
-            final columns = MediaQuery.of(context).size.width > 600 ? 6 : 3;
+            // Tablets: 5 (portrait) / 6 (landscape).
+            final columns = context.isTablet
+                ? DsLayout.columns(context, phone: 3, tablet: 5, wide: 6)
+                : MediaQuery.of(context).size.width > 600
+                    ? 6
+                    : 3;
             return ListView(
-              padding: const EdgeInsets.all(DsSpace.lg),
+              // Tablets: a centred column of at most DsSize.maxPageWidth.
+                      padding: context.isTablet
+                          ? DsLayout.pageInsets(context, top: DsSpace.lg, bottom: DsSpace.lg, maxWidth: DsSize.maxPageWidth)
+                          : const EdgeInsets.all(DsSpace.lg),
               children: [
                 DsCard(
                   child: LayoutBuilder(

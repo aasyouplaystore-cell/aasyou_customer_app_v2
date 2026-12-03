@@ -90,7 +90,10 @@ class HomeMarketCategoriesGrid extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
-          final columns = width >= 560 ? 4 : 2;
+          // Phones: 2 (4 in landscape). Tablets: 3 (portrait) / 6 (landscape) phone-sized tiles, two rows.
+          final columns = context.isTablet
+              ? DsLayout.columns(context, phone: 2, tablet: 3, wide: 6, width: width)
+              : (width >= 560 ? 4 : 2);
           // Two rows at most (4 tiles on a phone); "View all" lists the rest.
           final visible = categories.take(columns * 2).toList();
 
@@ -326,12 +329,16 @@ class _LoadingSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final tile = (constraints.maxWidth - DsSpace.md) / 2;
+                final count = context.isTablet
+                    ? DsLayout.columns(context, phone: 2, tablet: 3, wide: 6, width: constraints.maxWidth)
+                    : 2;
+                final tile = (constraints.maxWidth - DsSpace.md * (count - 1)) / count;
                 return Row(
                   children: [
-                    DsSkeleton(width: tile, height: tile * 2 / 3 + 56, borderRadius: DsRadius.cardAll),
-                    const SizedBox(width: DsSpace.md),
-                    DsSkeleton(width: tile, height: tile * 2 / 3 + 56, borderRadius: DsRadius.cardAll),
+                    for (var i = 0; i < count; i++) ...[
+                      if (i > 0) const SizedBox(width: DsSpace.md),
+                      DsSkeleton(width: tile, height: tile * 2 / 3 + 56, borderRadius: DsRadius.cardAll),
+                    ],
                   ],
                 );
               },

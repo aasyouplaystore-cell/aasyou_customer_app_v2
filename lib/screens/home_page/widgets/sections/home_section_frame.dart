@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
+import '../tablet_rows.dart';
+
 /// Space above every home section (customer redesign, Dec 2026). Each section brings its own top gap and a
 /// hidden section draws nothing, so gaps never stack up into dead white bands.
 const double kHomeSectionGap = DsSpace.lg;
@@ -98,15 +100,50 @@ class HomeRail extends StatelessWidget {
 /// Cards in rows of two on the page gutter (owner's home reference, 2 Dec 2026), the two cards of a row
 /// equally tall (the taller one's height, measured); a lone last card keeps a half width, a single card
 /// spans the row.
+///
+/// Tablets: rows of [tabletColumns] (portrait) / [wideColumns] (landscape) via [TabletRows]; a lone card
+/// keeps its column width there.
 class HomeTwoColumnGrid extends StatelessWidget {
-  const HomeTwoColumnGrid({super.key, required this.children, this.gap = DsSpace.md});
+  const HomeTwoColumnGrid({
+    super.key,
+    required this.children,
+    this.gap = DsSpace.md,
+    this.tabletColumns = 3,
+    this.wideColumns = 4,
+  });
 
   final List<Widget> children;
   final double gap;
+  final int tabletColumns;
+  final int wideColumns;
+
+  /// Columns on this screen: 2 on phones, else [tablet] / [wide] by the screen width. Callers use it to
+  /// decide how many cards to show (two rows).
+  static int columnsFor(BuildContext context, {int tablet = 3, int wide = 4}) =>
+      DsLayout.columns(context, phone: 2, tablet: tablet, wide: wide);
 
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
+    if (context.isTablet) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(kHomeGutter, 0, kHomeGutter, DsSpace.xs),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = DsLayout.columns(
+              context,
+              phone: 2,
+              tablet: tabletColumns,
+              wide: wideColumns,
+              width: constraints.maxWidth + 2 * kHomeGutter,
+            );
+            // Full rows only (no lone card under a full row); "View all" lists the rest.
+            final shown = children.length > columns ? children.length - children.length % columns : children.length;
+            return TabletRows(columns: columns, gap: gap, children: children.take(shown).toList());
+          },
+        ),
+      );
+    }
     return Padding(
       // 4dp below: room for the cards' shadow.
       padding: const EdgeInsets.fromLTRB(kHomeGutter, 0, kHomeGutter, DsSpace.xs),

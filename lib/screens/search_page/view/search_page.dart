@@ -360,7 +360,10 @@ class _SearchPageState extends State<SearchPage> {
               start: DsSpace.xs,
               end: DsSpace.sm,
             ),
-            child: Row(
+            // Tablets: the bar, suggestions and recents sit in a centred DsSize.maxFormWidth column.
+            child: DsContent(
+              maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+              child: Row(
               children: [
                 IconButton(
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -434,11 +437,14 @@ class _SearchPageState extends State<SearchPage> {
                 ),
               ],
             ),
+            ),
           ),
           Divider(height: 1, thickness: 1, color: ds.divider),
           // Suggestions List (adapted from reference, no search data shown)
           Expanded(
-            child: BlocBuilder<ProductListingBloc, ProductListingState>(
+            child: DsContent(
+              maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+              child: BlocBuilder<ProductListingBloc, ProductListingState>(
               builder: (context, state) {
                 final query = _searchController.text.trim();
 
@@ -540,6 +546,7 @@ class _SearchPageState extends State<SearchPage> {
                   },
                 );
               },
+            ),
             ),
           ),
         ],

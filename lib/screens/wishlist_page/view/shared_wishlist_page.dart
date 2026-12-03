@@ -43,9 +43,7 @@ class _SharedWishlistPageState extends State<SharedWishlistPage> {
     });
     SharedWishlist? list;
     try {
-      list = widget.token.isEmpty
-          ? null
-          : await UserWishlistRepository().fetchSharedWishlist(token: widget.token);
+      list = widget.token.isEmpty ? null : await UserWishlistRepository().fetchSharedWishlist(token: widget.token);
     } catch (_) {
       list = null;
     }
@@ -92,7 +90,10 @@ class _SharedWishlistPageState extends State<SharedWishlistPage> {
       body = const Center(child: DsLoader());
     } else {
       body = ListView(
-        padding: const EdgeInsets.all(DsSpace.lg),
+        // Tablets: a centred DsSize.maxFormWidth column.
+        padding: context.isTablet
+            ? DsLayout.pageInsets(context, top: DsSpace.lg, bottom: DsSpace.lg, maxWidth: DsSize.maxFormWidth)
+            : const EdgeInsets.all(DsSpace.lg),
         children: [
           Text(
             '${l10n.wishlistItemsCount(list.items.length)} · ${l10n.sharedWishlistNote}',
@@ -125,7 +126,9 @@ class _SharedWishlistPageState extends State<SharedWishlistPage> {
         ),
       ),
       body: body,
-      bottomNavigationBar: bottom,
+      bottomNavigationBar: bottom == null || !context.isTablet
+          ? bottom
+          : ColoredBox(color: ds.surface, child: DsContent(maxWidth: DsSize.maxFormWidth, child: bottom)),
     );
   }
 

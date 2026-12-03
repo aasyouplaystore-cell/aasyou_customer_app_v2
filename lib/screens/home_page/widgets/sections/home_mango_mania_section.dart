@@ -137,11 +137,14 @@ class _MangoManiaBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     // 1 col phone (<600w), 2 cols tablet (600-1024w), 4 cols desktop (>=1024w).
-    final int crossAxisCount = width >= 1024
-        ? 4
-        : width >= 600
-            ? 2
-            : 1;
+    // Tablets: list tiles about a phone wide (2 portrait, 3 landscape).
+    final int crossAxisCount = context.isTablet
+        ? DsLayout.columns(context, phone: 1, tablet: 2, wide: 3)
+        : width >= 1024
+            ? 4
+            : width >= 600
+                ? 2
+                : 1;
 
     // Cap to 8 products.
     final products = section.products.length > 8
@@ -201,7 +204,7 @@ class _MangoManiaBody extends StatelessWidget {
                   crossAxisCount: crossAxisCount,
                   // Horizontal cards are wider than tall; tune ratio per layout (2.6 left the list tile
                   // ~14dp short on phones).
-                  childAspectRatio: crossAxisCount == 1 ? 2.2 : 1.8,
+                  childAspectRatio: crossAxisCount == 1 || context.isTablet ? 2.2 : 1.8,
                   crossAxisSpacing: 12.w,
                   mainAxisSpacing: 12.h,
                 ),

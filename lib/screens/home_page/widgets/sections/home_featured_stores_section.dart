@@ -53,7 +53,11 @@ class HomeFeaturedStoresRail extends StatelessWidget {
       title: AppLocalizations.of(context)?.homeFeaturedStores ?? 'Featured Stores',
       onViewAll: () => GoRouter.of(context).push(AppRoutes.nearbyStores),
       child: HomeTwoColumnGrid(
-        children: [for (final store in stores.take(maxShown)) _FeaturedStoreCard(store: store)],
+        // Tablets: two rows of 3 / 4.
+        children: [
+          for (final store in stores.take(context.isTablet ? HomeTwoColumnGrid.columnsFor(context) * 2 : maxShown))
+            _FeaturedStoreCard(store: store),
+        ],
       ),
     );
   }

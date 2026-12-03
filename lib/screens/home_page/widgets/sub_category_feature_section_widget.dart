@@ -22,6 +22,8 @@ class SubCategoryFeatureSectionWidget extends StatefulWidget {
 class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSectionWidget> {
 
   int _getCrossAxisCount(BuildContext context) {
+    // Tablets: 5 (portrait) / 6 (landscape) phone-sized tiles.
+    if (context.isTablet) return DsLayout.columns(context, phone: 4, tablet: 5, wide: 6);
     final screenWidth = MediaQuery.of(context).size.width;
     // Phase C1: 4 on phone (<600w), 6 on tablet/desktop (>=600w)
     if (screenWidth >= 600) return 6;
@@ -30,12 +32,14 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
 
   // Calculate responsive spacing
   double _getSpacing(BuildContext context) {
+    if (context.isTablet) return DsSpace.md;
     final screenWidth = MediaQuery.of(context).size.width;
     return screenWidth * 0.04;
   }
 
   // Calculate responsive padding
   EdgeInsets _getPadding(BuildContext context) {
+    if (context.isTablet) return const EdgeInsets.symmetric(horizontal: kHomeGutter);
     final screenWidth = MediaQuery.of(context).size.width;
     final horizontalPadding = screenWidth * 0.04;
     return EdgeInsets.symmetric(horizontal: horizontalPadding);
@@ -78,7 +82,10 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
                     childAspectRatio: 0.85,
                   ),
                   // Phase C1: cap visible items at 12
-                  itemCount: state.subCategoryData.length >= 12 ? 12 : state.subCategoryData.length,
+                  // Tablets: two full rows.
+                  itemCount: context.isTablet
+                      ? state.subCategoryData.length.clamp(0, _getCrossAxisCount(context) * 2)
+                      : state.subCategoryData.length >= 12 ? 12 : state.subCategoryData.length,
                   itemBuilder: (context, index) {
                     final subCategoryData = state.subCategoryData[index];
                     return CustomSubCategoryCard(

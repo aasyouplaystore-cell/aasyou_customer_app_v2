@@ -101,6 +101,73 @@ class _StoreCategoryTabsState extends State<StoreCategoryTabs> {
   }
 }
 
+/// Landscape tablets: the same categories as a vertical list on the left of the products (one 48dp row per
+/// category, the selected one brand text on brandSoft with a brand bar at its start edge).
+class StoreCategoryPane extends StatelessWidget {
+  const StoreCategoryPane({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<String> labels;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  /// Width of the pane (without its 1dp divider).
+  static const double width = 240;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context)?.storeCategoryTabsLabel,
+      child: ColoredBox(
+        color: ds.surface,
+        child: ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+          itemCount: labels.length,
+          itemBuilder: (context, i) {
+            final selected = i == selectedIndex;
+            return Semantics(
+              button: true,
+              selected: selected,
+              child: InkWell(
+                onTap: () => onSelected(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.sm, DsSpace.md, DsSpace.sm),
+                  alignment: AlignmentDirectional.centerStart,
+                  decoration: BoxDecoration(
+                    color: selected ? ds.brandSoft : Colors.transparent,
+                    border: BorderDirectional(
+                      start: BorderSide(color: selected ? ds.brand : Colors.transparent, width: 3),
+                    ),
+                  ),
+                  child: Text(
+                    labels[i],
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.25,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? ds.brandText : ds.text,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 class _Tab extends StatelessWidget {
   const _Tab({super.key, required this.label, required this.selected, required this.onTap});
 

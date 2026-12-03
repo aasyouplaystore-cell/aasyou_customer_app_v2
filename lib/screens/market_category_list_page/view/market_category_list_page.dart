@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -134,10 +135,13 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
             return CustomRefreshIndicator(
               onRefresh: _onRefresh,
               child: hasData
-                  ? ListView(
+                  ? LayoutBuilder(builder: (context, constraints) => ListView(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(DsSpace.lg),
+                      // Tablets: a centred column of at most DsSize.maxPageWidth.
+                      padding: context.isTablet
+                          ? tabletPageInsets(constraints.maxWidth, top: DsSpace.lg, bottom: DsSpace.lg)
+                          : const EdgeInsets.all(DsSpace.lg),
                       children: [
                         const MarketsAddressRow(),
                         const SizedBox(height: DsSpace.lg),
@@ -153,7 +157,7 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
                           ),
                         const SizedBox(height: DsCartBar.reservedHeight), // safe bottom inset
                       ],
-                    )
+                    ))
                   : ListView(
                       children: [
                         SizedBox(

@@ -13,12 +13,16 @@ class WishlistItemCard extends StatelessWidget {
   final Function()? onDelete;
   final VoidCallback onTap;
 
+  /// The list shown in the right pane (landscape tablet two-pane): a brand outline.
+  final bool selected;
+
   const WishlistItemCard({
     super.key,
     required this.wishlistItem,
     this.onEdit,
     this.onDelete,
     required this.onTap,
+    this.selected = false,
   });
 
   @override
@@ -27,7 +31,7 @@ class WishlistItemCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final name = wishlistItem.title ?? l10n.cmnUnnamedWishlist;
     final count = wishlistItem.itemsCount ?? 0;
-    return DsCard(
+    final card = DsCard(
       onTap: onTap,
       padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.md, DsSpace.md, DsSpace.xs, DsSpace.md),
       semanticLabel: '$name, ${l10n.itemsCount(count)}',
@@ -106,6 +110,18 @@ class WishlistItemCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+    if (!selected) return card;
+    return Semantics(
+      selected: true,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: DsRadius.cardAll,
+          border: Border.all(color: ds.brand, width: 1.5),
+        ),
+        child: card,
       ),
     );
   }

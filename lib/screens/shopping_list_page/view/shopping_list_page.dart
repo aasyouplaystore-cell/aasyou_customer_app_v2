@@ -113,15 +113,19 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       body: GestureDetector(
         onTap: () {},
         behavior: HitTestBehavior.opaque,
-        child: Column(
-          children: [
-            Expanded(
-              child: items.isEmpty && !_isAddingItem
-                  ? _buildEmptyState()
-                  : _buildListWithItems(),
-            ),
-            _buildBottomButton(),
-          ],
+        // Tablets: the composer is a centred DsSize.maxFormWidth column.
+        child: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+          child: Column(
+            children: [
+              Expanded(
+                child: items.isEmpty && !_isAddingItem
+                    ? _buildEmptyState()
+                    : _buildListWithItems(),
+              ),
+              _buildBottomButton(),
+            ],
+          ),
         ),
       ),
     );
