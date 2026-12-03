@@ -121,16 +121,19 @@ class _PromoCodePageState extends State<PromoCodePage> {
                         itemBuilder: (context, row) {
                           if (perRow == 1) return couponAt(row);
                           final first = row * perRow;
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (var k = 0; k < perRow; k++) ...[
-                                if (k > 0) const SizedBox(width: DsSpace.md),
-                                Expanded(
-                                  child: first + k < count ? couponAt(first + k) : const SizedBox.shrink(),
-                                ),
+                          // Both coupons of a row as tall as the taller one.
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var k = 0; k < perRow; k++) ...[
+                                  if (k > 0) const SizedBox(width: DsSpace.md),
+                                  Expanded(
+                                    child: first + k < count ? couponAt(first + k) : const SizedBox.shrink(),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           );
                         },
                       );

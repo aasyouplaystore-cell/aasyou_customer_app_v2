@@ -95,12 +95,17 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
         backgroundColor: context.ds.bg,
         appBar: DsSubPageBar(
           title: AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
-          // Tablets: a form-width search field.
+          // Tablets: a form-width search field. Portrait: centred and lined up with the zone cards below
+          // (the bar already pads the field by DsSpace.lg each side); landscape: above the zone list.
           bottom: context.isTablet
               ? Align(
-                  alignment: AlignmentDirectional.centerStart,
+                  alignment: DsTwoPane.isActive(context) ? AlignmentDirectional.centerStart : Alignment.center,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+                    constraints: BoxConstraints(
+                      maxWidth: DsTwoPane.isActive(context)
+                          ? DsSize.maxFormWidth
+                          : DsSize.maxFormWidth - 2 * DsSpace.lg,
+                    ),
                     child: _buildSearchBar(),
                   ),
                 )
