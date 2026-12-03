@@ -448,7 +448,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                 Text(
                   l10n?.editAddOnsTitle ?? 'Edit Add-ons',
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 20 : 15.sp,
+                    fontSize: isTablet(context) ? 17 : 15.sp,
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.tertiary,
                     fontFamily: AppTheme.fontFamily,
@@ -461,7 +461,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: isTablet(context) ? 14 : 11.sp,
+                      fontSize: isTablet(context) ? 13 : 11.sp,
                       color: Colors.grey.shade600,
                       fontFamily: AppTheme.fontFamily,
                     ),
@@ -499,7 +499,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
         children: [
           Icon(
             TablerIcons.alert_circle,
-            size: isTablet(context) ? 40 : 32.r,
+            size: isTablet(context) ? 37 : 32.r,
             color: AppTheme.errorColor,
           ),
           SizedBox(height: 12.h),
@@ -507,7 +507,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
             l10n?.addOnsLoadError ?? 'Could not load add-ons',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: isTablet(context) ? 16 : 13.sp,
+              fontSize: isTablet(context) ? 15 : 13.sp,
               fontFamily: AppTheme.fontFamily,
             ),
           ),
@@ -571,7 +571,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                       children: [
                         Icon(
                           TablerIcons.info_circle,
-                          size: isTablet(context) ? 20 : 16.r,
+                          size: isTablet(context) ? 18 : 16.r,
                           color: Colors.grey.shade500,
                         ),
                         SizedBox(width: 8.w),
@@ -606,7 +606,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
         children: [
           Icon(
             TablerIcons.basket,
-            size: isTablet(context) ? 40 : 32.r,
+            size: isTablet(context) ? 37 : 32.r,
             color: Colors.grey.shade500,
           ),
           SizedBox(height: 12.h),
@@ -615,7 +615,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                 'No add-ons available for this item',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: isTablet(context) ? 15 : 12.sp,
+              fontSize: isTablet(context) ? 14 : 12.sp,
               color: Colors.grey.shade600,
               fontFamily: AppTheme.fontFamily,
             ),
@@ -667,7 +667,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
             // Quantity stepper — styled to mirror the variant sheet footer.
             Container(
               width: 110.w,
-              height: isTablet(context) ? 40.h : 48,
+              height: 48,
               decoration: BoxDecoration(
                 // customer-app-04: white −/qty/+ on this stepper need 4.5:1.
                 color: AppTheme.primaryColorAA,
@@ -714,7 +714,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                         // CROSS-REVIEW-2 #1: no explicit colour, so the label
                         // inherits CustomButton's white (4.54:1 on #C65218).
                         style: TextStyle(
-                          fontSize: isTablet(context) ? 16 : 13.sp,
+                          fontSize: isTablet(context) ? 15 : 13.sp,
                           fontWeight: FontWeight.w700,
                           fontFamily: AppTheme.fontFamily,
                         ),
@@ -730,7 +730,7 @@ class _AddonEditSheetBodyState extends State<_AddonEditSheetBody> {
                     Text(
                       '${AppHelpers.currency}${formatPrice(_displayTotal(), locale: AppHelpers.defaultLocalCurrency)}',
                       style: TextStyle(
-                        fontSize: isTablet(context) ? 16 : 13.sp,
+                        fontSize: isTablet(context) ? 15 : 13.sp,
                         fontWeight: FontWeight.w700,
                         fontFamily: AppTheme.fontFamily,
                       ),

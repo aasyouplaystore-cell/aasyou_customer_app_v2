@@ -29,6 +29,7 @@ import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../bloc/user_cart_bloc/user_cart_state.dart';
 import '../../../config/global.dart';
 import '../../../config/helper.dart';
@@ -69,7 +70,6 @@ import '../widgets/removed_items_widget.dart';
 import '../widgets/wallet_usage_widget.dart';
 import '../widgets/you_might_also_like_product_widget.dart';
 import 'package:aasyou/utils/store_name_display.dart';
-import 'package:aasyou/widgets/ds/ds.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -579,8 +579,7 @@ class _CartPageState extends State<CartPage> {
                       if(_isInitialFetch || state is UserCartInitialLoading){
                         return const CustomCircularProgressIndicator();
                       }
-                      return CustomRefreshIndicator(
-                        onRefresh: () async {
+                      Future<void> onRefresh() async {
                           context.read<GetUserCartBloc>().add(RefreshUserCart(
                               addressId: selectedAddress?.id,
                               rushDelivery: selectedDeliveryType == DeliveryType.rush,
@@ -590,326 +589,28 @@ class _CartPageState extends State<CartPage> {
                           context.read<SettingsBloc>().add(FetchSettingsData(context: context));
                           context.read<GetAddressListBloc>().add(FetchUserAddressList(deliveryZoneId: deliveryZoneId));
                           context.read<UserWalletBloc>().add(FetchUserWallet());
-                        },
+                      }
+                      if (state is GetUserCartLoaded) stateData = state.cartData;
+                      if (_twoPane(context)) return _twoPaneBody(context, onRefresh);
+                      return _cappedBody(
+                        context,
+                        CustomRefreshIndicator(
+                        onRefresh: onRefresh,
                         child: SingleChildScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.all(16),
                           child: BlocBuilder<GetUserCartBloc, GetUserCartState>(
-                            builder: (BuildContext context, GetUserCartState state) {
-                              log('Get User Cart State $state');
-                              log('isCartLoading $isCartLoading');
-                              if(state is GetUserCartLoaded) {
-                                stateData = state.cartData;
-                              }
-                              if (isClearingCart) {
-                                return Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(height: 50.h),
-                                      const CustomCircularProgressIndicator(),
-                                      SizedBox(height: 10.h),
-                                      Text(AppLocalizations.of(context)!.clearingYourCart, style: const TextStyle(color: Colors.grey)),
-                                    ],
-                                  ),
-                                );
-                              }
-                              if (stateData.isEmpty) {
-                                final localCartState = context.read<CartBloc>().state;
-                                bool hasLocalItems = false;
-                                if (localCartState is CartLoaded) {
-                                  hasLocalItems = localCartState.items.isNotEmpty;
-                                }
-
-                                if (isCartLoading) {
-                                  // We have local items but server/stateData is empty => SYNCING
-                                  return Center(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(height: 50.h),
-                                        const CustomCircularProgressIndicator(),
-                                        SizedBox(height: 10.h),
-                                        Text(hasLocalItems ? (l10n?.shopSyncingCart ?? "Syncing your cart...") : (l10n?.loading ?? "Loading..."), style: const TextStyle(color: Colors.grey)),
-                                      ],
-                                    ),
-                                  );
-                                }
-
-                                // isCartLoading = false;
-                                return _buildEmptyCartState();
-                              }
-
-                              isCartLoading = false;
-                              if(stateData.first.data?.items != null) {
-                                isCartLoading = false;
-                                cartId = stateData.first.data?.id;
-                                final cartData = stateData;
-                                final billSummaryData = cartData.first.data!.paymentSummary;
-                                deliveryZoneId = cartData.first.data?.deliveryZone!.zoneId;
-                                totalAmount = billSummaryData?.payableAmount?.toDouble() ?? 0.0;
-                                return Column(
-                                  children: [
-                                    RemovedItemsWidget(
-                                      removedItems: cartData.first.data?.removedItems ?? [],
-                                    ),
-                                    CartWidget(
-                                      items: cartData.first.data!.items,
-                                      deliveryTime: cartData.first.data!.paymentSummary!.estimatedDeliveryTime.toString(),
-                                      onQuantityChanged: _handleQuantityChanged,
-                                      onRemoveItem: _handleRemoveItem,
-                                      onAddMoreItems: _handleAddMoreItems,
-                                      // Customization options
-                                      backgroundColor: context.ds.surface,
-                                      quantityButtonColor: context.ds.brand,
-                                      priceColor: Colors.black,
-                                      originalPriceColor: Colors.grey[500],
-                                      totalItem: cartData.first.data!.totalQuantity,
-                                      addressId: selectedAddress?.id,
-                                      rushDelivery: selectedDeliveryType == DeliveryType.rush,
-                                      useWallet: _userWantsWallet,
-                                      promoCode: promoCode
-                                    ),
-                                    // Delivery / Self pickup right under the items (#95): further down, after
-                                    // "You might also like", customers missed it and ordered as delivery.
-                                    BlocBuilder<CartUIBloc, CartUIState>(
-                                      builder: (context, uiState) {
-                                        final options = _fulfilmentOptions();
-                                        final FulfillmentMode? mode =
-                                            options.resolve(uiState.selectedFulfillmentMode);
-                                        _reconcileFulfilmentMode(mode, uiState.selectedFulfillmentMode);
-                                        return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            if (options.none)
-                                              _buildNoFulfilmentCard(options)
-                                            else if (options.selfPickup)
-                                              FulfillmentToggleWidget(
-                                                selectedMode: mode,
-                                                isSelfPickupAvailable: true,
-                                                isDeliveryAvailable: options.delivery,
-                                                note: options.pickupOnly
-                                                    ? (l10n?.fulfilmentPickupOnlyNote ??
-                                                        'This shop only offers self pickup')
-                                                    : null,
-                                                onModeChanged: _chooseFulfilmentMode,
-                                              ),
-                                            if (mode == FulfillmentMode.delivery) ...[
-                                              SizedBox(height: 9.h,),
-                                              DeliveryTypeWidget(
-                                                selectedDeliveryType: selectedDeliveryType,
-                                                rushDeliveryCharge: billSummaryData?.rushDeliveryCharge ?? 0.0,
-                                                regularDeliveryCharge: billSummaryData?.regularDeliveryCharge ?? 0.0,
-                                                isRushDeliveryDisabled: billSummaryData?.isRushDeliveryAvailable == false,
-                                                onDeliveryTypeChanged: (DeliveryType type) {
-                                                  setState(() {
-                                                    selectedDeliveryType = type;
-                                                  });
-                                                  context.read<CartUIBloc>().add(SetDeliveryType(type));
-                                                  _updateCartWithDeliveryType(type);
-                                                },
-                                              ),
-                                            ],
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                    SizedBox(height: 9.h,),
-                                    offerAndCouponButton(),
-                                    SizedBox(height: 9.h,),
-                                    BlocBuilder<SimilarProductBloc, SimilarProductState>(
-                                        builder: (context, state) {
-                                          if(state is SimilarProductLoaded) {
-                                            if(state.similarProduct.isNotEmpty) {
-                                              return YouMightAlsoLikeProductWidget(
-                                                  productData: state.similarProduct,
-                                                  addressId: selectedAddress?.id,
-                                                  rushDelivery: selectedDeliveryType == DeliveryType.rush,
-                                                  useWallet: _userWantsWallet,
-                                                  promoCode: promoCode,
-                                                  isFromCartPage: true
-                                              );
-                                            } else {
-                                              return const SizedBox.shrink();
-                                            }
-                                          } else if(state is SimilarProductLoading) {
-                                            return productListShimmer(3);
-                                          }
-                                          return const SizedBox.shrink();
-                                        }
-                                    ),
-                                    SizedBox(height: 9.h,),
-                                    BlocBuilder<CartUIBloc, CartUIState>(
-                                      builder: (context, uiState) {
-                                        return BlocBuilder<SettingsBloc, SettingsState>(
-                                          builder: (context, settingsState) {
-                                            final walletAllowed = settingsState is SettingsLoaded
-                                                ? SettingsData.instance.payment?.wallet ?? false
-                                                : false;
-
-                                            // Defensive clamp (in case listener missed edge case)
-                                            if (!walletAllowed && _userWantsWallet) {
-                                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                if (mounted) {
-                                                  setState(() {
-                                                    _userWantsWallet = false;
-                                                  });
-                                                  _refreshCart();
-                                                }
-                                              });
-                                            }
-
-                                            // Hide completely when not allowed
-                                            if (!walletAllowed) {
-                                              return const SizedBox.shrink();
-                                            }
-
-                                            // Show toggle only when allowed
-                                            return Column(
-                                              children: [
-                                                SizedBox(height: 9.h,),
-
-                                                WalletUsageWidget(
-                                                  isWalletEnabled: effectiveUseWallet,
-                                                  isLoading: isCartLoading || uiState.isWalletLoading,
-                                                  onWalletToggle: !uiState.isWalletLoading && !isCartLoading
-                                                      ? (bool value) {
-                                                    setState(() {
-                                                      _userWantsWallet = value;
-                                                    });
-                                                    _refreshCart();
-                                                  }
-                                                      : (value){}, // disables interaction while loading
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                    OrderNoteWidget(
-                                      onNoteChanged: (note) {
-                                        setState(() {
-                                          orderNote = note;
-                                        });
-                                      },
-                                      isEnabled: !isCartLoading,
-                                    ),
-                                    GstInvoiceWidget(
-                                      enabled: gstEnabled,
-                                      gstin: gstin,
-                                      legalName: gstLegalName,
-                                      isEnabled: !isCartLoading,
-                                      onChanged: (en, g, name) {
-                                        setState(() {
-                                          gstEnabled = en;
-                                          gstin = g;
-                                          gstLegalName = name;
-                                        });
-                                      },
-                                    ),
-                                    BillSummaryWidget(
-                                      itemsOriginalPrice: 0,
-                                      itemsDiscountedPrice: billSummaryData!.itemsTotal?.toDouble() ?? 0,
-                                      itemsSavings: 0,
-                                      deliveryChargeOriginal: billSummaryData.totalDeliveryCharges?.toDouble() ?? 0,
-                                      handlingCharge: billSummaryData.handlingCharges?.toDouble() ?? 0,
-                                      grandTotal: billSummaryData.payableAmount?.toDouble() ?? 0,
-                                      totalSavings: 0,
-                                      perStoreDropOffFees: billSummaryData.perStoreDropOffFee?.toDouble() ?? 0.0,
-                                      promoCode: billSummaryData.promoCode,
-                                      promoDiscount: double.parse(billSummaryData.promoDiscount!),
-                                      promoError: billSummaryData.promoError,
-                                      removeCoupon: (){
-                                        setState(() {
-                                          isCartLoading = true;
-                                          promoCode = '';
-                                        });
-                                        context.read<PromoCodeBloc>().add(RemovePromoCode());
-                                        context.read<GetUserCartBloc>().add(FetchUserCart(
-                                            addressId: selectedAddress?.id,
-                                            rushDelivery: selectedDeliveryType == DeliveryType.rush,
-                                            useWallet: _userWantsWallet,
-                                            promoCode: promoCode ?? ''
-                                        ));
-                                      },
-                                      promoMode: billSummaryData.promoApplied?.promoMode ?? '',
-                                      discountAmount: billSummaryData.promoApplied?.discountAmount ?? '',
-                                      isRushDelivery: billSummaryData.isRushDelivery,
-                                    )
-                                  ],
-                                );
-                              }
-                              else {
-                                isCartLoading = false;
-                                return _buildEmptyCartState();
-                              }
-                            },
+                            builder: (BuildContext context, GetUserCartState state) =>
+                                _cartContent(context, state, _CartPane.all),
                           ),
                         ),
+                      ),
                       );
                     },
                   ),
                 ),
-                bottomNavigationBar: BlocBuilder<GetUserCartBloc, GetUserCartState>(
-                  builder: (context, state) {
-                    // Update total amount from cart data
-                    if (state is GetUserCartLoaded) {
-                      stateData = state.cartData;
-                    }
-                    // The checkout bar exists only when there is something to
-                    // check out. This used to DEFAULT to true and only test
-                    // `items != null`, so an empty cart still showed "Choose
-                    // address for delivery" under "Your cart is empty".
-                    final cartItems =
-                        stateData.isNotEmpty ? stateData.first.data?.items : null;
-                    final bool hasItems =
-                        cartItems != null && cartItems.isNotEmpty;
-
-                    if(hasItems){
-                      if (stateData.isNotEmpty) {
-                        totalAmount = stateData.first.data?.paymentSummary!.payableAmount?.toDouble() ?? 0.0;
-                      } else {
-                        totalAmount = 0.0;
-                      }
-                      return BlocBuilder<CartUIBloc, CartUIState>(
-                        builder: (context, uiState) {
-                          final bool isSelfPickup =
-                              _effectiveFulfilmentMode(uiState.selectedFulfillmentMode) ==
-                                  FulfillmentMode.selfPickup;
-                          // Customer redesign: one white bottom bar (address row + pay button).
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: context.ds.surface,
-                              border: Border(top: BorderSide(color: context.ds.divider)),
-                            ),
-                            child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Which shop(s) the order goes to, right above the pay button (#133).
-                              if (!AppHelpers.systemVendorTypeIsSingle)
-                                CartShopsNote(shops: cartShopNames(cartItems)),
-                              if (isSelfPickup)
-                                _buildPickupCard()
-                              else if (selectedAddress != null)
-                                DeliveryAddressWidget(
-                                  selectedAddress: selectedAddress,
-                                  onTap: () {
-                                    _showAddressSelectionBottomSheet();
-                                  },
-                                ),
-                              _buildCheckoutSection(isSelfPickup: isSelfPickup),
-                            ],
-                          ),
-                          );
-                        },
-                      );
-                    }
-                    else {
-                      return const SizedBox.shrink();
-                    }
-                  },
-                )
+                // Landscape tablet: the checkout bar sits at the bottom of the right pane instead.
+                bottomNavigationBar: context.isExpanded ? null : _cappedBar(context, _checkoutBar()),
             ),
             if(isWholePageProgress)
               const WholePageProgress(),
@@ -917,6 +618,413 @@ class _CartPageState extends State<CartPage> {
         );
       },
     );
+  }
+
+  /// The white checkout bar: shops note, delivery address / pickup card and the pay button.
+  Widget _checkoutBar() {
+    return BlocBuilder<GetUserCartBloc, GetUserCartState>(
+      builder: (context, state) {
+        // Update total amount from cart data
+        if (state is GetUserCartLoaded) {
+          stateData = state.cartData;
+        }
+        // The checkout bar exists only when there is something to
+        // check out. This used to DEFAULT to true and only test
+        // `items != null`, so an empty cart still showed "Choose
+        // address for delivery" under "Your cart is empty".
+        final cartItems =
+            stateData.isNotEmpty ? stateData.first.data?.items : null;
+        final bool hasItems =
+            cartItems != null && cartItems.isNotEmpty;
+
+        if(hasItems){
+          if (stateData.isNotEmpty) {
+            totalAmount = stateData.first.data?.paymentSummary!.payableAmount?.toDouble() ?? 0.0;
+          } else {
+            totalAmount = 0.0;
+          }
+          return BlocBuilder<CartUIBloc, CartUIState>(
+            builder: (context, uiState) {
+              final bool isSelfPickup =
+                  _effectiveFulfilmentMode(uiState.selectedFulfillmentMode) ==
+                      FulfillmentMode.selfPickup;
+              // Customer redesign: one white bottom bar (address row + pay button).
+              return Container(
+                decoration: BoxDecoration(
+                  color: context.ds.surface,
+                  border: Border(top: BorderSide(color: context.ds.divider)),
+                ),
+                child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Which shop(s) the order goes to, right above the pay button (#133).
+                  if (!AppHelpers.systemVendorTypeIsSingle)
+                    CartShopsNote(shops: cartShopNames(cartItems)),
+                  if (isSelfPickup)
+                    _buildPickupCard()
+                  else if (selectedAddress != null)
+                    DeliveryAddressWidget(
+                      selectedAddress: selectedAddress,
+                      onTap: () {
+                        _showAddressSelectionBottomSheet();
+                      },
+                    ),
+                  _buildCheckoutSection(isSelfPickup: isSelfPickup),
+                ],
+              ),
+              );
+            },
+          );
+        }
+        else {
+          return const SizedBox.shrink();
+        }
+      },
+    );
+  }
+
+  /// Landscape tablet with items in the cart: two panes (items left, checkout right). With an empty
+  /// cart the checkout bar is empty anyway, so a landscape tablet never needs the bottom bar.
+  bool _twoPane(BuildContext context) {
+    if (!context.isExpanded) return false;
+    final items = stateData.isNotEmpty ? stateData.first.data?.items : null;
+    return items != null && items.isNotEmpty;
+  }
+
+  /// Portrait tablet: the bar's content centred at the form width (its white background stays full
+  /// width). Phones: unchanged.
+  Widget _cappedBar(BuildContext context, Widget bar) {
+    if (!context.isTablet) return bar;
+    return ColoredBox(
+      color: context.ds.surface,
+      child: DsContent(maxWidth: DsSize.maxFormWidth, child: bar),
+    );
+  }
+
+  /// Portrait tablet (and a landscape tablet with an empty cart): the single column centred at the
+  /// form width. Phones: unchanged.
+  Widget _cappedBody(BuildContext context, Widget body) {
+    if (!context.isTablet) return body;
+    return DsContent(maxWidth: DsSize.maxFormWidth, child: body);
+  }
+
+  /// Splits the cart sections for the landscape-tablet two-pane checkout. [sections] is the phone
+  /// column in order: 0 removed items, 1 shop items, 2 delivery / pickup choice, 3 gap, 4 coupons,
+  /// 5 gap, 6 you might also like, 7 gap, 8 wallet, 9 order note, 10 GST invoice, 11 bill summary.
+  Widget _arrangeSections(List<Widget> sections, _CartPane pane) {
+    switch (pane) {
+      case _CartPane.all:
+        return Column(children: sections);
+      case _CartPane.left:
+        return Column(children: [sections[0], sections[1], sections[5], sections[6], sections[7], sections[9]]);
+      case _CartPane.right:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [sections[2], sections[3], sections[4], sections[8], sections[10], sections[11]],
+        );
+    }
+  }
+
+  /// Landscape tablet checkout: items, suggestions and the note scroll on the left; delivery choice,
+  /// coupons, wallet, GST, the bill and the checkout bar on the right (420 wide), all inside a centred
+  /// [DsSize.maxPageWidth] column.
+  Widget _twoPaneBody(BuildContext context, Future<void> Function() onRefresh) {
+    final ds = context.ds;
+    Widget pane(_CartPane which) => BlocBuilder<GetUserCartBloc, GetUserCartState>(
+          builder: (context, state) => _cartContent(context, state, which),
+        );
+    return DsContent(
+      maxWidth: DsSize.maxPageWidth,
+      child: Row(
+        key: const Key('cart-two-pane'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: CustomRefreshIndicator(
+              onRefresh: onRefresh,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(DsSpace.lg),
+                child: pane(_CartPane.left),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 420,
+            child: DecoratedBox(
+              key: const Key('cart-checkout-pane'),
+              decoration: BoxDecoration(
+                border: BorderDirectional(start: BorderSide(color: ds.divider)),
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(DsSpace.lg),
+                      child: pane(_CartPane.right),
+                    ),
+                  ),
+                  _checkoutBar(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The cart page content for [state]. [pane] picks the sections: everything in one column (phones,
+  /// portrait tablets), or the left / right half of the landscape-tablet checkout (see [_arrangeSections]).
+  Widget _cartContent(BuildContext context, GetUserCartState state, _CartPane pane) {
+    final l10n = AppLocalizations.of(context);
+    log('Get User Cart State $state');
+    log('isCartLoading $isCartLoading');
+    if(state is GetUserCartLoaded) {
+      stateData = state.cartData;
+    }
+    if (isClearingCart) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(height: 50.h),
+            const CustomCircularProgressIndicator(),
+            SizedBox(height: 10.h),
+            Text(AppLocalizations.of(context)!.clearingYourCart, style: const TextStyle(color: Colors.grey)),
+          ],
+        ),
+      );
+    }
+    if (stateData.isEmpty) {
+      final localCartState = context.read<CartBloc>().state;
+      bool hasLocalItems = false;
+      if (localCartState is CartLoaded) {
+        hasLocalItems = localCartState.items.isNotEmpty;
+      }
+
+      if (isCartLoading) {
+        // We have local items but server/stateData is empty => SYNCING
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: 50.h),
+              const CustomCircularProgressIndicator(),
+              SizedBox(height: 10.h),
+              Text(hasLocalItems ? (l10n?.shopSyncingCart ?? "Syncing your cart...") : (l10n?.loading ?? "Loading..."), style: const TextStyle(color: Colors.grey)),
+            ],
+          ),
+        );
+      }
+
+      // isCartLoading = false;
+      return _buildEmptyCartState();
+    }
+
+    isCartLoading = false;
+    if(stateData.first.data?.items != null) {
+      isCartLoading = false;
+      cartId = stateData.first.data?.id;
+      final cartData = stateData;
+      final billSummaryData = cartData.first.data!.paymentSummary;
+      deliveryZoneId = cartData.first.data?.deliveryZone!.zoneId;
+      totalAmount = billSummaryData?.payableAmount?.toDouble() ?? 0.0;
+      final sections = <Widget>[
+          RemovedItemsWidget(
+            removedItems: cartData.first.data?.removedItems ?? [],
+          ),
+          CartWidget(
+            items: cartData.first.data!.items,
+            deliveryTime: cartData.first.data!.paymentSummary!.estimatedDeliveryTime.toString(),
+            onQuantityChanged: _handleQuantityChanged,
+            onRemoveItem: _handleRemoveItem,
+            onAddMoreItems: _handleAddMoreItems,
+            // Customization options
+            backgroundColor: context.ds.surface,
+            quantityButtonColor: context.ds.brand,
+            priceColor: Colors.black,
+            originalPriceColor: Colors.grey[500],
+            totalItem: cartData.first.data!.totalQuantity,
+            addressId: selectedAddress?.id,
+            rushDelivery: selectedDeliveryType == DeliveryType.rush,
+            useWallet: _userWantsWallet,
+            promoCode: promoCode
+          ),
+          // Delivery / Self pickup right under the items (#95): further down, after
+          // "You might also like", customers missed it and ordered as delivery.
+          BlocBuilder<CartUIBloc, CartUIState>(
+            builder: (context, uiState) {
+              final options = _fulfilmentOptions();
+              final FulfillmentMode? mode =
+                  options.resolve(uiState.selectedFulfillmentMode);
+              _reconcileFulfilmentMode(mode, uiState.selectedFulfillmentMode);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (options.none)
+                    _buildNoFulfilmentCard(options)
+                  else if (options.selfPickup)
+                    FulfillmentToggleWidget(
+                      selectedMode: mode,
+                      isSelfPickupAvailable: true,
+                      isDeliveryAvailable: options.delivery,
+                      note: options.pickupOnly
+                          ? (l10n?.fulfilmentPickupOnlyNote ??
+                              'This shop only offers self pickup')
+                          : null,
+                      onModeChanged: _chooseFulfilmentMode,
+                    ),
+                  if (mode == FulfillmentMode.delivery) ...[
+                    SizedBox(height: 9.h,),
+                    DeliveryTypeWidget(
+                      selectedDeliveryType: selectedDeliveryType,
+                      rushDeliveryCharge: billSummaryData?.rushDeliveryCharge ?? 0.0,
+                      regularDeliveryCharge: billSummaryData?.regularDeliveryCharge ?? 0.0,
+                      isRushDeliveryDisabled: billSummaryData?.isRushDeliveryAvailable == false,
+                      onDeliveryTypeChanged: (DeliveryType type) {
+                        setState(() {
+                          selectedDeliveryType = type;
+                        });
+                        context.read<CartUIBloc>().add(SetDeliveryType(type));
+                        _updateCartWithDeliveryType(type);
+                      },
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+          SizedBox(height: 9.h,),
+          offerAndCouponButton(),
+          SizedBox(height: 9.h,),
+          BlocBuilder<SimilarProductBloc, SimilarProductState>(
+              builder: (context, state) {
+                if(state is SimilarProductLoaded) {
+                  if(state.similarProduct.isNotEmpty) {
+                    return YouMightAlsoLikeProductWidget(
+                        productData: state.similarProduct,
+                        addressId: selectedAddress?.id,
+                        rushDelivery: selectedDeliveryType == DeliveryType.rush,
+                        useWallet: _userWantsWallet,
+                        promoCode: promoCode,
+                        isFromCartPage: true
+                    );
+                  } else {
+                    return const SizedBox.shrink();
+                  }
+                } else if(state is SimilarProductLoading) {
+                  return productListShimmer(3);
+                }
+                return const SizedBox.shrink();
+              }
+          ),
+          SizedBox(height: 9.h,),
+          BlocBuilder<CartUIBloc, CartUIState>(
+            builder: (context, uiState) {
+              return BlocBuilder<SettingsBloc, SettingsState>(
+                builder: (context, settingsState) {
+                  final walletAllowed = settingsState is SettingsLoaded
+                      ? SettingsData.instance.payment?.wallet ?? false
+                      : false;
+
+                  // Defensive clamp (in case listener missed edge case)
+                  if (!walletAllowed && _userWantsWallet) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) {
+                        setState(() {
+                          _userWantsWallet = false;
+                        });
+                        _refreshCart();
+                      }
+                    });
+                  }
+
+                  // Hide completely when not allowed
+                  if (!walletAllowed) {
+                    return const SizedBox.shrink();
+                  }
+
+                  // Show toggle only when allowed
+                  return Column(
+                    children: [
+                      SizedBox(height: 9.h,),
+
+                      WalletUsageWidget(
+                        isWalletEnabled: effectiveUseWallet,
+                        isLoading: isCartLoading || uiState.isWalletLoading,
+                        onWalletToggle: !uiState.isWalletLoading && !isCartLoading
+                            ? (bool value) {
+                          setState(() {
+                            _userWantsWallet = value;
+                          });
+                          _refreshCart();
+                        }
+                            : (value){}, // disables interaction while loading
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+          OrderNoteWidget(
+            onNoteChanged: (note) {
+              setState(() {
+                orderNote = note;
+              });
+            },
+            isEnabled: !isCartLoading,
+          ),
+          GstInvoiceWidget(
+            enabled: gstEnabled,
+            gstin: gstin,
+            legalName: gstLegalName,
+            isEnabled: !isCartLoading,
+            onChanged: (en, g, name) {
+              setState(() {
+                gstEnabled = en;
+                gstin = g;
+                gstLegalName = name;
+              });
+            },
+          ),
+          BillSummaryWidget(
+            itemsOriginalPrice: 0,
+            itemsDiscountedPrice: billSummaryData!.itemsTotal?.toDouble() ?? 0,
+            itemsSavings: 0,
+            deliveryChargeOriginal: billSummaryData.totalDeliveryCharges?.toDouble() ?? 0,
+            handlingCharge: billSummaryData.handlingCharges?.toDouble() ?? 0,
+            grandTotal: billSummaryData.payableAmount?.toDouble() ?? 0,
+            totalSavings: 0,
+            perStoreDropOffFees: billSummaryData.perStoreDropOffFee?.toDouble() ?? 0.0,
+            promoCode: billSummaryData.promoCode,
+            promoDiscount: double.parse(billSummaryData.promoDiscount!),
+            promoError: billSummaryData.promoError,
+            removeCoupon: (){
+              setState(() {
+                isCartLoading = true;
+                promoCode = '';
+              });
+              context.read<PromoCodeBloc>().add(RemovePromoCode());
+              context.read<GetUserCartBloc>().add(FetchUserCart(
+                  addressId: selectedAddress?.id,
+                  rushDelivery: selectedDeliveryType == DeliveryType.rush,
+                  useWallet: _userWantsWallet,
+                  promoCode: promoCode ?? ''
+              ));
+            },
+            promoMode: billSummaryData.promoApplied?.promoMode ?? '',
+            discountAmount: billSummaryData.promoApplied?.discountAmount ?? '',
+            isRushDelivery: billSummaryData.isRushDelivery,
+          )
+        ];
+        return _arrangeSections(sections, pane);
+    }
+    else {
+      isCartLoading = false;
+      return _buildEmptyCartState();
+    }
   }
 
   List<CartItem> _getProductsMissingRequiredAttachment(
@@ -1034,7 +1142,7 @@ class _CartPageState extends State<CartPage> {
               child: Icon(
                 TablerIcons.rosette_discount_filled,
                 color: context.ds.success,
-                size: isTablet(context) ? 18.r : 22,
+                size: 22,
               ),
             ),
             const SizedBox(width: 12),
@@ -1042,7 +1150,7 @@ class _CartPageState extends State<CartPage> {
               child: Text(
                 l10n?.viewCouponOffers ?? 'View Coupon & Offers',
                 style: TextStyle(
-                    fontSize: isTablet(context) ? 22 : 15,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: context.ds.textStrong,
                 ),
@@ -1580,13 +1688,13 @@ class _CartPageState extends State<CartPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(TablerIcons.alert_triangle,
-              color: Colors.orange.shade800, size: isTablet(context) ? 24 : 20.sp),
+              color: Colors.orange.shade800, size: isTablet(context) ? 23 : 20.sp),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               _noFulfilmentMessage(options),
               style: TextStyle(
-                fontSize: isTablet(context) ? 16 : 12.sp,
+                fontSize: isTablet(context) ? 14 : 12.sp,
                 color: Colors.orange.shade900,
                 height: 1.35,
               ),
@@ -1689,3 +1797,7 @@ class _CartPageState extends State<CartPage> {
     }
   }
 }
+
+/// Which sections [_CartPageState._cartContent] builds: the whole phone column, or one half of the
+/// landscape-tablet checkout.
+enum _CartPane { all, left, right }

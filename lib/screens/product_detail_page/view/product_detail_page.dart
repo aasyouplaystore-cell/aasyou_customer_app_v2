@@ -178,6 +178,155 @@ class _ProductDetailPageState extends State<ProductDetailPage>
     }
   }
 
+  /// Title, price, variants, description, store, sections, reviews, FAQ and similar products. On a
+  /// landscape tablet ([panel]) it is the right column beside the gallery: the title card gets all
+  /// four corners rounded instead of flowing out of the photo above it.
+  Widget _info(BuildContext context, ProductData product, ProductVariants activeVariant, {bool? panel}) {
+    final ds = context.ds;
+    final isPanel = panel ?? context.isExpanded;
+    return Column(
+      children: [
+        // Browse-only banner: shared link opened outside
+        // the product's delivery zones — page stays fully
+        // viewable, ordering is disabled below.
+        if (!product.isDeliverable)
+          _DeliveryUnavailableBanner(),
+
+        // Title + rating + pricing: white, flowing out of the photo.
+        Container(
+          width: double.infinity,
+          margin: isPanel ? const EdgeInsets.symmetric(horizontal: DsSpace.md) : null,
+          decoration: BoxDecoration(
+            color: ds.surface,
+            borderRadius: isPanel
+                ? DsRadius.cardAll
+                : const BorderRadius.vertical(
+                    bottom: Radius.circular(DsRadius.sheet),
+                  ),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            DsSpace.lg,
+            isPanel ? DsSpace.lg : DsSpace.sm,
+            DsSpace.lg,
+            DsSpace.lg,
+          ),
+          child: ProductTitleHeader(
+            product: product,
+            activeVariant: activeVariant,
+            currentVariant: _currentVariant!,
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: DsSpace.md),
+          child: Column(
+            children: [
+              // Variant selector
+              if (product.attributes.isNotEmpty) ...[
+                const SizedBox(height: DsSpace.sm),
+                DsCard(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        for (var index = 0;
+                            index <
+                                product.attributes.length;
+                            index++) ...[
+                          if (index > 0)
+                            const SizedBox(
+                                height: DsSpace.lg),
+                          _variantSelector(product,
+                              product.attributes[index]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              // Product description / details
+              const SizedBox(height: DsSpace.sm),
+              DsCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DsSpace.lg),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ProductDescriptionSection(
+                      product: product),
+                ),
+              ),
+
+              // Store Name
+              if (!AppHelpers.systemVendorTypeIsSingle) ...[
+                const SizedBox(height: DsSpace.sm),
+                DsCard(
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SellerStoreNameCard(
+                      storeName:
+                          product.variants.first.storeName,
+                      storeSlug:
+                          product.variants.first.storeSlug,
+                      sellerName: product.seller,
+                    ),
+                  ),
+                ),
+              ],
+              if (product.customProductFeaturedSections
+                  .isNotEmpty) ...[
+                CustomProductFeatureSectionWidget(
+                  sections:
+                      product.customProductFeaturedSections,
+                ),
+              ],
+              ProductReviewsSection(product: product),
+              ProductFaqSection(product: product),
+              BlocBuilder<SimilarProductBloc,
+                  SimilarProductState>(
+                builder: (context, state) {
+                  if (state is SimilarProductLoaded) {
+                    return SimilarProductWidget(
+                      product: state.similarProduct,
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+              // The sticky "View cart" bar floats over the bottom of the page: leave room
+              // for it so the last section is never hidden under it.
+              BlocBuilder<CartBloc, CartState>(
+                builder: (context, cartState) {
+                  final hasCart = cartState is CartLoaded &&
+                      cartState.items.isNotEmpty;
+                  return SizedBox(
+                    height: hasCart
+                        ? DsCartBar.reservedHeight
+                        : DsSpace.lg,
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Portrait tablet: the single-column page capped at [DsSize.maxFormWidth] and centred (landscape:
+  /// [DsSize.maxPageWidth]); phones: unchanged (no cap).
+  Widget _capped(BuildContext context, Widget child) {
+    if (!context.isTablet) return child;
+    return DsContent(
+      maxWidth: context.isExpanded ? DsSize.maxPageWidth : DsSize.maxFormWidth,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -229,7 +378,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
           child: BlocBuilder<ProductDetailBloc, ProductDetailState>(
             builder: (BuildContext context, ProductDetailState state) {
               if (state is ProductDetailLoading) {
-                return NestedScrollView(
+                return _capped(context, NestedScrollView(
                   headerSliverBuilder:
                       (BuildContext context, bool innerBoxIsScrolled) {
                     return [
@@ -242,7 +391,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                     ];
                   },
                   body: const ProductDetailShimmer(),
-                );
+                ));
               } else if (state is ProductDetailLoaded) {
                 final product = state.productData[0];
 
@@ -265,9 +414,22 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                   );
                 }
 
-                final ds = context.ds;
+                final info = _info(context, product, activeVariant);
+                if (context.isExpanded) {
+                  return _ExpandedProductLayout(
+                    gallery: AppBarWidget.panel(
+                      productSlug: widget.productSlug,
+                      initialData: widget.initialData,
+                      loadedProduct: product,
+                      selectedVariant: activeVariant,
+                    ),
+                    info: info,
+                  );
+                }
 
-                return NestedScrollView(
+                return _capped(
+                  context,
+                  NestedScrollView(
                   headerSliverBuilder:
                       (BuildContext context, bool innerBoxIsScrolled) {
                     return [
@@ -284,138 +446,10 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                     clipBehavior: Clip.antiAlias,
                     physics: const ClampingScrollPhysics(),
                     slivers: [
-                      SliverToBoxAdapter(
-                        child: Column(
-                          children: [
-                            // Browse-only banner: shared link opened outside
-                            // the product's delivery zones — page stays fully
-                            // viewable, ordering is disabled below.
-                            if (!product.isDeliverable)
-                              _DeliveryUnavailableBanner(),
-
-                            // Title + rating + pricing: white, flowing out of the photo.
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: ds.surface,
-                                borderRadius: const BorderRadius.vertical(
-                                  bottom: Radius.circular(DsRadius.sheet),
-                                ),
-                              ),
-                              padding: const EdgeInsets.fromLTRB(
-                                DsSpace.lg,
-                                DsSpace.sm,
-                                DsSpace.lg,
-                                DsSpace.lg,
-                              ),
-                              child: ProductTitleHeader(
-                                product: product,
-                                activeVariant: activeVariant,
-                                currentVariant: _currentVariant!,
-                              ),
-                            ),
-
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: DsSpace.md),
-                              child: Column(
-                                children: [
-                                  // Variant selector
-                                  if (product.attributes.isNotEmpty) ...[
-                                    const SizedBox(height: DsSpace.sm),
-                                    DsCard(
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            for (var index = 0;
-                                                index <
-                                                    product.attributes.length;
-                                                index++) ...[
-                                              if (index > 0)
-                                                const SizedBox(
-                                                    height: DsSpace.lg),
-                                              _variantSelector(product,
-                                                  product.attributes[index]),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-
-                                  // Product description / details
-                                  const SizedBox(height: DsSpace.sm),
-                                  DsCard(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: DsSpace.lg),
-                                    child: SizedBox(
-                                      width: double.infinity,
-                                      child: ProductDescriptionSection(
-                                          product: product),
-                                    ),
-                                  ),
-
-                                  // Store Name
-                                  if (!AppHelpers.systemVendorTypeIsSingle) ...[
-                                    const SizedBox(height: DsSpace.sm),
-                                    DsCard(
-                                      padding: EdgeInsets.zero,
-                                      child: SizedBox(
-                                        width: double.infinity,
-                                        child: SellerStoreNameCard(
-                                          storeName:
-                                              product.variants.first.storeName,
-                                          storeSlug:
-                                              product.variants.first.storeSlug,
-                                          sellerName: product.seller,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  if (product.customProductFeaturedSections
-                                      .isNotEmpty) ...[
-                                    CustomProductFeatureSectionWidget(
-                                      sections:
-                                          product.customProductFeaturedSections,
-                                    ),
-                                  ],
-                                  ProductReviewsSection(product: product),
-                                  ProductFaqSection(product: product),
-                                  BlocBuilder<SimilarProductBloc,
-                                      SimilarProductState>(
-                                    builder: (context, state) {
-                                      if (state is SimilarProductLoaded) {
-                                        return SimilarProductWidget(
-                                          product: state.similarProduct,
-                                        );
-                                      }
-                                      return const SizedBox.shrink();
-                                    },
-                                  ),
-                                  // The sticky "View cart" bar floats over the bottom of the page: leave room
-                                  // for it so the last section is never hidden under it.
-                                  BlocBuilder<CartBloc, CartState>(
-                                    builder: (context, cartState) {
-                                      final hasCart = cartState is CartLoaded &&
-                                          cartState.items.isNotEmpty;
-                                      return SizedBox(
-                                        height: hasCart
-                                            ? DsCartBar.reservedHeight
-                                            : DsSpace.lg,
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      SliverToBoxAdapter(child: info),
                     ],
                   ),
+                ),
                 );
               }
               if (state is ProductDetailFailed) {
@@ -433,6 +467,53 @@ class _ProductDetailPageState extends State<ProductDetailPage>
   }
 }
 
+/// Landscape tablet product page: the gallery stays put on the left (45% of the capped width, about
+/// square) while title, price, variants and the rest scroll on the right; the whole page is capped at
+/// [DsSize.maxPageWidth] and centred.
+class _ExpandedProductLayout extends StatelessWidget {
+  const _ExpandedProductLayout({required this.gallery, required this.info});
+
+  final Widget gallery;
+  final Widget info;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: DsContent(
+        maxWidth: DsSize.maxPageWidth,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final galleryWidth = (constraints.maxWidth - DsSpace.lg) * 0.45;
+            final galleryHeight = constraints.maxHeight.isFinite
+                ? (constraints.maxHeight - 2 * DsSpace.md).clamp(240.0, galleryWidth * 1.1)
+                : galleryWidth;
+            return Row(
+              key: const Key('product-two-column'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.md, 0, DsSpace.md),
+                  child: SizedBox(width: galleryWidth, height: galleryHeight, child: gallery),
+                ),
+                Expanded(
+                  child: CustomScrollView(
+                    clipBehavior: Clip.antiAlias,
+                    physics: const ClampingScrollPhysics(),
+                    slivers: [
+                      const SliverToBoxAdapter(child: SizedBox(height: DsSpace.md)),
+                      SliverToBoxAdapter(child: info),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
 
 /// Non-blocking notice for browse-only shared links: the viewer's location is
 /// outside this product's delivery zones. The page stays fully viewable;

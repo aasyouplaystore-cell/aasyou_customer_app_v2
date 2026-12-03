@@ -744,7 +744,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                   Text(
                     l10n.sorryWeDontDeliverHereYet,
                     style: TextStyle(
-                      fontSize: isTablet(context) ? 20 : 15,
+                      fontSize: 15,
                       color: ds.error,
                       fontWeight: FontWeight.w700,
                     ),
@@ -754,7 +754,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                   Text(
                     l10n.thisLocationIsOutsideOurDeliveryZone,
                     style: TextStyle(
-                      fontSize: isTablet(context) ? 18 : 13,
+                      fontSize: 13,
                       color: ds.error,
                       height: 1.3,
                     ),
@@ -791,7 +791,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.addressDetails,
                       textAlign: TextAlign.start,
-                      style: DsText.label(context.ds).copyWith(fontSize: isTablet(context) ? 20 : 15, fontWeight: FontWeight.w700),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -912,7 +912,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.contactDetails,
                       textAlign: TextAlign.start,
-                      style: DsText.label(context.ds).copyWith(fontSize: isTablet(context) ? 20 : 15, fontWeight: FontWeight.w700),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -944,7 +944,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.saveAddressAs,
                       textAlign: TextAlign.start,
-                      style: DsText.label(context.ds).copyWith(fontSize: isTablet(context) ? 20 : 15, fontWeight: FontWeight.w700),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -1053,7 +1053,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
               Icon(
                 icon,
                 color: isSelected ? ds.onBrandSoft : ds.textMuted,
-                size: isTablet(context) ? 25 : 20,
+                size: 20,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -1062,7 +1062,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 18 : 13,
+                    fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: fg,
                   ),

@@ -71,7 +71,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                 Text(
                   AppLocalizations.of(context)?.shopSelectDeliveryAddress ?? 'Select Delivery Address',
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 24 : 18.sp,
+                    fontSize: isTablet(context) ? 21 : 18.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -82,7 +82,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                   icon: Icon(
                     Icons.close,
                     color: Colors.grey[600],
-                    size: isTablet(context) ? 20.h : 24.sp,
+                    size: isTablet(context) ? 28 : 24.sp,
                   ),
                 ),
               ],
@@ -269,7 +269,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                       address.addressType ?? (AppLocalizations.of(context)?.other ?? 'Other'),
                       style: TextStyle(
                         color: _getAddressTypeColor(address.addressType),
-                        fontSize: isTablet(context) ? 16 : 12.sp,
+                        fontSize: isTablet(context) ? 14 : 12.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -279,7 +279,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                     Icon(
                       TablerIcons.circle_check,
                       color: AppTheme.primaryColor,
-                      size: isTablet(context) ? 10.sp : 20.sp,
+                      size: isTablet(context) ? 23 : 20.sp,
                     ),
                 ],
               ),
@@ -297,7 +297,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                 children: [
                   Icon(
                     TablerIcons.map_pin,
-                    size: isTablet(context) ? 24 : 16.sp,
+                    size: isTablet(context) ? 18 : 16.sp,
                     color: Colors.grey[600],
                   ),
                   SizedBox(width: 8.sp),
@@ -308,7 +308,7 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                         Text(
                           _formatAddress(address),
                           style: TextStyle(
-                            fontSize: isTablet(context) ? 18 : 14.sp,
+                            fontSize: isTablet(context) ? 16 : 14.sp,
                             height: 1.4,
                           ),
                         ),
@@ -317,14 +317,14 @@ class _AddressSelectionBottomSheetState extends State<AddressSelectionBottomShee
                           children: [
                             Icon(
                               TablerIcons.phone,
-                              size: isTablet(context) ? 24 : 14.sp,
+                              size: isTablet(context) ? 16 : 14.sp,
                               color: Colors.grey[600],
                             ),
                             SizedBox(width: 4.sp),
                             Text(
                               address.mobile ?? (AppLocalizations.of(context)?.shopNoPhone ?? 'No phone'),
                               style: TextStyle(
-                                fontSize: isTablet(context) ? 18 : 12.sp,
+                                fontSize: isTablet(context) ? 14 : 12.sp,
                                 color: Colors.grey[600],
                               ),
                             ),

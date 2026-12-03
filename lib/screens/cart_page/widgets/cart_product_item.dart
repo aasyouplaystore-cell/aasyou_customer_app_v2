@@ -216,7 +216,7 @@ class CartWidget extends StatelessWidget {
                           children: [
                             Icon(
                               TablerIcons.circle_plus,
-                              size: isTablet(context) ? 28 : 20,
+                              size: 20,
                               color: (storeGroup.storeStatus == false) ? ds.textMuted : ds.brandText,
                             ),
                             const SizedBox(width: 6),
@@ -225,7 +225,7 @@ class CartWidget extends StatelessWidget {
                               style: TextStyle(
                                   color: (storeGroup.storeStatus == false) ? ds.textMuted : ds.brandText,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: isTablet(context) ? 20 : 14
+                                  fontSize: 14
                               ),
                             )
                           ],
@@ -334,7 +334,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               maxLines: 3,
               style: widget.headerTextStyle ??
                   TextStyle(
-                    fontSize: isTablet(context) ? 24 : 15,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.2,
                     color: context.ds.textStrong,
@@ -361,7 +361,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
             AppLocalizations.of(context)?.shopProductCount(widget.items.length) ?? '${widget.items.length} Product${widget.items.length != 1 ? 's' : ''}',
             style: widget.deliveryTextStyle ??
                 TextStyle(
-                  fontSize: isTablet(context) ? 18 : 12.5,
+                  fontSize: 12.5,
                   color: context.ds.textMuted,
                   fontWeight: FontWeight.w500,
                   fontFamily: AppTheme.fontFamily,
@@ -560,7 +560,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
           Text(
             item.product!.name!,
             style: TextStyle(
-                fontSize: isTablet(context) ? 20 : 14,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
                 color: context.ds.textStrong,
@@ -574,7 +574,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               child: Text(
                 description,
                 style: TextStyle(
-                  fontSize: isTablet(context) ? 15 : 12,
+                  fontSize: 12,
                   fontWeight: FontWeight.w400,
                   fontFamily: AppTheme.fontFamily,
                   color: context.ds.textMuted,
@@ -609,7 +609,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                       Text(
                         l10n?.edit ?? 'Edit',
                         style: TextStyle(
-                          fontSize: isTablet(context) ? 15 : 12.5,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: context.ds.brandText,
                           fontFamily: AppTheme.fontFamily,
@@ -618,7 +618,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                       SizedBox(width: 2.w),
                       Icon(
                         Icons.arrow_right,
-                        size: isTablet(context) ? 18 : 16,
+                        size: 16,
                         color: context.ds.brandText,
                       ),
                     ],
@@ -797,7 +797,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
         final String formattedRegular = PriceUtils.formatPrice(totalRegular);
 
         return SizedBox(
-          width: isTablet(context) ? 80 : 70,
+          width: 70,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
@@ -807,7 +807,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                 Text(
                   formattedRegular,
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 16 : 12,
+                    fontSize: 12,
                     fontFamily: AppTheme.fontFamily,
                     color: context.ds.textMuted,
                     decoration: TextDecoration.lineThrough,
@@ -821,7 +821,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               Text(
                 formattedMain,
                 style: TextStyle(
-                  fontSize: isTablet(context) ? 20 : 15,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: context.ds.textStrong,
                   fontFamily: AppTheme.fontFamily,
