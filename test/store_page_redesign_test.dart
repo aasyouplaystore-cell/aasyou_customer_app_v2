@@ -212,9 +212,9 @@ void main() {
           ),
         ),
       );
-      await tester.fling(find.text('Product 2'), const Offset(-250, 0), 1000);
+      await flingProducts(tester, find.text('Product 2'), const Offset(-250, 0), 1000);
       await tester.pumpAndSettle();
-      await tester.fling(find.text('Product 2'), const Offset(250, 0), 1000);
+      await flingProducts(tester, find.text('Product 2'), const Offset(250, 0), 1000);
       await tester.pumpAndSettle();
       expect(swipes, [1, -1]);
       await tester.drag(find.text('Product 2'), const Offset(0, -300));
@@ -337,13 +337,13 @@ void main() {
 
       // All products -> first category.
       ShotWorld.backend.requests.clear();
-      await tester.fling(find.text(own.first.title), const Offset(-260, 0), 1200);
+      await flingProducts(tester, find.text(own.first.title), const Offset(-260, 0), 1200);
       await settleShot(tester);
       expect(categoryRequests(), [categories.first.slug]);
 
       // -> second category.
       ShotWorld.backend.requests.clear();
-      await tester.fling(find.text(own.firstWhere((p) => p.categorySlug == categories.first.slug).title),
+      await flingProducts(tester, find.text(own.firstWhere((p) => p.categorySlug == categories.first.slug).title),
           const Offset(-260, 0), 1200);
       await settleShot(tester);
       expect(categoryRequests(), [categories[1].slug]);
@@ -351,7 +351,7 @@ void main() {
 
       // Back left-to-right -> first category again.
       ShotWorld.backend.requests.clear();
-      await tester.fling(find.text(own.firstWhere((p) => p.categorySlug == categories[1].slug).title),
+      await flingProducts(tester, find.text(own.firstWhere((p) => p.categorySlug == categories[1].slug).title),
           const Offset(260, 0), 1200);
       await settleShot(tester);
       expect(categoryRequests(), [categories.first.slug]);
@@ -365,4 +365,12 @@ void main() {
       await close(tester);
     });
   });
+}
+
+/// The store header shows the whole banner (#165), so the first products can sit below the fold: scroll the
+/// product into view before swiping on it.
+Future<void> flingProducts(WidgetTester tester, Finder target, Offset offset, double speed) async {
+  await tester.ensureVisible(target);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.fling(target, offset, speed);
 }

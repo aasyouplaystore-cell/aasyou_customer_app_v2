@@ -120,7 +120,8 @@ class _NearbyStoreDetailsView extends StatefulWidget {
 
 class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   /// How far the store card reaches up over the cover photo.
-  static const double _cardOverlap = 44;
+  // Client, 3 Dec 2026 (#165): the whole banner must show, so the store card sits under it, not over it.
+  static const double _cardOverlap = 0;
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -624,9 +625,8 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   Widget _buildStoreHero(StoreData store, String categoriesLine) {
     final ds = context.ds;
     final double width = MediaQuery.sizeOf(context).width - DsSpace.lg * 2;
-    // A wide 3:1 cover keeps the products near the fold (the mockup's); tablets cap it. `cover` crops the
-    // seller's 2:1 banner to its middle.
-    final double coverHeight = math.min(width / 3, isTablet(context) ? 240.0 : 180.0);
+    // The seller's banner is 2:1; show all of it (client, #165: "banner pura dikhana chahiye"). Tablets cap it.
+    final double coverHeight = math.min(width / 2, isTablet(context) ? 320.0 : 260.0);
 
     return Stack(
       children: [
@@ -661,7 +661,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         // The card is laid out (not positioned) under the cover's lower edge, so the Stack is as tall as
         // cover + card and the whole card takes taps.
         Padding(
-          padding: EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm + coverHeight - _cardOverlap, DsSpace.lg, 0),
+          padding: EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm + coverHeight + DsSpace.sm - _cardOverlap, DsSpace.lg, 0),
           child: _buildStoreInfoCard(store, categoriesLine),
         ),
       ],
@@ -786,8 +786,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                             )
                         : null,
                   ),
+                // Not a button, so no 48dp row: it left an empty band under "Open Now" (#165).
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                  constraints: const BoxConstraints(minHeight: 28),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: 1,
