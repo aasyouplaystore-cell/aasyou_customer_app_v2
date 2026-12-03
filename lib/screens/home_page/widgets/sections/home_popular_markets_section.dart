@@ -95,7 +95,8 @@ class HomePopularMarketCard extends StatelessWidget {
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(DsRadius.card)),
               child: AspectRatio(
-                aspectRatio: 16 / 10,
+                // Same 3:2 shape as the admin crop frame and the Market Categories cards (#171).
+                aspectRatio: 3 / 2,
                 child: HomeMarketPicture(path: picture, title: title),
               ),
             ),

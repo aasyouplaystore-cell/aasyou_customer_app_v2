@@ -268,7 +268,7 @@ void main() {
         expect(marketCards[2].top, greaterThan(marketCards[0].bottom));
         // #169: a big picture on top, the full name under it.
         final firstName = tester.getRect(find.text(locals.first.title!).first);
-        expect(firstName.top, greaterThan(marketCards[0].top + marketCards[0].width * 10 / 16 - 1));
+        expect(firstName.top, greaterThan(marketCards[0].top + marketCards[0].width * 2 / 3 - 1));
         expect(firstName.left, lessThan(marketCards[0].left + 20));
 
         expect(find.text('SHARMA KIRANA STORE'), findsOneWidget);
