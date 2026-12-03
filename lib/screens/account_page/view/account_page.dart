@@ -107,8 +107,11 @@ class _AccountPageState extends State<AccountPage> {
         body: SafeArea(
           bottom: false,
           child: ListView(
+            // Tablets: a centred form-width column (phones and phone landscape: 600 as before).
             padding: DsLayout.pageInsets(context,
-                top: DsSpace.lg, bottom: DsSpace.xxl),
+                top: DsSpace.lg,
+                bottom: DsSpace.xxl,
+                maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
             children: [
               const AccountProfileCard(),
               const SizedBox(height: DsSpace.lg),
@@ -232,9 +235,7 @@ class _AccountPageState extends State<AccountPage> {
     return ValueListenableBuilder<String?>(
       valueListenable: Global.tokenNotifier,
       builder: (context, token, _) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        final children = <Widget>[
             // "Categories" was here; removed on the client's ask
             // (2026-11-18: "In ka koi kam nhi hai").
             DsSettingsGroup(
@@ -386,6 +387,28 @@ class _AccountPageState extends State<AccountPage> {
                   ),
               ],
             ),
+          ];
+        if (!context.isExpanded) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+        }
+        // Landscape tablet: the menu groups in two columns (1st and 3rd left, 2nd and 4th right).
+        final groups = children.whereType<DsSettingsGroup>().toList();
+        Widget column(int from) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = from; i < groups.length; i += 2) ...[
+                  if (i > from) gap,
+                  groups[i],
+                ],
+              ],
+            );
+        return Row(
+          key: const Key('account-groups-two-columns'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: column(0)),
+            const SizedBox(width: DsSpace.lg),
+            Expanded(child: column(1)),
           ],
         );
       },

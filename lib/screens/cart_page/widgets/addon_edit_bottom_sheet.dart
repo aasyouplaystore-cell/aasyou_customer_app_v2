@@ -1,3 +1,4 @@
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +33,29 @@ Future<void> showAddonEditBottomSheet({
   final CartBloc parentCartBloc = context.read<CartBloc>();
   final BuildContext parentContext = context;
 
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+    context,
+    builder: (sheetContext) {
+      return BlocProvider<CartAddonEditBloc>(
+        create: (_) => CartAddonEditBloc()
+          ..add(FetchCartAddonCatalog(
+            productSlug: cartItem.product?.slug ?? '',
+          )),
+        child: _AddonEditSheetBody(
+          cartItem: cartItem,
+          parentCartBloc: parentCartBloc,
+          parentContext: parentContext,
+          addressId: addressId,
+          promoCode: promoCode,
+          rushDelivery: rushDelivery,
+          useWallet: useWallet,
+        ),
+      );
+    },
+    useRootNavigator: true,
+  );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

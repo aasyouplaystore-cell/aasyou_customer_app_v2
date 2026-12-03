@@ -1190,6 +1190,34 @@ class _CartPageState extends State<CartPage> {
   }
 
   void _showAddressSelectionBottomSheet() {
+    if (dsSheetAsDialog(context)) {
+      showDsDialogSheet(
+      context,
+      builder: (context) => AddressSelectionBottomSheet(
+        selectedAddress: selectedAddress,
+        deliveryZoneId: deliveryZoneId,
+        onAddressSelected: (address) {
+          if(address.id != selectedAddress!.id) {
+            setState(() {
+              selectedAddress = address;
+              selectedDeliveryType = DeliveryType.regular;
+              isCartLoading = true;
+            });
+            // Save selected address to Hive
+            HiveSelectedAddressHelper.setSelectedAddress(address);
+            context.read<GetUserCartBloc>().add(FetchUserCart(
+                addressId: address.id,
+                useWallet: _userWantsWallet,
+                rushDelivery: selectedDeliveryType == DeliveryType.rush,
+                promoCode: promoCode
+            ));
+          }
+        },
+      ),
+      useRootNavigator: true,
+    );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

@@ -30,27 +30,30 @@ class _FaqListPageState extends State<FaqListPage> {
       showAppBar: true,
       showViewCart: false,
       backgroundColor: context.ds.bg,
-      body: BlocBuilder<ProductFAQBloc, ProductFAQState>(
-        builder: (context, state) {
-          if (state is ProductFAQLoading) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (state is ProductFAQLoaded) {
-            final faqData = state.productData;
-            return ListView.builder(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
-              itemCount: faqData.first.faqs.length,
-              itemBuilder: (context, index) {
-                final faq = faqData.first.faqs[index];
-                return QaCard(
-                  question: faq.question,
-                  answer: faq.answer,
-                );
-              },
-            );
-          }
-          return const SizedBox.shrink();
-        },
+      body: DsContent(
+        maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+        child: BlocBuilder<ProductFAQBloc, ProductFAQState>(
+          builder: (context, state) {
+            if (state is ProductFAQLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (state is ProductFAQLoaded) {
+              final faqData = state.productData;
+              return ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+                itemCount: faqData.first.faqs.length,
+                itemBuilder: (context, index) {
+                  final faq = faqData.first.faqs[index];
+                  return QaCard(
+                    question: faq.question,
+                    answer: faq.answer,
+                  );
+                },
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }

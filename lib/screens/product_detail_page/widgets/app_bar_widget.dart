@@ -161,7 +161,17 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                   context
                       .read<UserWishlistBloc>()
                       .add(GetUserWishlistRequest());
-                  await showModalBottomSheet<String>(
+                  await (dsSheetAsDialog(context)
+                      ? showDsDialogSheet<String>(
+                    context,
+                    builder: (_) => AddToWishlistSheetBody(
+                        productId: productId,
+                        productVariantId: productVariantId,
+                        storeId: storeId,
+                        wishlistItemId: finalWishlistItemId!),
+                    useRootNavigator: true,
+                  )
+                      : showModalBottomSheet<String>(
                     context: context,
                     useSafeArea: true,
                     isScrollControlled: true,
@@ -177,7 +187,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                         productVariantId: productVariantId,
                         storeId: storeId,
                         wishlistItemId: finalWishlistItemId!),
-                  );
+                  ));
                 } else {
                   await AuthGuard.ensureLoggedIn(context);
                 }

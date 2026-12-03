@@ -123,7 +123,10 @@ class _ParcelTrackPageState extends State<ParcelTrackPage> {
     return Scaffold(
       backgroundColor: context.ds.bg,
       appBar: AppBar(title: Text(l10n?.parcelTrackTitle ?? 'Parcel tracking')),
-      body: body,
+      body: DsContent(
+  maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+  child: body,
+),
     );
   }
 }

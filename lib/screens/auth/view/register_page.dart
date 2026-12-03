@@ -448,32 +448,35 @@ class _RegisterPageState extends State<RegisterPage> {
       showViewCart: false,
       backgroundColor: ds.bg,
       bottomNavigationBar: DsBottomBar(
+        child: DsContent(
+        maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── Submit button ─────────────────────────────────────────
-            _SubmitButton(onPressed: _submit),
-            // ── Login link ────────────────────────────────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  l10n.alreadyHaveAnAccount,
-                  style: DsText.body(ds).copyWith(color: ds.textMuted),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    foregroundColor: ds.brandText,
-                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
-                    minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // ── Submit button ─────────────────────────────────────────
+              _SubmitButton(onPressed: _submit),
+              // ── Login link ────────────────────────────────────────────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l10n.alreadyHaveAnAccount,
+                    style: DsText.body(ds).copyWith(color: ds.textMuted),
                   ),
-                  child: Text(l10n.login, style: DsText.link(ds)),
-                ),
-              ],
-            ),
-          ],
-        ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: ds.brandText,
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+                      minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+                    ),
+                    child: Text(l10n.login, style: DsText.link(ds)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+      ),
       ),
       body: MultiBlocListener(
         listeners: [

@@ -141,63 +141,95 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
           icon: const Icon(TablerIcons.arrow_narrow_left, size: 28),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Live map on top, full width with a rounded bottom edge.
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(DsRadius.sheet)),
-              child: SizedBox(
-                width: double.infinity,
-                height: 300,
-                child: isDeliveredStatus
-                    ? _SuccessAnimation(
-                        confettiController: _confettiController,
-                      )
-                    : TrackingMapWidget(
-                        key: _mapKey,
-                        routeManager: _routeManager,
-                        tracking: _currentTracking,
-                        onRefreshTap: _onRefreshTap,
-                      ),
-              ),
-            ),
-            BlocConsumer<DeliveryTrackingBloc, DeliveryTrackingState>(
-              listener: (context, state) {
-                if (state is DeliveryTrackingLoaded) {
-                  if (isSelfPickupOrder(state.tracking.data?.order)) {
-                    _openPickupDetail();
-                    return;
-                  }
-                  if (state.tracking.data?.order?.status == 'delivered') {
-                    if (!_isDelivered) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          setState(() => _isDelivered = true);
-                          _confettiController.play();
-                          _refreshTimer?.cancel();
-                        }
-                      });
+      body: _layout(
+        context,
+        // Live map: on phones full width on top with a rounded bottom edge.
+        map: (radius) => ClipRRect(
+          borderRadius: radius,
+          child: SizedBox(
+            width: double.infinity,
+            // Landscape tablet: the map fills the left pane's height.
+            height: context.isExpanded ? double.infinity : 300,
+            child: isDeliveredStatus
+                ? _SuccessAnimation(
+                    confettiController: _confettiController,
+                  )
+                : TrackingMapWidget(
+                    key: _mapKey,
+                    routeManager: _routeManager,
+                    tracking: _currentTracking,
+                    onRefreshTap: _onRefreshTap,
+                  ),
+          ),
+        ),
+        status: BlocConsumer<DeliveryTrackingBloc, DeliveryTrackingState>(
+          listener: (context, state) {
+            if (state is DeliveryTrackingLoaded) {
+              if (isSelfPickupOrder(state.tracking.data?.order)) {
+                _openPickupDetail();
+                return;
+              }
+              if (state.tracking.data?.order?.status == 'delivered') {
+                if (!_isDelivered) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      setState(() => _isDelivered = true);
+                      _confettiController.play();
+                      _refreshTimer?.cancel();
                     }
-                  }
-                  if (!_trackingUpdateInProgress) _onTrackingLoaded(state);
+                  });
                 }
-              },
-              builder: (context, state) {
-                final isFirstLoad =
-                    _currentTracking == null && state is DeliveryTrackingLoading;
-                if (isFirstLoad) return _buildLoadingShimmer();
-                if (state is DeliveryTrackingFailed &&
-                    _currentTracking == null) {
-                  return _buildErrorView(state.error);
-                }
-                return _buildContentSections(state);
-              },
-            ),
-          ],
+              }
+              if (!_trackingUpdateInProgress) _onTrackingLoaded(state);
+            }
+          },
+          builder: (context, state) {
+            final isFirstLoad =
+                _currentTracking == null && state is DeliveryTrackingLoading;
+            if (isFirstLoad) return _buildLoadingShimmer();
+            if (state is DeliveryTrackingFailed &&
+                _currentTracking == null) {
+              return _buildErrorView(state.error);
+            }
+            return _buildContentSections(state);
+          },
         ),
       ),
     );
+  }
+
+  /// Phones (and portrait tablets, capped at the form width): the map on top, the cards below, one
+  /// scroll. Landscape tablet: the map fills the left, the status / partner / OTP cards scroll in a
+  /// 400dp column on the right.
+  Widget _layout(
+    BuildContext context, {
+    required Widget Function(BorderRadius radius) map,
+    required Widget status,
+  }) {
+    if (context.isExpanded) {
+      return Row(
+        key: const Key('tracking-two-pane'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.lg, 0, DsSpace.lg),
+              child: map(DsRadius.cardAll),
+            ),
+          ),
+          SizedBox(width: 400, child: SingleChildScrollView(child: status)),
+        ],
+      );
+    }
+    final column = SingleChildScrollView(
+      child: Column(
+        children: [
+          map(const BorderRadius.vertical(bottom: Radius.circular(DsRadius.sheet))),
+          status,
+        ],
+      ),
+    );
+    return context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: column) : column;
   }
 
   Widget _buildLoadingShimmer() {

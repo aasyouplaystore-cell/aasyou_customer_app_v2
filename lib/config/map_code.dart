@@ -64,6 +64,9 @@ class LocationPickerWidget extends StatefulWidget {
   State<LocationPickerWidget> createState() => _LocationPickerWidgetState();
 }
 
+/// Landscape tablet: width of the address card / form column on the right of the map.
+const double _tabletPanelWidth = 440;
+
 class _LocationPickerWidgetState extends State<LocationPickerWidget>
     with TickerProviderStateMixin {
   final ScrollController _formScrollController = ScrollController();
@@ -1143,6 +1146,15 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     double screenHeight = MediaQuery.of(context).size.height;
     double mapHeight =
         _showForm ? MediaQuery.of(context).size.height * 0.35 : screenHeight;
+    // Tablets (phones: all zero / unchanged). Landscape: the map keeps the full height and, while the
+    // address form is open, the left part of the screen (map | form, form [_tabletPanelWidth] wide on
+    // the right). Portrait: the bottom card / form centred at the form width.
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool expanded = context.isExpanded;
+    final double formSide = context.isTablet && !expanded
+        ? math.max(0.0, (screenWidth - DsSize.maxFormWidth) / 2)
+        : 0.0;
+    if (expanded) mapHeight = screenHeight;
 
     log('Build Map: Store: ${_selectedStore?.name}, Offset: $_cardOffset, Moving: $_isMoving');
 
@@ -1222,6 +1234,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeInOut,
                   height: mapHeight,
+                  width: expanded && _showForm ? screenWidth - _tabletPanelWidth : null,
                   child: Stack(
                     children: [
                       GoogleMap(
@@ -1268,7 +1281,8 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 12,
                   left: 16,
-                  right: 16,
+                  // Tablets: back button + search at most 600 wide, not across the whole map.
+                  right: context.isTablet ? math.max(16.0, screenWidth - 16 - DsSize.maxContentWidth) : 16,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1376,8 +1390,8 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                 // Bottom address card/form with animation
                 Positioned(
                   bottom: 0,
-                  left: 0,
-                  right: 0,
+                  left: expanded ? screenWidth - _tabletPanelWidth : formSide,
+                  right: formSide,
                   child: Column(
                     children: [
                       if (!_showForm) ...[
@@ -1441,12 +1455,20 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                 // Content wrapper
                                 SizedBox(
                                   height: _showForm
-                                      ? MediaQuery.of(context).size.height *
-                                          0.65
+                                      ? (expanded
+                                          ? screenHeight
+                                          : MediaQuery.of(context).size.height *
+                                              0.65)
                                       : null,
                                   child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        DsSpace.xl, DsSpace.xl, DsSpace.xl, DsSpace.xl),
+                                    padding: EdgeInsets.fromLTRB(
+                                        DsSpace.xl,
+                                        DsSpace.xl +
+                                            (expanded && _showForm
+                                                ? MediaQuery.of(context).padding.top
+                                                : 0),
+                                        DsSpace.xl,
+                                        DsSpace.xl),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:

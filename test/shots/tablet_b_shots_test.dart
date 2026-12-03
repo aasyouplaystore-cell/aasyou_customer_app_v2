@@ -11,11 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shot_harness.dart';
 import 'shot_app.dart';
+import 'shots_b4.dart';
 
 /// The "-full" shots show a long page in one image: same width (same breakpoint), taller window.
 const Map<String, Size> _tallSizes = {'tablet-land': Size(1280, 1800), 'tablet-port': Size(800, 2400)};
 
 const _screens = <(ShotScreen, bool)>[
+  // First: its bloc chains Hive writes that another screen's pending write can block (see screens_shots_test).
+  (ShotScreen.userProfile, false),
   (ShotScreen.productDetails, false),
   (ShotScreen.productDetailsFull, true),
   (ShotScreen.cart, false),
@@ -29,7 +32,6 @@ const _screens = <(ShotScreen, bool)>[
   (ShotScreen.deliveryTracking, false),
   (ShotScreen.orderSuccess, false),
   (ShotScreen.account, false),
-  (ShotScreen.userProfile, false),
   (ShotScreen.wallet, false),
   (ShotScreen.khata, false),
   (ShotScreen.login, false),
@@ -48,7 +50,10 @@ const _screens = <(ShotScreen, bool)>[
 
 void main() {
   setUpAll(() async {
-    if (kShotsEnabled) await ShotWorld.setUp();
+    if (!kShotsEnabled) return;
+    await ShotWorld.setUp();
+    // Drawn stand-in for the Google map (location picker, tracking): a widget test has no native view.
+    installB4ShotPlatform();
   });
   tearDownAll(() async {
     if (kShotsEnabled) await ShotWorld.tearDown();
@@ -74,5 +79,27 @@ void main() {
         expect(overflow, isEmpty, reason: overflow.join('\n'));
       }, skip: !kShotsEnabled || !shotSelected(name), timeout: const Timeout(Duration(minutes: 4)));
     }
+  }
+
+  // The add-address form open (location picker: map | form on the landscape tablet).
+  final form = kB4Shots.firstWhere((s) => s.name == 'address-form');
+  for (final entry in kShotTabletSizes.entries) {
+    final name = 'b-address-form-${entry.key}';
+    testWidgets('tablet shot: $name', (tester) async {
+      final result = await shootLightAndDark(
+        tester,
+        name,
+        (_) => ShotApp(screen: form.screen),
+        before: ShotWorld.beforePump,
+        prepare: form.prepare,
+        size: entry.value,
+        dir: tabletShotsDir,
+      );
+      for (final f in result.files) {
+        expect(f.lengthSync(), greaterThan(10000), reason: f.path);
+      }
+      final overflow = result.errors.where((e) => e.contains('overflowed')).toList();
+      expect(overflow, isEmpty, reason: overflow.join('\n'));
+    }, skip: !kShotsEnabled || !shotSelected(name), timeout: const Timeout(Duration(minutes: 4)));
   }
 }

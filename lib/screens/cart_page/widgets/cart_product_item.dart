@@ -1055,6 +1055,74 @@ class _StoreCartSectionState extends State<StoreCartSection> {
   }
 
   void _showAttachmentOptions(CartItem item) {
+    if (dsSheetAsDialog(context)) {
+      showDsDialogSheet(
+      context,
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context)?.shopAddAttachment ?? 'Add Attachment',
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context)?.shopChooseFileType ?? 'Choose file type to upload',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                _buildAttachmentOption(
+                  icon: TablerIcons.photo,
+                  label: AppLocalizations.of(context)!.imagesLabel,
+                  subtitle: AppLocalizations.of(context)!.imagesSubtitle,
+                  color: Colors.green,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'image');
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildAttachmentOption(
+                  icon: TablerIcons.file_type_pdf,
+                  label: AppLocalizations.of(context)!.pdfDocumentLabel,
+                  subtitle: AppLocalizations.of(context)!.pdfDocumentSubtitle,
+                  color: Colors.red,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'pdf');
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildAttachmentOption(
+                  icon: TablerIcons.file_type_docx,
+                  label: AppLocalizations.of(context)!.wordDocumentLabel,
+                  subtitle: AppLocalizations.of(context)!.wordDocumentSubtitle,
+                  color: Colors.blue,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'docx');
+                  },
+                ),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
