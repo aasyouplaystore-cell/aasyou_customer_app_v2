@@ -57,17 +57,18 @@ class _SupportPageState extends State<SupportPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
 
-            // Phone Card
-            _buildContactCard(
-              context: context,
-              icon: Icons.phone_outlined,
-              title: l10n.callUs,
-              subtitle: phoneNumber,
-              onTap: () => _launchUrl('tel:$phoneNumber'),
-              onLongPress: () => _copyToClipboard(context, phoneNumber, l10n.phoneNumberCopied),
-            ),
-
-            const SizedBox(height: DsSpace.md),
+            // Phone Card: only when a support number is set (#172, the owner's number must not be shown).
+            if (phoneNumber.trim().isNotEmpty) ...[
+              _buildContactCard(
+                context: context,
+                icon: Icons.phone_outlined,
+                title: l10n.callUs,
+                subtitle: phoneNumber,
+                onTap: () => _launchUrl('tel:$phoneNumber'),
+                onLongPress: () => _copyToClipboard(context, phoneNumber, l10n.phoneNumberCopied),
+              ),
+              const SizedBox(height: DsSpace.md),
+            ],
 
             // Email Card
             _buildContactCard(
