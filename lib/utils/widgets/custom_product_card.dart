@@ -216,7 +216,10 @@ class CustomProductCard extends StatelessWidget {
 
   /// Product picture (Hero for the open transition), greyed out when unavailable.
   Widget _picture(BuildContext context, bool isDim) {
-    final pad = _boxFit == BoxFit.contain ? const EdgeInsets.all(DsSpace.sm) : EdgeInsets.zero;
+    // Grid cards: every photo fills the same box (client, #167: "product photo chhoti badi aa rhi hai"), whatever
+    // the product's own fit setting; list tiles keep the product's setting.
+    final fit = variant == ProductCardVariant.horizontal ? _boxFit : BoxFit.cover;
+    final pad = fit == BoxFit.contain ? const EdgeInsets.all(DsSpace.sm) : EdgeInsets.zero;
     if (productImage.isEmpty) {
       return DsNetImage(
         path: assetImage ?? '',
@@ -239,7 +242,7 @@ class CustomProductCard extends StatelessWidget {
         child: DsNetImage(
           path: productImage,
           fallbackText: productName,
-          fit: _boxFit,
+          fit: fit,
           padding: pad,
           memCacheWidth: 400,
           // Catalogue photos have white backgrounds: a white tile hides their edges (no grey band at the sides).

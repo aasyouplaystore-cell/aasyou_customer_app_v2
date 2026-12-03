@@ -230,8 +230,10 @@ class DsProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(borderRadius: pictureRadius, child: SizedBox(height: side, width: width, child: picture)),
-              Expanded(child: Align(alignment: Alignment.topLeft, child: info(true))),
+              // Add / stepper right under the price; any spare height stays at the bottom of the card.
+              info(true),
               if (actionRow != null) actionRow,
+              const Spacer(),
             ],
           );
         },
