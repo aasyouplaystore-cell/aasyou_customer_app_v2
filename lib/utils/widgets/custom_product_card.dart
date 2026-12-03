@@ -1,6 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart'
-    show Badge;
+    show Badge, ProductData;
 import 'package:flutter/material.dart' hide Badge;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -218,7 +218,12 @@ class CustomProductCard extends StatelessWidget {
   Widget _picture(BuildContext context, bool isDim) {
     final pad = _boxFit == BoxFit.contain ? const EdgeInsets.all(DsSpace.sm) : EdgeInsets.zero;
     if (productImage.isEmpty) {
-      return DsNetImage(path: assetImage ?? '', fallbackText: productName, padding: pad);
+      return DsNetImage(
+        path: assetImage ?? '',
+        fallbackText: productName,
+        padding: pad,
+        background: context.ds.isDark ? null : Colors.white,
+      );
     }
     return Hero(
       tag: productHeroTag(productSlug),
@@ -237,6 +242,8 @@ class CustomProductCard extends StatelessWidget {
           fit: _boxFit,
           padding: pad,
           memCacheWidth: 400,
+          // Catalogue photos have white backgrounds: a white tile hides their edges (no grey band at the sides).
+          background: context.ds.isDark ? null : Colors.white,
         ),
       ),
     );
@@ -549,4 +556,17 @@ Color? _hexToColor(String? hex) {
   final withAlpha = expanded.length == 6 ? 'FF$expanded' : expanded;
   final value = int.tryParse(withAlpha, radix: 16);
   return value != null ? Color(value) : null;
+}
+
+/// Text-block height for a grid of [products] drawn with [CustomProductCard]: only reserves the ETA / badge
+/// line and the rating line when at least one product on screen shows them.
+double productGridInfoExtent(BuildContext context, Iterable<ProductData> products) {
+  final etaLine = products.any((p) =>
+      isValidDeliveryTime(p.estimatedDeliveryTime) ||
+      p.isSponsored ||
+      p.indicator == 'veg' ||
+      p.indicator == 'non_veg' ||
+      (p.badge?.label?.isNotEmpty ?? false));
+  final rating = products.any((p) => p.ratings > 0 && p.ratingCount > 0);
+  return DsProductCard.infoExtent(context, etaLine: etaLine, rating: rating);
 }

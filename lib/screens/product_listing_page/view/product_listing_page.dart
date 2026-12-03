@@ -508,9 +508,12 @@ class _ProductListingViewState extends State<_ProductListingView> {
 
   /// Height of one grid cell: the edge-to-edge picture (0.8 of the card width) plus the text block the shared
   /// product card reserves under it.
-  double _cellExtent(double gridWidth, int crossAxisCount) {
+  double _cellExtent(double gridWidth, int crossAxisCount, [List<ProductData>? products]) {
     final cardWidth = (gridWidth - 2 * _gridPadding - (crossAxisCount - 1) * _gridSpacing) / crossAxisCount;
-    return DsProductCard.infoReserve + cardWidth * 0.8;
+    final info = products == null || products.isEmpty
+        ? DsProductCard.infoReserve
+        : productGridInfoExtent(context, products);
+    return info + cardWidth * 0.8;
   }
 
   Widget _buildProductGrid(
@@ -521,25 +524,47 @@ class _ProductListingViewState extends State<_ProductListingView> {
       }) {
     return LayoutBuilder(
       key: key,
-      builder: (context, constraints) => GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          _gridPadding,
-          _gridPadding,
-          _gridPadding,
-          DsCartBar.reservedHeight,
-        ),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          crossAxisSpacing: _gridSpacing,
-          mainAxisSpacing: _gridSpacing,
-          mainAxisExtent: _cellExtent(constraints.maxWidth, crossAxisCount),
-        ),
-        itemCount:
-        hasReachedMax ? productData.length : productData.length + crossAxisCount,
-        itemBuilder: (context, index) =>
-            _buildGridItem(productData, index, crossAxisCount),
-      ),
+      builder: (context, constraints) {
+        // Rows, not a fixed-extent grid: each row is as tall as its own cards need, so a row without ETA /
+        // rating has no empty band under the price (owner, 3 Dec 2026).
+        final itemCount = hasReachedMax ? productData.length : productData.length + crossAxisCount;
+        final rowCount = (itemCount / crossAxisCount).ceil();
+        return ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            _gridPadding,
+            _gridPadding,
+            _gridPadding,
+            DsCartBar.reservedHeight,
+          ),
+          itemCount: rowCount,
+          itemBuilder: (context, row) {
+            final start = row * crossAxisCount;
+            final end = (start + crossAxisCount).clamp(0, itemCount);
+            final rowProducts =
+                productData.sublist(start.clamp(0, productData.length), end.clamp(0, productData.length));
+            return Padding(
+              padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : _gridSpacing),
+              child: SizedBox(
+                height: _cellExtent(constraints.maxWidth, crossAxisCount, rowProducts),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int c = 0; c < crossAxisCount; c++) ...[
+                      if (c > 0) const SizedBox(width: _gridSpacing),
+                      Expanded(
+                        child: start + c < itemCount
+                            ? _buildGridItem(productData, start + c, crossAxisCount)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 

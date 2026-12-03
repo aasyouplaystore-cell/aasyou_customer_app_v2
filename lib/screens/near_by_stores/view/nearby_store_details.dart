@@ -960,21 +960,41 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     const double gap = DsSpace.sm;
     final double width = MediaQuery.sizeOf(context).width - DsSpace.md * 2;
     final double cellWidth = (width - gap * (columns - 1)) / columns;
-    // Edge-to-edge picture (4:5 of the card width), then the card's text block (ETA, name, rating, price).
-    final double extent = cellWidth * 0.8 + DsProductCard.infoReserve;
+    // Rows, not a fixed-extent grid: each row is as tall as its own cards need (edge-to-edge picture 4:5 of the
+    // card width + that row's text block), so a row without ETA / rating has no empty band under the price.
+    final int itemCount = hasReachedMax ? productData.length : productData.length + columns;
+    final int rowCount = (itemCount / columns).ceil();
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm, DsSpace.md, DsSpace.sm),
-      sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          crossAxisSpacing: gap,
-          mainAxisSpacing: gap,
-          mainAxisExtent: extent,
-        ),
+      sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
-          (context, index) => _buildGridItem(productData, index, hasReachedMax),
+          (context, row) {
+            final start = row * columns;
+            final end = (start + columns).clamp(0, itemCount);
+            final rowProducts = productData.sublist(start.clamp(0, productData.length), end.clamp(0, productData.length));
+            final info = rowProducts.isEmpty ? DsProductCard.infoReserve : productGridInfoExtent(context, rowProducts);
+            return Padding(
+              padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : gap),
+              child: SizedBox(
+                height: cellWidth * 0.8 + info,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (int c = 0; c < columns; c++) ...[
+                      if (c > 0) const SizedBox(width: gap),
+                      Expanded(
+                        child: start + c < itemCount
+                            ? _buildGridItem(productData, start + c, hasReachedMax)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
           // One row of placeholders while the next page loads.
-          childCount: hasReachedMax ? productData.length : productData.length + columns,
+          childCount: rowCount,
         ),
       ),
     );

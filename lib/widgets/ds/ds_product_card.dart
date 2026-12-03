@@ -84,6 +84,16 @@ class DsProductCard extends StatelessWidget {
   /// price + padding). Cells shorter than picture + this shrink the picture, never the text.
   static const double infoReserve = 122;
 
+  /// Height of the text block for a grid whose cards may show an ETA / badge line ([etaLine]) and a rating
+  /// ([rating]). Measured: 2-line name + price + padding 76, ETA or badge line 23, rating 21; scaled with the
+  /// text size. Grids size their cells with this so a card without ETA / rating has no empty band (owner,
+  /// 3 Dec 2026: "product ke beech ka gap kam karo").
+  static double infoExtent(BuildContext context, {bool etaLine = false, bool rating = false, int extraLines = 0}) {
+    final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
+    final text = 60 + (etaLine ? 23 : 0) + (rating ? 21 : 0) + extraLines * 18;
+    return 16 + text * scale + 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
@@ -191,9 +201,15 @@ class DsProductCard extends StatelessWidget {
               children: [ClipRRect(borderRadius: pictureRadius, child: AspectRatio(aspectRatio: 1, child: picture)), info(false)],
             );
           }
-          // Fixed-height grid cell: same picture height in every card of a row, prices aligned at the bottom.
-          // Spare height goes to the picture (up to 1.25 x its width) rather than to a gap above the price.
-          final side = (constraints.maxHeight - infoReserve).clamp(48.0, width * 1.25);
+          // Fixed-height grid cell: the text block gets exactly what this card's lines need and the picture the
+          // rest (up to 1.25 x its width), so the height is never spent on an empty band under the price.
+          final ownInfo = infoExtent(
+            context,
+            etaLine: eta != null || badge != null,
+            rating: rating != null && rating! > 0,
+            extraLines: (unit?.isNotEmpty == true ? 1 : 0) + (storeName?.isNotEmpty == true ? 1 : 0),
+          );
+          final side = (constraints.maxHeight - ownInfo).clamp(48.0, width * 1.25);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
