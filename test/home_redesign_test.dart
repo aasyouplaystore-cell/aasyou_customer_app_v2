@@ -266,9 +266,10 @@ void main() {
         final gridWidth = tester.getSize(find.byType(HomeTwoColumnGrid).first).width;
         expect(marketCards[0].width * 2 + 12, closeTo(gridWidth - 32, 0.5), reason: '16dp gutters, 12dp gap');
         expect(marketCards[2].top, greaterThan(marketCards[0].bottom));
-        // Picture on the left, the name to its right.
+        // #169: a big picture on top, the full name under it.
         final firstName = tester.getRect(find.text(locals.first.title!).first);
-        expect(firstName.left, greaterThan(marketCards[0].left + 60));
+        expect(firstName.top, greaterThan(marketCards[0].top + marketCards[0].width * 10 / 16 - 1));
+        expect(firstName.left, lessThan(marketCards[0].left + 20));
 
         expect(find.text('SHARMA KIRANA STORE'), findsOneWidget);
         expect(find.text('AGARWAL SUPERMART'), findsOneWidget);

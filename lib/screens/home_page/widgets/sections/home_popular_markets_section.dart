@@ -14,9 +14,9 @@ import 'home_section_frame.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Home "Popular Markets" (customer redesign, Dec 2026): the local markets inside the market categories
-/// (Bapu Bazaar, Raja Park Market …), the ones with the most shops first, as a 2-column grid of horizontal
-/// cards - square picture left, name and shop count right, a › (owner's home reference, 2 Dec 2026). Four
-/// at most; "View all" lists every market.
+/// (Bapu Bazaar, Raja Park Market …), the ones with the most shops first, as a 2-column grid of cards with a
+/// big picture on top and the full name + shop count under it (#169). Four at most; "View all" lists every
+/// market.
 ///
 /// Data: [HomeMarketCategoriesLoaded.subMarkets] (`GET market-categories/sub-categories`, zone-filtered,
 /// only markets with shops) — see [homePopularMarkets]. Replaces the old "Markets Near You" strip, which
@@ -65,7 +65,8 @@ class HomePopularMarketsRail extends StatelessWidget {
   }
 }
 
-/// One popular market: white card, square picture on the left, the name (2 lines) and shop count, a ›.
+/// One popular market: a big picture on top (client, 3 Dec 2026 #169: the small square picture with the name
+/// cut off "sahi nahi aa raha"), then the full name (2 lines), the shop count and a ›.
 class HomePopularMarketCard extends StatelessWidget {
   const HomePopularMarketCard({super.key, required this.market, required this.onTap});
 
@@ -77,6 +78,7 @@ class HomePopularMarketCard extends StatelessWidget {
     final ds = context.ds;
     final title = market.title ?? '';
     final caption = homeStoreCountLabel(context, market.storeCount);
+    final picture = (market.image?.isNotEmpty ?? false) ? market.image! : (market.banner ?? '');
     return Semantics(
       container: true,
       button: true,
@@ -84,37 +86,45 @@ class HomePopularMarketCard extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: DsCard(
-        padding: const EdgeInsets.all(DsSpace.sm),
+        padding: EdgeInsets.zero,
         onTap: onTap,
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: 64,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(DsRadius.tile),
-                child: HomeMarketPicture(path: market.image ?? market.banner ?? '', title: title),
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(DsRadius.card)),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: HomeMarketPicture(path: picture, title: title),
               ),
             ),
-            const SizedBox(width: DsSpace.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DsSpace.md, DsSpace.sm, DsSpace.xs, DsSpace.sm),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.25),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ds.textStrong, height: 1.25),
+                        ),
+                        if (caption != null) ...[
+                          const SizedBox(height: 2),
+                          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
+                        ],
+                      ],
+                    ),
                   ),
-                  if (caption != null) ...[
-                    const SizedBox(height: 2),
-                    Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: DsText.caption(ds)),
-                  ],
+                  const HomeChevron(size: 20),
                 ],
               ),
             ),
-            const HomeChevron(size: 20),
           ],
         ),
       ),
