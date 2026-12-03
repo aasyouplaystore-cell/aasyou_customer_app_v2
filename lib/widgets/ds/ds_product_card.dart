@@ -82,17 +82,20 @@ class DsProductCard extends StatelessWidget {
 
   /// Height the text block needs below the picture in a fixed-height grid cell (ETA + 2-line name + rating +
   /// price + padding). Cells shorter than picture + this shrink the picture, never the text.
-  static const double infoReserve = 122;
+  static const double infoReserve = 122 + actionRowHeight;
 
   /// Height of the text block for a grid whose cards may show an ETA / badge line ([etaLine]) and a rating
   /// ([rating]). Measured: 2-line name + price + padding 76, ETA or badge line 23, rating 21; scaled with the
   /// text size. Grids size their cells with this so a card without ETA / rating has no empty band (owner,
   /// 3 Dec 2026: "product ke beech ka gap kam karo").
-  static double infoExtent(BuildContext context, {bool etaLine = false, bool rating = false, int extraLines = 0}) {
+  static double infoExtent(BuildContext context, {bool etaLine = false, bool rating = false, int extraLines = 0, bool action = true}) {
     final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
     final text = 60 + (etaLine ? 23 : 0) + (rating ? 21 : 0) + extraLines * 18;
-    return 16 + text * scale + 2;
+    return 16 + text * scale + 2 + (action ? actionRowHeight : 0);
   }
+
+  /// The Add / stepper row under the price (client, 3 Dec 2026 #166: the add button must not cover the photo).
+  static const double actionRowHeight = DsSize.tapTarget + 2;
 
   @override
   Widget build(BuildContext context) {
@@ -115,9 +118,6 @@ class DsProductCard extends StatelessWidget {
         if (percentOff > 0 && !outOfStock) Positioned(top: pad, left: pad, child: DsDiscountTag(percentOff: percentOff)),
         if (outOfStock) Positioned(top: pad, left: pad, child: _StockLabel(label: unavailableLabel ?? l10n.outOfStock)),
         if (topEnd != null) Positioned(top: 0, right: 0, child: topEnd!),
-        // left: 0 + Align: the add control gets the picture width as its max (it narrows in 3-column grids).
-        if (action != null)
-          Positioned(left: pad, right: 2, bottom: 2, child: Align(alignment: Alignment.centerRight, child: action!)),
       ],
     );
 
@@ -183,6 +183,17 @@ class DsProductCard extends StatelessWidget {
           ),
         );
 
+    // Add / stepper on its own row under the price, right-aligned; never over the photo (#166).
+    final Widget? actionRow = action == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(pad, 0, pad - 4, 2),
+            child: SizedBox(
+              height: DsSize.tapTarget,
+              child: Align(alignment: AlignmentDirectional.centerEnd, child: action!),
+            ),
+          );
+
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -198,7 +209,11 @@ class DsProductCard extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: [ClipRRect(borderRadius: pictureRadius, child: AspectRatio(aspectRatio: 1, child: picture)), info(false)],
+              children: [
+                ClipRRect(borderRadius: pictureRadius, child: AspectRatio(aspectRatio: 1, child: picture)),
+                info(false),
+                if (actionRow != null) actionRow,
+              ],
             );
           }
           // Fixed-height grid cell: the text block gets exactly what this card's lines need and the picture the
@@ -208,6 +223,7 @@ class DsProductCard extends StatelessWidget {
             etaLine: eta != null || badge != null,
             rating: rating != null && rating! > 0,
             extraLines: (unit?.isNotEmpty == true ? 1 : 0) + (storeName?.isNotEmpty == true ? 1 : 0),
+            action: action != null,
           );
           final side = (constraints.maxHeight - ownInfo).clamp(48.0, width * 1.25);
           return Column(
@@ -215,6 +231,7 @@ class DsProductCard extends StatelessWidget {
             children: [
               ClipRRect(borderRadius: pictureRadius, child: SizedBox(height: side, width: width, child: picture)),
               Expanded(child: Align(alignment: Alignment.topLeft, child: info(true))),
+              if (actionRow != null) actionRow,
             ],
           );
         },
