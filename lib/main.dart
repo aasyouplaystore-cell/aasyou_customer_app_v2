@@ -23,6 +23,7 @@ import 'config/dependency_injection_container.dart';
 import 'config/global_bloc_providers.dart';
 import 'config/theme.dart';
 import 'l10n/app_localizations.dart';
+import 'utils/app_update/widgets/app_update_gate.dart';
 
 void main() async {
   // Silence all debugPrint output in release builds (M-5): the ~28 debug logs
@@ -92,7 +93,14 @@ class _AnimatedThemeWrapper extends StatelessWidget {
                           theme: AppTheme.lightTheme,
                           darkTheme: AppTheme.darkTheme,
                           themeMode: themeMode,
-                          builder: FToastBuilder(),
+                          // #164: AppUpdateGate blocks the whole app on a
+                          // force update; FToast keeps its overlay on top.
+                          builder: (context, child) => FToastBuilder()(
+                            context,
+                            AppUpdateGate(
+                              child: child ?? const SizedBox.shrink(),
+                            ),
+                          ),
                           routerConfig: MyAppRoute.router,
                           // AppLocales.delegates: Hinglish (hi_Latn) gets
                           // the English Material/Cupertino labels.

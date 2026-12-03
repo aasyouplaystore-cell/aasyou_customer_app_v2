@@ -23,6 +23,7 @@ import '../../utils/app_update/bloc/app_update_event.dart';
 import '../../utils/app_update/bloc/app_update_state.dart';
 import '../../utils/app_update/model/update_config.dart';
 import '../../utils/app_update/widgets/app_update_dialog.dart';
+import '../../utils/app_update/widgets/app_update_gate.dart';
 import '../home_page/bloc/banner/banner_bloc.dart';
 import '../home_page/bloc/banner/banner_event.dart';
 import '../home_page/bloc/category/category_bloc.dart';
@@ -49,12 +50,16 @@ class _SplashScreenState extends State<SplashScreen>
   bool _settingsRequested     = false;
   bool _updateGateResolved    = false;
   bool _updateDialogShowing   = false;
+  bool _softUpdateShown       = false;
+  bool _splashCeilingPassed   = false;
   Timer? _splashTimeoutTimer;
 
   // Hard ceiling on splash time. After this we force-navigate to home
-  // regardless of in-flight gates (update check, settings fetch,
-  // location resolve). The actual happy-path splash is ~1s; this
-  // ceiling only kicks in if a network call wedges.
+  // regardless of in-flight gates (settings fetch, location resolve).
+  // The actual happy-path splash is ~1s; this ceiling only kicks in if a
+  // network call wedges. #164: the update check is the one exception -
+  // the splash never routes before it answers, and it has its own limit
+  // (AppUpdateBloc.checkTimeout) after which it fails open.
   static const Duration _splashTimeout = Duration(seconds: 3);
 
   @override
@@ -62,9 +67,9 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Kick off version check — runs in parallel with the splash render.
-    // We DO NOT block navigation on this anymore: if AppUpdateBloc
-    // never emits a state (slow API / dead host), the timeout below
-    // navigates the user to home from cached state anyway.
+    // #164: the splash routes nowhere until it answers (force update =
+    // stay here behind AppUpdateGate). AppUpdateBloc caps the check at
+    // AppUpdateBloc.checkTimeout and fails open, so this cannot hang.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AppUpdateBloc>().add(CheckAppUpdate());
     });
@@ -72,18 +77,23 @@ class _SplashScreenState extends State<SplashScreen>
     // SettingsLoaded + connectivity + location + a hardcoded 1s pause,
     // any of which could hang indefinitely. Cap the total wait so the
     // user is never stuck on the splash on a slow network.
-    _splashTimeoutTimer = Timer(_splashTimeout, _forceNavigateIfStuck);
+    _splashTimeoutTimer = Timer(_splashTimeout, _onSplashCeiling);
   }
 
-  /// Hard-ceiling escape hatch. Fires after [_splashTimeout]. Forces
-  /// the user past the splash to the home screen regardless of which
-  /// gate is still in flight. SettingsBloc / AppUpdateBloc / location
-  /// continue running in the background and the home screen consumes
-  /// their state when it emits.
+  void _onSplashCeiling() {
+    _splashCeilingPassed = true;
+    _forceNavigateIfStuck();
+  }
+
+  /// Hard-ceiling escape hatch. Runs once [_splashTimeout] has passed and
+  /// the update check has let the user in. Forces the user past the
+  /// splash to the home screen regardless of which other gate is still
+  /// in flight. SettingsBloc / location continue running in the
+  /// background and the home screen consumes their state when it emits.
   void _forceNavigateIfStuck() {
-    if (!mounted || _hasNavigated) return;
+    if (!mounted || _hasNavigated || !_splashCeilingPassed) return;
+    if (!_updateGateResolved) return;
     log('Splash: timeout ceiling reached; forcing navigate to home.');
-    _resolveGate();
     // Even if connectivity / settings haven't arrived, push the user
     // to home — the empty-state UI handles missing settings gracefully.
     _hasNavigated = true;
@@ -110,6 +120,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (_updateGateResolved) return;
     _updateGateResolved = true;
     _startSettingsIfReady();
+    _forceNavigateIfStuck();
   }
 
 
@@ -122,19 +133,35 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── AppUpdate dialog ──────────────────────────────────────────────────────
-  void _showUpdateDialog(UpdateConfig config, {required bool isForced}) {
+  /// Soft update only, once per launch. A force update is shown app-wide by
+  /// AppUpdateGate (main.dart) and the splash simply stays put.
+  void _showSoftUpdateDialog(UpdateConfig config) {
     if (_updateDialogShowing || !mounted) return;
     _updateDialogShowing = true;
+    _softUpdateShown = true;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => AppUpdateDialog(
         config: config,
-        isForced: isForced,
+        isForced: false,
         onLater: _onSoftUpdateLater,
       ),
     );
+  }
+
+  void _onUpdateState(AppUpdateState state) {
+    switch (launchUpdateActionFor(state, softUpdateShown: _softUpdateShown)) {
+      case LaunchUpdateAction.wait:
+      case LaunchUpdateAction.holdForForcedUpdate:
+        break;
+      case LaunchUpdateAction.showSoftUpdate:
+        _showSoftUpdateDialog((state as AppUpdateConfigLoaded).config);
+      case LaunchUpdateAction.proceed:
+        // While the soft dialog is up, its "Later" button decides.
+        if (!_updateDialogShowing) _resolveGate();
+    }
   }
 
   // ── Settings & navigation gate ────────────────────────────────────────────
@@ -193,6 +220,9 @@ class _SplashScreenState extends State<SplashScreen>
   // ── Navigation ────────────────────────────────────────────────────────────
 
   Future<void> navigate() async {
+    // #164: nothing routes past the splash before the update check lets
+    // the user in (a force update never does).
+    if (!_updateGateResolved) return;
     _dispatchInitialDataFetches();
     _syncDeviceIfLoggedIn();
     if (_hasNavigated) return;
@@ -262,19 +292,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return BlocListener<AppUpdateBloc, AppUpdateState>(
-      listener: (context, state) {
-        if (state is AppUpdateConfigLoaded) {
-          if (!state.isUpdateAvailable) {
-            _resolveGate();
-          } else {
-            final isForced = state.isForced;
-            _showUpdateDialog(state.config, isForced: isForced);
-          }
-        }
-        if (state is AppUpdateFailed) {
-          _resolveGate();
-        }
-      },
+      listener: (context, state) => _onUpdateState(state),
       child: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) async {
           if (state is MaintenanceModeEnabled) {

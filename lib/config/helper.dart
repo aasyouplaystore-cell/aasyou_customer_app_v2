@@ -25,6 +25,8 @@ class AppHelpers {
   static String selectedAddressHiveBoxKey = 'selected_address';
   static String userHiveBoxName = 'UserDataBox';
   static ApiBaseHelper apiBaseHelper = ApiBaseHelper();
+  // No longer sent to settings/check-version (#164): the app sends its real
+  // version from package_info_plus (utils/app_update/app_version.dart).
   static String systemVersion = '2.0.0';
   static double bottomNavBarHeight = Platform.isAndroid ? 68.h : 75.h;
 
