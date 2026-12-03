@@ -204,10 +204,10 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
           'input': query,
           'sessionToken': _placesSession.autocompleteToken,
           "includeQueryPredictions": true,
-          if(AppHelpers.countryValidationEnable)
-            "locationRestriction": {
-              "includedRegionCodes": AppHelpers.allowedCountries
-            }
+          // #168: includedRegionCodes is a top-level field; inside locationRestriction Google answers 400 and no
+          // suggestion ever showed while country validation was on.
+          if (AppHelpers.countryValidationEnable)
+            "includedRegionCodes": AppHelpers.allowedCountries.map((c) => c.toLowerCase()).toList()
         },
         options: Options(
           headers: {
