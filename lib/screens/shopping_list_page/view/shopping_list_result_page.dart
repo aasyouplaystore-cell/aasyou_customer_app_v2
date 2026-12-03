@@ -28,7 +28,10 @@ class _ShoppingListResultPageState extends State<ShoppingListResultPage> {
 
           if(state is ShoppingListLoaded) {
             final shoppingListLength = state.shoppingListData.where((item) => item.totalProducts! > 0 ).length;
-            return shoppingListLength > 0 ? ListView.separated(
+            // Tablets: the keyword rails sit in a centred DsSize.maxPageWidth column.
+            return shoppingListLength > 0 ? DsContent(
+              maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+              child: ListView.separated(
                 padding: const EdgeInsets.only(top: DsSpace.sm, bottom: DsCartBar.reservedHeight),
                 itemCount: shoppingListLength,
                 separatorBuilder: (_, __) => const SizedBox(height: DsSpace.sm),
@@ -39,7 +42,7 @@ class _ShoppingListResultPageState extends State<ShoppingListResultPage> {
                       totalProducts: state.shoppingListData[index].totalProducts ?? 0,
                   );
                 }
-            ) : const NoProductPage();
+            )) : const NoProductPage();
           }
           if(state is ShoppingListLoading){
             return const CustomCircularProgressIndicator();

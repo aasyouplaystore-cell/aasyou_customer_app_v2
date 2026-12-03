@@ -11,7 +11,11 @@ import '../widgets/map_section_delivery_zone.dart';
 
 class DeliveryZoneDetailPage extends StatefulWidget {
   final int zoneId;
-  const DeliveryZoneDetailPage({super.key, required this.zoneId});
+
+  /// Shown in the right pane of the zones page (landscape tablet): no back button.
+  final bool embedded;
+
+  const DeliveryZoneDetailPage({super.key, required this.zoneId, this.embedded = false});
 
   @override
   State<DeliveryZoneDetailPage> createState() => _DeliveryZoneDetailPageState();
@@ -22,9 +26,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
   void initState() {
     super.initState();
 
-    context
-        .read<DeliveryZoneDetailBloc>()
-        .add(FetchDeliveryZoneDetail(zoneId: widget.zoneId));
+    context.read<DeliveryZoneDetailBloc>().add(FetchDeliveryZoneDetail(zoneId: widget.zoneId));
   }
 
   @override
@@ -34,6 +36,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
     return DsPage(
       appBar: DsSubPageBar(
         title: l10n?.zoneDetails ?? 'Zone Details',
+        showBack: !widget.embedded,
         onBack: () => Navigator.pop(context),
       ),
       body: BlocBuilder<DeliveryZoneDetailBloc, DeliveryZoneDetailState>(
@@ -41,8 +44,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           if (state is DeliveryZoneDetailLoaded) {
             final zone = state.deliveryZoneDetail;
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                  DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.xxl),
+              padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.xxl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -82,8 +84,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
     );
   }
 
-  Widget _buildHeader(
-      {required BuildContext context, required DeliveryZoneDetailData zone}) {
+  Widget _buildHeader({required BuildContext context, required DeliveryZoneDetailData zone}) {
     final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     final status = zone.status ?? 'Active';
@@ -95,17 +96,12 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           header: true,
           child: Text(
             zone.name ?? '',
-            style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: ds.textStrong,
-                height: 1.2),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: ds.textStrong, height: 1.2),
           ),
         ),
         const SizedBox(height: DsSpace.xs),
         Text(
-          l10n?.viewDetailsAboutDeliveryZone ??
-              'View details about delivery zone',
+          l10n?.viewDetailsAboutDeliveryZone ?? 'View details about delivery zone',
           style: DsText.subtitle(ds),
         ),
         const SizedBox(height: DsSpace.md),
@@ -115,9 +111,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           children: [
             DsStatusPill(
               label: localizedActiveStatus(status),
-              tone: status.toLowerCase() == 'active'
-                  ? DsTone.success
-                  : DsTone.neutral,
+              tone: status.toLowerCase() == 'active' ? DsTone.success : DsTone.neutral,
               icon: Icons.circle,
             ),
             if (zone.rushDeliveryEnabled ?? false)
@@ -132,8 +126,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
     );
   }
 
-  Widget _buildZoneInformation(
-      {required BuildContext context, required DeliveryZoneDetailData zone}) {
+  Widget _buildZoneInformation({required BuildContext context, required DeliveryZoneDetailData zone}) {
     final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     final active = zone.status?.toLowerCase() == 'active';
@@ -160,26 +153,20 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           context,
           icon: Icons.circle,
           label: l10n?.status ?? 'Status',
-          value: zone.status != null
-              ? localizedActiveStatus(zone.status!)
-              : (l10n?.na ?? 'N/A'),
+          value: zone.status != null ? localizedActiveStatus(zone.status!) : (l10n?.na ?? 'N/A'),
           valueColor: active ? ds.success : ds.text,
         ),
       ],
     );
   }
 
-  Widget _buildDeliveryFeesSection(
-      {required BuildContext context, required DeliveryZoneDetailData zone}) {
+  Widget _buildDeliveryFeesSection({required BuildContext context, required DeliveryZoneDetailData zone}) {
     final l10n = AppLocalizations.of(context);
 
     return _SectionCard(
       leading: Text(
         AppHelpers.currency,
-        style: TextStyle(
-            color: context.ds.brandText,
-            fontSize: 20,
-            fontWeight: FontWeight.w700),
+        style: TextStyle(color: context.ds.brandText, fontSize: 20, fontWeight: FontWeight.w700),
       ),
       title: l10n?.deliveryFees ?? 'Delivery Fees',
       children: [
@@ -192,8 +179,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                   context,
                   icon: TablerIcons.truck_delivery,
                   label: l10n?.regularDelivery ?? 'Regular Delivery',
-                  value:
-                      '${AppHelpers.currency}${zone.regularDeliveryCharges ?? 0}',
+                  value: '${AppHelpers.currency}${zone.regularDeliveryCharges ?? 0}',
                 ),
               ),
               const SizedBox(width: DsSpace.md),
@@ -202,8 +188,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                   context,
                   icon: Icons.card_giftcard,
                   label: l10n?.freeDeliveryAbove ?? 'Free Delivery Above',
-                  value:
-                      '${AppHelpers.currency}${zone.freeDeliveryAmount ?? 0}',
+                  value: '${AppHelpers.currency}${zone.freeDeliveryAmount ?? 0}',
                 ),
               ),
             ],
@@ -219,8 +204,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                   context,
                   icon: Icons.route,
                   label: l10n?.perKMCharge ?? 'Per KM Charge',
-                  value:
-                      '${AppHelpers.currency}${zone.distanceBasedDeliveryCharges ?? 0}/km',
+                  value: '${AppHelpers.currency}${zone.distanceBasedDeliveryCharges ?? 0}/km',
                 ),
               ),
               const SizedBox(width: DsSpace.md),
@@ -229,8 +213,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
                   context,
                   icon: Icons.store,
                   label: l10n?.perStoreFee ?? 'Per Store Fee',
-                  value:
-                      '${AppHelpers.currency}${zone.perStoreDropOffFee ?? 0}',
+                  value: '${AppHelpers.currency}${zone.perStoreDropOffFee ?? 0}',
                 ),
               ),
             ],
@@ -248,8 +231,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
     );
   }
 
-  Widget _buildDeliveryTimesSection(
-      {required BuildContext context, required DeliveryZoneDetailData zone}) {
+  Widget _buildDeliveryTimesSection({required BuildContext context, required DeliveryZoneDetailData zone}) {
     final l10n = AppLocalizations.of(context);
 
     return _SectionCard(
@@ -260,23 +242,20 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
           context,
           icon: Icons.schedule,
           label: l10n?.regularTimePerKM ?? 'Regular Time Per KM',
-          value: l10n?.cmnMinutesValue('${zone.deliveryTimePerKm ?? 0}') ??
-              '${zone.deliveryTimePerKm ?? 0} min',
+          value: l10n?.cmnMinutesValue('${zone.deliveryTimePerKm ?? 0}') ?? '${zone.deliveryTimePerKm ?? 0} min',
         ),
         const SizedBox(height: DsSpace.md),
         _buildTimeCard(
           context,
           icon: Icons.timer_outlined,
           label: l10n?.bufferTime ?? 'Buffer Time',
-          value: l10n?.cmnMinutesValue('${zone.bufferTime ?? 0}') ??
-              '${zone.bufferTime ?? 0} min',
+          value: l10n?.cmnMinutesValue('${zone.bufferTime ?? 0}') ?? '${zone.bufferTime ?? 0} min',
         ),
       ],
     );
   }
 
-  Widget _buildCoverageDetailsSection(
-      {required BuildContext context, required DeliveryZoneDetailData zone}) {
+  Widget _buildCoverageDetailsSection({required BuildContext context, required DeliveryZoneDetailData zone}) {
     final l10n = AppLocalizations.of(context);
     final lat = zone.centerLatitude;
     final lng = zone.centerLongitude;
@@ -329,8 +308,7 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
 
     return Container(
       padding: const EdgeInsets.all(DsSpace.md),
-      decoration:
-          BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
+      decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
       child: isFullWidth
           ? Row(
               children: [
@@ -363,15 +341,13 @@ class _DeliveryZoneDetailPageState extends State<DeliveryZoneDetailPage> {
 
     return Container(
       padding: const EdgeInsets.all(DsSpace.md),
-      decoration:
-          BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
+      decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration:
-                BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
             child: Icon(icon, color: ds.onBrandSoft, size: 18),
           ),
           const SizedBox(width: DsSpace.md),
@@ -427,8 +403,7 @@ class _SectionCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  const _SectionCard(
-      {this.icon, this.leading, required this.title, required this.children});
+  const _SectionCard({this.icon, this.leading, required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -444,8 +419,7 @@ class _SectionCard extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(title,
-                      style: DsText.sectionTitle(ds).copyWith(fontSize: 16)),
+                  child: Text(title, style: DsText.sectionTitle(ds).copyWith(fontSize: 16)),
                 ),
               ),
             ],

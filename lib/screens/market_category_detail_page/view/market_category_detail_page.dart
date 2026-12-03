@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -162,9 +165,12 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
       return Center(child: NoCategoryPage(onRetry: _onRefresh));
     }
     if (detailState is MarketCategoryDetailLoaded) {
+      // Tablets: a centred column of at most DsSize.maxPageWidth.
       return CustomRefreshIndicator(
         onRefresh: _onRefresh,
-        child: CustomScrollView(
+        child: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+          child: CustomScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -204,10 +210,33 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
             const SliverToBoxAdapter(child: SizedBox(height: DsCartBar.reservedHeight)),
           ],
         ),
+        ),
       );
     }
 
     return const Center(child: CustomCircularProgressIndicator());
+  }
+}
+
+/// The hero's 3:1 frame; on tablets at most [maxTabletHeight] tall (cover-cropped), so the banner never
+/// fills the screen.
+class _HeroFrame extends StatelessWidget {
+  const _HeroFrame({required this.child});
+
+  final Widget child;
+
+  static const double maxTabletHeight = 280;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.isTablet) return AspectRatio(aspectRatio: 3 / 1, child: child);
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: double.infinity,
+        height: math.min(constraints.maxWidth / 3, maxTabletHeight),
+        child: child,
+      ),
+    );
   }
 }
 
@@ -241,8 +270,7 @@ class _HeroHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
         child: ClipRRect(
           borderRadius: DsRadius.dialogAll,
-          child: AspectRatio(
-            aspectRatio: 3 / 1,
+          child: _HeroFrame(
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -379,10 +407,23 @@ class _SubcategoriesSliverGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = MediaQuery.of(context).size.width * 0.03;
+    // Tablets: 5 (portrait) / 6 (landscape) columns with DsSpace gaps.
+    if (context.isTablet) {
+      return SliverLayoutBuilder(
+        builder: (context, constraints) => _grid(
+          context,
+          columns: DsLayout.columns(context, phone: 3, tablet: 5, wide: 6, width: constraints.crossAxisExtent),
+          spacing: DsSpace.md,
+        ),
+      );
+    }
+    return _grid(context, columns: _crossAxisCount(context), spacing: MediaQuery.of(context).size.width * 0.03);
+  }
+
+  Widget _grid(BuildContext context, {required int columns, required double spacing}) {
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: _crossAxisCount(context),
+        crossAxisCount: columns,
         crossAxisSpacing: spacing,
         mainAxisSpacing: spacing,
         childAspectRatio: 4 / 5,
@@ -468,6 +509,8 @@ class _StoresSliverSection extends StatelessWidget {
             );
           }
 
+          if (context.isTablet) return _tabletGrid(context, state);
+
           return SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -502,6 +545,52 @@ class _StoresSliverSection extends StatelessWidget {
         }
 
         return const SliverToBoxAdapter(child: SizedBox.shrink());
+      },
+    );
+  }
+
+  /// Tablets: the store cards in rows of 2 (portrait) / 3 (landscape), equally tall per row.
+  Widget _tabletGrid(BuildContext context, MarketCategoryStoresLoaded state) {
+    final stores = state.stores.stores;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final columns = DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: constraints.crossAxisExtent);
+        final rows = TabletRows.rowCount(stores.length, columns);
+        return SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, row) {
+              if (row >= rows) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CustomCircularProgressIndicator()),
+                );
+              }
+              // The cards bring their own 16dp side / 8dp vertical margins.
+              return TabletRow(
+                columns: columns,
+                gap: 0,
+                children: [
+                  for (final store in TabletRows.rowOf(stores, row, columns))
+                    StoreCardBanner(
+                      key: Key(store.slug ?? store.id.toString()),
+                      store: store,
+                      isRecommended: store.isRecommended ?? false,
+                      onTap: () {
+                        GoRouter.of(context).push(
+                          AppRoutes.nearbyStoreDetails,
+                          extra: {
+                            'store-slug': store.slug,
+                            'store-name': store.name,
+                          },
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+            childCount: rows + (state.hasReachedMax ? 0 : 1),
+          ),
+        );
       },
     );
   }

@@ -21,6 +21,8 @@ class CategoryGridWidget extends StatelessWidget {
   /// Phone = 4 cols (per user spec — denser grid).
   /// Tablet = 5, large tablet = 6.
   int _crossAxisCount(BuildContext context) {
+    // Tablets: 5 (portrait) / 6 (landscape).
+    if (context.isTablet) return DsLayout.columns(context, phone: 4, tablet: 5, wide: 6);
     final screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth >= 1200) return 6;
     if (screenWidth >= 800) return 5;

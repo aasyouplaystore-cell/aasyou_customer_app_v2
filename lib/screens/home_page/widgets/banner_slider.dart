@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
@@ -74,6 +75,9 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
   /// Height of the dots row under the banner (8dp gap + 6dp dots + 4dp).
   static const double _dotsHeight = 18;
 
+  /// Tallest banner on a tablet.
+  static const double _tabletMaxHeight = 280;
+
   @override
   Widget build(BuildContext context) {
     if (widget.banners.isEmpty) {
@@ -87,12 +91,21 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.of(context).size.width;
+        final bool tablet = context.isTablet;
         final double aspect = _aspectRatioForWidth(width);
-        final double viewportFraction = _viewportFractionForWidth(width, count);
+        double viewportFraction = _viewportFractionForWidth(width, count);
         // The page's 16dp margins (desktop: 8dp between the two side-by-side banners).
-        final double sidePad = width >= _desktopBreakpoint && count > 1 ? DsSpace.sm : DsSpace.lg;
-        final double slideWidth = width * viewportFraction;
-        final double sliderHeight = (slideWidth - 2 * sidePad) / aspect;
+        double sidePad = width >= _desktopBreakpoint && count > 1 ? DsSpace.sm : DsSpace.lg;
+        double sliderHeight = (width * viewportFraction - 2 * sidePad) / aspect;
+        if (tablet) {
+          // Tablets keep the admin art's 2:1 shape at most _tabletMaxHeight tall: two banners side by side
+          // in landscape, one with a peek of the next in portrait (slides start on the page gutter).
+          final bool two = context.isExpanded && count > 1;
+          sidePad = two ? DsSpace.sm : DsSpace.lg;
+          final double slot = two ? width / 2 : width;
+          sliderHeight = math.min((slot - 2 * sidePad) / 2, _tabletMaxHeight);
+          viewportFraction = count > 1 ? math.min(1.0, (sliderHeight * 2 + 2 * sidePad) / width) : 1.0;
+        }
 
         // Max 5 pagination dots; if >5 banners only first 5 get dots.
         final int dotCount = count < 5 ? count : 5;
@@ -139,6 +152,7 @@ class _AutoPlayCarouselSliderState extends State<AutoPlayCarouselSlider> {
                   options: CarouselOptions(
                     height: sliderHeight,
                     viewportFraction: viewportFraction,
+                    padEnds: !tablet,
                     enlargeCenterPage: false,
                     // One banner stays still (auto-play would slide it onto itself).
                     autoPlay: count > 1,
@@ -306,7 +320,7 @@ class BannerSliderSkeleton extends StatelessWidget {
           final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.of(context).size.width;
           return ShimmerWidget.rectangular(
             isBorder: true,
-            height: width / 2,
+            height: context.isTablet ? math.min(width / 2, 280) : width / 2,
             borderRadius: DsRadius.card,
           );
         },

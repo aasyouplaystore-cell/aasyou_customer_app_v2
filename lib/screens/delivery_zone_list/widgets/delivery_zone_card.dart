@@ -10,7 +10,13 @@ import '../../../l10n/app_localizations.dart';
 class DeliveryZoneCard extends StatelessWidget {
   final DeliveryZoneData zone;
 
-  const DeliveryZoneCard({super.key, required this.zone});
+  /// Replaces the default "push the detail route" (landscape tablet: select in the two-pane page).
+  final VoidCallback? onTap;
+
+  /// The zone shown in the right pane: a brand outline.
+  final bool selected;
+
+  const DeliveryZoneCard({super.key, required this.zone, this.onTap, this.selected = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,13 +25,13 @@ class DeliveryZoneCard extends StatelessWidget {
     final status = zone.status ?? '';
     final isActive = status.toLowerCase() == 'active';
 
-    return DsCard(
+    final card = DsCard(
       margin: const EdgeInsets.only(bottom: DsSpace.md + 2),
       padding: const EdgeInsets.all(DsSpace.lg),
-      onTap: () {
-        GoRouter.of(context)
-            .push(AppRoutes.deliveryZoneDetail, extra: {'zoneId': zone.id});
-      },
+      onTap: onTap ??
+          () {
+            GoRouter.of(context).push(AppRoutes.deliveryZoneDetail, extra: {'zoneId': zone.id});
+          },
       semanticLabel: zone.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,10 +42,8 @@ class DeliveryZoneCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration:
-                    BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
-                child: Icon(TablerIcons.map_pin_filled,
-                    color: ds.onBrandSoft, size: 20),
+                decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                child: Icon(TablerIcons.map_pin_filled, color: ds.onBrandSoft, size: 20),
               ),
               const SizedBox(width: DsSpace.md),
               Expanded(
@@ -91,9 +95,7 @@ class DeliveryZoneCard extends StatelessWidget {
                   child: _InfoTile(
                     icon: Icons.card_giftcard_rounded,
                     label: l10n?.freeDeliveryAbove ?? 'Free Delivery Above',
-                    value: zone.freeDeliveryAmount != null
-                        ? '${AppHelpers.currency}${zone.freeDeliveryAmount}'
-                        : 'N/A',
+                    value: zone.freeDeliveryAmount != null ? '${AppHelpers.currency}${zone.freeDeliveryAmount}' : 'N/A',
                   ),
                 ),
               ],
@@ -103,8 +105,7 @@ class DeliveryZoneCard extends StatelessWidget {
           // Radius info
           Container(
             padding: const EdgeInsets.all(DsSpace.md),
-            decoration: BoxDecoration(
-                color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
+            decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
             child: Row(
               children: [
                 Icon(Icons.radar_rounded, color: ds.textMuted, size: 20),
@@ -125,6 +126,27 @@ class DeliveryZoneCard extends StatelessWidget {
         ],
       ),
     );
+    if (!selected) return card;
+    // The outline sits on the card itself (inside its bottom margin).
+    return Semantics(
+      selected: true,
+      child: Stack(
+        children: [
+          card,
+          Positioned.fill(
+            bottom: DsSpace.md + 2,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: DsRadius.cardAll,
+                  border: Border.all(color: ds.brand, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -134,16 +156,14 @@ class _InfoTile extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoTile(
-      {required this.icon, required this.label, required this.value});
+  const _InfoTile({required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
     return Container(
       padding: const EdgeInsets.all(DsSpace.md),
-      decoration:
-          BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
+      decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

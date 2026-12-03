@@ -147,14 +147,18 @@ class FeaturedProductsGridBody extends StatelessWidget {
         final maxWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.of(context).size.width;
-        final columns = _columnsFor(maxWidth);
+        // Tablets: list tiles about a phone wide (2 portrait, 3 landscape).
+        final columns = context.isTablet
+            ? DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: maxWidth)
+            : _columnsFor(maxWidth);
 
         // Horizontal product cards are visually wider than they are tall;
         // tune the aspect ratio per breakpoint so the card content (image +
         // info column + add button) does not overflow at any width.
         final double aspectRatio = switch (columns) {
           4 => 1.55,
-          2 => 1.75,
+          3 => 2.05,
+          2 => context.isTablet ? 2.05 : 1.75,
           _ => 2.05,
         };
 

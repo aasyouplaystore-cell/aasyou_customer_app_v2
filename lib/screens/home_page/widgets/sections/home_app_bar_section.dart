@@ -43,6 +43,17 @@ class HomeAppBarSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Landscape tablets: the search pill keeps a form width under the address instead of running across
+    // the whole page.
+    final Widget searchField = context.isExpanded
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+              child: this.searchField,
+            ),
+          )
+        : this.searchField;
     // Customer redesign: a fixed-height white header (location row + search pill), pinned. The bottom's
     // preferred size is its real height, so the location row never gets squeezed when the page scrolls.
     return SliverAppBar(

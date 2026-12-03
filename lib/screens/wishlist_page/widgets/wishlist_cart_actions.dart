@@ -73,11 +73,7 @@ class WishlistCartActions {
     final skipped = result.skippedItems;
     final canGoToCart = result.added > 0 || result.alreadyInCart > 0;
 
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
+    Widget sheet(BuildContext sheetContext) {
         final ds = sheetContext.ds;
         final added = result.added > 0;
         return DsSheet(
@@ -127,7 +123,17 @@ class WishlistCartActions {
             ),
           ),
         );
-      },
+    }
+
+    // Tablets: a centred dialog (DsSheet drops its handle there).
+    if (dsSheetAsDialog(context)) {
+      return showDsDialogSheet<void>(context, builder: sheet);
+    }
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: sheet,
     );
   }
 
