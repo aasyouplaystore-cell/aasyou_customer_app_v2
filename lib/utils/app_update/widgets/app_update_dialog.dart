@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../model/update_config.dart';
+import '../store_launcher.dart';
 
 class AppUpdateDialog extends StatelessWidget {
   final UpdateConfig config;
@@ -19,11 +19,8 @@ class AppUpdateDialog extends StatelessWidget {
 
   Future<void> _launchStore() async {
     final url = Platform.isAndroid ? config.androidStoreUrl : config.iosStoreUrl;
-    if (url.isEmpty) return;
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    // #164: Play Store app first, then the link, then the app's store page.
+    await openAppStore(url);
   }
 
   @override

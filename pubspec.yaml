@@ -2,7 +2,7 @@ name: aasyou
 description: "AasYou"
 publish_to: 'none'
 
-version: 2.0.40+55
+version: 2.0.41+56
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -50,6 +50,8 @@ dependencies:
   path_provider: ^2.1.5
   open_filex: ^4.7.0
   url_launcher: ^6.3.2
+  # #164: the real installed version for settings/check-version.
+  package_info_plus: ^9.0.1
   flutter_stripe: ^11.4.0
   firebase_core: ^4.4.0
   firebase_messaging: ^16.1.1
