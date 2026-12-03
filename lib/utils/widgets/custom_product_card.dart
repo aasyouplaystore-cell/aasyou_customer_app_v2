@@ -164,7 +164,8 @@ class CustomProductCard extends StatelessWidget {
   }) {
     final l10n = AppLocalizations.of(context)!;
     return DsProductCard(
-      image: _picture(context, isDim),
+      // #176: a closed shop's photos stay in full colour; only out-of-stock fades.
+      image: _picture(context, totalStocks <= 0),
       title: productName,
       percentOff: discountPct,
       eta: isValidDeliveryTime(estimatedDeliveryTime) ? l10n.cmnMinutesValue(estimatedDeliveryTime) : null,
@@ -172,6 +173,7 @@ class CustomProductCard extends StatelessWidget {
       ratingCount: '$ratingCount',
       badge: _badgeRow(context, isDim),
       outOfStock: isDim,
+      fadePicture: totalStocks <= 0,
       unavailableLabel: isStoreOpen ? null : l10n.storeClosed,
       price: _price(discountPct, showPercent: false),
       topEnd: !isDim && showWishlist ? _wishlistButton(context) : null,
@@ -188,7 +190,8 @@ class CustomProductCard extends StatelessWidget {
   }) {
     final l10n = AppLocalizations.of(context)!;
     return DsProductTile(
-      image: _picture(context, isDim),
+      // #176: a closed shop's photos stay in full colour; only out-of-stock fades.
+      image: _picture(context, totalStocks <= 0),
       title: productName,
       percentOff: discountPct,
       eta: isValidDeliveryTime(estimatedDeliveryTime) ? l10n.cmnMinutesValue(estimatedDeliveryTime) : null,
@@ -196,6 +199,7 @@ class CustomProductCard extends StatelessWidget {
       ratingCount: '$ratingCount',
       badge: _badgeRow(context, isDim),
       outOfStock: isDim,
+      fadePicture: totalStocks <= 0,
       price: _price(discountPct, showPercent: true),
       action: isDim ? null : _cartButton(context),
       onTap: open,

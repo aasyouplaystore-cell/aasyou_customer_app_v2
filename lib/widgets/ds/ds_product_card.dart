@@ -42,6 +42,7 @@ class DsProductCard extends StatelessWidget {
     this.badge,
     this.storeName,
     this.outOfStock = false,
+    this.fadePicture,
     this.unavailableLabel,
     this.onTap,
     this.semanticLabel,
@@ -72,6 +73,9 @@ class DsProductCard extends StatelessWidget {
 
   /// Dims the picture and shows [unavailableLabel] (default "Out of stock") instead of the discount tag.
   final bool outOfStock;
+
+  /// Fade the picture; defaults to [outOfStock]. False keeps a closed shop's photo in full colour (#176).
+  final bool? fadePicture;
 
   /// "Closed" for a closed shop's product.
   final String? unavailableLabel;
@@ -112,7 +116,7 @@ class DsProductCard extends StatelessWidget {
             onTap: onTap,
             excludeFromSemantics: true,
             borderRadius: pictureRadius,
-            child: ExcludeSemantics(child: Opacity(opacity: outOfStock ? 0.45 : 1, child: image)),
+            child: ExcludeSemantics(child: Opacity(opacity: (fadePicture ?? outOfStock) ? 0.45 : 1, child: image)),
           ),
         ),
         if (percentOff > 0 && !outOfStock) Positioned(top: pad, left: pad, child: DsDiscountTag(percentOff: percentOff)),
@@ -259,6 +263,7 @@ class DsProductTile extends StatelessWidget {
     this.badge,
     this.storeName,
     this.outOfStock = false,
+    this.fadePicture,
     this.onTap,
     this.inCard = true,
     this.imageSize = 76,
@@ -276,6 +281,9 @@ class DsProductTile extends StatelessWidget {
   final Widget? badge;
   final String? storeName;
   final bool outOfStock;
+
+  /// Fade the picture; defaults to [outOfStock] (#176).
+  final bool? fadePicture;
   final VoidCallback? onTap;
 
   /// White card around the row; false inside an existing card (rows separated by dividers).
@@ -305,7 +313,7 @@ class DsProductTile extends StatelessWidget {
                       child: Stack(
                         children: [
                           Positioned.fill(
-                              child: Opacity(opacity: outOfStock ? 0.45 : 1, child: ExcludeSemantics(child: image))),
+                              child: Opacity(opacity: (fadePicture ?? outOfStock) ? 0.45 : 1, child: ExcludeSemantics(child: image))),
                           if (percentOff > 0 && !outOfStock)
                             Positioned(top: 4, left: 4, child: DsDiscountTag(percentOff: percentOff)),
                         ],
