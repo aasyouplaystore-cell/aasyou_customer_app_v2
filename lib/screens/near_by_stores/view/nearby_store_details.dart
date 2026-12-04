@@ -792,7 +792,13 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: 1,
-                    child: StoreStatusLine(isOpen: isOpen, timing: store.timing),
+                    child: StoreStatusLine(
+                      isOpen: isOpen,
+                      timing: store.timing,
+                      closesAt: store.status?.closesAt,
+                      opensAt: store.status?.opensAt,
+                      opensDay: store.status?.opensDay,
+                    ),
                   ),
                 ),
                 if (store.isPickupOnly) const PickupOnlyTag(),

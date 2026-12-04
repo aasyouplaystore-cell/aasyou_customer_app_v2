@@ -63,7 +63,7 @@ import 'app_localizations_hi.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,17 +86,17 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('hi'),
-    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn')
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
   ];
 
   /// No description provided for @appTitle.
@@ -7964,6 +7964,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product categories'**
   String get storeCategoryTabsLabel;
+
+  /// No description provided for @storeOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String storeOpensAt(String time);
+
+  /// No description provided for @storeOpensTomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens tomorrow at {time}'**
+  String storeOpensTomorrowAt(String time);
+
+  /// No description provided for @storeOpensDayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {day} at {time}'**
+  String storeOpensDayAt(String day, String time);
+
+  /// No description provided for @storeDayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get storeDayMon;
+
+  /// No description provided for @storeDayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get storeDayTue;
+
+  /// No description provided for @storeDayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get storeDayWed;
+
+  /// No description provided for @storeDayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get storeDayThu;
+
+  /// No description provided for @storeDayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get storeDayFri;
+
+  /// No description provided for @storeDaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get storeDaySat;
+
+  /// No description provided for @storeDaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get storeDaySun;
 }
 
 class _AppLocalizationsDelegate
@@ -8005,8 +8065,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

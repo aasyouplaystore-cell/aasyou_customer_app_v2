@@ -50,6 +50,13 @@ TimeOfDay? storeClosingTime(String? timing) {
   return close;
 }
 
+/// A time the API sends as "HH:MM" (24 h, store-local: status.opens_at / closes_at), or null.
+TimeOfDay? storeApiTime(String? hhmm) {
+  final m = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').firstMatch(hhmm?.trim() ?? '');
+  if (m == null) return null;
+  return TimeOfDay(hour: int.parse(m.group(1)!), minute: int.parse(m.group(2)!));
+}
+
 TimeOfDay? _toTime(String? hourText, String? minuteText, String? ap, String? m) {
   final hour = int.tryParse(hourText ?? '');
   final minute = minuteText == null ? 0 : int.tryParse(minuteText);
