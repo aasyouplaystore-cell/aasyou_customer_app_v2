@@ -316,6 +316,20 @@ class CustomProductCard extends StatelessWidget {
         Future<void> onTap() async {
           if (Global.userData != null) {
             context.read<UserWishlistBloc>().add(GetUserWishlistRequest());
+            // Tablet: the wishlist picker opens as a centred dialog; phones keep the sheet.
+            if (dsSheetAsDialog(context)) {
+              await showDsDialogSheet<String>(
+                context,
+                useRootNavigator: true,
+                builder: (_) => AddToWishlistSheetBody(
+                  productId: productId,
+                  productVariantId: productVariantId,
+                  storeId: storeId,
+                  wishlistItemId: finalWishlistItemId,
+                ),
+              );
+              return;
+            }
             await showModalBottomSheet<String>(
               context: context,
               useSafeArea: true,

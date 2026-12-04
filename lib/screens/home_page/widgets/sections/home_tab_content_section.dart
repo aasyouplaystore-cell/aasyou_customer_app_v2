@@ -47,8 +47,7 @@ class HomeTabContentSection extends StatelessWidget {
       builder: (context, bannerState) {
         return BlocBuilder<SubCategoryBloc, SubCategoryState>(
           builder: (context, subCategoryState) {
-            return BlocBuilder<FeatureSectionProductBloc,
-                FeatureSectionProductState>(
+            return BlocBuilder<FeatureSectionProductBloc, FeatureSectionProductState>(
               builder: (context, featureSectionState) {
                 return BlocBuilder<BrandsBloc, BrandsState>(
                   builder: (context, brandsState) {
@@ -58,16 +57,14 @@ class HomeTabContentSection extends StatelessWidget {
                     // The other endpoints (categories, brands, banners) are
                     // global and return success even outside zones, so they
                     // cannot be trusted as zone indicators.
-                    final zoneUnavailable =
-                        featureSectionState is FeatureSectionProductFailed;
+                    final zoneUnavailable = featureSectionState is FeatureSectionProductFailed;
                     if (zoneUnavailable) {
                       return NoDeliveryLocationPage(onRetry: onRetry);
                     }
                     // success=true but the chosen category has no shops in
                     // the user's zone → show a category-specific empty
                     // state, NOT the global "we're not here yet" zone screen.
-                    final categoryHasNoStores = featureSectionState
-                            is FeatureSectionProductLoaded &&
+                    final categoryHasNoStores = featureSectionState is FeatureSectionProductLoaded &&
                         featureSectionState.featureSectionProductData.isEmpty;
                     if (categoryHasNoStores) {
                       return NoStorePage(onRetry: onRetry);
@@ -75,83 +72,103 @@ class HomeTabContentSection extends StatelessWidget {
                     // Customer redesign (Dec 2026, Blinkit-like hierarchy): banner, market categories
                     // grid, then rails. Every section brings its own top gap (kHomeSectionGap) and a
                     // hidden section draws nothing, so empty sections never leave white bands.
-                    return CustomScrollView(
-                      clipBehavior: Clip.antiAlias,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        // 1. Top banner, 12dp under the search pill.
-                        SliverToBoxAdapter(
-                          child: _buildTopBanner(bannerState),
-                        ),
-                        // 2. Market Categories: 2-column grid.
-                        const SliverToBoxAdapter(
-                          child: HomeMarketCategoriesSection(),
-                        ),
-                        // 3. Popular Markets: local markets rail (most shops first).
-                        const SliverToBoxAdapter(
-                          child: HomePopularMarketsSection(),
-                        ),
-                        // 4. Featured Stores: recommended / open shops rail.
-                        const SliverToBoxAdapter(
-                          child: HomeFeaturedStoresSection(),
-                        ),
-                        // 5. Followed Shops - only stores the signed-in user
-                        //    follows (owner decision 2026-09-08). Hidden when
-                        //    nothing is followed.
-                        const SliverToBoxAdapter(
-                          child: HomePopularShopsSection(),
-                        ),
-                        // 6. Middle Banner (same AutoPlayCarouselSlider as #1).
-                        const SliverToBoxAdapter(
-                          child: HomeMiddleBannerSection(),
-                        ),
-                        // 8. Featured Brands - gated by
-                        //    `homeFeaturedBrandsSection`.
-                        SliverToBoxAdapter(
-                          child: WebSettingsGate(
-                            flagKey: WebSettings.kHomeFeaturedBrandsSection,
-                            child: BrandsSection(
-                              brandsSectionTitle: brandsSectionTitle,
-                              categorySlug: categorySlug,
-                            ),
+                    final slivers = <Widget>[
+                      // 1. Top banner, 12dp under the search pill.
+                      SliverToBoxAdapter(
+                        child: _buildTopBanner(bannerState),
+                      ),
+                      // 2. Market Categories: 2-column grid.
+                      const SliverToBoxAdapter(
+                        child: HomeMarketCategoriesSection(),
+                      ),
+                      // 3. Popular Markets: local markets rail (most shops first).
+                      const SliverToBoxAdapter(
+                        child: HomePopularMarketsSection(),
+                      ),
+                      // 4. Featured Stores: recommended / open shops rail.
+                      const SliverToBoxAdapter(
+                        child: HomeFeaturedStoresSection(),
+                      ),
+                      // 5. Followed Shops - only stores the signed-in user
+                      //    follows (owner decision 2026-09-08). Hidden when
+                      //    nothing is followed.
+                      const SliverToBoxAdapter(
+                        child: HomePopularShopsSection(),
+                      ),
+                      // 6. Middle Banner (same AutoPlayCarouselSlider as #1).
+                      const SliverToBoxAdapter(
+                        child: HomeMiddleBannerSection(),
+                      ),
+                      // 8. Featured Brands - gated by
+                      //    `homeFeaturedBrandsSection`.
+                      SliverToBoxAdapter(
+                        child: WebSettingsGate(
+                          flagKey: WebSettings.kHomeFeaturedBrandsSection,
+                          child: BrandsSection(
+                            brandsSectionTitle: brandsSectionTitle,
+                            categorySlug: categorySlug,
                           ),
                         ),
-                        // 9. Shop By Category - gated by
-                        //    `homeShopByCategorySection`.
-                        const SliverToBoxAdapter(
-                          child: WebSettingsGate(
-                            flagKey: WebSettings.kHomeShopByCategorySection,
-                            child: SubCategoryFeatureSectionWidget(),
+                      ),
+                      // 9. Shop By Category - gated by
+                      //    `homeShopByCategorySection`.
+                      const SliverToBoxAdapter(
+                        child: WebSettingsGate(
+                          flagKey: WebSettings.kHomeShopByCategorySection,
+                          child: SubCategoryFeatureSectionWidget(),
+                        ),
+                      ),
+                      // 10. Newly added (Mango Mania) - gated by `homeFeaturedSection`.
+                      const SliverToBoxAdapter(
+                        child: WebSettingsGate(
+                          flagKey: WebSettings.kHomeFeaturedSection,
+                          child: HomeMangoManiaSection(),
+                        ),
+                      ),
+                      // 11. Featured Products - gated by
+                      //     `homeFeaturedProductsSection`.
+                      const SliverToBoxAdapter(
+                        child: WebSettingsGate(
+                          flagKey: WebSettings.kHomeFeaturedProductsSection,
+                          child: HomeFeaturedProductsSection(),
+                        ),
+                      ),
+                      // 12. Top Rated - gated by `homeTopRatedSection`.
+                      const SliverToBoxAdapter(
+                        child: WebSettingsGate(
+                          flagKey: WebSettings.kHomeTopRatedSection,
+                          child: HomeTopRatedSection(),
+                        ),
+                      ),
+                      // Room for the sticky "View cart" bar under the last section.
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: DsCartBar.reservedHeight),
+                      ),
+                    ];
+                    // Phones: today's scroll view. Tablets: the sections sit in a centred column of at
+                    // most DsSize.maxPageWidth.
+                    if (!context.isTablet) {
+                      return CustomScrollView(
+                        clipBehavior: Clip.antiAlias,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: slivers,
+                      );
+                    }
+                    return LayoutBuilder(builder: (context, constraints) {
+                      final side = constraints.maxWidth > DsSize.maxPageWidth
+                          ? (constraints.maxWidth - DsSize.maxPageWidth) / 2
+                          : 0.0;
+                      return CustomScrollView(
+                        clipBehavior: Clip.antiAlias,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: side),
+                            sliver: SliverMainAxisGroup(slivers: slivers),
                           ),
-                        ),
-                        // 10. Newly added (Mango Mania) - gated by `homeFeaturedSection`.
-                        const SliverToBoxAdapter(
-                          child: WebSettingsGate(
-                            flagKey: WebSettings.kHomeFeaturedSection,
-                            child: HomeMangoManiaSection(),
-                          ),
-                        ),
-                        // 11. Featured Products - gated by
-                        //     `homeFeaturedProductsSection`.
-                        const SliverToBoxAdapter(
-                          child: WebSettingsGate(
-                            flagKey: WebSettings.kHomeFeaturedProductsSection,
-                            child: HomeFeaturedProductsSection(),
-                          ),
-                        ),
-                        // 12. Top Rated - gated by `homeTopRatedSection`.
-                        const SliverToBoxAdapter(
-                          child: WebSettingsGate(
-                            flagKey: WebSettings.kHomeTopRatedSection,
-                            child: HomeTopRatedSection(),
-                          ),
-                        ),
-                        // Room for the sticky "View cart" bar under the last section.
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: DsCartBar.reservedHeight),
-                        ),
-                      ],
-                    );
+                        ],
+                      );
+                    });
                   },
                 );
               },

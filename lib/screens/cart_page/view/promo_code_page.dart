@@ -74,11 +74,10 @@ class _PromoCodePageState extends State<PromoCodePage> {
                     onRefresh: () async {
                       context.read<PromoCodeBloc>().add(FetchPromoCode());
                     },
-                    child: ListView.builder(
-                      padding: DsLayout.pageInsets(context,
-                          top: DsSpace.lg, bottom: DsSpace.xxl),
-                      itemCount: state.promoCodeData.length,
-                      itemBuilder: (context, index){
+                    child: Builder(builder: (context) {
+                      // Landscape tablet: two coupon cards per row inside the form width.
+                      final perRow = context.isExpanded ? 2 : 1;
+                      Widget couponAt(int index) {
                         final coupon = state.promoCodeData[index];
                         return BlocBuilder<ValidatePromoCodeBloc, ValidatePromoCodeState>(
                           builder: (context, validateState) {
@@ -112,7 +111,33 @@ class _PromoCodePageState extends State<PromoCodePage> {
                           }
                         );
                       }
-                    ),
+                      final count = state.promoCodeData.length;
+                      return ListView.builder(
+                        padding: DsLayout.pageInsets(context,
+                            top: DsSpace.lg,
+                            bottom: DsSpace.xxl,
+                            maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
+                        itemCount: (count + perRow - 1) ~/ perRow,
+                        itemBuilder: (context, row) {
+                          if (perRow == 1) return couponAt(row);
+                          final first = row * perRow;
+                          // Both coupons of a row as tall as the taller one.
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var k = 0; k < perRow; k++) ...[
+                                  if (k > 0) const SizedBox(width: DsSpace.md),
+                                  Expanded(
+                                    child: first + k < count ? couponAt(first + k) : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }),
                   ),
                 ],
               );

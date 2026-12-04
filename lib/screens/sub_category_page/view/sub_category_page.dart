@@ -132,7 +132,10 @@ class _SubCategoryListViewState extends State<_SubCategoryListView> {
                   ? ListView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(DsSpace.lg),
+                // Tablets: a centred column of at most DsSize.maxPageWidth.
+                      padding: context.isTablet
+                          ? DsLayout.pageInsets(context, top: DsSpace.lg, bottom: DsSpace.lg, maxWidth: DsSize.maxPageWidth)
+                          : const EdgeInsets.all(DsSpace.lg),
                 children: [
                   DsCard(
                     child: CategoryGridWidget(

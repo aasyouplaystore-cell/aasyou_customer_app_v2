@@ -127,6 +127,10 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _headerKey = GlobalKey();
   final GlobalKey _tabsKey = GlobalKey();
+
+  /// Width of the scrolling column (header + products): the screen on phones; on tablets the page cap
+  /// (DsSize.maxPageWidth) minus the category pane when it shows. Set by [_buildScrollableContent].
+  double _mainWidth = 0;
   late final StoreVoiceSearch _voiceSearch = StoreVoiceSearch(onResult: _onVoiceResult);
   bool isSearchInStore = false;
   bool isSubmitted = false;
@@ -342,7 +346,16 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         automaticallyImplyLeading: false,
         leading: _buildBackButton(),
         leadingWidth: DsSize.tapTarget + DsSpace.xs,
-        title: _buildSearchBar(),
+        // Tablets: a form-width search field, not one across the whole bar.
+        title: context.isTablet
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+                  child: _buildSearchBar(),
+                ),
+              )
+            : _buildSearchBar(),
         titleSpacing: 0,
         backgroundColor: ds.surface,
         actions: [
@@ -562,9 +575,18 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final showTabs = categories.isNotEmpty;
     final int selectedTab = _selectedTab > categories.length ? 0 : _selectedTab;
     final String categoriesLine = storeCategoriesLine(categories.map((c) => c.title));
+    // Landscape tablets: the categories move into a vertical pane left of the products.
+    final bool showPane = showTabs && context.isExpanded;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final double pageWidth = context.isTablet ? math.min(screenWidth, DsSize.maxPageWidth) : screenWidth;
+    _mainWidth = showPane ? pageWidth - StoreCategoryPane.width - 1 : pageWidth;
+    final List<String> tabLabels = [
+      l10n?.storeAllProducts ?? 'All products',
+      for (final c in categories) c.title!.trim(),
+    ];
 
-    return StoreCategorySwipe(
-      enabled: showTabs,
+    final Widget page = StoreCategorySwipe(
+      enabled: showTabs && !showPane,
       allowStart: _startsOnProducts,
       onSwipe: _onSwipe,
       child: CustomRefreshIndicator(
@@ -600,14 +622,11 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                 ],
               ),
             ),
-            if (showTabs)
+            if (showTabs && !showPane)
               PinnedHeaderSliver(
                 child: StoreCategoryTabs(
                   key: _tabsKey,
-                  labels: [
-                    l10n?.storeAllProducts ?? 'All products',
-                    for (final c in categories) c.title!.trim(),
-                  ],
+                  labels: tabLabels,
                   selectedIndex: selectedTab,
                   onSelected: _selectTab,
                 ),
@@ -619,12 +638,30 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         ),
       ),
     );
+    if (!context.isTablet) return page;
+    return DsContent(
+      maxWidth: DsSize.maxPageWidth,
+      child: !showPane
+          ? page
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: StoreCategoryPane.width,
+                  child: StoreCategoryPane(labels: tabLabels, selectedIndex: selectedTab, onSelected: _selectTab),
+                ),
+                VerticalDivider(width: 1, thickness: 1, color: context.ds.divider),
+                Expanded(child: page),
+              ],
+            ),
+    );
   }
 
   /// Cover photo with the recommended badge, and the store card over its lower edge.
   Widget _buildStoreHero(StoreData store, String categoriesLine) {
     final ds = context.ds;
-    final double width = MediaQuery.sizeOf(context).width - DsSpace.lg * 2;
+    // The main column's width (the store page is two-pane on landscape tablets).
+    final double width = _mainWidth - DsSpace.lg * 2;
     // The seller's banner is 2:1; show all of it (client, #165: "banner pura dikhana chahiye"). Tablets cap it.
     final double coverHeight = math.min(width / 2, isTablet(context) ? 320.0 : 260.0);
 
@@ -956,10 +993,12 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
   }
 
   Widget _buildProductGrid(List<ProductData> productData, bool hasReachedMax) {
-    final int columns = isTablet(context) ? 3 : 2;
     // Tight grid (owner, 3 Dec 2026): 8dp between cards and 12dp page margins.
     const double gap = DsSpace.sm;
-    final double width = MediaQuery.sizeOf(context).width - DsSpace.md * 2;
+    final double width = _mainWidth - DsSpace.md * 2;
+    // Tablets: as many ~200dp cards as fit, 3 to 4 (phone-sized cards, never stretched).
+    final int columns =
+        context.isTablet ? DsLayout.gridColumnsFor(width, 200, spacing: gap, min: 3, max: 4) : 2;
     final double cellWidth = (width - gap * (columns - 1)) / columns;
     // Rows, not a fixed-extent grid: each row is as tall as its own cards need (edge-to-edge picture 4:5 of the
     // card width + that row's text block), so a row without ETA / rating has no empty band under the price.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
@@ -117,6 +118,36 @@ class _SaveForLaterPageState extends State<SaveForLaterPage> {
   }
 
   Widget _buildProductGrid(List<SavedItem> productData, bool hasReachedMax) {
+    // Tablets: the list tiles in rows of as many ~340dp tiles as fit (2 or 3, equally tall per row) inside
+    // a centred DsSize.maxPageWidth column.
+    if (context.isTablet) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final insets =
+              tabletPageInsets(constraints.maxWidth, top: DsSpace.md, bottom: DsCartBar.reservedHeight);
+          final columns =
+              DsLayout.gridColumnsFor(constraints.maxWidth - insets.horizontal, 340, min: 1, max: 3);
+          final rows = TabletRows.rowCount(productData.length, columns);
+          return ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: insets,
+            itemCount: rows,
+            separatorBuilder: (_, __) => const SizedBox(height: DsSpace.md),
+            itemBuilder: (context, row) {
+              final start = row * columns;
+              return TabletRow(
+                columns: columns,
+                equalHeight: false,
+                children: [
+                  for (var i = start; i < start + columns && i < productData.length; i++)
+                    _buildGridItem(productData, i),
+                ],
+              );
+            },
+          );
+        },
+      );
+    }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(

@@ -35,6 +35,9 @@ class OrderDeliveryCard extends StatelessWidget {
   /// Opens the order (the whole card is one button).
   final VoidCallback? onTap;
 
+  /// The order shown in the detail pane (landscape tablet): tinted with the brand's soft colour.
+  final bool selected;
+
   const OrderDeliveryCard({
     super.key,
     required this.status,
@@ -51,6 +54,7 @@ class OrderDeliveryCard extends StatelessWidget {
     this.itemTitles = const [],
     this.total,
     this.onTap,
+    this.selected = false,
   });
 
   static const int _maxThumbs = 4;
@@ -69,6 +73,7 @@ class OrderDeliveryCard extends StatelessWidget {
     return DsCard(
       margin: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.xs, DsSpace.lg, DsSpace.sm),
       onTap: onTap,
+      color: selected ? ds.brandSoft : null,
       semanticLabel: '${l10n?.ordRdOrderNo(orderId) ?? 'Order #$orderId'}, $pillLabel',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

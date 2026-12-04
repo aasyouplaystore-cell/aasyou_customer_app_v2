@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/wallet_page/bloc/wallect_transactions/wallet_transactions_bloc.dart';
+import 'package:aasyou/screens/wallet_page/view/transaction_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -70,14 +72,32 @@ class _WalletPageState extends State<WalletPage> with TickerProviderStateMixin {
       backgroundColor: ds.bg,
       showViewCart: false,
       appBar: DsSubPageBar(title: l10n.wallet),
-      body: ListView(
-        padding: DsLayout.pageInsets(context,
-            top: DsSpace.lg, bottom: DsSpace.xxl),
-        children: [
-          _buildBalanceCard(context),
-          const SizedBox(height: DsSpace.lg),
-          _buildTransactionsRow(context),
-        ],
+      body: context.isExpanded
+          ? _buildTwoPane(context)
+          : ListView(
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg, bottom: DsSpace.xxl),
+              children: [
+                _buildBalanceCard(context),
+                const SizedBox(height: DsSpace.lg),
+                _buildTransactionsRow(context),
+              ],
+            ),
+    );
+  }
+
+  /// Landscape tablet: the balance card on the left, the transactions list on the right (the same
+  /// page the "View transactions" row opens, with its own bloc like its route).
+  Widget _buildTwoPane(BuildContext context) {
+    return DsTwoPane(
+      key: const Key('wallet-two-pane'),
+      master: ListView(
+        padding: const EdgeInsets.all(DsSpace.lg),
+        children: [_buildBalanceCard(context)],
+      ),
+      detail: BlocProvider(
+        create: (_) => WalletTransactionsBloc(),
+        child: const TransactionPage(embedded: true),
       ),
     );
   }

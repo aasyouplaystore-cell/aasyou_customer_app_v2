@@ -10,7 +10,10 @@ import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/widgets/ds/ds_l10n.dart';
 
 class TransactionPage extends StatefulWidget {
-  const TransactionPage({super.key});
+  /// Shown beside the balance card on a landscape tablet's Wallet page: no back button.
+  final bool embedded;
+
+  const TransactionPage({super.key, this.embedded = false});
 
   @override
   State<TransactionPage> createState() => _TransactionPageState();
@@ -27,7 +30,10 @@ class _TransactionPageState extends State<TransactionPage> {
     return CustomScaffold(
       showViewCart: false,
       backgroundColor: context.ds.bg,
-      appBar: DsSubPageBar(title: context.l10n.transactions),
+      appBar: DsSubPageBar(
+        title: context.l10n.transactions,
+        showBack: widget.embedded ? false : null,
+      ),
       body: BlocBuilder<WalletTransactionsBloc, WalletTransactionsState>(
         builder: (BuildContext context, WalletTransactionsState state) {
           if(state is WalletTransactionsLoaded) {
@@ -54,8 +60,11 @@ class _TransactionPageState extends State<TransactionPage> {
                   return false;
                 },
                 child: ListView.builder(
-                  padding: DsLayout.pageInsets(context,
-                      top: DsSpace.md, bottom: DsSpace.xxl),
+                  // Embedded in the Wallet pane: plain insets (pageInsets measures the whole screen).
+                  padding: widget.embedded
+                      ? const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.xxl)
+                      : DsLayout.pageInsets(context,
+                          top: DsSpace.md, bottom: DsSpace.xxl),
                   itemCount: state.hasReachedMax ? state.transactions.length : state.transactions.length + 1,
                   itemBuilder: (context, index) {
 

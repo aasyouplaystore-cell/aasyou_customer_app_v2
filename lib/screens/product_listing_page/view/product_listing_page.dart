@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heroicons_flutter/heroicons_flutter.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
@@ -310,7 +309,10 @@ class _ProductListingViewState extends State<_ProductListingView> {
                     }
                     return false;
                   },
-                  child: Padding(
+                  // Tablets: a centred column of at most DsSize.maxPageWidth.
+                  child: DsContent(
+                    maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+                    child: Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
@@ -371,9 +373,7 @@ class _ProductListingViewState extends State<_ProductListingView> {
                                   isFilterLoading: state.isFilterLoading,
                                   hasReachedMax: state.hasReachedMax,
                                   isLoading: state.isLoading,
-                                  crossAxisCount: isTablet(context)
-                                      ? (showSubcategorySidebar ? 3 : 4)
-                                      : 2,
+                                  crossAxisCount: _columns(context, showSubcategorySidebar),
                                 ),
                               ],
                             ),
@@ -381,13 +381,16 @@ class _ProductListingViewState extends State<_ProductListingView> {
                         ),
                       ],
                     ),
-                  )),
+                  ))),
             );
           }
           if (state is ProductListingLoading) {
             return Container(
               color: ds.surface,
-              child: productListShimmer(isTablet(context) ? 4 : 2),
+              child: DsContent(
+                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+                child: productListShimmer(_columns(context, false)),
+              ),
             );
           } else if (state is ProductListingFailed) {
             if (widget.type == ProductListingType.search) {
@@ -406,6 +409,11 @@ class _ProductListingViewState extends State<_ProductListingView> {
 
   /// App bar title: the category picture tile (not for store / search / featured lists), the name and
   /// the item count under it.
+  /// Product columns: 2 on phones; tablets 3 (portrait) / 5 (landscape; 4 beside the sub-category rail),
+  /// so the cards stay about as wide as on the store page (~200-230dp).
+  int _columns(BuildContext context, bool withSidebar) =>
+      DsLayout.columns(context, phone: 2, tablet: 3, wide: withSidebar ? 4 : 5);
+
   Widget _titleRow(BuildContext context, {required String count}) {
     final ds = context.ds;
     final showLogo = widget.type != ProductListingType.store &&

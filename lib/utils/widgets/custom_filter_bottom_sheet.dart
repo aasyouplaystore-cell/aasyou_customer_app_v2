@@ -41,6 +41,23 @@ class CustomFilterBottomSheet extends StatefulWidget {
     required List<int> brandsIds,
     required String value
   }) {
+    Widget body() => CustomFilterBottomSheet(
+          onApplyFilters: onApplyFilters,
+          listingType: listingType,
+          categoryIds: categoryIds,
+          brandsIds: brandsIds,
+          value: value,
+        );
+    // Tablet: a full-height side panel at the end edge with a close button on top.
+    if (dsSheetAsDialog(context)) {
+      showDsDialogSheet<void>(
+        context,
+        placement: DsSheetPlacement.side,
+        showClose: true,
+        builder: (_) => body(),
+      );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -49,15 +66,7 @@ class CustomFilterBottomSheet extends StatefulWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const DsFloatingCloseButton(),
-          Expanded(
-            child: CustomFilterBottomSheet(
-              onApplyFilters: onApplyFilters,
-              listingType: listingType,
-              categoryIds: categoryIds,
-              brandsIds: brandsIds,
-              value: value,
-            ),
-          ),
+          Expanded(child: body()),
         ],
       ),
     );

@@ -25,6 +25,19 @@ class CustomSortBottomSheet extends StatefulWidget {
     required Function(SortOption) onSortSelected,
     bool isFromStore = false,
   }) {
+    // Tablet: a centred dialog with a close button on top.
+    if (dsSheetAsDialog(context)) {
+      showDsDialogSheet<void>(
+        context,
+        showClose: true,
+        builder: (_) => CustomSortBottomSheet(
+          currentSortType: currentSortType,
+          onSortSelected: onSortSelected,
+          isFromStore: isFromStore,
+        ),
+      );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,

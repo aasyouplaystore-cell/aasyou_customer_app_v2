@@ -63,45 +63,48 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
         backgroundColor: context.ds.bg,
         title: AppLocalizations.of(context)!.rateYourExperience,
         showAppBar: true,
-        body: MultiBlocListener(
-          listeners: [
-            BlocListener<ProductFeedbackBloc, ProductFeedbackState>(
-              listener: (context, state) {
-                if (state is ProductFeedbackLoaded) {
-                  setState(() {
-                    _hasChanges = true;
-                  });
+        body: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+          child: MultiBlocListener(
+            listeners: [
+              BlocListener<ProductFeedbackBloc, ProductFeedbackState>(
+                listener: (context, state) {
+                  if (state is ProductFeedbackLoaded) {
+                    setState(() {
+                      _hasChanges = true;
+                    });
 
-                  context
-                      .read<ProductFeedbackBloc>()
-                      .add(ResetProductFeedback());
-                  context.read<OrderDetailBloc>().add(
-                        FetchOrderDetail(orderSlug: widget.orderSlug),
-                      );
-                } else if (state is ProductFeedbackFailure) {
-                  context
-                      .read<ProductFeedbackBloc>()
-                      .add(ResetProductFeedback());
+                    context
+                        .read<ProductFeedbackBloc>()
+                        .add(ResetProductFeedback());
+                    context.read<OrderDetailBloc>().add(
+                          FetchOrderDetail(orderSlug: widget.orderSlug),
+                        );
+                  } else if (state is ProductFeedbackFailure) {
+                    context
+                        .read<ProductFeedbackBloc>()
+                        .add(ResetProductFeedback());
+                  }
+                },
+              ),
+            ],
+            child: BlocBuilder<OrderDetailBloc, OrderDetailState>(
+              builder: (context, state) {
+                if (state is OrderDetailLoading) {
+                  return const Center(child: CustomCircularProgressIndicator());
                 }
+                if (state is! OrderDetailLoaded) {
+                  return Center(
+                      child: Text(AppLocalizations.of(context)!.failedToLoadOrderDetails));
+                }
+
+                final orderData = state.cartData.first.data;
+                final items = orderData?.items ?? [];
+
+                return _buildBody(
+                    items, orderData?.items.length.toString() ?? '0');
               },
             ),
-          ],
-          child: BlocBuilder<OrderDetailBloc, OrderDetailState>(
-            builder: (context, state) {
-              if (state is OrderDetailLoading) {
-                return const Center(child: CustomCircularProgressIndicator());
-              }
-              if (state is! OrderDetailLoaded) {
-                return Center(
-                    child: Text(AppLocalizations.of(context)!.failedToLoadOrderDetails));
-              }
-
-              final orderData = state.cartData.first.data;
-              final items = orderData?.items ?? [];
-
-              return _buildBody(
-                  items, orderData?.items.length.toString() ?? '0');
-            },
           ),
         ),
       ),
@@ -151,7 +154,23 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
     if (deliveryBoyId == null) return const SizedBox.shrink();
 
     Future<void> openFeedbackSheet() async {
-      final result = await showModalBottomSheet<bool>(
+      final result = await (dsSheetAsDialog(context)
+          ? showDsDialogSheet<bool>(
+        context,
+        builder: (_) => BlocProvider.value(
+          value: context.read<DeliveryBoyFeedbackBloc>(),
+          child: DeliveryBoyFeedbackSheet(
+            orderSlug: widget.orderSlug,
+            orderId: widget.orderId,
+            deliveryBoyId: deliveryBoyId,
+            feedbackId: feedback?.id,
+            initialTitle: feedback?.title,
+            initialDescription: feedback?.description,
+            initialRating: feedback?.rating,
+          ),
+        ),
+      )
+          : showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -167,7 +186,7 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
             initialRating: feedback?.rating,
           ),
         ),
-      );
+      ));
 
       if (result == true) {
         setState(() => _hasChanges = true);
@@ -358,7 +377,24 @@ class StoreCartSection extends StatelessWidget {
         return;
       }
 
-      final result = await showModalBottomSheet<bool>(
+      final result = await (dsSheetAsDialog(context)
+          ? showDsDialogSheet<bool>(
+        context,
+        builder: (_) => BlocProvider.value(
+          value: context.read<SellerFeedbackBloc>(),
+          child: SellerFeedbackSheet(
+            orderSlug: orderSlug,
+            storeName: storeName,
+            sellerId: sellerId,
+            orderItemId: items.first.id!,
+            feedbackId: existingFeedback?.id,
+            initialTitle: existingFeedback?.title,
+            initialDescription: existingFeedback?.description,
+            initialRating: existingFeedback?.rating,
+          ),
+        ),
+      )
+          : showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -375,7 +411,7 @@ class StoreCartSection extends StatelessWidget {
             initialRating: existingFeedback?.rating,
           ),
         ),
-      );
+      ));
 
       if (result == true) {
         if (context.mounted) {

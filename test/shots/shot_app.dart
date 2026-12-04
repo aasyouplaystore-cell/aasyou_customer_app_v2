@@ -2,7 +2,7 @@
 //
 // [ShotApp] mirrors lib/main.dart's MyApp: the real `globalBlocProviders()` from a fresh get_it locator
 // (`setupLocator()`), CartStateListener, ThemeSwitcher + ThemeSwitcherProvider, ThemeBloc / LanguageBloc
-// builders, ScreenUtilInit (default design size, like the app), the bottom SafeArea, and MaterialApp.router
+// builders, ScreenUtilInit (design size from screenUtilDesignSize, like the app), the bottom SafeArea, and MaterialApp.router
 // with AppTheme.lightTheme / darkTheme, FToastBuilder and AppLocales.delegates. The router is a fresh
 // GoRouter over the app's own route table (MyAppRoute.router.configuration.routes), so tab screens open
 // inside the real Dashboard shell (bottom nav) and every other screen is its real page.
@@ -28,6 +28,7 @@ import 'package:aasyou/config/dependency_injection_container.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/global_bloc_providers.dart';
 import 'package:aasyou/config/global_keys.dart';
+import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
@@ -399,6 +400,7 @@ class _ShotThemeWrapper extends StatelessWidget {
                   return GestureDetector(
                     onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
                     child: ScreenUtilInit(
+                      designSize: screenUtilDesignSize(context),
                       child: SafeArea(
                         top: false,
                         left: false,

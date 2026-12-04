@@ -55,6 +55,13 @@ Future<void> showStoreReviewsSheet(
   required int total,
 }) {
   final ds = context.ds;
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+      context,
+      showClose: true,
+      builder: (_) => _StoreReviewsSheet(storeId: storeId, storeName: storeName, rating: rating, total: total),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -90,12 +97,14 @@ class _StoreReviewsSheetState extends State<_StoreReviewsSheet> {
   Widget build(BuildContext context) {
     final ds = context.ds;
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.75,
+      height: MediaQuery.of(context).size.height * (DsSheetScope.inDialogOf(context) ? 1 : 0.75),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(DsSpace.xl, 0, DsSpace.sm, DsSpace.sm),
+            // In the tablet dialog there is no drag handle above the title.
+            padding: EdgeInsets.fromLTRB(
+                DsSpace.xl, DsSheetScope.inDialogOf(context) ? DsSpace.lg : 0, DsSpace.sm, DsSpace.sm),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

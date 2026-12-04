@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 
 
@@ -116,8 +115,8 @@ class CustomTextFormField extends StatelessWidget {
       focusNode: focusNode,
       textInputAction: textInputAction,
       onFieldSubmitted: onFieldSubmitted,
-      style: textStyle ?? TextStyle(
-        fontSize: isTablet(context) ? 20 : 16
+      style: textStyle ?? const TextStyle(
+        fontSize: 16
       ),
       cursorColor: AppTheme.primaryColor,
       textAlignVertical: TextAlignVertical.bottom,
@@ -128,7 +127,7 @@ class CustomTextFormField extends StatelessWidget {
         helperStyle: helperStyle,
         labelStyle: labelStyle ?? theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: labelAlpha),
-          fontSize: isTablet(context) ? 20 : 14
+          fontSize: 14
         ),
         contentPadding: EdgeInsets.symmetric(
           vertical: 14.h,
@@ -136,7 +135,7 @@ class CustomTextFormField extends StatelessWidget {
         ),
         hintStyle: hintStyle ?? theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: labelAlpha),
-          fontSize: isTablet(context) ? 20 : 14
+          fontSize: 14
         ),
         filled: filled,
         fillColor: fillColor ?? theme.colorScheme.surface,

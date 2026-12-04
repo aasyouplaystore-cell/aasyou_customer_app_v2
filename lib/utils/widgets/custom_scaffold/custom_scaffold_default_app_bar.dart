@@ -25,7 +25,7 @@ class CustomScaffoldDefaultAppBar extends StatelessWidget
         fontFamily: AppTheme.fontFamily,
         fontWeight: FontWeight.w700,
         color: Theme.of(context).colorScheme.tertiary,
-        fontSize: isTablet(context) ? 24 : 18,
+        fontSize: isTablet(context) ? 20 : 18,
       ),
       actions: actions,
       backgroundColor: Theme.of(context).colorScheme.surface,

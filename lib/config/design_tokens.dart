@@ -391,6 +391,18 @@ abstract final class DsSize {
   /// Content column cap on tablets / landscape (see `DsContent` / `DsLayout` in lib/widgets/ds): phones
   /// use the full width, wider screens centre a 600dp column so cards and forms keep phone proportions.
   static const double maxContentWidth = 600;
+
+  /// Tablet form cap (address, profile, register, checkout fields): centred, never edge to edge.
+  static const double maxFormWidth = 720;
+
+  /// Tablet browse-page cap (home, listings, store page, markets): grids widen up to this, then centre.
+  static const double maxPageWidth = 1200;
+
+  /// Width of the NavigationRail of the expanded (landscape tablet) shell.
+  static const double railWidth = 80;
+
+  /// Left (master) pane of a two-pane screen (`DsTwoPane`).
+  static const double masterPaneWidth = 380;
 }
 
 /// Shadows. Cards: elevation 0 with `0 1 3 rgba(16,24,40,0.06)`; none in dark.

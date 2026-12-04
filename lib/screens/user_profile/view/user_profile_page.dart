@@ -173,7 +173,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
             return SingleChildScrollView(
               padding: DsLayout.pageInsets(context,
-                  top: DsSpace.lg, bottom: DsSpace.xxl),
+                  top: DsSpace.lg,
+                  bottom: DsSpace.xxl,
+                  // Tablets: forms at the form width.
+                  maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

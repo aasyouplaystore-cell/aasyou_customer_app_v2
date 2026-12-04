@@ -179,6 +179,15 @@ Future<void> showHomeLocationBottomSheet(
   BuildContext context, {
   double verticalPadding = 30,
 }) {
+  // Tablets: a centred dialog with its own close button (the sheet's floating close is phone-only).
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+      context,
+      useRootNavigator: true,
+      showClose: true,
+      builder: (_) => const LocationBottomSheet(),
+    );
+  }
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,

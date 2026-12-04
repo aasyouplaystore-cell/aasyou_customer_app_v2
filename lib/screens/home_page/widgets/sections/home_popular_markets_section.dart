@@ -56,8 +56,11 @@ class HomePopularMarketsRail extends StatelessWidget {
       title: AppLocalizations.of(context)?.homePopularMarkets ?? 'Popular Markets',
       onViewAll: () => GoRouter.of(context).push(AppRoutes.marketCategoryListPage),
       child: HomeTwoColumnGrid(
+        tabletColumns: 2,
+        wideColumns: 3,
         children: [
-          for (final market in markets.take(maxShown))
+          for (final market in markets.take(
+              context.isTablet ? HomeTwoColumnGrid.columnsFor(context, tablet: 2, wide: 3) * 2 : maxShown))
             HomePopularMarketCard(market: market, onTap: () => onOpen(market)),
         ],
       ),

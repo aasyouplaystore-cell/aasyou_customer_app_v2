@@ -280,7 +280,8 @@ class _BarFrame extends StatelessWidget {
         top: false,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
-          child: child,
+          // Tablets: price + button centred at the form width instead of at the far edges.
+          child: context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: child) : child,
         ),
       ),
     );

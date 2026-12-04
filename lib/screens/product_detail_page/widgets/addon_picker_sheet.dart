@@ -27,6 +27,21 @@ Future<void> showAddonPickerSheet({
   final CartBloc parentCartBloc = context.read<CartBloc>();
   final BuildContext parentContext = context;
 
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+    context,
+    builder: (_) => _AddonPickerSheetBody(
+      product: product,
+      selectedVariant: selectedVariant,
+      parentCartBloc: parentCartBloc,
+      parentContext: parentContext,
+      onClose: () {
+        GoRouter.of(context).pop();
+      },
+    ),
+    useRootNavigator: true,
+  );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

@@ -1,5 +1,6 @@
 import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'package:aasyou/config/design_tokens.dart';
+import 'package:aasyou/widgets/ds/ds_breakpoints.dart';
 import 'package:flutter/material.dart';
 
 /// Bottom-sheet frame of the redesign: white, radius 24 on top, drag handle, bold title (a header for
@@ -56,11 +57,15 @@ class DsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
+    // Inside the tablet dialog frame (showDsSheet on a tablet) there is no drag handle and the frame
+    // rounds all four corners.
+    final inDialog = DsSheetScope.inDialogOf(context);
+    final showHandle = this.showHandle && !inDialog;
     final hasHeader = title != null || trailing != null || showClose;
     final body = Padding(padding: padding, child: child);
     return Material(
       color: ds.surface,
-      borderRadius: DsRadius.sheetTop,
+      borderRadius: inDialog ? null : DsRadius.sheetTop,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
@@ -142,6 +147,8 @@ class DsSheet extends StatelessWidget {
 
 /// Opens a modal bottom sheet ready for a [DsSheet] (transparent route background so the sheet's own
 /// rounded white frame shows, scroll-controlled so it can grow to 90% of the screen, keyboard-aware).
+/// On a tablet (see [dsSheetAsDialog]) the same content opens in a centred dialog instead
+/// ([showDsDialogSheet]: max 560 wide, 85% high); phones are unchanged.
 Future<T?> showDsSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -149,6 +156,14 @@ Future<T?> showDsSheet<T>(
   bool enableDrag = true,
   bool useRootNavigator = false,
 }) {
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<T>(
+      context,
+      builder: builder,
+      barrierDismissible: isDismissible,
+      useRootNavigator: useRootNavigator,
+    );
+  }
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -164,6 +179,151 @@ Future<T?> showDsSheet<T>(
       child: builder(sheetContext),
     ),
   );
+}
+
+/// True when a bottom sheet opened from [context] should be a dialog: on tablets (shortest side >= 600),
+/// and inside a dialog sheet (whose content sees a phone-sized MediaQuery, see [showDsDialogSheet]).
+///
+/// Call sites that open their own `showModalBottomSheet` use it to branch, keeping the phone path as is:
+/// ```dart
+/// if (dsSheetAsDialog(context)) return showDsDialogSheet<void>(context, builder: (_) => body);
+/// return showModalBottomSheet<void>(...);   // unchanged phone sheet
+/// ```
+bool dsSheetAsDialog(BuildContext context) => context.isTablet || DsSheetScope.inDialogOf(context);
+
+/// Where [showDsDialogSheet] puts its frame.
+enum DsSheetPlacement {
+  /// Centred dialog (max [DsSheetDialog.maxWidth] wide, 85% of the height).
+  center,
+
+  /// Full-height side panel at the end edge (filters): [DsSheetDialog.sideWidth] wide.
+  side,
+}
+
+/// Tablet frame of the redesign's bottom sheets: a [DsRadius]-rounded `ds.surface` dialog, centred
+/// (or a side panel), with an optional close button row on top. Content written for a bottom sheet works
+/// unchanged: it sees a [DsSheetScope] (so `DsSheet` drops its drag handle) and a MediaQuery whose size is
+/// the frame's size (so `MediaQuery.size.width/height` maths and phone-only layouts stay phone-sized).
+/// The sheet's own top-rounded `Material` is clipped by the frame.
+Future<T?> showDsDialogSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  bool useRootNavigator = false,
+  DsSheetPlacement placement = DsSheetPlacement.center,
+  bool showClose = false,
+  Color? barrierColor,
+  double? maxWidth,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    useRootNavigator: useRootNavigator,
+    barrierColor: barrierColor,
+    builder: (dialogContext) => DsSheetDialog(
+      placement: placement,
+      showClose: showClose,
+      maxWidth: maxWidth,
+      child: Builder(builder: builder),
+    ),
+  );
+}
+
+/// The dialog frame of [showDsDialogSheet]; use directly inside a custom `showDialog` if needed.
+class DsSheetDialog extends StatelessWidget {
+  const DsSheetDialog({
+    super.key,
+    required this.child,
+    this.placement = DsSheetPlacement.center,
+    this.showClose = false,
+    this.maxWidth,
+  });
+
+  /// Max width of the centred frame.
+  static const double centerMaxWidth = 560;
+
+  /// Width of the side panel.
+  static const double sideWidth = 420;
+
+  /// Share of the screen height the centred frame may take.
+  static const double heightFactor = 0.85;
+
+  final Widget child;
+  final DsSheetPlacement placement;
+
+  /// A close button row above the content (for sheets that relied on a floating close button).
+  final bool showClose;
+  final double? maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final screen = MediaQuery.sizeOf(context);
+    final side = placement == DsSheetPlacement.side;
+    final width = maxWidth ?? (side ? sideWidth : centerMaxWidth);
+    final maxHeight = side ? double.infinity : screen.height * heightFactor;
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final mq = MediaQuery.of(context);
+        final frame = Size(
+          constraints.hasBoundedWidth ? constraints.maxWidth : width,
+          constraints.hasBoundedHeight ? constraints.maxHeight : screen.height * heightFactor,
+        );
+        return MediaQuery(
+          data: mq.copyWith(size: frame, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
+          child: DsSheetScope(
+            inDialog: true,
+            child: Column(
+              mainAxisSize: side ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showClose)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                      icon: Icon(Icons.close_rounded, color: ds.textStrong),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                if (side) Expanded(child: child) else Flexible(child: child),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    return Dialog(
+      key: const ValueKey('ds-sheet-dialog'),
+      backgroundColor: ds.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      alignment: side ? AlignmentDirectional.centerEnd : Alignment.center,
+      insetPadding: side
+          ? const EdgeInsets.fromLTRB(DsSpace.xxl, DsSpace.lg, DsSpace.lg, DsSpace.lg)
+          : const EdgeInsets.symmetric(horizontal: DsSpace.xxl, vertical: DsSpace.xxl),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(DsRadius.sheet))),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width, minWidth: side ? width : 0, maxHeight: maxHeight),
+        child: SizedBox(height: side ? double.infinity : null, child: content),
+      ),
+    );
+  }
+}
+
+/// Marks content shown inside a [DsSheetDialog] (tablet). `DsSheet` hides its drag handle there and
+/// [dsSheetAsDialog] keeps nested sheets as dialogs.
+class DsSheetScope extends InheritedWidget {
+  const DsSheetScope({super.key, required this.inDialog, required super.child});
+
+  final bool inDialog;
+
+  static bool inDialogOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DsSheetScope>()?.inDialog ?? false;
+
+  @override
+  bool updateShouldNotify(DsSheetScope oldWidget) => oldWidget.inDialog != inDialog;
 }
 
 /// One choosable row of a selection sheet or list: optional leading (icon / image / initials), title +

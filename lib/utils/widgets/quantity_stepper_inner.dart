@@ -69,7 +69,7 @@ class QuantityStepperInner extends StatelessWidget {
           child: Text(
             quantity.toString(),
             style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 15,
+              fontSize: isTablet(context) ? 16 : 15,
               fontWeight: FontWeight.w700,
               color: color ?? Colors.white,
             ),

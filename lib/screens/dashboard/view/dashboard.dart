@@ -174,7 +174,6 @@ class _DashboardState extends State<Dashboard>
   Widget build(BuildContext context) {
     _currentIndex = _calculateCurrentIndex();
     final l10n = AppLocalizations.of(context);
-    final ds = context.ds;
     return BlocListener<CartBloc, CartState>(
       listener: (context, state) {
         if (state is CartLoaded) {
@@ -197,31 +196,83 @@ class _DashboardState extends State<Dashboard>
           if (didPop) return;
           await _handleBack(context);
         },
-        child: Scaffold(
-          // Listen to scroll notifications from any descendant page and
-          body: NotificationListener<UserScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: widget.navigationShell,
-          ),
-          // SizeTransition both slides the nav down and shrinks its
-          bottomNavigationBar: SizeTransition(
-            sizeFactor: _bottomNavController,
-            axisAlignment: -1,
-            child: Container(
-            height: AppHelpers.bottomNavBarHeight,
-            decoration: BoxDecoration(
-              color: ds.surface,
-              border: Border(
-                top: BorderSide(
-                  color: ds.divider,
-                  width: 1.0,
-                ),
+        child: DashboardNavScaffold(
+          currentIndex: _currentIndex,
+          singleVendor: AppHelpers.systemVendorTypeIsSingle,
+          onDestinationSelected: _goBranch,
+          bottomNavAnimation: _bottomNavController,
+          onUserScroll: _handleScrollNotification,
+          body: widget.navigationShell,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _bottomNavController.dispose();
+    super.dispose();
+  }
+}
+
+/// The Dashboard's scaffold around the shell body (separate so tests can pump it without the app's
+/// plugins). Phones and portrait tablets (compact / medium): today's bottom nav, hidden on scroll down.
+/// Landscape tablets (DsBreakpoint.expanded): the same 4 destinations - labels, icons and selected index
+/// - in a NavigationRail on the left, with no hide-on-scroll (the rail never covers content).
+class DashboardNavScaffold extends StatelessWidget {
+  const DashboardNavScaffold({
+    super.key,
+    required this.currentIndex,
+    required this.singleVendor,
+    required this.onDestinationSelected,
+    required this.body,
+    this.bottomNavAnimation = kAlwaysCompleteAnimation,
+    this.onUserScroll,
+  });
+
+  /// Selected item (0..3), from [dashboardNavIndex].
+  final int currentIndex;
+  final bool singleVendor;
+  final ValueChanged<int> onDestinationSelected;
+  final Widget body;
+
+  /// 1 = bottom nav shown, 0 = hidden (scrolled away). Not used by the rail.
+  final Animation<double> bottomNavAnimation;
+  final bool Function(UserScrollNotification notification)? onUserScroll;
+
+  @override
+  Widget build(BuildContext context) {
+    return context.isExpanded ? _rail(context) : _bottomNav(context);
+  }
+
+  Widget _bottomNav(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    return Scaffold(
+      // Listen to scroll notifications from any descendant page and hide / show the bottom nav.
+      body: NotificationListener<UserScrollNotification>(
+        onNotification: onUserScroll,
+        child: body,
+      ),
+      // SizeTransition both slides the nav down and shrinks its slot.
+      bottomNavigationBar: SizeTransition(
+        sizeFactor: bottomNavAnimation,
+        axisAlignment: -1,
+        child: Container(
+          height: AppHelpers.bottomNavBarHeight,
+          decoration: BoxDecoration(
+            color: ds.surface,
+            border: Border(
+              top: BorderSide(
+                color: ds.divider,
+                width: 1.0,
               ),
             ),
-            // Customer redesign: white bar, brand active item with a soft pill behind its icon.
-            child: BottomNavigationBar(
+          ),
+          // Customer redesign: white bar, brand active item with a soft pill behind its icon.
+          child: BottomNavigationBar(
               type: BottomNavigationBarType.fixed,
-              currentIndex: _currentIndex,
+              currentIndex: currentIndex,
               backgroundColor: ds.surface,
               elevation: 0,
               selectedItemColor: isDarkMode(context) ? ds.brandText : ds.brand,
@@ -230,45 +281,99 @@ class _DashboardState extends State<Dashboard>
                   : ds.textMuted,
               unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-              onTap: _goBranch,
+              onTap: onDestinationSelected,
               items: [
                 BottomNavigationBarItem(
-                  icon: _navIcon(RemixIcons.home_smile_line),
-                  activeIcon: _navIcon(RemixIcons.home_smile_fill, active: true),
+                  icon: _navIcon(context, RemixIcons.home_smile_line),
+                  activeIcon: _navIcon(context, RemixIcons.home_smile_fill, active: true),
                   label: l10n?.home ?? 'Home',
                 ),
                 BottomNavigationBarItem(
-                  icon: _navIcon(RemixIcons.community_line),
-                  activeIcon: _navIcon(RemixIcons.community_fill, active: true),
+                  icon: _navIcon(context, RemixIcons.community_line),
+                  activeIcon: _navIcon(context, RemixIcons.community_fill, active: true),
                   label: l10n?.cmnMarkets ?? 'Markets',
                 ),
-                if (AppHelpers.systemVendorTypeIsSingle)
+                if (singleVendor)
                   BottomNavigationBarItem(
-                    icon: _navIcon(HeroiconsOutline.shoppingCart),
-                    activeIcon: _navIcon(HeroiconsSolid.shoppingCart, active: true),
+                    icon: _navIcon(context, HeroiconsOutline.shoppingCart),
+                    activeIcon: _navIcon(context, HeroiconsSolid.shoppingCart, active: true),
                     label: l10n?.myOrders ?? 'My Orders',
                   )
                 else
                   BottomNavigationBarItem(
-                    icon: _navIcon(HeroiconsOutline.buildingStorefront),
-                    activeIcon: _navIcon(HeroiconsSolid.buildingStorefront, active: true),
+                    icon: _navIcon(context, HeroiconsOutline.buildingStorefront),
+                    activeIcon: _navIcon(context, HeroiconsSolid.buildingStorefront, active: true),
                     label: l10n?.stores ?? 'Stores',
                   ),
                 BottomNavigationBarItem(
-                  icon: _navIcon(HeroiconsOutline.userCircle),
-                  activeIcon: _navIcon(HeroiconsSolid.userCircle, active: true),
+                  icon: _navIcon(context, HeroiconsOutline.userCircle),
+                  activeIcon: _navIcon(context, HeroiconsSolid.userCircle, active: true),
                   label: l10n?.account ?? 'Account',
                 ),
               ]),
-            ),
-          ),
         ),
       ),
     );
   }
 
+  Widget _rail(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    final dark = isDarkMode(context);
+    final selected = dark ? ds.brandText : ds.brand;
+    final unselected = dark ? AppTheme.darkNavUnselected : ds.textMuted;
+    NavigationRailDestination dest(IconData icon, IconData activeIcon, String label) => NavigationRailDestination(
+          icon: Icon(icon, size: 24),
+          selectedIcon: Icon(activeIcon, size: 24),
+          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        );
+    return Scaffold(
+      backgroundColor: ds.bg,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ColoredBox(
+            color: ds.surface,
+            child: SafeArea(
+              right: false,
+              child: NavigationRail(
+                key: const ValueKey('dashboard-rail'),
+                minWidth: DsSize.railWidth,
+                backgroundColor: ds.surface,
+                selectedIndex: currentIndex,
+                onDestinationSelected: onDestinationSelected,
+                labelType: NavigationRailLabelType.all,
+                groupAlignment: -0.85,
+                useIndicator: true,
+                indicatorColor: ds.brandSoft,
+                selectedIconTheme: IconThemeData(color: selected, size: 24),
+                unselectedIconTheme: IconThemeData(color: unselected, size: 24),
+                selectedLabelTextStyle: TextStyle(
+                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 12, color: selected),
+                unselectedLabelTextStyle: TextStyle(
+                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w500, fontSize: 12, color: unselected),
+                destinations: [
+                  dest(RemixIcons.home_smile_line, RemixIcons.home_smile_fill, l10n?.home ?? 'Home'),
+                  dest(RemixIcons.community_line, RemixIcons.community_fill, l10n?.cmnMarkets ?? 'Markets'),
+                  if (singleVendor)
+                    dest(HeroiconsOutline.shoppingCart, HeroiconsSolid.shoppingCart, l10n?.myOrders ?? 'My Orders')
+                  else
+                    dest(HeroiconsOutline.buildingStorefront, HeroiconsSolid.buildingStorefront,
+                        l10n?.stores ?? 'Stores'),
+                  dest(HeroiconsOutline.userCircle, HeroiconsSolid.userCircle, l10n?.account ?? 'Account'),
+                ],
+              ),
+            ),
+          ),
+          VerticalDivider(width: 1, thickness: 1, color: ds.divider),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+
   /// Nav icon; the active one sits on a soft brand pill (Paytm / vendor app bottom bar).
-  Widget _navIcon(IconData icon, {bool active = false}) {
+  Widget _navIcon(BuildContext context, IconData icon, {bool active = false}) {
     if (!active) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -280,11 +385,5 @@ class _DashboardState extends State<Dashboard>
       decoration: ShapeDecoration(color: context.ds.brandSoft, shape: const StadiumBorder()),
       child: Icon(icon, size: 24),
     );
-  }
-
-  @override
-  void dispose() {
-    _bottomNavController.dispose();
-    super.dispose();
   }
 }

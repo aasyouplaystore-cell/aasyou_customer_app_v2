@@ -271,34 +271,37 @@ class _RateYourExpCommentsState extends State<RateYourExpComments> {
         backgroundColor: context.ds.bg,
         title: AppLocalizations.of(context)!.rateYourExperience,
         showAppBar: true,
-        body: _items.isEmpty
-            ? DsEmptyState(
-                icon: Icons.rate_review_outlined,
-                title: AppLocalizations.of(context)!.noItemsToDisplay,
+        body: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+          child: _items.isEmpty
+              ? DsEmptyState(
+                  icon: Icons.rate_review_outlined,
+                  title: AppLocalizations.of(context)!.noItemsToDisplay,
+                )
+              : ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.lg),
+            itemCount: _items.length,
+            itemBuilder: (context, index) {
+              final item = _items[index];
+              final orderItemId = item.id!;
+              final productId = item.productId!;
+
+              final shouldShowEditable = _editing.contains(orderItemId) ||
+                  item.isUserReviewGiven != true;
+
+              return shouldShowEditable
+                  ? _buildEditableCard(
+                imageUrl: item.product?.image ?? '',
+                productName: item.variant?.title ??
+                    item.title ??
+                    AppLocalizations.of(context)!.ordUnknownProduct,
+                orderItemId: orderItemId,
+                productId: productId,
+                item: item,
               )
-            : ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.lg),
-          itemCount: _items.length,
-          itemBuilder: (context, index) {
-            final item = _items[index];
-            final orderItemId = item.id!;
-            final productId = item.productId!;
-
-            final shouldShowEditable = _editing.contains(orderItemId) ||
-                item.isUserReviewGiven != true;
-
-            return shouldShowEditable
-                ? _buildEditableCard(
-              imageUrl: item.product?.image ?? '',
-              productName: item.variant?.title ??
-                  item.title ??
-                  AppLocalizations.of(context)!.ordUnknownProduct,
-              orderItemId: orderItemId,
-              productId: productId,
-              item: item,
-            )
-                : _buildReviewedCard(item);
-          },
+                  : _buildReviewedCard(item);
+            },
+          ),
         ),
       ),
     );

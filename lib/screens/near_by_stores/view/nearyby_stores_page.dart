@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/adapters.dart';
@@ -95,8 +97,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
 
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200 &&
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200 &&
         _bloc.state is NearByStoreLoaded) {
       final state = _bloc.state as NearByStoreLoaded;
       if (!state.hasReachedMax) {
@@ -128,7 +129,16 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
       appBar: DsSubPageBar(
         title: AppLocalizations.of(context)?.nearbyStores ?? 'Nearby Stores',
         showBack: false,
-        bottom: _buildSearchBar(),
+        // Tablets: a form-width search field instead of one across the page.
+        bottom: context.isTablet
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+                  child: _buildSearchBar(),
+                ),
+              )
+            : _buildSearchBar(),
       ),
       body: ValueListenableBuilder(
         valueListenable: Hive.box<dynamic>('userLocationBox').listenable(),
@@ -162,8 +172,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
               },
               child: BlocBuilder<NearByStoreBloc, NearByStoreState>(
                 builder: (context, state) {
-                  if (state is NearByStoreInitial ||
-                      state is NearByStoreLoading) {
+                  if (state is NearByStoreInitial || state is NearByStoreLoading) {
                     return const CustomCircularProgressIndicator();
                   }
                   if (state is NearByStoreFailed) {
@@ -185,6 +194,8 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
                         },
                       );
                     }
+
+                    if (context.isTablet) return _buildTabletGrid(context, state);
 
                     return ListView.builder(
                       clipBehavior: Clip.antiAlias,
@@ -223,6 +234,62 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
           );
         },
       ),
+    );
+  }
+
+  /// Tablets: the store cards in rows of 2 (portrait) / 3 (landscape), equally tall per row, inside a
+  /// centred [DsSize.maxPageWidth] column. Same cards, taps and paging as the phone list.
+  Widget _buildTabletGrid(BuildContext context, NearByStoreLoaded state) {
+    final stores = state.stores.stores;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = math.min(constraints.maxWidth, DsSize.maxPageWidth);
+        final columns = DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: width);
+        final rows = TabletRows.rowCount(stores.length, columns);
+        return ListView.builder(
+          clipBehavior: Clip.antiAlias,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: DsSpace.sm,
+            bottom: DsCartBar.reservedHeight,
+            left: (constraints.maxWidth - width) / 2,
+            right: (constraints.maxWidth - width) / 2,
+          ),
+          controller: _scrollController,
+          itemCount: rows + (state.hasReachedMax ? 0 : 1),
+          itemBuilder: (context, row) {
+            if (row >= rows) {
+              return TabletRow(
+                columns: columns,
+                gap: 0,
+                children: List.generate(columns, (_) => const ShimmerStoreCard()),
+              );
+            }
+            // The cards bring their own 16dp side / 8dp vertical margins.
+            return TabletRow(
+              columns: columns,
+              gap: 0,
+              children: [
+                for (final store in TabletRows.rowOf(stores, row, columns))
+                  StoreCardBanner(
+                    key: Key(store.slug ?? store.id.toString()),
+                    store: store,
+                    isRecommended: store.isRecommended ?? false,
+                    onTap: () {
+                      GoRouter.of(context).push(
+                        AppRoutes.nearbyStoreDetails,
+                        extra: {
+                          'store-slug': store.slug,
+                          'store-name': store.name,
+                        },
+                      );
+                    },
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
