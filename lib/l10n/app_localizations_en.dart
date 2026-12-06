@@ -1642,7 +1642,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minimumCartAmountRequired(
-      Object minAmount, Object miniCheckoutAmount) {
+    Object minAmount,
+    Object miniCheckoutAmount,
+  ) {
     return 'Add $minAmount more to reach the $miniCheckoutAmount minimum checkout.';
   }
 
@@ -4489,4 +4491,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeCategoryTabsLabel => 'Product categories';
+
+  @override
+  String storeOpensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String storeOpensTomorrowAt(String time) {
+    return 'Opens tomorrow at $time';
+  }
+
+  @override
+  String storeOpensDayAt(String day, String time) {
+    return 'Opens $day at $time';
+  }
+
+  @override
+  String get storeDayMon => 'Monday';
+
+  @override
+  String get storeDayTue => 'Tuesday';
+
+  @override
+  String get storeDayWed => 'Wednesday';
+
+  @override
+  String get storeDayThu => 'Thursday';
+
+  @override
+  String get storeDayFri => 'Friday';
+
+  @override
+  String get storeDaySat => 'Saturday';
+
+  @override
+  String get storeDaySun => 'Sunday';
 }

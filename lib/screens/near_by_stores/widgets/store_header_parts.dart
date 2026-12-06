@@ -7,30 +7,62 @@ import 'package:remixicon/remixicon.dart';
 
 import '../utils/store_page_info.dart';
 
-/// "Open Now · Closes at 9:00 PM" / "Closed · 9am - 9pm".
+/// "Open Now · Closes at 9:00 PM" / "Closed · Opens at 9:00 AM" / "Closed · 9am - 9pm".
 ///
-/// The closing time is shown only when the store's `timing` text is one plain daily range
-/// ([storeClosingTime]); any other non-empty timing text is shown as the seller wrote it; no timing, no extra
-/// text. Open / closed itself is the shop's online switch (`status.is_open`).
+/// The server's next change (`status.closes_at` / `opens_at` + `opens_day`, from the vendor's weekly hours or
+/// readable timing text, #175 follow-up) comes first. Without it the closing time is read from the `timing` text
+/// when that is one plain daily range ([storeClosingTime]); any other non-empty timing text is shown as the
+/// seller wrote it; no timing, no extra text. Open / closed itself is `status.is_open`.
 class StoreStatusLine extends StatelessWidget {
-  const StoreStatusLine({super.key, required this.isOpen, this.timing});
+  const StoreStatusLine({
+    super.key,
+    required this.isOpen,
+    this.timing,
+    this.closesAt,
+    this.opensAt,
+    this.opensDay,
+  });
 
   final bool isOpen;
   final String? timing;
+
+  /// "HH:MM" from the API (null = unknown).
+  final String? closesAt;
+  final String? opensAt;
+
+  /// 'today' | 'tomorrow' | mon..sun, with [opensAt].
+  final String? opensDay;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
     final l10n = AppLocalizations.of(context);
     final status = isOpen ? (l10n?.shopOpenNow ?? 'Open Now') : (l10n?.storeClosed ?? 'Closed');
-    final closesAt = isOpen ? storeClosingTime(timing) : null;
+    String format(TimeOfDay t) => MaterialLocalizations.of(context).formatTimeOfDay(
+          t,
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        );
+    final closesAt = isOpen ? (storeApiTime(this.closesAt) ?? storeClosingTime(timing)) : null;
+    final opensAt = isOpen ? null : storeApiTime(this.opensAt);
     final String? detail;
     if (closesAt != null) {
-      final time = MaterialLocalizations.of(context).formatTimeOfDay(
-        closesAt,
-        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-      );
+      final time = format(closesAt);
       detail = l10n?.storeClosesAt(time) ?? 'Closes at $time';
+    } else if (opensAt != null && l10n != null) {
+      final time = format(opensAt);
+      final day = switch (opensDay) {
+        'mon' => l10n.storeDayMon,
+        'tue' => l10n.storeDayTue,
+        'wed' => l10n.storeDayWed,
+        'thu' => l10n.storeDayThu,
+        'fri' => l10n.storeDayFri,
+        'sat' => l10n.storeDaySat,
+        'sun' => l10n.storeDaySun,
+        _ => null,
+      };
+      detail = opensDay == 'tomorrow'
+          ? l10n.storeOpensTomorrowAt(time)
+          : (day != null ? l10n.storeOpensDayAt(day, time) : l10n.storeOpensAt(time));
     } else {
       final raw = timing?.trim() ?? '';
       detail = raw.isEmpty ? null : raw;

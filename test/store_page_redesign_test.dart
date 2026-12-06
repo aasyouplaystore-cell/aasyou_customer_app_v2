@@ -4,6 +4,7 @@
 //
 // The last group drives the real page (real router, blocs, repositories, Dio) against the screenshot
 // harness's fake network (test/support/shot_http.dart, test/shots/fixtures_store3.dart); no files are written.
+import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
 import 'package:aasyou/screens/near_by_stores/utils/store_page_info.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/store_category_tabs.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/store_header_parts.dart';
@@ -95,6 +96,46 @@ void main() {
       await pump(tester, isOpen: true, timing: 'Mon-Sat 9am-6pm');
       expect(find.textContaining('Mon-Sat 9am-6pm'), findsOneWidget);
       expect(find.textContaining('Closes at'), findsNothing);
+    });
+
+    testWidgets('server times (#175 follow-up): "Closes at" / "Opens at" / tomorrow / weekday', (tester) async {
+      Future<void> line({required bool isOpen, String? closesAt, String? opensAt, String? opensDay}) =>
+          pumpKit(tester, Brightness.light,
+              child: StoreStatusLine(
+                isOpen: isOpen,
+                timing: 'Mon-Sat 9:00 AM-8:00 PM, Sun closed',
+                closesAt: closesAt,
+                opensAt: opensAt,
+                opensDay: opensDay,
+              ));
+
+      await line(isOpen: true, closesAt: '20:00');
+      expect(find.textContaining('Closes at 8:00 PM'), findsOneWidget);
+
+      await line(isOpen: false, opensAt: '09:00', opensDay: 'today');
+      expect(find.textContaining('Closed'), findsOneWidget);
+      expect(find.textContaining('Opens at 9:00 AM'), findsOneWidget);
+
+      await line(isOpen: false, opensAt: '09:30', opensDay: 'tomorrow');
+      expect(find.textContaining('Opens tomorrow at 9:30 AM'), findsOneWidget);
+
+      await line(isOpen: false, opensAt: '09:00', opensDay: 'mon');
+      expect(find.textContaining('Opens Monday at 9:00 AM'), findsOneWidget);
+
+      // Closed by the Offline switch: no times from the server, the hours text as written.
+      await line(isOpen: false);
+      expect(find.textContaining('Mon-Sat 9:00 AM-8:00 PM, Sun closed'), findsOneWidget);
+      expect(find.textContaining('Opens'), findsNothing);
+    });
+
+    test('status times parse from the API', () {
+      final s = StoreStatus.fromJson({'is_open': false, 'status': 'online', 'opens_at': '09:00', 'opens_day': 'tomorrow'});
+      expect(s.opensAt, '09:00');
+      expect(s.opensDay, 'tomorrow');
+      expect(s.closesAt, isNull);
+      expect(storeApiTime('21:30'), const TimeOfDay(hour: 21, minute: 30));
+      expect(storeApiTime('9:30'), isNull);
+      expect(storeApiTime(null), isNull);
     });
 
     testWidgets('closed: "Closed" and the hours, no closing time', (tester) async {

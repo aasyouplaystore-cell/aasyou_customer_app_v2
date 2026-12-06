@@ -294,21 +294,36 @@ class StoreStatus {
   final bool? isOpen;
   final String? status;
 
+  /// Next change by the store's hours (#175 follow-up), "HH:MM" store-local; null when unknown:
+  /// [closesAt] while open, [opensAt] + [opensDay] ('today' | 'tomorrow' | mon..sun) while closed.
+  final String? opensAt;
+  final String? opensDay;
+  final String? closesAt;
+
   StoreStatus({
     this.isOpen,
     this.status,
+    this.opensAt,
+    this.opensDay,
+    this.closesAt,
   });
 
   factory StoreStatus.fromJson(Map<String, dynamic> json) {
     return StoreStatus(
       isOpen: parseBool(json['is_open']),
       status: parseString(json['status']),
+      opensAt: parseString(json['opens_at']),
+      opensDay: parseString(json['opens_day']),
+      closesAt: parseString(json['closes_at']),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'is_open': isOpen,
     'status': status,
+    'opens_at': opensAt,
+    'opens_day': opensDay,
+    'closes_at': closesAt,
   };
 }
 

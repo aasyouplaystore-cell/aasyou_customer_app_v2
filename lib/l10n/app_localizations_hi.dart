@@ -1636,7 +1636,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String minimumCartAmountRequired(
-      Object minAmount, Object miniCheckoutAmount) {
+    Object minAmount,
+    Object miniCheckoutAmount,
+  ) {
     return 'कम से कम $miniCheckoutAmount का ऑर्डर ज़रूरी है, $minAmount का सामान और जोड़ें।';
   }
 
@@ -4470,6 +4472,42 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeCategoryTabsLabel => 'प्रोडक्ट कैटेगरी';
+
+  @override
+  String storeOpensAt(String time) {
+    return '$time बजे खुलेगा';
+  }
+
+  @override
+  String storeOpensTomorrowAt(String time) {
+    return 'कल $time बजे खुलेगा';
+  }
+
+  @override
+  String storeOpensDayAt(String day, String time) {
+    return '$day को $time बजे खुलेगा';
+  }
+
+  @override
+  String get storeDayMon => 'सोमवार';
+
+  @override
+  String get storeDayTue => 'मंगलवार';
+
+  @override
+  String get storeDayWed => 'बुधवार';
+
+  @override
+  String get storeDayThu => 'गुरुवार';
+
+  @override
+  String get storeDayFri => 'शुक्रवार';
+
+  @override
+  String get storeDaySat => 'शनिवार';
+
+  @override
+  String get storeDaySun => 'रविवार';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -6110,7 +6148,9 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String minimumCartAmountRequired(
-      Object minAmount, Object miniCheckoutAmount) {
+    Object minAmount,
+    Object miniCheckoutAmount,
+  ) {
     return 'Kam se kam $miniCheckoutAmount ka order zaroori hai, $minAmount ka saman aur add karo.';
   }
 
@@ -8963,4 +9003,40 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get storeCategoryTabsLabel => 'Product categories';
+
+  @override
+  String storeOpensAt(String time) {
+    return '$time baje khulega';
+  }
+
+  @override
+  String storeOpensTomorrowAt(String time) {
+    return 'Kal $time baje khulega';
+  }
+
+  @override
+  String storeOpensDayAt(String day, String time) {
+    return '$day ko $time baje khulega';
+  }
+
+  @override
+  String get storeDayMon => 'Monday';
+
+  @override
+  String get storeDayTue => 'Tuesday';
+
+  @override
+  String get storeDayWed => 'Wednesday';
+
+  @override
+  String get storeDayThu => 'Thursday';
+
+  @override
+  String get storeDayFri => 'Friday';
+
+  @override
+  String get storeDaySat => 'Saturday';
+
+  @override
+  String get storeDaySun => 'Sunday';
 }

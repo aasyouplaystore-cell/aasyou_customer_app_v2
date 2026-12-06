@@ -2383,5 +2383,39 @@
     }
   },
   "storeVerifiedShop": "Verified shop",
-  "storeCategoryTabsLabel": "Product categories"
+  "storeCategoryTabsLabel": "Product categories",
+  "storeOpensAt": "Opens at {time}",
+  "@storeOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpensTomorrowAt": "Opens tomorrow at {time}",
+  "@storeOpensTomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpensDayAt": "Opens {day} at {time}",
+  "@storeOpensDayAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDayMon": "Monday",
+  "storeDayTue": "Tuesday",
+  "storeDayWed": "Wednesday",
+  "storeDayThu": "Thursday",
+  "storeDayFri": "Friday",
+  "storeDaySat": "Saturday",
+  "storeDaySun": "Sunday"
 }

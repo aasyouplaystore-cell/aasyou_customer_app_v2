@@ -1310,5 +1310,15 @@
   "storeWhatsApp": "व्हाट्सऐप",
   "storeClosesAt": "{time} बजे बंद होगा",
   "storeVerifiedShop": "वेरिफ़ाइड दुकान",
-  "storeCategoryTabsLabel": "प्रोडक्ट कैटेगरी"
+  "storeCategoryTabsLabel": "प्रोडक्ट कैटेगरी",
+  "storeOpensAt": "{time} बजे खुलेगा",
+  "storeOpensTomorrowAt": "कल {time} बजे खुलेगा",
+  "storeOpensDayAt": "{day} को {time} बजे खुलेगा",
+  "storeDayMon": "सोमवार",
+  "storeDayTue": "मंगलवार",
+  "storeDayWed": "बुधवार",
+  "storeDayThu": "गुरुवार",
+  "storeDayFri": "शुक्रवार",
+  "storeDaySat": "शनिवार",
+  "storeDaySun": "रविवार"
 }

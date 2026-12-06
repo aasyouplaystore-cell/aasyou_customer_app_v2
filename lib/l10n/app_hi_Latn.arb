@@ -1310,5 +1310,15 @@
   "storeWhatsApp": "WhatsApp",
   "storeClosesAt": "{time} baje band hoga",
   "storeVerifiedShop": "Verified dukaan",
-  "storeCategoryTabsLabel": "Product categories"
+  "storeCategoryTabsLabel": "Product categories",
+  "storeOpensAt": "{time} baje khulega",
+  "storeOpensTomorrowAt": "Kal {time} baje khulega",
+  "storeOpensDayAt": "{day} ko {time} baje khulega",
+  "storeDayMon": "Monday",
+  "storeDayTue": "Tuesday",
+  "storeDayWed": "Wednesday",
+  "storeDayThu": "Thursday",
+  "storeDayFri": "Friday",
+  "storeDaySat": "Saturday",
+  "storeDaySun": "Sunday"
 }
