@@ -1642,9 +1642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minimumCartAmountRequired(
-    Object minAmount,
-    Object miniCheckoutAmount,
-  ) {
+      Object minAmount, Object miniCheckoutAmount) {
     return 'Add $minAmount more to reach the $miniCheckoutAmount minimum checkout.';
   }
 

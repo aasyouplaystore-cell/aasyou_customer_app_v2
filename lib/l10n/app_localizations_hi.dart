@@ -1636,9 +1636,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String minimumCartAmountRequired(
-    Object minAmount,
-    Object miniCheckoutAmount,
-  ) {
+      Object minAmount, Object miniCheckoutAmount) {
     return 'कम से कम $miniCheckoutAmount का ऑर्डर ज़रूरी है, $minAmount का सामान और जोड़ें।';
   }
 
@@ -6148,9 +6146,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String minimumCartAmountRequired(
-    Object minAmount,
-    Object miniCheckoutAmount,
-  ) {
+      Object minAmount, Object miniCheckoutAmount) {
     return 'Kam se kam $miniCheckoutAmount ka order zaroori hai, $minAmount ka saman aur add karo.';
   }
 
