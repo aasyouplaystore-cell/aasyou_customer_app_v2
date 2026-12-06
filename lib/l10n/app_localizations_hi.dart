@@ -4506,6 +4506,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeDaySun => 'रविवार';
+
+  @override
+  String get chooseYourLocation => 'अपनी लोकेशन चुनें';
+
+  @override
+  String get chooseYourLocationDescription =>
+      'अपने पास के मार्केट, दुकानें और प्रोडक्ट देखने के लिए डिलीवरी लोकेशन चुनें।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -9035,4 +9042,11 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get storeDaySun => 'Sunday';
+
+  @override
+  String get chooseYourLocation => 'Apni location chuno';
+
+  @override
+  String get chooseYourLocationDescription =>
+      'Apne paas ke market, dukaanein aur products dekhne ke liye delivery location chuno.';
 }

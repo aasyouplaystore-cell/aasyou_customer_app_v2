@@ -5,7 +5,6 @@ import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
@@ -14,7 +13,9 @@ import 'package:aasyou/screens/near_by_stores/widgets/store_banner_card.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
+import '../../../services/location/header_location.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 
 class NearbyStoresPage extends StatefulWidget {
   const NearbyStoresPage({super.key});
@@ -34,7 +35,6 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   late NearByStoreBloc _bloc;
-  String? _lastLocationIdentifier;
   Timer? _debounceTimer;
   String _currentSearchQuery = '';
   final FocusNode _searchFocus = FocusNode();
@@ -48,6 +48,19 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     _searchController.addListener(_onSearchChanged);
     NearbyStoresPage.searchRequests.addListener(_answerSearchRequest);
     _answerSearchRequest();
+    // The header's delivery location (#196); none chosen = nothing to fetch, the gate asks for one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchStores();
+    });
+  }
+
+  /// The shops serving the header location (its coordinates go with the request), for the current search.
+  void _fetchStores() {
+    if (!HeaderLocation.isSet) return;
+    _bloc.add(FetchNearByStores(
+      perPage: 15,
+      searchQuery: _currentSearchQuery,
+    ));
   }
 
   void _answerSearchRequest() {
@@ -82,6 +95,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     }
 
     // Trigger search
+    if (!HeaderLocation.isSet) return;
     _bloc.add(FetchNearByStores(perPage: 15, searchQuery: searchQuery));
   }
 
@@ -140,35 +154,18 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
               )
             : _buildSearchBar(),
       ),
-      body: ValueListenableBuilder(
-        valueListenable: Hive.box<dynamic>('userLocationBox').listenable(),
-        builder: (context, Box<dynamic> box, _) {
-          final storedLocation = box.get('user_location');
-          final locationIdentifier = storedLocation == null
-              ? null
-              : '${storedLocation.latitude}_${storedLocation.longitude}_${storedLocation.fullAddress}_${storedLocation.area}_${storedLocation.city}_${storedLocation.pincode}';
-
-          // Refresh stores when location changes
-          if (_lastLocationIdentifier != locationIdentifier) {
-            _lastLocationIdentifier = locationIdentifier;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _bloc.add(FetchNearByStores(
-                  perPage: 15,
-                  searchQuery: _currentSearchQuery,
-                ));
-              }
-            });
-          }
-
+      // Runs off the header's delivery location (#196): "choose your location" while none is chosen, a new
+      // location fetches again (with the current search).
+      body: HeaderLocationGate(
+        onLocationChanged: (location) {
+          if (location != null) _fetchStores();
+        },
+        builder: (context, _) {
           return BlocProvider.value(
             value: _bloc,
             child: CustomRefreshIndicator(
               onRefresh: () async {
-                _bloc.add(FetchNearByStores(
-                  perPage: 15,
-                  searchQuery: _currentSearchQuery,
-                ));
+                _fetchStores();
               },
               child: BlocBuilder<NearByStoreBloc, NearByStoreState>(
                 builder: (context, state) {
@@ -188,11 +185,16 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
                     final stores = state.stores.stores;
 
                     if (stores.isEmpty) {
-                      return NoStorePage(
-                        onRetry: () {
-                          _clearSearch();
-                        },
-                      );
+                      // A search with no match: offer to clear it. No search: no shop serves this place - the
+                      // same "We're not here yet" as Home and Markets (#196).
+                      if (_currentSearchQuery.isNotEmpty) {
+                        return NoStorePage(
+                          onRetry: () {
+                            _clearSearch();
+                          },
+                        );
+                      }
+                      return const NotServedHerePage();
                     }
 
                     if (context.isTablet) return _buildTabletGrid(context, state);

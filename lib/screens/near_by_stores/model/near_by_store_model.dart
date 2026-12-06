@@ -14,10 +14,17 @@ class NearbyStoresModel {
   });
 
   factory NearbyStoresModel.fromJson(Map<String, dynamic> json) {
+    final raw = json['data'];
     return NearbyStoresModel(
       success: parseBool(json['success']),
       message: parseString(json['message']),
-      data: json['data'] != null ? NearbyStoresPageData.fromJson(json['data']) : null,
+      // Outside every delivery zone `GET delivery-zone/stores` answers `data: []` (no paginator): that is
+      // "no shop serves this place", an empty first and last page, not a parse error (#196).
+      data: raw is Map<String, dynamic>
+          ? NearbyStoresPageData.fromJson(raw)
+          : raw is List && raw.isEmpty
+              ? NearbyStoresPageData(currentPage: 1, lastPage: 1, total: 0)
+              : null,
     );
   }
 

@@ -1,21 +1,18 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_routes.dart';
-import '../../../services/location/location_service.dart';
-import '../../home_page/widgets/sections/home_top_address_section.dart';
+import '../../../services/location/header_location.dart';
 import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../utils/widgets/empty_states_page.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 import '../bloc/all_market_categories_bloc/all_market_categories_bloc.dart';
 import '../bloc/all_market_categories_bloc/all_market_categories_event.dart';
 import '../bloc/all_market_categories_bloc/all_market_categories_state.dart';
@@ -30,14 +27,23 @@ import '../widgets/markets_address_row.dart';
 ///   * Infinite scroll via a [ScrollController] firing
 ///     [FetchMoreAllMarketCategories] when the user is within 200 px of the
 ///     bottom (same pattern as the Categories listing).
+///   * Runs off the header's delivery location (#196): nothing is fetched
+///     and "choose your location" shows while none is chosen, "We're not
+///     here yet" when no market serves it, and a new location refetches.
 class MarketCategoryListPage extends StatelessWidget {
   const MarketCategoryListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          AllMarketCategoriesBloc()..add(FetchAllMarketCategories()),
+      // Not lazy: the list sits behind the location gate, and a bloc first
+      // read by a location change would fetch twice (create + refresh).
+      lazy: false,
+      create: (context) {
+        final bloc = AllMarketCategoriesBloc();
+        if (HeaderLocation.isSet) bloc.add(FetchAllMarketCategories());
+        return bloc;
+      },
       child: const _MarketCategoryListView(),
     );
   }
@@ -53,24 +59,15 @@ class _MarketCategoryListView extends StatefulWidget {
 
 class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
   final ScrollController _scrollController = ScrollController();
-  StreamSubscription<BoxEvent>? _locationSub;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    // The Change Location flow saves the new location from the map picker
-    // AFTER the bottom sheet has already popped, so awaiting the sheet
-    // refetches too early. Watching the Hive box catches the actual save.
-    _locationSub =
-        Hive.box<dynamic>('userLocationBox').watch().listen((_) {
-      if (mounted) _onRefresh();
-    });
   }
 
   @override
   void dispose() {
-    _locationSub?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
@@ -89,6 +86,7 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
   }
 
   Future<void> _onRefresh() async {
+    if (!HeaderLocation.isSet) return;
     context.read<AllMarketCategoriesBloc>().add(FetchAllMarketCategories());
   }
 
@@ -112,82 +110,72 @@ class _MarketCategoryListViewState extends State<_MarketCategoryListView> {
         ),
       ],
       showAppBar: true,
-      body: BlocBuilder<AllMarketCategoriesBloc, AllMarketCategoriesState>(
-        builder: (context, state) {
-          // Loading + first-frame Initial → centered spinner.
-          if (state is AllMarketCategoriesLoading ||
-              state is AllMarketCategoriesInitial) {
-            return const Center(
-              child: CustomCircularProgressIndicator(),
-            );
-          }
-
-          // Error → reuse NoCategoryPage with onRetry.
-          if (state is AllMarketCategoriesFailed) {
-            return Center(
-              child: NoCategoryPage(onRetry: _onRefresh),
-            );
-          }
-
-          if (state is AllMarketCategoriesLoaded) {
-            final hasData = state.categoryData.isNotEmpty;
-
-            return CustomRefreshIndicator(
-              onRefresh: _onRefresh,
-              child: hasData
-                  ? LayoutBuilder(builder: (context, constraints) => ListView(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      // Tablets: a centred column of at most DsSize.maxPageWidth.
-                      padding: context.isTablet
-                          ? tabletPageInsets(constraints.maxWidth, top: DsSpace.lg, bottom: DsSpace.lg)
-                          : const EdgeInsets.all(DsSpace.lg),
-                      children: [
-                        const MarketsAddressRow(),
-                        const SizedBox(height: DsSpace.lg),
-                        MarketCategoryGridWidget(
-                          categories: state.categoryData,
-                          padding: EdgeInsets.zero,
-                        ),
-                        if (state.isLoadingMore)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24.0),
-                            child: Center(
-                                child: CustomCircularProgressIndicator()),
-                          ),
-                        const SizedBox(height: DsCartBar.reservedHeight), // safe bottom inset
-                      ],
-                    ))
-                  : ListView(
-                      children: [
-                        SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.25),
-                        // Markets are zone-scoped: with a saved location an
-                        // empty list means "no market serves your area", so
-                        // offer Change Location instead of a bare retry.
-                        Center(
-                          child: LocationService.getStoredLocation() != null
-                              ? EmptyStatePageOnLocation(
-                                  title: l10n?.noMarketsInYourAreaYet ??
-                                      'No markets in your area yet',
-                                  description:
-                                      l10n?.noMarketsInYourAreaYetDescription ??
-                                          "We're not in your area yet — change your location to browse markets elsewhere.",
-                                  imageAsset:
-                                      'assets/images/empty-states/no-product-found.png',
-                                  onRetry: () =>
-                                      showHomeLocationBottomSheet(context),
-                                )
-                              : NoCategoryPage(onRetry: _onRefresh),
-                        ),
-                      ],
-                    ),
-            );
-          }
-
-          // Fallback — should never hit.
-          return const Center(child: CustomCircularProgressIndicator());
+      // The Change Location flow saves the new location from the map picker
+      // AFTER the bottom sheet has already popped, so awaiting the sheet
+      // refetches too early. The gate listens to the actual save.
+      body: HeaderLocationGate(
+        onLocationChanged: (location) {
+          if (location != null) _onRefresh();
         },
+        builder: (context, _) =>
+            BlocBuilder<AllMarketCategoriesBloc, AllMarketCategoriesState>(
+              builder: (context, state) {
+                // Loading + first-frame Initial → centered spinner.
+                if (state is AllMarketCategoriesLoading ||
+                    state is AllMarketCategoriesInitial) {
+                  return const Center(
+                    child: CustomCircularProgressIndicator(),
+                  );
+                }
+
+                // Error → reuse NoCategoryPage with onRetry.
+                if (state is AllMarketCategoriesFailed) {
+                  return Center(
+                    child: NoCategoryPage(onRetry: _onRefresh),
+                  );
+                }
+
+                if (state is AllMarketCategoriesLoaded) {
+                  final hasData = state.categoryData.isNotEmpty;
+
+                  return CustomRefreshIndicator(
+                    onRefresh: _onRefresh,
+                    child: hasData
+                        ? LayoutBuilder(builder: (context, constraints) => ListView(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            // Tablets: a centred column of at most DsSize.maxPageWidth.
+                            padding: context.isTablet
+                                ? tabletPageInsets(constraints.maxWidth, top: DsSpace.lg, bottom: DsSpace.lg)
+                                : const EdgeInsets.all(DsSpace.lg),
+                            children: [
+                              const MarketsAddressRow(),
+                              const SizedBox(height: DsSpace.lg),
+                              MarketCategoryGridWidget(
+                                categories: state.categoryData,
+                                padding: EdgeInsets.zero,
+                              ),
+                              if (state.isLoadingMore)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 24.0),
+                                  child: Center(
+                                      child: CustomCircularProgressIndicator()),
+                                ),
+                              const SizedBox(height: DsCartBar.reservedHeight), // safe bottom inset
+                            ],
+                          ))
+                        // Markets are zone-scoped (the header location's
+                        // coordinates go with the request): an empty list means
+                        // no market serves this place - the same "We're not here
+                        // yet" as Home and Stores (#196).
+                        : const NotServedHerePage(),
+                  );
+                }
+
+                // Fallback — should never hit.
+                return const Center(child: CustomCircularProgressIndicator());
+              },
+            ),
       ),
     );
   }

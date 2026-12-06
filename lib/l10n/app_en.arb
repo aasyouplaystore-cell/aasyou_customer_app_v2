@@ -2417,5 +2417,7 @@
   "storeDayThu": "Thursday",
   "storeDayFri": "Friday",
   "storeDaySat": "Saturday",
-  "storeDaySun": "Sunday"
+  "storeDaySun": "Sunday",
+  "chooseYourLocation": "Choose your location",
+  "chooseYourLocationDescription": "Pick your delivery location to see the markets, shops and products near you."
 }

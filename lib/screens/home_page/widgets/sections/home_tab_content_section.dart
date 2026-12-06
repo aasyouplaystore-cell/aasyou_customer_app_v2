@@ -4,6 +4,7 @@ import 'package:aasyou/screens/home_page/bloc/banner/banner_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/banner/banner_state.dart';
 import 'package:aasyou/screens/home_page/bloc/brands/brands_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_bloc.dart';
+import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_event.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_state.dart';
 import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_state.dart';
@@ -13,6 +14,7 @@ import 'package:aasyou/screens/home_page/widgets/brands_widget.dart';
 import 'package:aasyou/screens/home_page/widgets/sub_category_feature_section_widget.dart';
 import 'package:aasyou/screens/settings/web_settings/model/web_settings_model.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
+import 'package:aasyou/utils/widgets/header_location_gate.dart';
 import 'package:aasyou/utils/widgets/web_settings_gate.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 
@@ -43,6 +45,19 @@ class HomeTabContentSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // #196: no delivery location chosen yet = "choose your location" (not "We're not here yet", and never
+    // another place's data). The home page refetches every section itself when the header location changes;
+    // until then the sections show their loading look, not the previous place's answer.
+    return HeaderLocationGate(
+      onLocationChanged: (location) {
+        final featured = context.read<FeatureSectionProductBloc>();
+        if (location != null && !featured.isClosed) featured.add(ClearFeatureSectionProducts());
+      },
+      builder: (context, _) => _sections(context),
+    );
+  }
+
+  Widget _sections(BuildContext context) {
     return BlocBuilder<BannerBloc, BannerState>(
       builder: (context, bannerState) {
         return BlocBuilder<SubCategoryBloc, SubCategoryState>(
@@ -59,7 +74,8 @@ class HomeTabContentSection extends StatelessWidget {
                     // cannot be trusted as zone indicators.
                     final zoneUnavailable = featureSectionState is FeatureSectionProductFailed;
                     if (zoneUnavailable) {
-                      return NoDeliveryLocationPage(onRetry: onRetry);
+                      // The same "We're not here yet" as Markets, Stores and search (#196).
+                      return const NotServedHerePage();
                     }
                     // success=true but the chosen category has no shops in
                     // the user's zone → show a category-specific empty

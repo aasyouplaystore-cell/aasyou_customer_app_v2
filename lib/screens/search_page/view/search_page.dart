@@ -24,7 +24,11 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../model/recent_product_model/recent_product_model.dart';
+import '../../../model/user_location/user_location_model.dart';
+import '../../../services/location/header_location.dart';
+import '../../../services/location/service_area.dart';
 import '../../../services/recent_product/recent_product_service.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 import '../../ad_campaign/bloc/ad_click_bloc/ad_click_bloc.dart';
 import '../../product_detail_page/model/product_detail_model.dart';
 import '../../product_detail_page/view/product_detail_page.dart';
@@ -50,6 +54,10 @@ class _SearchPageState extends State<SearchPage> {
   ValueNotifier<bool> isListening = ValueNotifier<bool>(false);
   String totalProducts = '0';
   Timer? _debounceTimer;
+
+  /// Whether any shop delivers to the header location (#196): false = "We're not here yet" instead of
+  /// "No products found"; null = not known yet (search as usual).
+  bool? _served;
 
   // Simplified options for speech
   final options = SpeechListenOptions(
@@ -90,6 +98,25 @@ class _SearchPageState extends State<SearchPage> {
     } else if (currentState is ProductListingInitial) {
       // Already in initial state, no need to reset
     }
+    _checkServiceArea(HeaderLocation.current());
+  }
+
+  /// Asks (once per place, see [ServiceArea]) whether the header location is served at all.
+  void _checkServiceArea(UserLocation? location) {
+    _served = ServiceArea.cachedFor(location);
+    if (location == null || _served != null) return;
+    final key = HeaderLocation.keyOf(location);
+    ServiceArea.check(location).then((served) {
+      if (!mounted || HeaderLocation.keyOf(HeaderLocation.current()) != key) return;
+      setState(() => _served = served);
+    });
+  }
+
+  /// The header location changed while searching: check the new place and search it again.
+  void _onLocationChanged(UserLocation? location) {
+    setState(() => _checkServiceArea(location));
+    final query = _searchController.text.trim();
+    if (location != null && query.isNotEmpty) _onQueryChanged(query);
   }
 
   Future<void> _initializeSpeechToText() async {
@@ -314,6 +341,8 @@ class _SearchPageState extends State<SearchPage> {
       // Optionally also clear keywords in bloc via a Clear event
       return;
     }
+    // Products are searched in the header location only (#196); none chosen = the page asks for one.
+    if (!HeaderLocation.isSet) return;
 
     _debounceTimer = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
@@ -395,6 +424,10 @@ class _SearchPageState extends State<SearchPage> {
                               icon: Icon(Icons.close_rounded, size: 20, color: ds.textMuted),
                             ),
                       onSubmitted: (value) {
+                        if (!HeaderLocation.isSet) {
+                          openHeaderLocationSheet(context);
+                          return;
+                        }
                         if (value.length < 2) {
                           ToastManager.show(
                               context: context,
@@ -442,111 +475,118 @@ class _SearchPageState extends State<SearchPage> {
           Divider(height: 1, thickness: 1, color: ds.divider),
           // Suggestions List (adapted from reference, no search data shown)
           Expanded(
-            child: DsContent(
-              maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
-              child: BlocBuilder<ProductListingBloc, ProductListingState>(
-              builder: (context, state) {
-                final query = _searchController.text.trim();
+            // #196: results for the header location only - "choose your location" while none is chosen,
+            // "We're not here yet" when nothing serves it.
+            child: HeaderLocationGate(
+              onLocationChanged: _onLocationChanged,
+              builder: (context, _) => _served == false
+                  ? const NotServedHerePage()
+                  : DsContent(
+                      maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                      child: BlocBuilder<ProductListingBloc, ProductListingState>(
+                      builder: (context, state) {
+                        final query = _searchController.text.trim();
 
-                return FutureBuilder<Box<RecentProduct>>(
-                  future: Hive.openBox<RecentProduct>(
-                      RecentlyViewedService.boxName),
-                  builder: (context, recentSnapshot) {
-                    Widget recentWidget;
+                        return FutureBuilder<Box<RecentProduct>>(
+                          future: Hive.openBox<RecentProduct>(
+                              RecentlyViewedService.boxName),
+                          builder: (context, recentSnapshot) {
+                            Widget recentWidget;
 
-                    if (!recentSnapshot.hasData ||
-                        recentSnapshot.data!.isEmpty) {
-                      recentWidget = const SizedBox.shrink();
-                    } else {
-                      final box = recentSnapshot.data!;
-                      final recentItems = box.values
-                          .toList()
-                          .reversed
-                          .groupListsBy((item) => item.id)
-                          .values
-                          .map((group) => group.first)
-                          .toList();
+                            if (!recentSnapshot.hasData ||
+                                recentSnapshot.data!.isEmpty) {
+                              recentWidget = const SizedBox.shrink();
+                            } else {
+                              final box = recentSnapshot.data!;
+                              final recentItems = box.values
+                                  .toList()
+                                  .reversed
+                                  .groupListsBy((item) => item.id)
+                                  .values
+                                  .map((group) => group.first)
+                                  .toList();
 
-                      recentWidget = _recentlyViewedCard(recentItems);
-                    }
+                              recentWidget = _recentlyViewedCard(recentItems);
+                            }
 
-                    // ────────────────────────────────────────────────
+                            // ────────────────────────────────────────────────
 
-                    if (query.isEmpty) {
-                      // Empty query → show recents OR classic empty state
-                      if (recentWidget is SizedBox) {
-                        // No recents → show centered prompt
-                        return DsEmptyState(
-                          icon: TablerIcons.search,
-                          title: l10n.searchForProducts,
-                          message: l10n.typeProductNameBrandOrCategory,
+                            if (query.isEmpty) {
+                              // Empty query → show recents OR classic empty state
+                              if (recentWidget is SizedBox) {
+                                // No recents → show centered prompt
+                                return DsEmptyState(
+                                  icon: TablerIcons.search,
+                                  title: l10n.searchForProducts,
+                                  message: l10n.typeProductNameBrandOrCategory,
+                                );
+                              } else {
+                                // Has recents → show only recents
+                                return SingleChildScrollView(
+                                  child: recentWidget,
+                                );
+                              }
+                            }
+
+                            // ────────────────────────────────────────────────
+
+                            List<Widget> children = [];
+
+                            if (recentWidget is! SizedBox) {
+                              children.add(recentWidget);
+                            }
+
+                            // Add search-related content
+                            if (state is ProductListingLoading) {
+                              children.add(
+                                Expanded(
+                                  child: Center(
+                                    child: DsLoader(label: l10n.searching),
+                                  ),
+                                ),
+                              );
+                            } else if (state is ProductListingLoaded) {
+                              final keywords = state.keywords ?? [];
+                              final products = state.productList;
+                              totalProducts = state.totalProducts.toString();
+
+                              if (keywords.isEmpty && products.isEmpty) {
+                                children.add(Expanded(child: _buildNoResultsWidget()));
+                              } else {
+                                children.add(
+                                  Expanded(
+                                    child: ListView(
+                                      padding: const EdgeInsets.only(
+                                          top: DsSpace.sm, bottom: DsSpace.xxl),
+                                      children: [
+                                        if (keywords.isNotEmpty)
+                                          _resultsCard([
+                                            for (final k in keywords)
+                                              _keywordRow(k as String),
+                                          ]),
+                                        if (products.isNotEmpty)
+                                          _resultsCard([
+                                            for (final p in products) _productRow(p),
+                                          ]),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                            } else if (state is ProductListingFailed) {
+                              children.add(Expanded(child: _buildNoResultsWidget()));
+                            } else {
+                              children.add(const Expanded(child: SizedBox.shrink()));
+                            }
+
+                            return Column(
+                              children: children,
+                            );
+                          },
                         );
-                      } else {
-                        // Has recents → show only recents
-                        return SingleChildScrollView(
-                          child: recentWidget,
-                        );
-                      }
-                    }
-
-                    // ────────────────────────────────────────────────
-
-                    List<Widget> children = [];
-
-                    if (recentWidget is! SizedBox) {
-                      children.add(recentWidget);
-                    }
-
-                    // Add search-related content
-                    if (state is ProductListingLoading) {
-                      children.add(
-                        Expanded(
-                          child: Center(
-                            child: DsLoader(label: l10n.searching),
-                          ),
-                        ),
-                      );
-                    } else if (state is ProductListingLoaded) {
-                      final keywords = state.keywords ?? [];
-                      final products = state.productList;
-                      totalProducts = state.totalProducts.toString();
-
-                      if (keywords.isEmpty && products.isEmpty) {
-                        children.add(Expanded(child: _buildNoResultsWidget()));
-                      } else {
-                        children.add(
-                          Expanded(
-                            child: ListView(
-                              padding: const EdgeInsets.only(
-                                  top: DsSpace.sm, bottom: DsSpace.xxl),
-                              children: [
-                                if (keywords.isNotEmpty)
-                                  _resultsCard([
-                                    for (final k in keywords)
-                                      _keywordRow(k as String),
-                                  ]),
-                                if (products.isNotEmpty)
-                                  _resultsCard([
-                                    for (final p in products) _productRow(p),
-                                  ]),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                    } else if (state is ProductListingFailed) {
-                      children.add(Expanded(child: _buildNoResultsWidget()));
-                    } else {
-                      children.add(const Expanded(child: SizedBox.shrink()));
-                    }
-
-                    return Column(
-                      children: children,
-                    );
-                  },
-                );
-              },
-            ),
+                      },
+                    ),
+                    ),
             ),
           ),
         ],

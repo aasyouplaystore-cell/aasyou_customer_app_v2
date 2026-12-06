@@ -30,6 +30,9 @@ import '../bloc/filter/filter_event.dart';
 import '../bloc/nested_category/nested_category_bloc.dart';
 import '../bloc/product_listing/product_listing_bloc.dart';
 import '../model/product_listing_type.dart';
+import '../../../model/user_location/user_location_model.dart';
+import '../../../services/location/service_area.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 import '../widgets/custom_filter_sort_btn_widget.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
@@ -204,6 +207,20 @@ class _ProductListingViewState extends State<_ProductListingView> {
     );
   }
 
+  /// The header location changed (#196): load this list again for the new place.
+  void _onHeaderLocationChanged(UserLocation? location) {
+    if (location == null || !mounted) return;
+    context.read<ProductListingBloc>().add(
+          FetchListingProducts(
+              type: widget.type,
+              identifier: widget.identifier,
+              sortType: 'default'),
+        );
+    setState(() {
+      _currentSelectedIndex = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
@@ -264,145 +281,153 @@ class _ProductListingViewState extends State<_ProductListingView> {
             ),
         ],
       ),
-      body: BlocConsumer<ProductListingBloc, ProductListingState>(
-        listener: (BuildContext context, ProductListingState state) {
-          if (state is ProductListingLoading) {
-            setState(() {
-              isDataFirstTime = true;
-            });
-          }
-        },
-        builder: (BuildContext context, ProductListingState state) {
-          if (state is ProductListingLoaded) {
-            final bool showSubcategorySidebar = widget.isTheirMoreCategory &&
-                context.read<NestedCategoryBloc>().state
-                is NestedCategoryLoaded &&
-                (context.read<NestedCategoryBloc>().state
-                as NestedCategoryLoaded)
-                    .subCategoryData
-                    .isNotEmpty;
-
-            return CustomRefreshIndicator(
-              onRefresh: () async {
-                context.read<ProductListingBloc>().add(
-                  FetchListingProducts(
-                      type: widget.type,
-                      identifier: widget.identifier,
-                      sortType: 'default'),
-                );
-                setState(() {
-                  _currentSelectedIndex = 0;
-                });
+      // #196: the products of the header location only: "choose your location" while none is chosen, a
+      // new location loads the list again, and a search where nothing serves is "We're not here yet".
+      body: HeaderLocationGate(
+        onLocationChanged: _onHeaderLocationChanged,
+        builder: (context, location) => widget.type == ProductListingType.search &&
+                ServiceArea.cachedFor(location) == false
+            ? const NotServedHerePage()
+            : BlocConsumer<ProductListingBloc, ProductListingState>(
+              listener: (BuildContext context, ProductListingState state) {
+                if (state is ProductListingLoading) {
+                  setState(() {
+                    isDataFirstTime = true;
+                  });
+                }
               },
-              child: NotificationListener<ScrollNotification>(
-                  onNotification: (scrollInfo) {
-                    if (scrollInfo is ScrollUpdateNotification &&
-                        !state.hasReachedMax &&
-                        scrollInfo.metrics.pixels >=
-                            scrollInfo.metrics.maxScrollExtent - 200) {
-                      context.read<ProductListingBloc>().add(
-                        FetchMoreListingProducts(
-                          type: widget.type,
-                          identifier: widget.identifier,
-                        ),
-                      );
-                    }
-                    return false;
-                  },
-                  // Tablets: a centred column of at most DsSize.maxPageWidth.
-                  child: DsContent(
-                    maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
-                    child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      children: [
-                        // LEFT: Subcategory Sidebar (Conditional)
-                        if (showSubcategorySidebar) ...[
-                          categoryList(),
-                          const SizedBox(width: 2),
-                        ],
+              builder: (BuildContext context, ProductListingState state) {
+                if (state is ProductListingLoaded) {
+                  final bool showSubcategorySidebar = widget.isTheirMoreCategory &&
+                      context.read<NestedCategoryBloc>().state
+                      is NestedCategoryLoaded &&
+                      (context.read<NestedCategoryBloc>().state
+                      as NestedCategoryLoaded)
+                          .subCategoryData
+                          .isNotEmpty;
 
-                        // RIGHT: Product Grid (Always present)
-                        Expanded(
-                          child: Container(
-                            color: ds.surface,
-                            child: Column(
-                              children: [
-                                // Filter / sort pills
-                                Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: DsSpace.lg, vertical: DsSpace.xs),
-                                    child: Row(
-                                      children: [
-                                        CustomFilterSortBtnWidget(
-                                          onTap: () => _showFilterBottomSheet(
-                                              categoryIds: state.categoryIds ?? [],
-                                              brandsIds: state.brandIds ?? []
+                  return CustomRefreshIndicator(
+                    onRefresh: () async {
+                      context.read<ProductListingBloc>().add(
+                        FetchListingProducts(
+                            type: widget.type,
+                            identifier: widget.identifier,
+                            sortType: 'default'),
+                      );
+                      setState(() {
+                        _currentSelectedIndex = 0;
+                      });
+                    },
+                    child: NotificationListener<ScrollNotification>(
+                        onNotification: (scrollInfo) {
+                          if (scrollInfo is ScrollUpdateNotification &&
+                              !state.hasReachedMax &&
+                              scrollInfo.metrics.pixels >=
+                                  scrollInfo.metrics.maxScrollExtent - 200) {
+                            context.read<ProductListingBloc>().add(
+                              FetchMoreListingProducts(
+                                type: widget.type,
+                                identifier: widget.identifier,
+                              ),
+                            );
+                          }
+                          return false;
+                        },
+                        // Tablets: a centred column of at most DsSize.maxPageWidth.
+                        child: DsContent(
+                          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+                          child: Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
+                              // LEFT: Subcategory Sidebar (Conditional)
+                              if (showSubcategorySidebar) ...[
+                                categoryList(),
+                                const SizedBox(width: 2),
+                              ],
+
+                              // RIGHT: Product Grid (Always present)
+                              Expanded(
+                                child: Container(
+                                  color: ds.surface,
+                                  child: Column(
+                                    children: [
+                                      // Filter / sort pills
+                                      Align(
+                                        alignment: AlignmentDirectional.centerStart,
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: DsSpace.lg, vertical: DsSpace.xs),
+                                          child: Row(
+                                            children: [
+                                              CustomFilterSortBtnWidget(
+                                                onTap: () => _showFilterBottomSheet(
+                                                    categoryIds: state.categoryIds ?? [],
+                                                    brandsIds: state.brandIds ?? []
+                                                ),
+                                                buttonName: _appliedFilterCount > 0
+                                                    ? '${AppLocalizations.of(context)?.shopFilter ?? 'Filter'} · $_appliedFilterCount'
+                                                    : AppLocalizations.of(context)?.shopFilter ?? 'Filter',
+                                                iconData: RemixIcons.equalizer_3_line,
+                                                selected: _appliedFilterCount > 0,
+                                              ),
+                                              const SizedBox(width: DsSpace.sm),
+                                              CustomFilterSortBtnWidget(
+                                                onTap: _showSortBottomSheet,
+                                                buttonName: state.currentSortType == SortType.relevance
+                                                    ? AppLocalizations.of(context)?.sort ?? 'Sort'
+                                                    : SortOption.sortOptions
+                                                        .firstWhere((o) => o.type == state.currentSortType,
+                                                            orElse: () => SortOption.sortOptions.first)
+                                                        .localizedName(AppLocalizations.of(context)),
+                                                iconData: HeroiconsOutline.arrowsUpDown,
+                                                selected: state.currentSortType != SortType.relevance,
+                                              ),
+                                            ],
                                           ),
-                                          buttonName: _appliedFilterCount > 0
-                                              ? '${AppLocalizations.of(context)?.shopFilter ?? 'Filter'} · $_appliedFilterCount'
-                                              : AppLocalizations.of(context)?.shopFilter ?? 'Filter',
-                                          iconData: RemixIcons.equalizer_3_line,
-                                          selected: _appliedFilterCount > 0,
                                         ),
-                                        const SizedBox(width: DsSpace.sm),
-                                        CustomFilterSortBtnWidget(
-                                          onTap: _showSortBottomSheet,
-                                          buttonName: state.currentSortType == SortType.relevance
-                                              ? AppLocalizations.of(context)?.sort ?? 'Sort'
-                                              : SortOption.sortOptions
-                                                  .firstWhere((o) => o.type == state.currentSortType,
-                                                      orElse: () => SortOption.sortOptions.first)
-                                                  .localizedName(AppLocalizations.of(context)),
-                                          iconData: HeroiconsOutline.arrowsUpDown,
-                                          selected: state.currentSortType != SortType.relevance,
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+
+                                      Divider(height: 1, thickness: 1, color: ds.divider),
+
+                                      // Product List with dynamic grid columns
+                                      productList(
+                                        productData: state.productList,
+                                        isFilterLoading: state.isFilterLoading,
+                                        hasReachedMax: state.hasReachedMax,
+                                        isLoading: state.isLoading,
+                                        crossAxisCount: _columns(context, showSubcategorySidebar),
+                                      ),
+                                    ],
                                   ),
                                 ),
-
-                                Divider(height: 1, thickness: 1, color: ds.divider),
-
-                                // Product List with dynamic grid columns
-                                productList(
-                                  productData: state.productList,
-                                  isFilterLoading: state.isFilterLoading,
-                                  hasReachedMax: state.hasReachedMax,
-                                  isLoading: state.isLoading,
-                                  crossAxisCount: _columns(context, showSubcategorySidebar),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                        ))),
+                  );
+                }
+                if (state is ProductListingLoading) {
+                  return Container(
+                    color: ds.surface,
+                    child: DsContent(
+                      maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+                      child: productListShimmer(_columns(context, false)),
                     ),
-                  ))),
-            );
-          }
-          if (state is ProductListingLoading) {
-            return Container(
-              color: ds.surface,
-              child: DsContent(
-                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
-                child: productListShimmer(_columns(context, false)),
-              ),
-            );
-          } else if (state is ProductListingFailed) {
-            if (widget.type == ProductListingType.search) {
-              return const NoSearchPage();
-            } else {
-              return NoProductPage(
-                onRetry: () {},
-              );
-            }
-          }
-          return const SizedBox.shrink();
-        },
+                  );
+                } else if (state is ProductListingFailed) {
+                  if (widget.type == ProductListingType.search) {
+                    return const NoSearchPage();
+                  } else {
+                    return NoProductPage(
+                      onRetry: () {},
+                    );
+                  }
+                }
+                return const SizedBox.shrink();
+              },
+            ),
       ),
     );
   }

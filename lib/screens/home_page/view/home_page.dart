@@ -44,7 +44,8 @@ import '../bloc/category/category_state.dart';
 import '../widgets/home_helpers.dart';
 import '../widgets/home_featured_placeholder.dart';
 import '../widgets/product_feature_section_widget.dart';
-import '../../../utils/widgets/empty_states_page.dart';
+import '../../../utils/widgets/header_location_gate.dart';
+import '../../../services/location/header_location.dart';
 import '../../notification_page/bloc/notification_bloc.dart';
 import '../widgets/home_tab_item.dart';
 import '../widgets/sections/home_app_bar_section.dart';
@@ -842,11 +843,11 @@ class _HomePageState extends State<HomePage>
                           ),
                         )
                       : !isRetry
-                          ? NoDeliveryLocationPage(
-                              onRetry: () => showHomeLocationBottomSheet(
-                                context,
-                              ),
-                            )
+                          // #196: no location chosen yet asks for one; a chosen one nothing serves is
+                          // "We're not here yet".
+                          ? HeaderLocation.isSet
+                              ? const NotServedHerePage()
+                              : const ChooseLocationPage()
                           : const SizedBox.shrink(),
                 );
               },

@@ -4525,4 +4525,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeDaySun => 'Sunday';
+
+  @override
+  String get chooseYourLocation => 'Choose your location';
+
+  @override
+  String get chooseYourLocationDescription =>
+      'Pick your delivery location to see the markets, shops and products near you.';
 }

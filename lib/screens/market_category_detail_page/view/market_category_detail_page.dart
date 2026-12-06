@@ -11,12 +11,14 @@ import '../../../config/helper.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_routes.dart';
+import '../../../services/location/header_location.dart';
 import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../utils/widgets/custom_image_container.dart';
 import '../../../utils/widgets/custom_market_category_card.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../utils/widgets/empty_states_page.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 import '../../home_page/model/market_category_model.dart';
 import '../../near_by_stores/view/nearyby_stores_page.dart';
 import '../bloc/market_category_detail_bloc/market_category_detail_bloc.dart';
@@ -33,6 +35,9 @@ import '../bloc/market_category_stores_bloc/market_category_stores_state.dart';
 ///     when `banner` is empty).
 ///   * Subcategories grid (recursive drill-down via Market Category card).
 ///   * Stores list filtered by `market_category_slug`.
+///   * Runs off the header's delivery location (#196): "choose your
+///     location" while none is chosen, "We're not here yet" when this market
+///     does not serve it, and a new location refetches.
 class MarketCategoryDetailPage extends StatelessWidget {
   final String slug;
 
@@ -43,12 +48,22 @@ class MarketCategoryDetailPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => MarketCategoryDetailBloc()
-            ..add(FetchMarketCategoryDetail(slug: slug)),
+          create: (_) {
+            final bloc = MarketCategoryDetailBloc();
+            if (HeaderLocation.isSet) {
+              bloc.add(FetchMarketCategoryDetail(slug: slug));
+            }
+            return bloc;
+          },
         ),
         BlocProvider(
-          create: (_) => MarketCategoryStoresBloc()
-            ..add(FetchMarketCategoryStores(marketCategorySlug: slug)),
+          create: (_) {
+            final bloc = MarketCategoryStoresBloc();
+            if (HeaderLocation.isSet) {
+              bloc.add(FetchMarketCategoryStores(marketCategorySlug: slug));
+            }
+            return bloc;
+          },
         ),
       ],
       child: _MarketCategoryDetailView(slug: slug),
@@ -100,6 +115,7 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
   }
 
   Future<void> _onRefresh() async {
+    if (!HeaderLocation.isSet) return;
     context.read<MarketCategoryDetailBloc>().add(
           FetchMarketCategoryDetail(slug: widget.slug),
         );
@@ -149,7 +165,12 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
               icon: const Icon(TablerIcons.search),
             ),
           ],
-          body: _buildBody(context, detailState),
+          body: HeaderLocationGate(
+            onLocationChanged: (location) {
+              if (location != null) _onRefresh();
+            },
+            builder: (context, _) => _buildBody(context, detailState),
+          ),
         );
       },
     );
@@ -163,6 +184,14 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
     }
     if (detailState is MarketCategoryDetailFailed) {
       return Center(child: NoCategoryPage(onRetry: _onRefresh));
+    }
+    if (detailState is MarketCategoryDetailLoaded &&
+        detailState.mainCategory == null) {
+      // The backend answers an empty `main_category_data` for a market that
+      // does not serve the header location (no shop in its zone, or outside
+      // the market's "Show up to (km)" radius, #170): not another place's
+      // market, the same "We're not here yet" as the tabs (#196).
+      return const NotServedHerePage();
     }
     if (detailState is MarketCategoryDetailLoaded) {
       // Tablets: a centred column of at most DsSize.maxPageWidth.
@@ -491,20 +520,13 @@ class _StoresSliverSection extends StatelessWidget {
         if (state is MarketCategoryStoresLoaded) {
           final stores = state.stores.stores;
           if (stores.isEmpty) {
-            return SliverToBoxAdapter(
+            // No shop of this market serves the header location (the list
+            // carries its coordinates): "We're not here yet", like the tabs
+            // (#196).
+            return const SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: DsSpace.xxl),
-                child: Center(
-                  child: NoStorePage(
-                    onRetry: () {
-                      context.read<MarketCategoryStoresBloc>().add(
-                            FetchMarketCategoryStores(
-                              marketCategorySlug: marketCategorySlug,
-                            ),
-                          );
-                    },
-                  ),
-                ),
+                padding: EdgeInsets.symmetric(vertical: DsSpace.xxl),
+                child: Center(child: NotServedHerePage()),
               ),
             );
           }

@@ -1320,5 +1320,7 @@
   "storeDayThu": "गुरुवार",
   "storeDayFri": "शुक्रवार",
   "storeDaySat": "शनिवार",
-  "storeDaySun": "रविवार"
+  "storeDaySun": "रविवार",
+  "chooseYourLocation": "अपनी लोकेशन चुनें",
+  "chooseYourLocationDescription": "अपने पास के मार्केट, दुकानें और प्रोडक्ट देखने के लिए डिलीवरी लोकेशन चुनें।"
 }

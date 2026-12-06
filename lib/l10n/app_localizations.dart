@@ -8024,6 +8024,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunday'**
   String get storeDaySun;
+
+  /// No description provided for @chooseYourLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your location'**
+  String get chooseYourLocation;
+
+  /// No description provided for @chooseYourLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your delivery location to see the markets, shops and products near you.'**
+  String get chooseYourLocationDescription;
 }
 
 class _AppLocalizationsDelegate

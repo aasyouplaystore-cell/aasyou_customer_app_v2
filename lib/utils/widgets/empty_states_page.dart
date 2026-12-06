@@ -58,12 +58,16 @@ class EmptyStatePageOnLocation extends StatelessWidget {
   final String imageAsset;
   final VoidCallback? onRetry;
 
+  /// The button's text; null = "Change Location".
+  final String? actionLabel;
+
   const EmptyStatePageOnLocation({
     super.key,
     required this.title,
     required this.description,
     required this.imageAsset,
     this.onRetry,
+    this.actionLabel,
   });
 
   @override
@@ -75,7 +79,7 @@ class EmptyStatePageOnLocation extends StatelessWidget {
         illustration: _EmptyIllustration(imageAsset: imageAsset, height: 110),
         title: title,
         message: description.isEmpty ? null : description,
-        actionLabel: onRetry == null ? null : (l10n?.changeLocation ?? 'Change Location'),
+        actionLabel: onRetry == null ? null : (actionLabel ?? l10n?.changeLocation ?? 'Change Location'),
         onAction: onRetry,
       ),
     );
@@ -224,6 +228,8 @@ class NoStorePage extends StatelessWidget {
   }
 }
 
+/// Location chosen but nothing serves it (#196): the same "We're not here yet" on Home, Markets, Stores,
+/// search and the market pages. [onRetry] should open the header's location sheet.
 class NoDeliveryLocationPage extends StatelessWidget {
   final VoidCallback? onRetry;
   const NoDeliveryLocationPage({super.key, this.onRetry});

@@ -1320,5 +1320,7 @@
   "storeDayThu": "Thursday",
   "storeDayFri": "Friday",
   "storeDaySat": "Saturday",
-  "storeDaySun": "Sunday"
+  "storeDaySun": "Sunday",
+  "chooseYourLocation": "Apni location chuno",
+  "chooseYourLocationDescription": "Apne paas ke market, dukaanein aur products dekhne ke liye delivery location chuno."
 }

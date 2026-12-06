@@ -5,7 +5,7 @@ import 'package:aasyou/config/api_base_helper.dart';
 import 'package:aasyou/config/api_routes.dart';
 
 import '../../../config/helper.dart';
-import '../../../services/location/location_service.dart';
+import '../../../services/location/header_location.dart';
 
 /// Repository for market-categories endpoints.
 ///
@@ -29,18 +29,16 @@ class MarketCategoryRepository {
     // "show empty markets too" variant (admin previews, etc.) can pass true.
     bool includeNoProduct = false,
   }) async {
+    // #196: never without the header location (the backend answers every
+    // place's markets when the coordinates are left out).
+    final location = HeaderLocation.requireQuery();
     try {
-      final stored = LocationService.getStoredLocation();
-      final latitude = stored?.latitude;
-      final longitude = stored?.longitude;
-
       final Map<String, dynamic> query = {
         'per_page': perPage.toString(),
         'page': currentPage.toString(),
         'include_no_product': includeNoProduct.toString(),
         if (slug != null && slug.isNotEmpty) 'slug': slug,
-        if (latitude != null) 'latitude': latitude.toString(),
-        if (longitude != null) 'longitude': longitude.toString(),
+        ...location,
       };
 
       final response = await AppHelpers.apiBaseHelper.getAPICall(
@@ -74,16 +72,14 @@ class MarketCategoryRepository {
     int perPage = 80,
     int currentPage = 1,
   }) async {
+    // #196: never without the header location (the backend answers every
+    // place's markets when the coordinates are left out).
+    final location = HeaderLocation.requireQuery();
     try {
-      final stored = LocationService.getStoredLocation();
-      final latitude = stored?.latitude;
-      final longitude = stored?.longitude;
-
       final Map<String, dynamic> query = {
         'per_page': perPage.toString(),
         'page': currentPage.toString(),
-        if (latitude != null) 'latitude': latitude.toString(),
-        if (longitude != null) 'longitude': longitude.toString(),
+        ...location,
       };
 
       final response = await AppHelpers.apiBaseHelper.getAPICall(
@@ -103,17 +99,15 @@ class MarketCategoryRepository {
     int perPage = 30,
     int currentPage = 1,
   }) async {
+    // #196: never without the header location (the backend answers every
+    // place's markets when the coordinates are left out).
+    final location = HeaderLocation.requireQuery();
     try {
-      final stored = LocationService.getStoredLocation();
-      final latitude = stored?.latitude;
-      final longitude = stored?.longitude;
-
       final Map<String, dynamic> query = {
         if (slug != null && slug.isNotEmpty) 'slug': slug,
         'per_page': perPage.toString(),
         'page': currentPage.toString(),
-        if (latitude != null) 'latitude': latitude.toString(),
-        if (longitude != null) 'longitude': longitude.toString(),
+        ...location,
       };
 
       final response = await AppHelpers.apiBaseHelper.getAPICall(
@@ -127,22 +121,25 @@ class MarketCategoryRepository {
   }
 
   /// GET /market-categories/search — search by query string.
+  ///
+  /// Not called by the app today. The backend's search filters by `zone_ids`
+  /// only and ignores latitude / longitude, so a caller would get every
+  /// zone's markets: it must not be wired to a screen before the backend
+  /// takes the coordinates (#196).
   Future<Map<String, dynamic>> searchMarketCategories({
     required String query,
     int perPage = 30,
     int currentPage = 1,
   }) async {
+    // #196: never without the header location (the backend answers every
+    // place's markets when the coordinates are left out).
+    final location = HeaderLocation.requireQuery();
     try {
-      final stored = LocationService.getStoredLocation();
-      final latitude = stored?.latitude;
-      final longitude = stored?.longitude;
-
       final Map<String, dynamic> params = {
         'q': query,
         'per_page': perPage.toString(),
         'page': currentPage.toString(),
-        if (latitude != null) 'latitude': latitude.toString(),
-        if (longitude != null) 'longitude': longitude.toString(),
+        ...location,
       };
 
       final response = await AppHelpers.apiBaseHelper.getAPICall(
@@ -166,7 +163,7 @@ class MarketCategoryRepository {
     String? searchQuery,
   }) async {
     try {
-      final stored = LocationService.getStoredLocation();
+      final stored = HeaderLocation.current();
       if (stored == null) {
         return null;
       }
