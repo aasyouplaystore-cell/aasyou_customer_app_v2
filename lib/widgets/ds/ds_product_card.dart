@@ -222,11 +222,16 @@ class DsProductCard extends StatelessWidget {
           }
           // Fixed-height grid cell: the text block gets exactly what this card's lines need and the picture the
           // rest (up to 1.25 x its width), so the height is never spent on an empty band under the price.
+          // Narrow cells (3-column phone grids such as Similar Products) wrap the struck MRP under the price: keep
+          // room for that line, or the Add pill is pushed past the cell's bottom and clipped (owner, 7 Dec 2026).
+          final mrpWraps = width < 136;
           final ownInfo = infoExtent(
             context,
             etaLine: eta != null || badge != null,
             rating: rating != null && rating! > 0,
-            extraLines: (unit?.isNotEmpty == true ? 1 : 0) + (storeName?.isNotEmpty == true ? 1 : 0),
+            extraLines: (unit?.isNotEmpty == true ? 1 : 0) +
+                (storeName?.isNotEmpty == true ? 1 : 0) +
+                (mrpWraps ? 1 : 0),
             action: action != null,
           );
           final side = (constraints.maxHeight - ownInfo).clamp(48.0, width * 1.25);
@@ -234,10 +239,11 @@ class DsProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(borderRadius: pictureRadius, child: SizedBox(height: side, width: width, child: picture)),
-              // Add / stepper right under the price; any spare height stays at the bottom of the card.
+              // Spare height goes above the Add / stepper so every card in a grid row has its button on the same
+              // line, whether the name takes one line or two (owner, 7 Dec 2026: Similar Products buttons uneven).
               info(true),
-              if (actionRow != null) actionRow,
               const Spacer(),
+              if (actionRow != null) actionRow,
             ],
           );
         },

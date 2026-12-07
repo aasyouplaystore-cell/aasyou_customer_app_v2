@@ -137,6 +137,39 @@ void main() {
             containsSemantics(isEnabled: false));
       });
 
+      testWidgets('grid row: Add sits on the same line for a one-line and a two-line name', (tester) async {
+        Widget cell(String title, String product, DsPriceBlock price) => Expanded(
+              child: DsProductCard(
+                image: const DsNetImage(path: '', fallbackText: 'x'),
+                title: title,
+                percentOff: 0,
+                price: price,
+                action: DsCartStepper(
+                  quantity: 0,
+                  productName: product,
+                  onAdd: () {},
+                  onIncrement: null,
+                  onDecrement: null,
+                ),
+              ),
+            );
+        await pumpKit(tester, b,
+            child: SizedBox(
+              // Three-column phone grid cell (~110 x 260), where the MRP wraps under the price.
+              width: 228,
+              height: 260,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                cell('vivo 60', 'short', const DsPriceBlock(price: '₹9,999')),
+                const SizedBox(width: 8),
+                cell('Motorola Edge 70 Fusion 5G 8GB 256GB', 'long',
+                    const DsPriceBlock(price: '₹19,999', mrp: '₹21,999', percentOff: 9, showPercent: false)),
+              ]),
+            ));
+        final shortAdd = tester.getRect(find.bySemanticsLabel('Add short to cart'));
+        final longAdd = tester.getRect(find.bySemanticsLabel('Add long to cart'));
+        expect(shortAdd.bottom, moreOrLessEquals(longAdd.bottom, epsilon: 0.5));
+      });
+
       testWidgets('list tile carries the same parts', (tester) async {
         await pumpKit(tester, b,
             child: DsProductTile(
