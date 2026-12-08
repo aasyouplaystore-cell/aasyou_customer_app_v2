@@ -408,6 +408,13 @@ class DsEtaChip extends StatelessWidget {
   }
 }
 
+/// True for the stock "no photo" pictures the server hands out (e.g. `/assets/images/product-placeholder.jpg`)
+/// when an item has no image of its own.
+bool isServerPlaceholderImage(String url) {
+  final u = url.toLowerCase();
+  return u.contains('/assets/images/') && u.contains('placeholder');
+}
+
 /// Product / store / category picture on a soft tile. Network or asset path through the app's
 /// CustomImageContainer (cached, never edge-cropped by default); an empty path or a failed load shows a
 /// monogram in a stable tint (DsTileTints) instead of a broken-image icon.
@@ -443,7 +450,10 @@ class DsNetImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final monogram = _Monogram(text: fallbackText);
-    final p = path?.trim() ?? '';
+    final raw = path?.trim() ?? '';
+    // #208: a product without a photo comes back as the server's grey stock picture
+    // (assets/images/product-placeholder.jpg); draw the name tile instead of that big grey landscape.
+    final p = isServerPlaceholderImage(raw) ? '' : raw;
     return ClipRRect(
       borderRadius: borderRadius,
       child: Container(
