@@ -13,7 +13,6 @@ import 'package:aasyou/screens/product_detail_page/widgets/product_video_player.
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/services/location/location_service.dart';
 import 'package:aasyou/utils/widgets/animated_button.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/hero_tags.dart';
 import 'package:aasyou/utils/widgets/product_indicator.dart';
 import 'package:share_plus/share_plus.dart';
@@ -496,9 +495,14 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                   tag: (imageUrl == displayedImages.first)
                       ? heroTag
                       : productGalleryHeroTag(widget.productSlug, imageIndex),
-                  child: CustomImageContainer(
-                    imagePath: imageUrl,
+                  // #208: DsNetImage loads the photo as before (contain) but draws the name tile, not the
+                  // server's big grey stock picture, for an item that has no photo.
+                  child: DsNetImage(
+                    path: imageUrl,
+                    fallbackText: widget.loadedProduct?.title ?? widget.initialData?.title ?? '',
                     fit: BoxFit.contain,
+                    borderRadius: BorderRadius.zero,
+                    background: Colors.transparent,
                   ),
                 ),
               ),
