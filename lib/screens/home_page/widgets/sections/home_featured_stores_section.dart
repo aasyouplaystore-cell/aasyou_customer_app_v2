@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../config/helper.dart';
+import '../../../../config/image_aspects.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../router/app_routes.dart';
 import '../../../../utils/store_name_display.dart';
@@ -104,7 +105,7 @@ class _FeaturedStoreCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
-              aspectRatio: 16 / 10,
+              aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
               child: Stack(
                 fit: StackFit.expand,
                 children: [

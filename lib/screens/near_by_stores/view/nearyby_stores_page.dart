@@ -1,3 +1,4 @@
+import 'package:aasyou/config/image_aspects.dart';
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -375,7 +376,7 @@ class ShimmerStoreCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 16 / 9,
+              aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
               child: DsSkeleton(width: double.infinity, height: double.infinity, borderRadius: BorderRadius.zero),
             ),
             Padding(

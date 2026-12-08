@@ -1,3 +1,4 @@
+import 'package:aasyou/config/image_aspects.dart';
 import 'package:flutter/material.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
@@ -245,7 +246,7 @@ class _Cover extends StatelessWidget {
     final banner = store.banner?.trim() ?? '';
     final placeholder = _CoverPlaceholder(name: name);
     return AspectRatio(
-      aspectRatio: 16 / 9,
+      aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
       child: Stack(
         fit: StackFit.expand,
         children: [

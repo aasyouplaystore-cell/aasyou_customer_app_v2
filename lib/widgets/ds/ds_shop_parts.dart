@@ -2,6 +2,7 @@
 // bar, store card, category tile, offer banner, delivery-address header / chip and the order timeline.
 // Draw-only: screens keep their blocs, routes and handlers and pass formatted strings in.
 import 'package:aasyou/config/design_tokens.dart';
+import 'package:aasyou/config/image_aspects.dart';
 import 'package:aasyou/widgets/ds/ds_commerce.dart';
 import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'package:flutter/material.dart';
@@ -243,7 +244,7 @@ class DsStoreCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AspectRatio(
-            aspectRatio: 16 / 10,
+            aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
             child: Stack(
               children: [
                 Positioned.fill(
