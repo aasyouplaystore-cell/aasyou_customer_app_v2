@@ -30,10 +30,15 @@ class KhataSummaryView extends StatelessWidget {
   final KhataSummary summary;
   final void Function(KhataAccountRow account) onOpenAccount;
 
+  /// Opens the OTP mobile verification; shown as a button when the mobile is not verified yet
+  /// (#209: a shop's khata only shows once the customer has proved the number is theirs).
+  final VoidCallback? onVerifyMobile;
+
   const KhataSummaryView({
     super.key,
     required this.summary,
     required this.onOpenAccount,
+    this.onVerifyMobile,
   });
 
   @override
@@ -43,7 +48,10 @@ class KhataSummaryView extends StatelessWidget {
 
     if (!summary.mobileVerified) {
       return _KhataMessage(
-          icon: Icons.phone_iphone, text: l10n.khataVerifyMobile);
+          icon: Icons.phone_iphone,
+          text: l10n.khataVerifyMobile,
+          actionLabel: onVerifyMobile == null ? null : l10n.verify,
+          onAction: onVerifyMobile);
     }
     if (summary.accounts.isEmpty) {
       return _KhataMessage(
@@ -227,8 +235,10 @@ class KhataEntryTile extends StatelessWidget {
 class _KhataMessage extends StatelessWidget {
   final IconData icon;
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
-  const _KhataMessage({required this.icon, required this.text});
+  const _KhataMessage({required this.icon, required this.text, this.actionLabel, this.onAction});
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +249,7 @@ class _KhataMessage extends StatelessWidget {
         children: [
           SizedBox(
             height: constraints.maxHeight,
-            child: DsEmptyState(icon: icon, title: text),
+            child: DsEmptyState(icon: icon, title: text, actionLabel: actionLabel, onAction: onAction),
           ),
         ],
       ),

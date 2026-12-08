@@ -73,6 +73,11 @@ class _KhataPageState extends State<KhataPage> {
                 // A payment may have been recorded meanwhile.
                 if (mounted) _reload();
               },
+              onVerifyMobile: () async {
+                await GoRouter.of(context).push(AppRoutes.mobileVerification);
+                // Verified now: the shops' khata can be shown.
+                if (mounted) _reload();
+              },
             );
           },
         ),
