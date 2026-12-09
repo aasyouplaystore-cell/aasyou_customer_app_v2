@@ -58,7 +58,8 @@ Future<void> showStoreReviewsSheet(
   if (dsSheetAsDialog(context)) {
     return showDsDialogSheet<void>(
       context,
-      showClose: true,
+      // The sheet's own title row has the close button; the frame's one made two X's (tablet audit).
+      showClose: false,
       builder: (_) => _StoreReviewsSheet(storeId: storeId, storeName: storeName, rating: rating, total: total),
     );
   }
