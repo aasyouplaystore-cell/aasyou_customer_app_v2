@@ -72,7 +72,7 @@ class _IntroductionPageState extends State<IntroductionPage> {
       body: SafeArea(
         child: DsContent(
           // Landscape tablet: a wider stage (illustration beside the text); elsewhere 600 as before.
-          maxWidth: context.isExpanded ? 1000 : DsSize.maxContentWidth,
+          maxWidth: _introSideBySide(context) ? 1000 : DsSize.maxContentWidth,
           child: Column(
             children: [
               // Brand + skip
@@ -129,7 +129,7 @@ class _IntroductionPageState extends State<IntroductionPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
                 child: DsContent(
-                  maxWidth: context.isExpanded ? 420 : double.infinity,
+                  maxWidth: _introSideBySide(context) ? 420 : double.infinity,
                   child: DsButton(
                     height: 52,
                     label: isLast ? l10n.startShopping : l10n.next,
@@ -145,6 +145,12 @@ class _IntroductionPageState extends State<IntroductionPage> {
     );
   }
 }
+
+/// Illustration beside the text only on a landscape expanded tablet (1280x800, 1366x1024). A 1024x1366
+/// portrait tablet is also "expanded" by width, but side by side there left half the screen empty, so it
+/// stacks like the 800x1280 portrait (tablet audit). Phones always stack.
+bool _introSideBySide(BuildContext context) =>
+    context.isExpanded && MediaQuery.orientationOf(context) == Orientation.landscape;
 
 class _IntroPage {
   final String title;
@@ -162,7 +168,7 @@ class _IntroPageView extends StatelessWidget {
     final ds = context.ds;
     return LayoutBuilder(
       builder: (context, box) {
-        if (context.isExpanded) return _buildSideBySide(context, box);
+        if (_introSideBySide(context)) return _buildSideBySide(context, box);
         final artHeight = (box.maxHeight * 0.56).clamp(200.0, 380.0);
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: DsSpace.xxl),
