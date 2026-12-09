@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -72,6 +73,15 @@ Future<void> openOrderItemsActionDialog(BuildContext context, OrderDetailData or
   );
 }
 
+/// Tablet size of [ReturnItemsDialog]: at most [DsSheetDialog.centerMaxWidth] wide and
+/// [DsSheetDialog.heightFactor] of the screen, but never taller than 720dp (a portrait tablet would
+/// otherwise get a 1000dp+ box for a short item list). Phones keep the full-screen dialog.
+BoxConstraints returnDialogTabletConstraints(Size screen) => BoxConstraints(
+      minWidth: 280,
+      maxWidth: DsSheetDialog.centerMaxWidth,
+      maxHeight: math.min(screen.height * DsSheetDialog.heightFactor, 720),
+    );
+
 class ReturnItemsDialog extends StatefulWidget {
   final List<OrderItems> items;
   final String orderSlug;
@@ -101,6 +111,8 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
       backgroundColor: context.ds.surface,
       shape: const RoundedRectangleBorder(borderRadius: DsRadius.dialogAll),
       insetPadding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: 50),
+      // Tablets: a centred dialog the size of the other tablet sheets (max 560 wide), not the whole screen.
+      constraints: context.isTablet ? returnDialogTabletConstraints(MediaQuery.sizeOf(context)) : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
