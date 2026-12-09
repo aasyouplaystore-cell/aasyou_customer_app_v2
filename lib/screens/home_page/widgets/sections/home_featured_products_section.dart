@@ -138,6 +138,12 @@ class FeaturedProductsGridBody extends StatelessWidget {
     return 1;
   }
 
+  static const double _spacing = DsSpace.sm + 2;
+
+  /// Tablets: the tile height at the tablet aspect ratio (2.05) stops growing here, which keeps the
+  /// 800dp portrait and 1280dp landscape tiles (~185dp) as they were and wider tiles free of empty bands.
+  static const double _tabletMaxExtent = 188;
+
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
@@ -147,9 +153,12 @@ class FeaturedProductsGridBody extends StatelessWidget {
         final maxWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.of(context).size.width;
-        // Tablets: list tiles about a phone wide (2 portrait, 3 landscape).
-        final columns = context.isTablet
-            ? DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: maxWidth)
+        final tablet = context.isTablet;
+        // Tablets: as many list tiles (about a phone wide) as the grid's own width fits, at most 3
+        // (2 on an 800dp portrait or a 1024dp portrait beside the rail, 3 in landscape, 1 on a 7" portrait).
+        final gridWidth = maxWidth - 2 * kHomeGutter;
+        final columns = tablet
+            ? HomeListTileGrid.columns(gridWidth, spacing: _spacing)
             : _columnsFor(maxWidth);
 
         // Horizontal product cards are visually wider than they are tall;
@@ -158,7 +167,7 @@ class FeaturedProductsGridBody extends StatelessWidget {
         final double aspectRatio = switch (columns) {
           4 => 1.55,
           3 => 2.05,
-          2 => context.isTablet ? 2.05 : 1.75,
+          2 => tablet ? 2.05 : 1.75,
           _ => 2.05,
         };
 
@@ -169,9 +178,13 @@ class FeaturedProductsGridBody extends StatelessWidget {
           itemCount: products.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: DsSpace.sm + 2,
-            crossAxisSpacing: DsSpace.sm + 2,
+            mainAxisSpacing: _spacing,
+            crossAxisSpacing: _spacing,
             childAspectRatio: aspectRatio,
+            mainAxisExtent: tablet
+                ? HomeListTileGrid.extent(gridWidth,
+                    columns: columns, spacing: _spacing, aspect: 2.05, maxExtent: _tabletMaxExtent)
+                : null,
           ),
           itemBuilder: (context, index) => HomeFeaturedProductTile(
             product: products[index],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
@@ -168,6 +170,34 @@ class HomeTwoColumnGrid extends StatelessWidget {
               ],
             ),
     );
+  }
+}
+
+/// Tablet grids of product list tiles (picture, two-line name, price, Add pill on the right): the featured
+/// and top-rated grids and the "Fresh arrivals" band. A list tile needs about a phone's width, so on
+/// tablets the column count follows the width the grid really has, not the screen class: a 1024dp portrait
+/// tablet keeps ~910dp beside the rail (two tiles, not three, which overflowed), a 7" 600dp tablet one.
+/// A wide tile stops growing taller at a cap, so it gets no empty band under the price. Phones never use
+/// this (their grids keep today's column count and aspect ratio).
+abstract final class HomeListTileGrid {
+  /// Narrowest list tile that fits the picture, name, price and Add pill without overflowing.
+  static const double minTileWidth = 320;
+
+  /// Columns for a grid [width] dp wide (the grid's own width, without its outer padding).
+  static int columns(double width, {required double spacing, int max = 3}) =>
+      DsLayout.gridColumnsFor(width, minTileWidth, spacing: spacing, min: 1, max: max);
+
+  /// Height of one tile in a grid [width] dp wide with [columns] columns: the [aspect] (width / height)
+  /// height, at most [maxExtent].
+  static double extent(
+    double width, {
+    required int columns,
+    required double spacing,
+    required double aspect,
+    required double maxExtent,
+  }) {
+    final tileWidth = (width - spacing * (columns - 1)) / columns;
+    return math.min(tileWidth / aspect, maxExtent);
   }
 }
 
