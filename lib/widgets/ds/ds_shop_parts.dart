@@ -247,9 +247,8 @@ class DsStoreCard extends StatelessWidget {
             aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: Opacity(opacity: isOpen == false ? 0.55 : 1, child: image),
-                ),
+                // #216: a closed shop's picture stays in full colour; the Closed pill says it is closed.
+                Positioned.fill(child: image),
               ],
             ),
           ),
@@ -268,7 +267,7 @@ class DsStoreCard extends StatelessWidget {
             SizedBox(
               width: 64,
               height: 64,
-              child: Opacity(opacity: isOpen == false ? 0.55 : 1, child: image),
+              child: image,
             ),
             const SizedBox(width: DsSpace.md),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details)),

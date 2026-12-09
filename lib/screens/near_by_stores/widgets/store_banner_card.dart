@@ -87,7 +87,7 @@ class StoreBannerCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _Cover(store: store, name: name, dimmed: isOpen == false, isRecommended: isRecommended),
+                  _Cover(store: store, name: name, isRecommended: isRecommended),
                   _logoBand(context, showRating: showRating, rating: rating, reviews: reviews),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, DsSpace.lg),
@@ -234,11 +234,10 @@ class StoreBannerCard extends StatelessWidget {
 
 /// 16:9 cover: the banner, or a soft brand-tint block with the store's initial.
 class _Cover extends StatelessWidget {
-  const _Cover({required this.store, required this.name, required this.dimmed, required this.isRecommended});
+  const _Cover({required this.store, required this.name, required this.isRecommended});
 
   final StoreData store;
   final String name;
-  final bool dimmed;
   final bool isRecommended;
 
   @override
@@ -250,18 +249,17 @@ class _Cover extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Opacity(
-            opacity: dimmed ? 0.55 : 1,
-            child: banner.isEmpty
-                ? placeholder
-                : CustomImageContainer(
-                    imagePath: banner,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 900,
-                    placeholder: placeholder,
-                    errorWidget: placeholder,
-                  ),
-          ),
+          // #216 (client, 9 Dec 2026: "close hone par dark ho jata hai"): a closed shop keeps its banner in
+          // full colour; the red Closed pill on the card says it is closed.
+          banner.isEmpty
+              ? placeholder
+              : CustomImageContainer(
+                  imagePath: banner,
+                  fit: BoxFit.cover,
+                  memCacheWidth: 900,
+                  placeholder: placeholder,
+                  errorWidget: placeholder,
+                ),
           if (isRecommended)
             const Positioned(
               top: DsSpace.md,

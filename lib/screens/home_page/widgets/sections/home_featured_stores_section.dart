@@ -109,15 +109,14 @@ class _FeaturedStoreCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Opacity(
-                    opacity: isOpen == false ? 0.55 : 1,
-                    child: DsNetImage(
-                      path: banner.isNotEmpty ? banner : store.logo,
-                      fallbackText: store.name ?? '',
-                      fit: BoxFit.cover,
-                      borderRadius: BorderRadius.zero,
-                      memCacheWidth: 600,
-                    ),
+                  // #216 (client, 9 Dec 2026: "close hone par dark ho jata hai"): a closed shop keeps its
+                  // banner in full colour; the red Closed pill below says it is closed.
+                  DsNetImage(
+                    path: banner.isNotEmpty ? banner : store.logo,
+                    fallbackText: store.name ?? '',
+                    fit: BoxFit.cover,
+                    borderRadius: BorderRadius.zero,
+                    memCacheWidth: 600,
                   ),
                   if (store.isPickupOnly)
                     const PositionedDirectional(start: DsSpace.sm, bottom: DsSpace.sm, child: PickupOnlyTag()),
