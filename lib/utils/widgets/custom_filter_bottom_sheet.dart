@@ -552,7 +552,9 @@ class _CustomFilterBottomSheetState extends State<CustomFilterBottomSheet> {
       title: brand.title ?? AppLocalizations.of(context)?.cmnUnknown ?? 'Unknown',
       isSelected: isSelected,
       isEnabled: brand.enabled ?? true,
-      leading: brand.logo != null && brand.logo!.isNotEmpty
+      // #224 (client, 9 Dec 2026): a brand without a logo comes back as the server's grey "LOGO" picture
+      // (assets/images/brand-placeholder.png); the row then shows just the brand's name.
+      leading: brand.logo != null && brand.logo!.isNotEmpty && !isServerPlaceholderImage(brand.logo!)
           ? ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: Image.network(

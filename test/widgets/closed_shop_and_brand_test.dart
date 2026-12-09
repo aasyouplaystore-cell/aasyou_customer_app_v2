@@ -50,6 +50,12 @@ void main() {
     expect(find.text('Anjali'), findsOneWidget);
   });
 
+  // #224: filter sheet / brands page / brand header use the same rule.
+  test('the stock brand picture is recognised as no logo', () {
+    expect(isServerPlaceholderImage('https://seller.aasyou.com/assets/images/brand-placeholder.png'), isTrue);
+    expect(isServerPlaceholderImage('https://seller.aasyou.com/storage/485/brand_2_logo.png'), isFalse);
+  });
+
   testWidgets('a brand with its own logo shows the logo, not the name', (tester) async {
     await _pump(
       tester,

@@ -443,7 +443,9 @@ class _ProductListingViewState extends State<_ProductListingView> {
     final ds = context.ds;
     final showLogo = widget.type != ProductListingType.store &&
         widget.type != ProductListingType.search &&
-        widget.type != ProductListingType.featuredSection;
+        widget.type != ProductListingType.featuredSection &&
+        // #224: no header logo when the server sent only its grey "LOGO" placeholder.
+        !isServerPlaceholderImage(widget.logo);
     return Row(
       children: [
         if (!(ModalRoute.of(context)?.canPop ?? false)) const SizedBox(width: DsSpace.lg),

@@ -7,7 +7,6 @@ import 'package:aasyou/utils/widgets/empty_states_page.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_routes.dart';
-import '../../../utils/widgets/custom_image_container.dart';
 import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../product_listing_page/model/product_listing_type.dart';
@@ -81,8 +80,11 @@ class _BrandsListPageState extends State<BrandsListPage> {
                           return DsCategoryTile(
                             label: name,
                             background: context.ds.isDark ? null : context.ds.bg,
-                            image: CustomImageContainer(
-                              imagePath: brand.logo ?? '',
+                            // #224: the server's grey "LOGO" picture for a brand without a logo becomes
+                            // the name's monogram (DsNetImage); real logos load as before.
+                            image: DsNetImage(
+                              path: brand.logo ?? '',
+                              fallbackText: name,
                               fit: BoxFit.contain,
                               memCacheWidth: 200,
                             ),
