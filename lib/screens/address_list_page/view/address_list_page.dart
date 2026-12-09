@@ -98,7 +98,11 @@ class _AddressListPageState extends State<AddressListPage> {
       child: context.isExpanded
           ? _buildAddressGrid(state)
           : ListView.builder(
-              padding: DsLayout.pageInsets(context, top: DsSpace.md, bottom: DsSpace.xxl),
+              // Portrait tablet: the cards as wide as the "Add Address" bar under them (form width).
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.md,
+                  bottom: DsSpace.xxl,
+                  maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
               itemCount: state.addressList.length,
               itemBuilder: (context, index) {
                 final address = state.addressList[index];
