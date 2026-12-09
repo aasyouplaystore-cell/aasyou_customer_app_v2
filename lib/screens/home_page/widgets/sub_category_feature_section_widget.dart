@@ -20,6 +20,9 @@ class SubCategoryFeatureSectionWidget extends StatefulWidget {
 }
 
 class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSectionWidget> {
+  /// Tablet tile height: 8dp padding + 48dp icon + 6dp + a two-line name + 8dp, with room for a larger
+  /// system text size.
+  static const double _tabletTileHeight = 112;
 
   int _getCrossAxisCount(BuildContext context) {
     // Tablets: 5 (portrait) / 6 (landscape) phone-sized tiles.
@@ -80,6 +83,9 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
                     crossAxisSpacing: DsSpace.md,
                     mainAxisSpacing: DsSpace.md,
                     childAspectRatio: 0.85,
+                    // Tablets: the tile's content is fixed (48dp icon + two-line name), so a 140-190dp wide
+                    // cell at 0.85 left ~100dp of empty space under every row; fixed height instead.
+                    mainAxisExtent: context.isTablet ? _tabletTileHeight : null,
                   ),
                   // Phase C1: cap visible items at 12
                   // Tablets: two full rows.
@@ -128,6 +134,7 @@ class _SubCategoryFeatureSectionWidgetState extends State<SubCategoryFeatureSect
                     crossAxisSpacing: _getSpacing(context),
                     mainAxisSpacing: _getSpacing(context),
                     childAspectRatio: 0.65,
+                    mainAxisExtent: context.isTablet ? _tabletTileHeight : null,
                   ),
                   itemCount: 8,
                   itemBuilder: (context, index) {
