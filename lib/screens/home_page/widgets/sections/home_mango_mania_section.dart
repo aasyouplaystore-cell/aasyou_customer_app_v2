@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -227,6 +228,15 @@ class _MangoManiaBody extends StatelessWidget {
                         columns: columns, spacing: spacing, aspect: 2.2, maxExtent: _tabletMaxExtent),
                   );
                 })
+              else if (crossAxisCount == 1)
+                // Phones: the 2.2 aspect tile (~163dp on a 390 phone, less on 360) was 11-25dp short for a
+                // product with ETA + badge + two-line name + unit, so it overflowed. At least 178dp tall.
+                LayoutBuilder(
+                  builder: (context, constraints) => grid(
+                    1,
+                    extent: math.max(constraints.maxWidth / 2.2, 178),
+                  ),
+                )
               else
                 grid(crossAxisCount),
             ],
