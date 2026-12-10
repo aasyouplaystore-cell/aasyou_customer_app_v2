@@ -57,6 +57,10 @@ class _OrderDeliveredPageState extends State<OrderDeliveredPage> {
     confettiController.dispose();
   }
 
+  /// Tablets: the result card in a centred form-width column, like the "Order placed" page.
+  Widget _capped(BuildContext context, Widget view) =>
+      context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: view) : view;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -70,10 +74,13 @@ class _OrderDeliveredPageState extends State<OrderDeliveredPage> {
           child: Material(
             color: Colors.transparent,
             child: SafeArea(
-              child: OrderResultView(
-                title: l10n.orderDelivered,
-                address: widget.address,
-                addressType: widget.addressType,
+              child: _capped(
+                context,
+                OrderResultView(
+                  title: l10n.orderDelivered,
+                  address: widget.address,
+                  addressType: widget.addressType,
+                ),
               ),
             ),
           ),
