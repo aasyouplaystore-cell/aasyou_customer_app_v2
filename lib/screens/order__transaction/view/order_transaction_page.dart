@@ -58,20 +58,36 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
     }
   }
 
+  /// Widest the search pill gets on a tablet: the card column of the list below
+  /// ([DsLayout.pageInsets] = a centred [DsSize.maxContentWidth] column with 16dp padding).
+  static const double tabletSearchMaxWidth = DsSize.maxContentWidth - 2 * DsSpace.lg;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tablet = context.isTablet;
+    final search = DsSearchField(
+      controller: _searchController,
+      hint: l10n.ordSearchTransactionsHint,
+      fillColor: context.ds.bg,
+      onSubmitted: (_) => _applyFilter(),
+    );
+    // Phones: the chips start at the 16dp page edge as before. Tablets: the search pill and the chips
+    // line up with the centred card column instead of running edge to edge.
+    final chipsSide = tablet ? DsLayout.sidePadding(context) : DsSpace.lg;
     return CustomScaffold(
       showViewCart: false,
       backgroundColor: context.ds.bg,
       appBar: DsSubPageBar(
         title: l10n.transactions,
-        bottom: DsSearchField(
-          controller: _searchController,
-          hint: l10n.ordSearchTransactionsHint,
-          fillColor: context.ds.bg,
-          onSubmitted: (_) => _applyFilter(),
-        ),
+        bottom: tablet
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: tabletSearchMaxWidth),
+                  child: search,
+                ),
+              )
+            : search,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,8 +97,8 @@ class _OrderTransactionPageState extends State<OrderTransactionPage> {
             height: 52,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: DsSpace.lg, vertical: DsSpace.sm + 2),
+              padding: EdgeInsets.symmetric(
+                  horizontal: chipsSide, vertical: DsSpace.sm + 2),
               itemCount: paymentStatuses.length,
               separatorBuilder: (_, __) => const SizedBox(width: DsSpace.sm),
               itemBuilder: (context, index) {

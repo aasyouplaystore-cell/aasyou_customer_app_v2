@@ -17,6 +17,15 @@ class SimilarProductWidget extends StatelessWidget {
   final List<ProductData> product;
   const SimilarProductWidget({super.key, required this.product});
 
+  /// Tablet columns for a grid [gridWidth] wide (8dp gaps): as many ~140dp cards as fit, 4 to 5, but
+  /// never cards narrower than 120dp (their name, price and Add button need the height a 0.5 ratio
+  /// gives them), so the narrow product pane of a foldable (~420dp beside the gallery) takes 3.
+  static int tabletColumns(double gridWidth) {
+    final wanted = DsLayout.gridColumnsFor(gridWidth, 140, spacing: 8, min: 4, max: 5);
+    final fit = DsLayout.gridColumnsFor(gridWidth, 120, spacing: 8, min: 3);
+    return wanted < fit ? wanted : fit;
+  }
+
   @override
   Widget build(BuildContext context) {
     if(product.isEmpty){
@@ -51,11 +60,9 @@ class SimilarProductWidget extends StatelessWidget {
                 scrollDirection: Axis.vertical,
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  // Phones 3; tablets as many ~150dp cards as the column fits (4 in the 720
-                  // portrait column, 4-5 beside the landscape gallery).
-                  crossAxisCount: isTablet(context)
-                      ? DsLayout.gridColumnsFor(width - 2 * DsSpace.sm, 140, spacing: 8, min: 4, max: 5)
-                      : 3,
+                  // Phones 3; tablets as many ~140dp cards as the column fits (4 in the 720
+                  // portrait column, 4-5 beside the landscape gallery, 3 in a foldable's narrow pane).
+                  crossAxisCount: isTablet(context) ? tabletColumns(width - 2 * DsSpace.sm) : 3,
                   mainAxisSpacing: 8.0,
                   crossAxisSpacing: 8.0,
                   // Tightened slightly to leave room for the

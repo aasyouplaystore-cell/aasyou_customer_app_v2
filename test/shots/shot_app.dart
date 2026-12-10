@@ -66,6 +66,7 @@ import '../support/shot_platform.dart';
 import 'fixtures.dart';
 import 'fixtures_b1.dart';
 import 'fixtures_catalog.dart';
+import 'fixtures_sweep.dart';
 
 /// The shot screens: file name, route and the `extra` the app passes when it navigates there.
 /// Tab screens (home, account, ...) open inside the Dashboard shell with the bottom nav.
@@ -211,7 +212,20 @@ enum ShotScreen {
   paymentShops('payment-shops', AppRoutes.paymentOptions, extra: {
     'totalAmount': 695.0,
     'shopNames': ['Sharma Kirana Store', 'Gupta General Store'],
-  });
+  }),
+
+  // Tablet sweep (Dec 2026): routes no other shot opened (fixtures_sweep.dart).
+  followedShops('followed-shops', AppRoutes.followedShops),
+  loginPassword('login-password', AppRoutes.login),
+  orderDelivered('order-delivered', AppRoutes.orderDelivered, extra: {
+    'address': 'B-42, Shanti Nagar, Near Hanuman Mandir, C-Scheme, Jaipur 302001',
+    'addressType': 'home',
+    'orderSlug': 'ord-30488',
+  }),
+  sharedWishlist('shared-wishlist', AppRoutes.sharedWishlist, extra: {'token': kSweepShareToken}),
+  sharedWishlistMissing('shared-wishlist-missing', AppRoutes.sharedWishlist, extra: {'token': 'nolistwiththistoken0001'}),
+  // The bill itself is a WebView (no platform view in a widget test): the page's "could not open" state.
+  posBillMissing('pos-bill-missing', AppRoutes.posBill, extra: {'uuid': '0f8fad5b-d9cb-469f-a165-70867728950e'});
 
   const ShotScreen(this.shotName, this.location, {this.extra, this.size = kShotSize, this.settleRounds = 0});
 
