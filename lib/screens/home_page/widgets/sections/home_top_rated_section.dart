@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_state.dart';
-import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
 
 import 'featured_section_filter.dart';
 import 'home_featured_products_section.dart';
+import 'home_section_frame.dart';
 
 /// Phase C+D section widget that surfaces every `section_type == "top_rated"`
 /// entry from the existing `FeatureSectionProductBloc`.
@@ -54,93 +51,19 @@ class HomeTopRatedSection extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _TopRatedHeader(
-              title: filter.title,
-              slug: filter.slug,
-              totalCount: filter.totalCount,
-            ),
-            SizedBox(height: 6.h),
-            FeaturedProductsGridBody(products: filter.products),
-            SizedBox(height: 8.h),
-          ],
+        return HomeSection(
+          title: filter.title,
+          onViewAll: filter.slug.isEmpty
+              ? null
+              : () => openFeaturedSectionListing(
+                    context,
+                    title: filter.title,
+                    slug: filter.slug,
+                    totalCount: filter.totalCount,
+                  ),
+          child: FeaturedProductsGridBody(products: filter.products),
         );
       },
-    );
-  }
-}
-
-class _TopRatedHeader extends StatelessWidget {
-  final String title;
-  final String slug;
-  final int? totalCount;
-
-  const _TopRatedHeader({
-    required this.title,
-    required this.slug,
-    required this.totalCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
-        top: 10.h,
-        bottom: 4.h,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(8.r),
-            onTap: slug.isEmpty
-                ? null
-                : () {
-                    GoRouter.of(context).pushNamed(
-                      'product-listing',
-                      extra: {
-                        'isTheirMoreCategory': false,
-                        'title': title,
-                        'logo': '',
-                        'totalProduct': totalCount,
-                        'type': ProductListingType.featuredSection,
-                        'identifier': slug,
-                      },
-                    );
-                  },
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-              child: Text(
-                l10n?.seeAll ?? 'See All',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

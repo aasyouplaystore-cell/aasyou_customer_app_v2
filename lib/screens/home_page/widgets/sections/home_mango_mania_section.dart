@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,10 @@ import 'package:aasyou/screens/product_detail_page/model/product_detail_model.da
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
 import 'package:aasyou/utils/widgets/bottom_variant_selector_with_addons.dart';
 import 'package:aasyou/utils/widgets/custom_product_card.dart';
+
+import 'home_section_frame.dart';
+
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// HomeMangoManiaSection
 /// ─────────────────────
@@ -85,7 +90,7 @@ class HomeMangoManiaSection extends StatelessWidget {
         }
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+          padding: const EdgeInsets.fromLTRB(kHomeGutter, kHomeSectionGap, kHomeGutter, 0),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.r),
             child: _MangoManiaBody(
@@ -129,10 +134,14 @@ class _MangoManiaBody extends StatelessWidget {
     required this.useImage,
   });
 
+  /// Tallest list tile on a tablet (the 2.2 aspect height of a ~370dp tile).
+  static const double _tabletMaxExtent = 170;
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     // 1 col phone (<600w), 2 cols tablet (600-1024w), 4 cols desktop (>=1024w).
+    // Tablets: see the LayoutBuilder below.
     final int crossAxisCount = width >= 1024
         ? 4
         : width >= 600
@@ -143,6 +152,24 @@ class _MangoManiaBody extends StatelessWidget {
     final products = section.products.length > 8
         ? section.products.sublist(0, 8)
         : section.products;
+
+    Widget grid(int columns, {double? extent}) => GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: products.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            // Horizontal cards are wider than tall; tune ratio per layout (2.6 left the list tile
+            // ~14dp short on phones).
+            childAspectRatio: columns == 1 || context.isTablet ? 2.2 : 1.8,
+            crossAxisSpacing: 12.w,
+            mainAxisSpacing: 12.h,
+            mainAxisExtent: extent,
+          ),
+          itemBuilder: (context, index) =>
+              _buildProductCard(context, products[index]),
+        );
 
     return Stack(
       children: [
@@ -168,26 +195,50 @@ class _MangoManiaBody extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Spacer(),
+                  // A colour background carries no artwork text, so the section names itself.
+                  Expanded(
+                    child: useImage || (section.title ?? '').trim().isEmpty
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            header: true,
+                            child: Text(
+                              section.title!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DsText.sectionTitle(DsPalette.light).copyWith(
+                                color: hexStringToColor(section.textColor) ?? DsPalette.light.textStrong,
+                              ),
+                            ),
+                          ),
+                  ),
                   _SeeAllPill(section: section),
                 ],
               ),
               SizedBox(height: 12.h),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: products.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  // Horizontal cards are wider than tall; tune ratio per layout.
-                  childAspectRatio: crossAxisCount == 1 ? 2.6 : 1.8,
-                  crossAxisSpacing: 12.w,
-                  mainAxisSpacing: 12.h,
-                ),
-                itemBuilder: (context, index) =>
-                    _buildProductCard(context, products[index]),
-              ),
+              if (context.isTablet)
+                // Tablets: as many list tiles (about a phone wide) as this band's own width fits, at most 3
+                // (a 1024dp portrait beside the rail gets 2, not the 3 that overflowed), no taller than
+                // _tabletMaxExtent (800dp portrait / 1280dp landscape tiles stay as they were).
+                LayoutBuilder(builder: (context, constraints) {
+                  final spacing = 12.w;
+                  final columns = HomeListTileGrid.columns(constraints.maxWidth, spacing: spacing);
+                  return grid(
+                    columns,
+                    extent: HomeListTileGrid.extent(constraints.maxWidth,
+                        columns: columns, spacing: spacing, aspect: 2.2, maxExtent: _tabletMaxExtent),
+                  );
+                })
+              else if (crossAxisCount == 1)
+                // Phones: the 2.2 aspect tile (~163dp on a 390 phone, less on 360) was 11-25dp short for a
+                // product with ETA + badge + two-line name + unit, so it overflowed. At least 178dp tall.
+                LayoutBuilder(
+                  builder: (context, constraints) => grid(
+                    1,
+                    extent: math.max(constraints.maxWidth / 2.2, 178),
+                  ),
+                )
+              else
+                grid(crossAxisCount),
             ],
           ),
         ),

@@ -44,12 +44,14 @@ import '../bloc/category/category_state.dart';
 import '../widgets/home_helpers.dart';
 import '../widgets/home_featured_placeholder.dart';
 import '../widgets/product_feature_section_widget.dart';
-import '../../../utils/widgets/empty_states_page.dart';
+import '../../../utils/widgets/header_location_gate.dart';
+import '../../../services/location/header_location.dart';
 import '../../notification_page/bloc/notification_bloc.dart';
 import '../widgets/home_tab_item.dart';
 import '../widgets/sections/home_app_bar_section.dart';
 import '../widgets/sections/home_tab_content_section.dart';
 import '../widgets/sections/home_top_address_section.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -471,13 +473,14 @@ class _HomePageState extends State<HomePage>
   }
 
   Widget _buildGradientBackground() {
-    Color primaryColor = AppTheme.primaryColor;
-    if (backgroundColor != null) {
-      Color? categoryColor = hexStringToColor(backgroundColor);
-      if (categoryColor != null) {
-        primaryColor = categoryColor;
-      }
+    // Customer redesign: a plain white (dark: surface) header by default, Paytm style. A background colour
+    // or picture set by the admin (home settings / category) is still drawn as before.
+    Color? categoryColor =
+        backgroundColor != null ? hexStringToColor(backgroundColor) : null;
+    if (categoryColor == null) {
+      return Container(color: context.ds.surface);
     }
+    final Color primaryColor = categoryColor;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -595,8 +598,8 @@ class _HomePageState extends State<HomePage>
               unreadCount > 9 ? '9+' : '$unreadCount',
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: Colors.red,
-            child: Icon(HeroiconsSolid.bell, color: textColor),
+            backgroundColor: context.ds.errorFill,
+            child: Icon(HeroiconsOutline.bell, color: textColor),
           );
         },
       ),
@@ -658,6 +661,8 @@ class _HomePageState extends State<HomePage>
         ),
       ],
       child: CustomScaffold(
+        // Customer redesign: grey page, white cards.
+        backgroundColor: context.ds.bg,
         showViewCart: true,
         onConnectivityRestored: (context) async {
           context.read<CartBloc>().add(SyncLocalCart(context: context));
@@ -838,11 +843,11 @@ class _HomePageState extends State<HomePage>
                           ),
                         )
                       : !isRetry
-                          ? NoDeliveryLocationPage(
-                              onRetry: () => showHomeLocationBottomSheet(
-                                context,
-                              ),
-                            )
+                          // #196: no location chosen yet asks for one; a chosen one nothing serves is
+                          // "We're not here yet".
+                          ? HeaderLocation.isSet
+                              ? const NotServedHerePage()
+                              : const ChooseLocationPage()
                           : const SizedBox.shrink(),
                 );
               },

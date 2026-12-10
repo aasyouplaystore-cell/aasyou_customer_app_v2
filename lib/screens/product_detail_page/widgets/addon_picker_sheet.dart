@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/model/user_cart_model/cart_addon.dart';
 import 'package:aasyou/model/user_cart_model/cart_sync_action.dart';
@@ -28,6 +27,21 @@ Future<void> showAddonPickerSheet({
   final CartBloc parentCartBloc = context.read<CartBloc>();
   final BuildContext parentContext = context;
 
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+    context,
+    builder: (_) => _AddonPickerSheetBody(
+      product: product,
+      selectedVariant: selectedVariant,
+      parentCartBloc: parentCartBloc,
+      parentContext: parentContext,
+      onClose: () {
+        GoRouter.of(context).pop();
+      },
+    ),
+    useRootNavigator: true,
+  );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -197,30 +211,30 @@ class _AddonPickerSheetBodyState extends State<_AddonPickerSheetBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     final variantSale = widget.selectedVariant.specialPrice.toDouble();
     final variantOrig = widget.selectedVariant.price.toDouble();
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        color: ds.surface,
+        borderRadius: DsRadius.sheetTop,
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _DragHandle(color: colorScheme.outline),
+          _DragHandle(color: ds.divider),
           _SheetHeader(
             product: widget.product,
-            colorScheme: colorScheme,
             onClose: () => Navigator.of(context).pop(),
           ),
-          Divider(height: 1, color: colorScheme.outlineVariant),
+          Divider(height: 1, color: ds.divider),
 
           // Scrollable addon groups
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(vertical: 8.h),
+              padding: const EdgeInsets.only(bottom: DsSpace.lg),
               child: ProductAddonsSection(
                 groups: widget.selectedVariant.addonGroups,
                 selections: _selections,
@@ -231,42 +245,40 @@ class _AddonPickerSheetBodyState extends State<_AddonPickerSheetBody> {
             ),
           ),
 
-          Divider(height: 1, color: colorScheme.outlineVariant),
-
           // Footer: live total + Add button
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: PriceRowWidget(
-                      originalPrice: variantOrig + _addonsTotal,
-                      salePrice: variantSale + _addonsTotal,
-                      fontSize: 16.sp,
-                      originalFontSize: 11.sp,
-                      discountFontSize: 9.sp,
-                      fontWeight: FontWeight.w800,
-                      originalPriceColor: colorScheme.onSurfaceVariant,
+          Container(
+            decoration: BoxDecoration(
+              color: ds.surface,
+              border: Border(top: BorderSide(color: ds.divider)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.md),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PriceRowWidget(
+                        originalPrice: variantOrig + _addonsTotal,
+                        salePrice: variantSale + _addonsTotal,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 12.w),
-                  SizedBox(
-                    width: 140.w,
-                    height: 46.h,
-                    child: CustomButton(
-                      onPressed: _onAddPressed,
-                      child: Text(
-                        l10n.add,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(width: DsSpace.md),
+                    SizedBox(
+                      width: 148,
+                      child: CustomButton(
+                        onPressed: _onAddPressed,
+                        child: Text(
+                          l10n.add,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -283,12 +295,12 @@ class _DragHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(top: 8.h, bottom: 4.h),
-      width: 40.w,
-      height: 4.h,
+      margin: const EdgeInsets.only(top: DsSpace.sm, bottom: DsSpace.xs),
+      width: 40,
+      height: 4,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(2.r),
+        borderRadius: DsRadius.pillAll,
       ),
     );
   }
@@ -296,32 +308,36 @@ class _DragHandle extends StatelessWidget {
 
 class _SheetHeader extends StatelessWidget {
   final ProductData product;
-  final ColorScheme colorScheme;
   final VoidCallback onClose;
 
   const _SheetHeader({
     required this.product,
-    required this.colorScheme,
     required this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.xs, DsSpace.xs, DsSpace.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8.r),
-            child: CustomImageContainer(
-              imagePath: product.mainImage,
-              height: 48.r,
-              width: 48.r,
+            borderRadius: DsRadius.tileAll,
+            child: Container(
+              width: 52,
+              height: 52,
+              color: ds.isDark ? ds.surfaceMuted : ds.bg,
+              child: CustomImageContainer(
+                imagePath: product.mainImage,
+                height: 52,
+                width: 52,
+              ),
             ),
           ),
-          SizedBox(width: 12.w),
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,32 +347,18 @@ class _SheetHeader extends StatelessWidget {
                   product.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontFamily,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: DsText.cardTitle(ds),
                 ),
-                SizedBox(height: 2.h),
-                Text(
-                  l10n.customisable,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: colorScheme.onSurfaceVariant,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
+                const SizedBox(height: 2),
+                Text(l10n.customisable, style: DsText.caption(ds)),
               ],
             ),
           ),
           IconButton(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: onClose,
-            icon: const Icon(Icons.close),
-            iconSize: 20.r,
-            color: colorScheme.onSurfaceVariant,
-            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.close_rounded, color: ds.textStrong),
+            constraints: const BoxConstraints(minWidth: DsSize.tapTarget, minHeight: DsSize.tapTarget),
           ),
         ],
       ),

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:aasyou/config/constant.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/store_name_display.dart';
@@ -130,68 +129,71 @@ class _PosBillPageState extends State<PosBillPage> {
 
     Widget body;
     if (_failed) {
-      body = Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n?.billLoadFailed ?? 'Could not open this bill',
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              TextButton(onPressed: _load, child: Text(l10n?.retry ?? 'Retry')),
-            ],
-          ),
-        ),
+      body = DsEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: l10n?.billLoadFailed ?? 'Could not open this bill',
+        actionLabel: l10n?.retry ?? 'Retry',
+        onAction: _load,
       );
     } else if (bill == null || web == null) {
       body = const Center(child: CircularProgressIndicator());
     } else {
+      final ds = context.ds;
       body = Column(
         children: [
+          // Receipt summary card: shop picture, "Bill #id" and the total.
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-            child: Row(
-              children: [
-                if (bill.storeLogo != null)
-                  Padding(
-                    padding: EdgeInsets.only(right: 10.w),
-                    child: ClipOval(
-                      child: Image.network(
-                        bill.storeLogo!,
-                        width: 40.r,
-                        height: 40.r,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                      ),
+            padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.sm),
+            child: DsCard(
+              child: Row(
+                children: [
+                  DsNetImage(
+                    path: bill.storeLogo,
+                    fallbackText: bill.storeName,
+                    width: 44,
+                    height: 44,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  const SizedBox(width: DsSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${l10n?.billTitle ?? 'Bill'} #${bill.orderNumber}', style: DsText.subtitle(ds)),
+                        Text(
+                          DsAmountText.format(bill.total, showSign: false),
+                          style: DsText.stat(ds),
+                        ),
+                      ],
                     ),
                   ),
-                Expanded(
-                  child: Text(
-                    '${l10n?.billTitle ?? 'Bill'} #${bill.orderNumber} · ₹${bill.total.toStringAsFixed(2)}',
-                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          Expanded(child: WebViewWidget(controller: web)),
+          // The receipt itself is the shop's own printed page (white paper), so it sits on a white sheet.
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: DsRadius.cardAll,
+                border: Border.all(color: ds.divider),
+              ),
+              child: WebViewWidget(controller: web),
+            ),
+          ),
           SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.all(12.w),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryColor),
-                  onPressed: () => GoRouter.of(context).push(
-                    AppRoutes.nearbyStoreDetails,
-                    extra: {'store-slug': bill.storeSlug, 'store-name': bill.storeName},
-                  ),
-                  icon: const Icon(Icons.storefront_outlined),
-                  label: Text(l10n?.billOrderOnline ?? 'Order online from this shop'),
+              padding: const EdgeInsets.all(DsSpace.lg),
+              child: DsButton(
+                icon: Icons.storefront_outlined,
+                label: l10n?.billOrderOnline ?? 'Order online from this shop',
+                onPressed: () => GoRouter.of(context).push(
+                  AppRoutes.nearbyStoreDetails,
+                  extra: {'store-slug': bill.storeSlug, 'store-name': bill.storeName},
                 ),
               ),
             ),
@@ -201,12 +203,16 @@ class _PosBillPageState extends State<PosBillPage> {
     }
 
     return Scaffold(
+      backgroundColor: context.ds.bg,
       appBar: AppBar(
         title: Text(
           bill?.storeName.isNotEmpty == true ? bill!.storeName.toStoreDisplayName() : (l10n?.billTitle ?? 'Bill'),
         ),
       ),
-      body: body,
+      body: DsContent(
+  maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+  child: body,
+),
     );
   }
 }

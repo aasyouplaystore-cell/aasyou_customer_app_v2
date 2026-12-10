@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../config/helper.dart';
 import '../../../utils/widgets/custom_toast.dart';
@@ -26,7 +25,8 @@ class AddToWishlistSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
       top: false,
@@ -38,65 +38,69 @@ class AddToWishlistSheetBody extends StatelessWidget {
             Container(
               width: 40,
               height: 4,
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: DsSpace.sm),
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(2),
+                color: ds.fieldBorder,
+                borderRadius: DsRadius.pillAll,
               ),
             ),
 
             // Title
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
               child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(AppLocalizations.of(context)!.addTo, style: textTheme.titleMedium),
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.addTo, style: DsText.sectionTitle(ds)),
+                ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DsSpace.sm),
 
             // Create new wishlist
             InkWell(
               onTap: () async {
                 _showCreateWishlistDialog(context);
               },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context)!.createNewWishlistTitle,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: AppTheme.primaryColor,
-                          fontWeight: FontWeight.w600,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.createNewWishlistTitle,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: ds.brandText,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppTheme.primaryColor, width: 1.5),
-                        shape: BoxShape.circle,
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                        child: Icon(Icons.add, size: 20, color: ds.onBrandSoft),
                       ),
-                      child: const Icon(Icons.add, size: 18, color: AppTheme.primaryColor),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
 
-            const Divider(height: 1),
+            Divider(height: 1, color: ds.divider),
 
             // Wishlist list from Bloc
             Flexible(
               child: BlocBuilder<UserWishlistBloc, UserWishlistState>(
                 builder: (context, state) {
                   if (state is UserWishlistLoading) {
-                    return SizedBox(
-                      height: 150.h,
-                      child: const CustomCircularProgressIndicator(),
+                    return const SizedBox(
+                      height: 150,
+                      child: CustomCircularProgressIndicator(),
                     );
                   }
                   if (state is UserWishlistFailed) {
@@ -112,8 +116,8 @@ class AddToWishlistSheetBody extends StatelessWidget {
                     final items = state.wishlistData;
                     if (items.isEmpty) {
                       return Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(AppLocalizations.of(context)!.noWishlistsYet),
+                        padding: const EdgeInsets.all(DsSpace.xxl),
+                        child: Text(AppLocalizations.of(context)!.noWishlistsYet, style: DsText.body(ds)),
                       );
                     }
                     return NotificationListener<ScrollNotification>(
@@ -145,7 +149,7 @@ class AddToWishlistSheetBody extends StatelessWidget {
                           }
                           final item = items[index];
                           // final isFav = (item.items.first.isDefault ?? false); // or your field
-                          final countText = '${item.itemsCount ?? 0} items';
+                          final countText = l10n.itemsCount(item.itemsCount ?? 0);
 
                           // Check if product is wishlisted - check items array first
                           final bloc = context.read<UserWishlistBloc>();
@@ -220,45 +224,32 @@ class AddToWishlistSheetBody extends StatelessWidget {
                               }
                             },
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
                               child: Row(
                                 children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).colorScheme.secondary,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: item.items.isNotEmpty
-                                        ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Image.network(
-                                        item.items.first.product?.image ?? '',
-                                        fit: BoxFit.contain,
-                                        cacheWidth: 150,
-                                        errorBuilder: (context, error, stackTrace) => Icon(
-                                          Icons.image_not_supported,
-                                          color: Colors.grey[400],
+                                  item.items.isNotEmpty
+                                      ? DsNetImage(
+                                          path: item.items.first.product?.image ?? '',
+                                          fallbackText: item.title ?? '',
+                                          width: 48,
+                                          height: 48,
+                                          padding: const EdgeInsets.all(DsSpace.xs),
+                                          memCacheWidth: 150,
+                                        )
+                                      : Container(
+                                          width: 48,
+                                          height: 48,
+                                          decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.tileAll),
+                                          child: Icon(AppHelpers.wishListedIcon, color: ds.onBrandSoft),
                                         ),
-                                      ),
-                                    )
-                                        : Icon(
-                                      AppHelpers.wishListedIcon,
-                                      color: Theme.of(context).colorScheme.onSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: DsSpace.md),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(item.title ?? '-', style: textTheme.bodyLarge),
+                                        Text(item.title ?? '-', style: DsText.cardTitle(ds)),
                                         const SizedBox(height: 2),
-                                        Text(
-                                          countText,
-                                          style: textTheme.bodySmall?.copyWith(color: Colors.black54),
-                                        ),
+                                        Text(countText, style: DsText.subtitle(ds)),
                                       ],
                                     ),
                                   ),
@@ -323,7 +314,7 @@ class AddToWishlistSheetBody extends StatelessWidget {
                                             )
                                           : Icon(
                                               isWishListedForIcon ? AppHelpers.wishListedIcon : AppHelpers.notWishListedIcon,
-                                              color: isWishListedForIcon ? AppTheme.primaryColor : isDarkMode(context) ? Colors.white38 : Colors.black45,
+                                              color: isWishListedForIcon ? ds.brandText : ds.textMuted,
                                             ),
                                       );
                                     },

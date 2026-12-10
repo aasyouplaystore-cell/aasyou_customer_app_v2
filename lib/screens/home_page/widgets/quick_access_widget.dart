@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/model/user_location/user_location_model.dart';
 import 'package:aasyou/screens/address_list_page/model/get_address_list_model.dart';
 import '../../../services/location/address_label.dart';
@@ -34,100 +32,108 @@ class RecentLocationsList extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
+        final ds = context.ds;
         // THIS IS THE FIX: Wrap in PostFrameWidget
         return PostFrameWidget(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppLocalizations.of(context)?.shopQuickAccess ?? 'Quick access',
-                  style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.grey[700]
+                Padding(
+                  padding: const EdgeInsets.only(left: DsSpace.xs, bottom: DsSpace.xs),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      AppLocalizations.of(context)?.shopQuickAccess ?? 'Quick access',
+                      style: DsText.cardTitle(ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 ListView.builder(
                   shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
                   itemCount: recentLocations.length,
                   itemBuilder: (context, index) {
                     final location = recentLocations[index];
 
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0,),
-                      child: InkWell(
-                        onTap: () async {
-                          UserLocation userLocation = UserLocation(
-                            latitude: location.latitude,
-                            longitude: location.longitude,
-                            fullAddress: location.fullAddress.trim(),
-                            area: location.area.trim(),
-                            city: location.city.trim(),
-                            state: location.state.trim(),
-                            country: location.country.trim(),
-                            pincode: location.pincode.trim(),
-                            landmark: location.landmark.trim(),
-                          );
-                          await LocationService.storeLocation(userLocation);
-                          if(context.mounted){
-                            GoRouter.of(context).pop({
-                              'location': location,
-                              'address': location.fullAddress,
-                            });
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.white,
-                            borderRadius: BorderRadius.circular(12.0),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(15),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(
-                                  TablerIcons.map_pin,
-                                  color: AppTheme.primaryColor,
-                                  size: 18,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AddressLabel.forHeader(location).title,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                    return Semantics(
+                      container: true,
+                      button: true,
+                      label: '${AddressLabel.forHeader(location).title}, ${AddressLabel.cleanAddress(location.fullAddress)}',
+                      excludeSemantics: true,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: DsSpace.xs + 2),
+                        decoration: BoxDecoration(
+                          color: ds.surface,
+                          borderRadius: DsRadius.cardAll,
+                          boxShadow: DsShadow.card(ds),
+                          border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: DsRadius.cardAll,
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () async {
+                              UserLocation userLocation = UserLocation(
+                                latitude: location.latitude,
+                                longitude: location.longitude,
+                                fullAddress: location.fullAddress.trim(),
+                                area: location.area.trim(),
+                                city: location.city.trim(),
+                                state: location.state.trim(),
+                                country: location.country.trim(),
+                                pincode: location.pincode.trim(),
+                                landmark: location.landmark.trim(),
+                              );
+                              await LocationService.storeLocation(userLocation);
+                              if (context.mounted) {
+                                GoRouter.of(context).pop({
+                                  'location': location,
+                                  'address': location.fullAddress,
+                                });
+                              }
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(DsSpace.md + 2),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(color: ds.surfaceMuted, shape: BoxShape.circle),
+                                    child: Icon(TablerIcons.history, color: ds.textMuted, size: 22),
+                                  ),
+                                  const SizedBox(width: DsSpace.md),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AddressLabel.forHeader(location).title,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: ds.textStrong,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          AddressLabel.cleanAddress(location.fullAddress),
+                                          style: DsText.caption(ds).copyWith(fontSize: 13),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      AddressLabel.cleanAddress(location.fullAddress),
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w400,
-                                          color: Theme.of(context).colorScheme.onSecondaryContainer
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

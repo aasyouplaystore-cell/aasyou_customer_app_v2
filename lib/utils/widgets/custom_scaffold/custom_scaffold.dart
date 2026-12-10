@@ -115,9 +115,10 @@ class _CustomScaffoldState extends State<CustomScaffold>
     ));
 
     // Width animation for expand/collapse
+    // Customer redesign: the bar grows to the full content width (16dp margins, capped on tablets).
     _widthAnimation = Tween<double>(
       begin: 40.0.w,
-      end: 190.0.w,
+      end: (1.sw - 32).clamp(190.0.w, 560.0).toDouble(),
     ).animate(CurvedAnimation(
       parent: _expandController,
       curve: Curves.easeInOutCubic,

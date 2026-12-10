@@ -1,26 +1,28 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../bloc/delivery_zone/delivery_zone_bloc.dart';
 import '../widgets/delivery_zone_card.dart';
+import 'delivery_zone_detail_page.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
 class DeliveryZoneListingPage extends StatefulWidget {
   const DeliveryZoneListingPage({super.key});
 
   @override
-  State<DeliveryZoneListingPage> createState() =>
-      _DeliveryZoneListingPageState();
+  State<DeliveryZoneListingPage> createState() => _DeliveryZoneListingPageState();
 }
 
 class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
+  /// Landscape tablet: the zone shown in the right pane (null = the first one).
+  int? _selectedId;
+
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   late DeliveryZoneBloc _bloc;
@@ -66,8 +68,7 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200 &&
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200 &&
         _bloc.state is DeliveryZoneLoaded) {
       final state = _bloc.state as DeliveryZoneLoaded;
       if (!state.hasReachedMax) {
@@ -91,18 +92,24 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
   Widget build(BuildContext context) {
     return CustomScaffold(
         showViewCart: false,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        appBar: AppBar(
-          title: Text(
-            AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
-            style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.tertiary,
-                fontSize: 16.sp),
-          ),
-          bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(50),
-              child: _buildSearchBar()),
+        backgroundColor: context.ds.bg,
+        appBar: DsSubPageBar(
+          title: AppLocalizations.of(context)?.deliveryZones ?? 'Delivery Zones',
+          // Tablets: a form-width search field. Portrait: centred and lined up with the zone cards below
+          // (the bar already pads the field by DsSpace.lg each side); landscape: above the zone list.
+          bottom: context.isTablet
+              ? Align(
+                  alignment: DsTwoPane.isActive(context) ? AlignmentDirectional.centerStart : Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: DsTwoPane.isActive(context)
+                          ? DsSize.maxFormWidth
+                          : DsSize.maxFormWidth - 2 * DsSpace.lg,
+                    ),
+                    child: _buildSearchBar(),
+                  ),
+                )
+              : _buildSearchBar(),
         ),
         body: CustomRefreshIndicator(
           onRefresh: () async {
@@ -111,8 +118,7 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
               searchQuery: _currentSearchQuery,
             ));
           },
-          child: BlocBuilder<DeliveryZoneBloc, DeliveryZoneState>(
-              builder: (context, state) {
+          child: BlocBuilder<DeliveryZoneBloc, DeliveryZoneState>(builder: (context, state) {
             if (state is DeliveryZoneInitial || state is DeliveryZoneLoading) {
               return const CustomCircularProgressIndicator();
             }
@@ -136,25 +142,48 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
                 );
               }
 
-              return ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  controller: _scrollController,
-                  itemCount:
-                      deliveryZones.length + (state.hasReachedMax ? 0 : 1),
-                  itemBuilder: (context, index) {
-                    if (index >= deliveryZones.length) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
-                        child: CustomCircularProgressIndicator(),
-                      );
-                    }
+              // Landscape tablet: zones left, the selected zone's map and details right.
+              final ids = [
+                for (final z in deliveryZones)
+                  if (z.id != null) z.id!
+              ];
+              final twoPane = DsTwoPane.isActive(context);
+              final selected = ids.contains(_selectedId) ? _selectedId : (ids.isEmpty ? null : ids.first);
+              return DsTwoPane(
+                detail: selected == null
+                    ? null
+                    : DeliveryZoneDetailPage(
+                        key: ValueKey('zone-pane-$selected'),
+                        zoneId: selected,
+                        embedded: true,
+                      ),
+                master: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: twoPane
+                        ? const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.xxl)
+                        : DsLayout.pageInsets(context,
+                            top: DsSpace.md,
+                            bottom: DsSpace.xxl,
+                            // Portrait tablet: a DsSize.maxFormWidth column.
+                            maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
+                    controller: _scrollController,
+                    itemCount: deliveryZones.length + (state.hasReachedMax ? 0 : 1),
+                    itemBuilder: (context, index) {
+                      if (index >= deliveryZones.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: CustomCircularProgressIndicator(),
+                        );
+                      }
 
-                    return DeliveryZoneCard(
-                      zone: deliveryZones[index],
-                    );
-                  });
+                      final zone = deliveryZones[index];
+                      return DeliveryZoneCard(
+                        zone: zone,
+                        selected: twoPane && zone.id != null && zone.id == selected,
+                        onTap: twoPane && zone.id != null ? () => setState(() => _selectedId = zone.id) : null,
+                      );
+                    }),
+              );
             }
 
             return const SizedBox.shrink();
@@ -163,38 +192,35 @@ class _DeliveryZoneListingPageState extends State<DeliveryZoneListingPage> {
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      height: 45,
-      margin:
-          const EdgeInsetsGeometry.directional(end: 12, start: 12, bottom: 12),
-      child: ValueListenableBuilder(
-        valueListenable: _searchController,
-        builder: (context, TextEditingValue value, __) {
-          return CustomTextFormField(
-            controller: _searchController,
-            hintText: AppLocalizations.of(context)?.searchDeliveryZone ??
-                'Search Delivery Zone',
-            prefixIcon: Icons.search,
-            suffixIcon: value.text.isNotEmpty ? Icons.close : null,
-            suffixIconSemanticLabel:
-                AppLocalizations.of(context)?.a11yClearText ?? 'Clear text',
-            onSuffixIconTap: () {
-              if (_searchController.text.isNotEmpty) {
-                _clearSearch();
-              }
-            },
-            onChanged: (value) {
-              _onSearchChanged();
-            },
-            onFieldSubmitted: (value) {
-              _debounceTimer?.cancel();
-              _currentSearchQuery = value.trim();
-              _performSearch(_currentSearchQuery);
-              FocusScope.of(context).unfocus();
-            },
-          );
-        },
-      ),
+    return ValueListenableBuilder(
+      valueListenable: _searchController,
+      builder: (context, TextEditingValue value, __) {
+        return DsSearchField(
+          controller: _searchController,
+          fillColor: context.ds.bg,
+          hint: AppLocalizations.of(context)?.searchDeliveryZone ?? 'Search Delivery Zone',
+          trailing: value.text.isNotEmpty
+              ? IconButton(
+                  tooltip: AppLocalizations.of(context)?.a11yClearText ?? 'Clear text',
+                  icon: Icon(Icons.close, color: context.ds.textMuted),
+                  onPressed: () {
+                    if (_searchController.text.isNotEmpty) {
+                      _clearSearch();
+                    }
+                  },
+                )
+              : null,
+          onChanged: (value) {
+            _onSearchChanged();
+          },
+          onSubmitted: (value) {
+            _debounceTimer?.cancel();
+            _currentSearchQuery = value.trim();
+            _performSearch(_currentSearchQuery);
+            FocusScope.of(context).unfocus();
+          },
+        );
+      },
     );
   }
 }

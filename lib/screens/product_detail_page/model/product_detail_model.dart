@@ -431,10 +431,10 @@ class ProductVariants {
   /// Every photo of the variant, main first (server `images`, 2026-11-18).
   /// Empty from older servers; [image] stays the main photo.
   final List<String> images;
-  final int weight;
-  final int height;
-  final int breadth;
-  final int length;
+  final double weight;
+  final double height;
+  final double breadth;
+  final double length;
   final bool availability;
   final String barcode;
   final bool isDefault;
@@ -454,10 +454,10 @@ class ProductVariants {
     String? slug,
     String? image,
     List<String>? images,
-    int? weight,
-    int? height,
-    int? breadth,
-    int? length,
+    double? weight,
+    double? height,
+    double? breadth,
+    double? length,
     bool? availability,
     String? barcode,
     bool? isDefault,
@@ -504,10 +504,10 @@ class ProductVariants {
               .where((u) => u.isNotEmpty)
               .toList(growable: false)
           : const [],
-      weight: parseInt(json['weight']) ?? 0,
-      height: parseInt(json['height']) ?? 0,
-      breadth: parseInt(json['breadth']) ?? 0,
-      length: parseInt(json['length']) ?? 0,
+      weight: parseDouble(json['weight']) ?? 0,
+      height: parseDouble(json['height']) ?? 0,
+      breadth: parseDouble(json['breadth']) ?? 0,
+      length: parseDouble(json['length']) ?? 0,
       availability: parseBool(json['availability']) ?? false,
       barcode: parseString(json['barcode']) ?? '',
       isDefault: parseBool(json['is_default']) ?? false,

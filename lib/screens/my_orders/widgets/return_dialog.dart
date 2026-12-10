@@ -1,16 +1,16 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../config/helper.dart';
-import '../../../config/theme.dart';
 import '../../../utils/widgets/dashed_container.dart';
+import '../../../utils/widgets/dialog_box_animation.dart';
 import '../bloc/return_order_item/return_order_item_bloc.dart';
 import '../model/order_detail_model.dart';
 
@@ -22,6 +22,65 @@ const Set<String> _inTransitOrderStatuses = {
 
 bool _isOrderInTransit(String? status) =>
     status != null && _inTransitOrderStatuses.contains(status);
+
+/// Item statuses in order; an item can be cancelled while its status is at or before its product's
+/// `cancelable_till` (the server checks the same ladder, OrderItem::getStatusHierarchy).
+const List<String> _orderItemStatusFlow = [
+  'pending',
+  'awaiting_store_response',
+  'accepted',
+  'preparing',
+  // 'ready_for_pickup',
+];
+
+/// True when [item]'s cancel window has closed: no `cancelable_till`, an unknown status, or a status past
+/// it.
+bool isOrderItemCancelDeadlineCrossed(OrderItems item) {
+  final cancelableTill = item.product?.cancelableTill;
+  if (cancelableTill == null || cancelableTill.isEmpty) return true;
+
+  final currentStatus = item.status;
+  if (currentStatus == null || currentStatus.isEmpty) return true;
+
+  final cancelableIdx = _orderItemStatusFlow.indexOf(cancelableTill);
+  final currentIdx = _orderItemStatusFlow.indexOf(currentStatus);
+  if (cancelableIdx < 0 || currentIdx < 0) return true;
+
+  return currentIdx > cancelableIdx;
+}
+
+/// Whether the customer can cancel [item] of an order that is not delivered yet: the rule of the dialog's
+/// "Cancel item" button (POST user/orders/items/{id}/cancel). The product must be cancellable
+/// (`is_cancelable`, snapshotted on the order item) and the item still inside its cancel window.
+bool canCustomerCancelOrderItem(OrderItems item) =>
+    !_isOrderInTransit(item.status) &&
+    item.product?.isCancelable != false &&
+    !isOrderItemCancelDeadlineCrossed(item) &&
+    item.status != 'cancelled';
+
+/// Opens the cancel / return list of [order]: what the order page's "Cancel order" row and "Return" button
+/// open. Each item there has its own "Cancel item" (confirm, then POST user/orders/items/{id}/cancel) or
+/// "Return" action, or says why it has none.
+Future<void> openOrderItemsActionDialog(BuildContext context, OrderDetailData order, {String? fallbackSlug}) {
+  return openSlideUpDialog(
+    context,
+    ReturnItemsDialog(
+      items: order.items,
+      orderSlug: order.slug ?? fallbackSlug ?? '',
+      isDelivered: order.status == 'delivered',
+      orderStatus: order.status,
+    ),
+  );
+}
+
+/// Tablet size of [ReturnItemsDialog]: at most [DsSheetDialog.centerMaxWidth] wide and
+/// [DsSheetDialog.heightFactor] of the screen, but never taller than 720dp (a portrait tablet would
+/// otherwise get a 1000dp+ box for a short item list). Phones keep the full-screen dialog.
+BoxConstraints returnDialogTabletConstraints(Size screen) => BoxConstraints(
+      minWidth: 280,
+      maxWidth: DsSheetDialog.centerMaxWidth,
+      maxHeight: math.min(screen.height * DsSheetDialog.heightFactor, 720),
+    );
 
 class ReturnItemsDialog extends StatefulWidget {
   final List<OrderItems> items;
@@ -49,8 +108,11 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
   Widget build(BuildContext context) {
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-      insetPadding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 50.h),
+      backgroundColor: context.ds.surface,
+      shape: const RoundedRectangleBorder(borderRadius: DsRadius.dialogAll),
+      insetPadding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: 50),
+      // Tablets: a centred dialog the size of the other tablet sheets (max 560 wide), not the whole screen.
+      constraints: context.isTablet ? returnDialogTabletConstraints(MediaQuery.sizeOf(context)) : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -70,29 +132,35 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
 
   Widget _header(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title = _selectedItem == null ? l10n.myOrders : l10n.cancelReturnRequest;
+    // Opened from "Cancel order" (not delivered yet) the list is titled so; after delivery it is the
+    // return list.
+    final title = _selectedItem != null
+        ? l10n.cancelReturnRequest
+        : (widget.isDelivered ? l10n.myOrders : l10n.actionCancelOrder);
+    final ds = context.ds;
     return Container(
-      padding: EdgeInsets.all(16.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.xs, DsSpace.md),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16.r),
-          topRight: Radius.circular(16.r),
-        ),
+        border: Border(bottom: BorderSide(color: ds.divider)),
       ),
       child: Row(
         children: [
-          const Icon(TablerIcons.package_export, color: AppTheme.primaryColor),
-          SizedBox(width: 12.w),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+            child: Icon(TablerIcons.package_export, size: 22, color: ds.brandText),
+          ),
+          const SizedBox(width: DsSpace.md),
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(fontSize: isTablet(context) ? 24 : 16.sp, fontWeight: FontWeight.bold),
+            child: Semantics(
+              header: true,
+              child: Text(title, style: DsText.sectionTitle(ds)),
             ),
           ),
           IconButton(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            icon: const Icon(Icons.close),
+            icon: Icon(Icons.close_rounded, color: ds.textStrong),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -109,7 +177,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
       );
     }
     return ListView.builder(
-      padding: EdgeInsets.all(12.sp),
+      padding: const EdgeInsets.all(DsSpace.md),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final item = items[i];
@@ -184,34 +252,14 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
   }
 
   Future<void> _confirmCancelItem(OrderItems item) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(ctx)!.cancelItem),
-          content: Text(AppLocalizations.of(ctx)!.areYouSureYouWantToCancelThisItem),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
-                AppLocalizations.of(ctx)!.no,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                AppLocalizations.of(ctx)!.yes,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+    final l10n = AppLocalizations.of(context)!;
+    final bool? confirmed = await showDsConfirmDialog(
+      context,
+      title: l10n.cancelItem,
+      message: l10n.areYouSureYouWantToCancelThisItem,
+      confirmLabel: l10n.yes,
+      cancelLabel: l10n.no,
+      destructive: true,
     );
     if (confirmed == true) {
       if(mounted) {
@@ -223,34 +271,14 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
   }
 
   Future<void> _confirmCancelReturnRequest(OrderItems item) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(ctx)!.cancelReturnRequest),
-          content: Text(AppLocalizations.of(ctx)!.areYouSureYouWantToCancelThisReturnRequest),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
-                AppLocalizations.of(ctx)!.no,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                AppLocalizations.of(ctx)!.yes,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+    final l10n = AppLocalizations.of(context)!;
+    final bool? confirmed = await showDsConfirmDialog(
+      context,
+      title: l10n.cancelReturnRequest,
+      message: l10n.areYouSureYouWantToCancelThisReturnRequest,
+      confirmLabel: l10n.yes,
+      cancelLabel: l10n.no,
+      destructive: true,
     );
     if (confirmed == true) {
       if(mounted){
@@ -263,14 +291,14 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
 
   Widget returnForm () {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(12.sp),
+      padding: const EdgeInsets.all(DsSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _productHeader(_selectedItem!),
-          SizedBox(height: 12.h),
+          const SizedBox(height: DsSpace.md),
           _reasonField(),
-          SizedBox(height: 12.h),
+          const SizedBox(height: DsSpace.lg),
           _imagesSection(),
         ],
       ),
@@ -282,35 +310,28 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
     final String title = item.title ?? AppLocalizations.of(context)!.product;
     final String qty = item.quantity.toString();
     final String price = item.subtotal.toString();
+    final ds = context.ds;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8.r),
-          child: SizedBox(
-            width: 72.w,
-            height: 72.w,
-            child: imageUrl != null && imageUrl.isNotEmpty
-                ? Image.network(imageUrl, fit: BoxFit.contain, cacheWidth: 220)
-                : Container(
-              color: Colors.grey[200],
-              child: Icon(Icons.image, color: Colors.grey[500]),
-            ),
-          ),
+        DsNetImage(
+          path: imageUrl,
+          fallbackText: title,
+          width: 72,
+          height: 72,
+          padding: const EdgeInsets.all(6),
+          memCacheWidth: 220,
         ),
-        SizedBox(width: 12.w),
+        const SizedBox(width: DsSpace.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
-              SizedBox(height: 4.h),
-              Text('${AppLocalizations.of(context)!.quantity}: $qty', style: TextStyle(fontSize: 12.sp)),
-              Text('${AppLocalizations.of(context)!.price}: ₹$price', style: TextStyle(fontSize: 12.sp)), 
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: DsText.cardTitle(ds)),
+              const SizedBox(height: DsSpace.xs),
+              Text('${AppLocalizations.of(context)!.quantity}: $qty', style: DsText.subtitle(ds)),
+              Text('${AppLocalizations.of(context)!.price}: ₹$price', style: DsText.subtitle(ds)),
             ],
           ),
         ),
@@ -319,28 +340,12 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
   }
 
   Widget _reasonField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 16),
-        Builder(
-          builder: (context) {
-            final l10n = AppLocalizations.of(context)!;
-            return Text(l10n.reasonForReturn, style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600));
-          },
-        ),
-        const SizedBox(height: 8),
-        Builder(
-          builder: (context) {
-            final l10n = AppLocalizations.of(context)!;
-            return CustomTextFormField(
-              controller: _reasonCtrl,
-              hintText: l10n.describeTheIssue,
-              maxLines: 4,
-            );
-          },
-        ),
-      ],
+    final l10n = AppLocalizations.of(context)!;
+    return DsTextField(
+      controller: _reasonCtrl,
+      label: l10n.reasonForReturn,
+      hint: l10n.describeTheIssue,
+      maxLines: 4,
     );
   }
 
@@ -361,15 +366,13 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
           children: [
             Text(
               AppLocalizations.of(context)!.uploadImages,
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+              style: DsText.label(context.ds),
             ),
             Text(
               '$selectedCount / $maxImages',
               style: TextStyle(
-                fontSize: 11.sp,
-                color: selectedCount == maxImages
-                    ? Colors.red.shade600
-                    : Colors.grey[700],
+                fontSize: 12,
+                color: selectedCount == maxImages ? context.ds.error : context.ds.textMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -383,7 +386,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
           strokeWidth: 1.5,
           dashWidth: 6,
           dashGap: 4,
-          color: AppTheme.primaryColor.withValues(alpha: 0.6),
+          color: context.ds.brandText.withValues(alpha: 0.6),
           padding: EdgeInsets.all(12.w),
           child: _images.isEmpty
               ? _buildEmptyState()
@@ -396,11 +399,7 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
           child: Text(
             AppLocalizations.of(context)!.ordImageRulesNote(
                 maxImages, allowedExtensions, maxSizePerImage),
-            style: TextStyle(
-              fontSize: 10.sp,
-              color: Colors.grey[600],
-              height: 1.3,
-            ),
+            style: DsText.caption(context.ds),
           ),
         ),
       ],
@@ -418,24 +417,16 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.add_photo_alternate_outlined,
-              color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-              size: 32.sp,
-            ),
-            SizedBox(height: 10.h),
+            Icon(Icons.add_photo_alternate_outlined, color: context.ds.brandText, size: 32),
+            const SizedBox(height: DsSpace.sm),
             Text(
               AppLocalizations.of(context)!.tapToUploadPhotos,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, color: context.ds.brandText, fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 4.h),
+            const SizedBox(height: DsSpace.xs),
             Text(
               AppLocalizations.of(context)!.helpUsUnderstandYourExperience,
-              style: TextStyle(fontSize: 11.sp, color: Colors.grey[600]),
+              style: DsText.caption(context.ds),
             ),
           ],
         ),
@@ -495,12 +486,12 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
                   onPressed: _pickImages,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.6), width: 1.5),
+                    side: BorderSide(color: context.ds.brandText.withValues(alpha: 0.6), width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                  child: Icon(Icons.add, size: 28.sp, color: AppTheme.primaryColor),
+                  child: Icon(Icons.add, size: 28, color: context.ds.brandText),
                 ),
               ),
           ],
@@ -510,45 +501,33 @@ class _ReturnItemsDialogState extends State<ReturnItemsDialog> {
   }
 
   Widget _footerActions() {
+    final ds = context.ds;
     return Container(
-      padding: EdgeInsets.all(10.sp),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(16.r),
-          bottomRight: Radius.circular(16.r),
-        ),
-      ),
+      padding: const EdgeInsets.all(DsSpace.lg),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: ds.divider))),
       child: Row(
         children: [
           Expanded(
-            child: TextButton(
-              onPressed: _submitting ? null : () {
-                setState(() {
-                  _selectedItem = null;
-                  _reasonCtrl.clear();
-                  _images.clear();
-                });
-              },
-              child: Text(
-                AppLocalizations.of(context)!.cancel,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
+            child: DsButton(
+              label: AppLocalizations.of(context)!.cancel,
+              variant: DsButtonVariant.outline,
+              onPressed: _submitting
+                  ? null
+                  : () {
+                      setState(() {
+                        _selectedItem = null;
+                        _reasonCtrl.clear();
+                        _images.clear();
+                      });
+                    },
             ),
           ),
-          SizedBox(width: 12.w),
+          const SizedBox(width: DsSpace.md),
           Expanded(
-            child: CustomButton(
+            child: DsButton(
+              label: AppLocalizations.of(context)!.submitReturn,
+              loading: _submitting,
               onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? SizedBox(
-                height: 18.h,
-                width: 18.h,
-                child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-              )
-                  : Text(AppLocalizations.of(context)!.submitReturn, style: const TextStyle(color: Colors.white)),
             ),
           ),
         ],
@@ -588,11 +567,11 @@ class _ProductReturnCard extends StatelessWidget {
         !isDelivered && _isOrderInTransit(orderStatus);
 
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.all(isTablet(context) ? 8.h  : 12.h),
+      margin: const EdgeInsets.only(bottom: DsSpace.md),
+      padding: const EdgeInsets.all(DsSpace.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: DsRadius.cardAll,
+        border: Border.all(color: context.ds.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,16 +615,11 @@ class _ProductReturnCard extends StatelessWidget {
           if (_canCancelReturnRequest())
             Padding(
               padding: EdgeInsets.only(top: 12.h),
-              child: SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: onCancelReturnRequest,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                    side: BorderSide(color: Theme.of(context).colorScheme.error),
-                  ),
-                  child: Text(AppLocalizations.of(context)!.cancelReturnRequest),
-                ),
+              child: DsButton(
+                label: AppLocalizations.of(context)!.cancelReturnRequest,
+                variant: DsButtonVariant.outline,
+                destructive: true,
+                onPressed: onCancelReturnRequest,
               ),
             ),
         ],
@@ -655,27 +629,28 @@ class _ProductReturnCard extends StatelessWidget {
 
   Widget _actionButton(BuildContext context) {
     final isReturnable = item.returnEligible;
-    final isCancelable = item.product?.isCancelable;
 
     if (isDelivered &&
         _isReturnEligible() &&
         !_isReturnDeadlineCrossed() &&
         isReturnable != false &&
         (item.returns.isEmpty)) {
-      return CustomButton(
+      return DsButton(
+        label: AppLocalizations.of(context)!.returnButton,
+        expand: false,
+        height: 40,
         onPressed: onReturn,
-        child: Text(AppLocalizations.of(context)!.returnButton, style: const TextStyle(color: Colors.white)),
       );
     }
 
-    if (!isDelivered &&
-        !_isOrderInTransit(orderStatus) &&
-        isCancelable != false &&
-        !_isCancelDeadlineCrossed() &&
-        item.status != 'cancelled') {
-      return CustomButton(
+    if (!isDelivered && canCustomerCancelOrderItem(item)) {
+      return DsButton(
+        label: AppLocalizations.of(context)!.cancelItem,
+        expand: false,
+        height: 40,
+        variant: DsButtonVariant.outline,
+        destructive: true,
         onPressed: onCancelItem,
-        child: Text(AppLocalizations.of(context)!.cancelItem),
       );
     }
 
@@ -704,27 +679,7 @@ class _ProductReturnCard extends StatelessWidget {
     return DateTime.now().isAfter(deadline);
   }
 
-  static const List<String> _orderItemStatusFlow = [
-    'pending',
-    'awaiting_store_response',
-    'accepted',
-    'preparing',
-    // 'ready_for_pickup',
-  ];
-
-  bool _isCancelDeadlineCrossed() {
-    final cancelableTill = item.product?.cancelableTill;
-    if (cancelableTill == null || cancelableTill.isEmpty) return true;
-
-    final currentStatus = orderStatus;
-    if (currentStatus == null || currentStatus.isEmpty) return true;
-
-    final cancelableIdx = _orderItemStatusFlow.indexOf(cancelableTill);
-    final currentIdx = _orderItemStatusFlow.indexOf(currentStatus);
-    if (cancelableIdx < 0 || currentIdx < 0) return true;
-
-    return currentIdx > cancelableIdx;
-  }
+  bool _isCancelDeadlineCrossed() => isOrderItemCancelDeadlineCrossed(item);
 
   String? _getReturnEligibilityMessage(BuildContext context) {
     if (!_isReturnEligible()) {
@@ -745,29 +700,27 @@ class _ProductReturnCard extends StatelessWidget {
   }
 
   Widget _warningText(String text, BuildContext context) {
+    final ds = context.ds;
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
+      padding: const EdgeInsets.only(bottom: DsSpace.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-        decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(8.r)
-        ),
+        padding: const EdgeInsets.all(DsSpace.md),
+        decoration: BoxDecoration(color: ds.errorSoft, borderRadius: DsRadius.tileAll),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline, size: isTablet(context) ? 10.sp : 16.sp, color: AppTheme.errorColor),
-            SizedBox(width: 6.w),
+            Icon(Icons.info_outline, size: 18, color: ds.error),
+            const SizedBox(width: DsSpace.sm),
             Expanded(
               child: Text(
                 text,
                 style: TextStyle(
-                  color: AppTheme.errorColor,
-                  fontSize: isTablet(context) ? 18 : 13.sp,
+                  color: ds.error,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  overflow: TextOverflow.ellipsis
                 ),
                 maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -777,23 +730,21 @@ class _ProductReturnCard extends StatelessWidget {
   }
 
   Widget _statusMessage(ItemStatus status, BuildContext context) {
+    final ds = context.ds;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-      decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(8.r)
-      ),
+      padding: const EdgeInsets.all(DsSpace.md),
+      decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.tileAll),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(status.icon, size: isTablet(context) ? 11.sp : 18.sp, color: status.color),
-          SizedBox(width: 8.w),
+          Icon(status.icon, size: 18, color: status.color),
+          const SizedBox(width: DsSpace.sm),
           Expanded(
             child: Text(
               status.message!,
               style: TextStyle(
-                color: status.color,
-                fontSize: isTablet(context) ? 18.5 : 13.5.sp,
+                color: ds.text,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
               ),
@@ -805,23 +756,18 @@ class _ProductReturnCard extends StatelessWidget {
   }
 
   Widget _image(BuildContext context) {
-    final url = item.product?.image;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8.r),
-      child: SizedBox(
-        width: isTablet(context) ? 50.h : 60.h,
-        height: isTablet(context) ? 50.h : 60.h,
-        child: url != null && url.isNotEmpty
-            ? Image.network(url, fit: BoxFit.contain, cacheWidth: 180)
-            : Container(
-          color: Colors.grey[200],
-          child: Icon(Icons.image, color: Colors.grey[500]),
-        ),
-      ),
+    return DsNetImage(
+      path: item.product?.image,
+      fallbackText: item.title ?? '?',
+      width: 60,
+      height: 60,
+      padding: const EdgeInsets.all(4),
+      memCacheWidth: 180,
     );
   }
 
   Widget _details(BuildContext context) {
+    final ds = context.ds;
     final title = item.title ?? AppLocalizations.of(context)!.product;
     final qty = item.quantity ?? 1;
     final price = item.subtotal ?? 0;
@@ -829,15 +775,10 @@ class _ProductReturnCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style:
-            TextStyle(fontSize: isTablet(context) ? 18 : 12.sp, fontWeight: FontWeight.w600)),
-        SizedBox(height: 4.h),
-        Text('${AppLocalizations.of(context)!.qty}: $qty', style: TextStyle(fontSize: isTablet(context) ? 16 : 10.sp)),
-        Text('${AppHelpers.currency}$price', style: TextStyle(fontSize: isTablet(context) ? 16 : 10.sp)),
+        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: DsText.label(ds)),
+        const SizedBox(height: DsSpace.xs),
+        Text('${AppLocalizations.of(context)!.qty}: $qty', style: DsText.caption(ds)),
+        Text('${AppHelpers.currency}$price', style: DsText.caption(ds)),
       ],
     );
   }

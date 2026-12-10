@@ -6,10 +6,14 @@ import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../widgets/empty_transaction_widget.dart';
 import '../widgets/transaction_card.dart';
-import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 
 class TransactionPage extends StatefulWidget {
-  const TransactionPage({super.key});
+  /// Shown beside the balance card on a landscape tablet's Wallet page: no back button.
+  final bool embedded;
+
+  const TransactionPage({super.key, this.embedded = false});
 
   @override
   State<TransactionPage> createState() => _TransactionPageState();
@@ -25,11 +29,11 @@ class _TransactionPageState extends State<TransactionPage> {
   Widget build(BuildContext context) {
     return CustomScaffold(
       showViewCart: false,
-      title: AppLocalizations.of(context)!.transactions,
-      showAppBar: true,
-      appBarActions: const [
-
-      ],
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(
+        title: context.l10n.transactions,
+        showBack: widget.embedded ? false : null,
+      ),
       body: BlocBuilder<WalletTransactionsBloc, WalletTransactionsState>(
         builder: (BuildContext context, WalletTransactionsState state) {
           if(state is WalletTransactionsLoaded) {
@@ -56,7 +60,11 @@ class _TransactionPageState extends State<TransactionPage> {
                   return false;
                 },
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  // Embedded in the Wallet pane: plain insets (pageInsets measures the whole screen).
+                  padding: widget.embedded
+                      ? const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.xxl)
+                      : DsLayout.pageInsets(context,
+                          top: DsSpace.md, bottom: DsSpace.xxl),
                   itemCount: state.hasReachedMax ? state.transactions.length : state.transactions.length + 1,
                   itemBuilder: (context, index) {
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
 import '../../../config/helper.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 enum DeliveryType { rush, regular }
 
@@ -34,15 +34,11 @@ class DeliveryTypeWidget extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.only(
-        left: 12.0.w,
-        right: 12.0.w,
-        top: 12.h,
-        bottom: 12.h,
-      ),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        color: context.ds.surface,
+        borderRadius: DsRadius.cardAll,
+        boxShadow: DsShadow.card(context.ds),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,11 +46,12 @@ class DeliveryTypeWidget extends StatelessWidget {
           Text(
             l10n?.deliveryType ?? 'Delivery Type',
             style: TextStyle(
-              fontSize: isTablet(context) ? 24 : 15.sp,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: context.ds.textStrong,
             ),
           ),
-          SizedBox(height: 12.h),
+          const SizedBox(height: 12),
           _buildDeliveryOption(
             context: context,
             deliveryType: DeliveryType.rush,
@@ -64,7 +61,7 @@ class DeliveryTypeWidget extends StatelessWidget {
             extraCharge: rushDeliveryCharge,
             l10n: l10n,
           ),
-          SizedBox(height: 8.h),
+          const SizedBox(height: 8),
           _buildDeliveryOption(
             context: context,
             deliveryType: DeliveryType.regular,
@@ -106,41 +103,35 @@ class DeliveryTypeWidget extends StatelessWidget {
             : null,
         borderRadius: BorderRadius.circular(12.r),
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          // Customer redesign: selected option = brand outline on a soft brand fill.
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: DsRadius.tileAll,
             border: isSelected
-                ? Border.all(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                    width: 1.0)
-                : Border.all(color: Theme.of(context).colorScheme.outline),
-            color: isSelected
-                ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
-                : Colors.transparent,
+                ? Border.all(color: context.ds.brandText, width: 1.5)
+                : Border.all(color: context.ds.divider),
+            color: isSelected ? context.ds.brandSoft : Colors.transparent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (deliveryType == DeliveryType.rush) ...[
+                // Amber "Fastest option" pill (dark amber text on its soft fill: AA, was white on #FFAA0C).
                 Container(
-                  height: 30,
+                  height: 26,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFAA0C),
+                    color: context.ds.warningSoft,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.bolt, size: 18, color: Colors.white),
+                      Icon(Icons.bolt, size: 16, color: context.ds.warning),
                       const SizedBox(width: 2),
                       Text(
                         AppLocalizations.of(context)?.shopFastestOption ?? 'Fastest Option',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: DsText.pill(context.ds.warning),
                       )
                     ],
                   ),
@@ -160,8 +151,8 @@ class DeliveryTypeWidget extends StatelessWidget {
                       },
                       child: Radio<DeliveryType>(
                         value: deliveryType,
-                        side: const BorderSide(color: AppTheme.primaryColor),
-                        activeColor: AppTheme.primaryColor,
+                        side: BorderSide(color: context.ds.brandText),
+                        activeColor: context.ds.isDark ? context.ds.brandText : context.ds.brand,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                       ),
@@ -169,7 +160,7 @@ class DeliveryTypeWidget extends StatelessWidget {
                   else
                     Radio<DeliveryType>(
                       value: deliveryType,
-                      side: const BorderSide(color: AppTheme.primaryColor),
+                      side: BorderSide(color: context.ds.brandText),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                     ),
@@ -184,8 +175,9 @@ class DeliveryTypeWidget extends StatelessWidget {
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: isTablet(context) ? 18 : 12.sp,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
+                                color: context.ds.textStrong,
                               ),
                             ),
                             // You can add price tag here if you want
@@ -193,9 +185,9 @@ class DeliveryTypeWidget extends StatelessWidget {
                               Text(
                                 '+${AppHelpers.currency}${extraCharge.toStringAsFixed(2)}',
                                 style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: AppTheme.primaryColor,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: context.ds.brandText,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                           ],
@@ -204,8 +196,8 @@ class DeliveryTypeWidget extends StatelessWidget {
                         Text(
                           subtitle,
                           style: TextStyle(
-                            fontSize: isTablet(context) ? 14 : 10.sp,
-                            color: Colors.grey[600],
+                            fontSize: 12,
+                            color: context.ds.textMuted,
                             height: 1.3,
                           ),
                         ),

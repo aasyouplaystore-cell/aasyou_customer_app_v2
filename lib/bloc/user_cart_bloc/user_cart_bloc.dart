@@ -8,6 +8,7 @@ import 'package:aasyou/bloc/user_cart_bloc/user_cart_state.dart';
 import '../../config/global.dart';
 import '../../config/helper.dart';
 import '../../model/user_cart_model/cart_sync_action.dart';
+import '../../model/user_cart_model/user_cart.dart';
 import '../../screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
 import '../../services/user_cart/cart_conflict.dart';
 import '../../services/user_cart/user_cart_local.dart';
@@ -19,6 +20,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final CartRemoteRepository remoteRepo;
 
   Timer? _debounce;
+
+  /// `replaceQty` of the sync the running [_debounce] timer will send (so [syncPendingNow] keeps it).
+  bool? _debouncedReplaceQty;
 
   /// Cart syncs run one at a time. Bloc handlers run concurrently, so a
   /// second debounced sync used to start while the first add was still in
@@ -240,6 +244,44 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(CartLoaded(localRepo.getAllItems(), errorMessage: event.message));
   }
 
+  /// The cart rows changed on the phone (added, quantity, removed) that the server does not have yet.
+  List<UserCart> get pendingSyncItems => localRepo.getPendingSyncItems();
+
+  /// True while a cart change made on the phone has not reached the server yet.
+  bool get hasPendingSync => pendingSyncItems.isNotEmpty;
+
+  /// Sends every not-yet-synced cart change now, instead of after the 600 ms debounce, and completes once
+  /// that sync has run (whether or not every change made it: check [pendingSyncItems] after).
+  ///
+  /// An Add only writes the phone's cart; the server cart, which the cart page shows and the order is
+  /// placed from, gets the item when the sync runs. The cart page waits on this before loading and before
+  /// checkout, so an order can never go out without an item the customer just added (client, order #133:
+  /// the order held only the other shop's item that was already on the server).
+  Future<void> syncPendingNow({
+    required BuildContext context,
+    int? addressId,
+    String? promoCode,
+    bool? rushDelivery,
+    bool? useWallet,
+    bool? isFromCartPage,
+  }) {
+    final debouncePending = _debounce?.isActive ?? false;
+    _debounce?.cancel();
+    if (isClosed) return Future<void>.value();
+    final done = Completer<void>();
+    add(SyncLocalCart(
+      context: context,
+      addressId: addressId,
+      promoCode: promoCode,
+      rushDelivery: rushDelivery,
+      useWallet: useWallet,
+      isFromCartPage: isFromCartPage,
+      replaceQty: debouncePending ? (_debouncedReplaceQty ?? false) : false,
+      onDone: done,
+    ));
+    return done.future;
+  }
+
   void _debouncedSync({
     required BuildContext context,
     int? addressId,
@@ -250,6 +292,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     bool? replaceQty
   }) {
     _debounce?.cancel();
+    _debouncedReplaceQty = replaceQty;
     _debounce = Timer(const Duration(milliseconds: 600), () {
       add(SyncLocalCart(
         context: context,
@@ -269,6 +312,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) {
     final run = _syncChain.then((_) => _runSyncLocalCart(event, emit));
     _syncChain = run.catchError((_) {});
+    final done = event.onDone;
+    if (done != null) {
+      // _syncChain never fails, so this completes after the run whatever happened in it.
+      _syncChain.whenComplete(() {
+        if (!done.isCompleted) done.complete();
+      });
+    }
     return run;
   }
 

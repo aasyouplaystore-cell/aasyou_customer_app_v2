@@ -882,6 +882,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warrantyPeriod => 'Warranty Period';
 
   @override
+  String get productWeight => 'Weight';
+
+  @override
+  String get productSize => 'Size (L × B × H)';
+
+  @override
   String get returnable => 'Returnable';
 
   @override
@@ -4095,4 +4101,441 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yRemoveFromWishlist(String wishlistName) {
     return 'Remove from $wishlistName';
   }
+
+  @override
+  String get dsViewAll => 'View all';
+
+  @override
+  String get dsBack => 'Back';
+
+  @override
+  String get dsMoreOptions => 'More options';
+
+  @override
+  String get dsRemove => 'Remove';
+
+  @override
+  String get dsRequired => 'required';
+
+  @override
+  String get dsSelectOption => 'Select an option';
+
+  @override
+  String get dsUpload => 'Upload';
+
+  @override
+  String get dsUnread => 'unread';
+
+  @override
+  String dsAddToCart(String name) {
+    return 'Add $name to cart';
+  }
+
+  @override
+  String dsInCart(int count) {
+    return '$count in cart';
+  }
+
+  @override
+  String dsPercentOff(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String dsPriceA11y(String price, String mrp) {
+    return 'Price $price, MRP $mrp';
+  }
+
+  @override
+  String dsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dsViewCart => 'View cart';
+
+  @override
+  String dsYouSave(String amount) {
+    return 'You save $amount';
+  }
+
+  @override
+  String dsDistanceKm(String distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get dsOpenNow => 'Open';
+
+  @override
+  String dsRatingA11y(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String dsDeliveryIn(String minutes) {
+    return 'Delivery in $minutes min';
+  }
+
+  @override
+  String get dsStepDone => 'Done';
+
+  @override
+  String get dsStepNow => 'In progress';
+
+  @override
+  String get dsStepPending => 'Pending';
+
+  @override
+  String dsVariantOptions(int count) {
+    return '$count options';
+  }
+
+  @override
+  String get dsShopByCategory => 'Shop by category';
+
+  @override
+  String get dsStoresNearYou => 'Stores near you';
+
+  @override
+  String get dsBillTotal => 'Bill total';
+
+  @override
+  String get dsItemsTotal => 'Items total';
+
+  @override
+  String get dsProceedToPay => 'Proceed to pay';
+
+  @override
+  String dsSoldBy(String store) {
+    return 'Sold by $store';
+  }
+
+  @override
+  String get cartAddMoreItems => 'Add more items';
+
+  @override
+  String get pdpAddToCart => 'Add to cart';
+
+  @override
+  String pdpRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdpSoldByCaption => 'Sold by';
+
+  @override
+  String pdpPhotoOf(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
+  String get acctSignInHint => 'Log in to see your orders, wallet and more';
+
+  @override
+  String get acctGroupShopping => 'Shopping and payments';
+
+  @override
+  String get acctGroupPreferences => 'Preferences';
+
+  @override
+  String get acctGroupHelp => 'Help and policies';
+
+  @override
+  String get acctWalletSub => 'Balance and add money';
+
+  @override
+  String get acctReferSub => 'Invite friends and earn rewards';
+
+  @override
+  String get acctOrderTxnSub => 'Payments made for your orders';
+
+  @override
+  String get acctSupportSub => 'Call or email us';
+
+  @override
+  String get acctRefreshBalance => 'Refresh balance';
+
+  @override
+  String get acctWalletBalanceHint => 'Use your balance to pay for orders';
+
+  @override
+  String get acctQuickAmounts => 'Quick amounts';
+
+  @override
+  String acctCouponSaveFlat(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String acctCouponPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String acctCouponPercentUpTo(String percent, String amount) {
+    return '$percent% off up to $amount';
+  }
+
+  @override
+  String acctCouponMinOrder(String amount) {
+    return 'Min. order $amount';
+  }
+
+  @override
+  String acctCouponValidTill(String date) {
+    return 'Valid till $date';
+  }
+
+  @override
+  String get acctCopyCode => 'Copy code';
+
+  @override
+  String get acctReferFriendsJoined => 'Friends joined';
+
+  @override
+  String get acctReferTotalEarned => 'You earned';
+
+  @override
+  String get acctReferYourCode => 'Your referral code';
+
+  @override
+  String get acctPaymentSelectHint => 'Choose how you want to pay';
+
+  @override
+  String get acctPaymentAddMoneyFor => 'Adding to wallet';
+
+  @override
+  String get b6LoginSellerHint => 'Own a shop? Sell on AasYou';
+
+  @override
+  String get b6LoginTerms =>
+      'By continuing, you agree to our Terms & Conditions and Privacy Policy.';
+
+  @override
+  String get b6IntroShopsTitle => 'Shop from stores near you';
+
+  @override
+  String get b6IntroShopsBody =>
+      'Groceries, fresh produce and more from trusted local shops, all in one app.';
+
+  @override
+  String get b6IntroFastTitle => 'Fast delivery or pickup';
+
+  @override
+  String get b6IntroFastBody =>
+      'Get your order at your door in minutes, or pick it up from the shop yourself.';
+
+  @override
+  String get b6IntroOffersTitle => 'Offers and wallet, built in';
+
+  @override
+  String get b6IntroOffersBody =>
+      'Use coupons and wallet money, and refer friends to save on every order.';
+
+  @override
+  String get b6IntroTrackTitle => 'Track your order live';
+
+  @override
+  String get b6IntroTrackBody =>
+      'See every step from packing to delivery, and your rider on the way.';
+
+  @override
+  String get b6IntroDeliverTo => 'Deliver to';
+
+  @override
+  String get b6IntroNearby => 'Nearby';
+
+  @override
+  String get b6IntroOpen => 'Open';
+
+  @override
+  String get b6IntroDelivery => 'Delivery';
+
+  @override
+  String get b6IntroPickup => 'Pickup';
+
+  @override
+  String get b6IntroRiderOnWay => 'Rider is on the way';
+
+  @override
+  String get b6IntroCouponTitle => 'Flat ₹50 off';
+
+  @override
+  String get b6IntroCouponBody => 'On your first order';
+
+  @override
+  String get b6IntroApply => 'Apply';
+
+  @override
+  String get b6IntroWallet => 'AasYou wallet';
+
+  @override
+  String get b6IntroSaved => 'You saved ₹68 today';
+
+  @override
+  String get b6IntroStepPlaced => 'Order placed';
+
+  @override
+  String get b6IntroStepPacked => 'Packed';
+
+  @override
+  String get b6IntroStepOut => 'Out for delivery';
+
+  @override
+  String get b6IntroStepDelivered => 'Delivered';
+
+  @override
+  String get ordRdStepPlaced => 'Order placed';
+
+  @override
+  String get ordRdStepConfirmed => 'Confirmed';
+
+  @override
+  String get ordRdStepPacked => 'Packed';
+
+  @override
+  String get ordRdStepOutForDelivery => 'Out for delivery';
+
+  @override
+  String get ordRdStepDelivered => 'Delivered';
+
+  @override
+  String get ordRdStepReadyForPickup => 'Ready for pickup';
+
+  @override
+  String get ordRdStepPickedUp => 'Picked up';
+
+  @override
+  String ordRdOrderNo(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get ordRdTotalLabel => 'Total';
+
+  @override
+  String ordRdAndMore(String first, int count) {
+    return '$first + $count more';
+  }
+
+  @override
+  String get ordRdContinueShopping => 'Continue shopping';
+
+  @override
+  String get ordRdRefreshTracking => 'Refresh location';
+
+  @override
+  String get addrSelected => 'Selected';
+
+  @override
+  String get addrFullScreenMap => 'Open full screen map';
+
+  @override
+  String get homePopularMarkets => 'Popular Markets';
+
+  @override
+  String get homeFeaturedStores => 'Featured Stores';
+
+  @override
+  String get ordCancelNotAllowedNote =>
+      'Items in this order can\'t be cancelled now';
+
+  @override
+  String cartOrderingFromShop(String shop) {
+    return 'Ordering from $shop';
+  }
+
+  @override
+  String cartOrderingFromShops(int count) {
+    return 'You are ordering from $count shops';
+  }
+
+  @override
+  String get cartUpdatedCheckBeforeOrder =>
+      'Your cart was just updated. Check it, then tap again to continue.';
+
+  @override
+  String cartItemsNotAddedYet(String items) {
+    return '$items couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.';
+  }
+
+  @override
+  String get homeSearchPlaceholder => 'Search markets, stores, products…';
+
+  @override
+  String get homeMarketCategoriesSubtitle => 'Browse markets near you';
+
+  @override
+  String get storeAllProducts => 'All products';
+
+  @override
+  String get storeWhatsApp => 'WhatsApp';
+
+  @override
+  String storeClosesAt(String time) {
+    return 'Closes at $time';
+  }
+
+  @override
+  String get storeVerifiedShop => 'Verified shop';
+
+  @override
+  String get storeCategoryTabsLabel => 'Product categories';
+
+  @override
+  String storeOpensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String storeOpensTomorrowAt(String time) {
+    return 'Opens tomorrow at $time';
+  }
+
+  @override
+  String storeOpensDayAt(String day, String time) {
+    return 'Opens $day at $time';
+  }
+
+  @override
+  String get storeDayMon => 'Monday';
+
+  @override
+  String get storeDayTue => 'Tuesday';
+
+  @override
+  String get storeDayWed => 'Wednesday';
+
+  @override
+  String get storeDayThu => 'Thursday';
+
+  @override
+  String get storeDayFri => 'Friday';
+
+  @override
+  String get storeDaySat => 'Saturday';
+
+  @override
+  String get storeDaySun => 'Sunday';
+
+  @override
+  String get chooseYourLocation => 'Choose your location';
+
+  @override
+  String get chooseYourLocationDescription =>
+      'Pick your delivery location to see the markets, shops and products near you.';
 }

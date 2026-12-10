@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/my_orders/widgets/feedback_sheet_parts.dart';
 
+/// "Rate your experience" card with the average star rating so far; opens the rating page.
 class RateExperienceTile extends StatelessWidget {
   final int orderId;
   final String orderSlug;
@@ -22,59 +24,41 @@ class RateExperienceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12.r),
-        onTap: () => _openRatingPage(context),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n?.ratingExperience ?? 'Rate your experience',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
+    final ds = context.ds;
+    final amber = ds.isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+    return DsCard(
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
+      onTap: () => _openRatingPage(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DsSize.tapTarget - DsSpace.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n?.ratingExperience ?? 'Rate your experience',
+                style: DsText.label(ds),
               ),
-              ...List.generate(5, (i) {
-                final starIndex = i + 1;
-
-                IconData icon;
-                Color color;
-
-                if (avgRating >= starIndex) {
-                  // Full star
-                  icon = TablerIcons.star_filled;
-                  color = Colors.amber;
-                } else if (avgRating >= starIndex - 0.5) {
-                  // Half star
-                  icon = TablerIcons.star_half_filled;
-                  color = Colors.amber;
-                } else {
-                  // Empty star
-                  icon = TablerIcons.star;
-                  color = Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.35);
-                }
-
-                return Padding(
-                  padding: EdgeInsets.only(left: 3.w),
-                  child: Icon(
-                    icon,
-                    size: 16.sp,
-                    color: color,
-                  ),
-                );
-              }),
-            ],
-          ),
+            ),
+            ...List.generate(5, (i) {
+              final starIndex = i + 1;
+              IconData icon;
+              Color color;
+              if (avgRating >= starIndex) {
+                icon = TablerIcons.star_filled;
+                color = amber;
+              } else if (avgRating >= starIndex - 0.5) {
+                icon = TablerIcons.star_half_filled;
+                color = amber;
+              } else {
+                icon = TablerIcons.star;
+                color = unratedStarColor(ds);
+              }
+              return Padding(
+                padding: const EdgeInsets.only(left: DsSpace.xs),
+                child: Icon(icon, size: 22, color: color),
+              );
+            }),
+          ],
         ),
       ),
     );

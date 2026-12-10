@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_bloc.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_event.dart';
 import 'package:aasyou/bloc/user_cart_bloc/user_cart_state.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/model/user_cart_model/user_cart.dart';
 import 'package:aasyou/screens/cart_page/bloc/get_user_cart/get_user_cart_bloc.dart';
@@ -40,6 +39,33 @@ Future<void> showCustomisationsBottomSheet({
   final BuildContext parentContext = context;
   final CartBloc parentCartBloc = context.read<CartBloc>();
 
+  // Tablet: the same body in a centred dialog (lib/widgets/ds/ds_sheet.dart); phones keep the sheet.
+  if (dsSheetAsDialog(context)) {
+    return showDsDialogSheet<void>(
+      context,
+      useRootNavigator: true,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      builder: (_) => _CustomisationsSheetBody(
+        productId: productId,
+        storeId: storeId,
+        productName: productName,
+        productSlug: productSlug,
+        productImage: productImage,
+        quantityStepSize: quantityStepSize,
+        minQty: minQty,
+        totalAllowedQuantity: totalAllowedQuantity,
+        isStoreOpen: isStoreOpen,
+        indicator: indicator,
+        parentContext: parentContext,
+        parentCartBloc: parentCartBloc,
+        onAddNewCustomisation: onAddNewCustomisation,
+        addressId: addressId,
+        promoCode: promoCode,
+        rushDelivery: rushDelivery,
+        useWallet: useWallet,
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -326,112 +352,84 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final l10n = AppLocalizations.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        // Floating dark close button above the sheet.
-        Positioned(
-          top: -50,
-          child: Semantics(
-            button: true,
-            label: l10n?.close ?? 'Close',
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? theme.colorScheme.surface
-                      : Colors.black.withValues(alpha: 0.7),
-                  shape: BoxShape.circle,
-                  border: isDark
-                      ? Border.all(
-                          color: theme.colorScheme.outline, width: 1)
-                      : null,
-                ),
-                child: Icon(
-                  Icons.close,
-                  color: isDark ? theme.colorScheme.tertiary : Colors.white,
-                  size: 20,
-                ),
-              ),
+    return Container(
+      decoration: BoxDecoration(
+        color: ds.surface,
+        borderRadius: DsRadius.sheetTop,
+      ),
+      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: DsSpace.sm),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: ds.divider, borderRadius: DsRadius.pillAll),
             ),
           ),
-        ),
-
-        // Main sheet
-        Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainer,
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(20.r)),
+          _buildHeader(context, l10n, ds),
+          Divider(height: 1, color: ds.divider),
+          Flexible(
+            child: BlocBuilder<CartBloc, CartState>(
+              builder: (blocContext, state) {
+                final rows = _rowsForProduct(state);
+                // Safe to call inside builder: putIfAbsent is
+                _seedMissing(rows);
+                if (rows.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return _buildCustomisationsCard(context, l10n, ds, rows);
+              },
+            ),
           ),
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildHeader(context, l10n, theme),
-              Flexible(
-                child: BlocBuilder<CartBloc, CartState>(
-                  builder: (blocContext, state) {
-                    final rows = _rowsForProduct(state);
-                    // Safe to call inside builder: putIfAbsent is
-                    _seedMissing(rows);
-                    if (rows.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return _buildCustomisationsCard(
-                        context, l10n, theme, rows);
-                  },
-                ),
-              ),
-              const SizedBox(height: 10,),
-              _buildStickyConfirm(context, l10n, theme),
-            ],
-          ),
-        ),
-      ],
+          _buildStickyConfirm(context, l10n, ds),
+          SafeArea(top: false, child: SizedBox(height: _hasChanges ? 0 : DsSpace.sm)),
+        ],
+      ),
     );
   }
 
-  Widget _buildHeader(
-      BuildContext context, AppLocalizations? l10n, ThemeData theme) {
+  Widget _buildHeader(BuildContext context, AppLocalizations? l10n, DsPalette ds) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 6.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.sm, DsSpace.xs, DsSpace.sm),
+      child: Row(
         children: [
-          Text(
-            widget.productName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 15 : 12.sp,
-              fontWeight: FontWeight.w400,
-              color: Colors.grey.shade600,
-              fontFamily: AppTheme.fontFamily,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.productName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsText.caption(ds),
+                ),
+                const SizedBox(height: 2),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n?.yourCustomisations ?? 'Your Customisations',
+                    style: DsText.sectionTitle(ds),
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: 2.h),
-          Text(
-            l10n?.yourCustomisations ?? 'Your Customisations',
-            style: TextStyle(
-              fontSize: isTablet(context) ? 22 : 16.sp,
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.tertiary,
-              fontFamily: AppTheme.fontFamily,
-            ),
+          IconButton(
+            tooltip: l10n?.close ?? 'Close',
+            onPressed: () => Navigator.of(context).pop(),
+            icon: Icon(Icons.close_rounded, color: ds.textStrong),
+            constraints: const BoxConstraints(minWidth: DsSize.tapTarget, minHeight: DsSize.tapTarget),
           ),
         ],
       ),
@@ -441,15 +439,16 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
   Widget _buildCustomisationsCard(
     BuildContext context,
     AppLocalizations? l10n,
-    ThemeData theme,
+    DsPalette ds,
     List<UserCart> rows,
   ) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 8.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.sm),
       child: Container(
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(12.r),
+          color: ds.surface,
+          borderRadius: DsRadius.cardAll,
+          border: Border.all(color: ds.divider),
         ),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
@@ -457,21 +456,17 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: rows.length,
-                separatorBuilder: (_, __) => Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: theme.colorScheme.outlineVariant,
-                  indent: 14.w,
-                  endIndent: 14.w,
-                ),
-                itemBuilder: (_, index) =>
-                    _buildCustomisationRow(context, l10n, theme, rows[index]),
-              ),
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: ds.divider,
+                    indent: DsSpace.lg,
+                    endIndent: DsSpace.lg,
+                  ),
+                _buildCustomisationRow(context, l10n, ds, rows[i]),
+              ],
             ],
           ),
         ),
@@ -482,7 +477,7 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
   Widget _buildCustomisationRow(
     BuildContext context,
     AppLocalizations? l10n,
-    ThemeData theme,
+    DsPalette ds,
     UserCart row,
   ) {
     // Per-row unit price includes addon subtotal so the number shown
@@ -493,7 +488,7 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
     final bool willRemove = displayedQty <= 0;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -501,49 +496,45 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (widget.indicator == 'veg' ||
-                  widget.indicator == 'non_veg')
+              if (widget.indicator == 'veg' || widget.indicator == 'non_veg')
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: 2, right: DsSpace.sm),
                   child: productIndicator(widget.indicator!),
                 ),
-              const Spacer(),
-              _buildEditButton(context, l10n, theme, row),
+              Expanded(
+                child: Text(
+                  row.variantName.isNotEmpty ? row.variantName : row.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: willRemove ? ds.textMuted : ds.textStrong,
+                    height: 1.3,
+                    decoration: willRemove ? TextDecoration.lineThrough : null,
+                    decorationColor: ds.textMuted,
+                  ),
+                ),
+              ),
+              _buildEditButton(context, l10n, ds, row),
             ],
           ),
-          const SizedBox(height: 0),
-          Text(
-            row.variantName.isNotEmpty ? row.variantName : row.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 14.sp,
-              fontWeight: FontWeight.w500,
-              color: theme.colorScheme.tertiary,
-              fontFamily: AppTheme.fontFamily,
-              decoration: willRemove ? TextDecoration.lineThrough : null,
-              decorationColor: theme.colorScheme.tertiary
-                  .withValues(alpha: 0.5),
-            ),
-          ),
-          SizedBox(height: 4.h),
+          const SizedBox(height: DsSpace.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 formattedPrice,
                 style: TextStyle(
-                  fontSize: isTablet(context) ? 18 : 15.sp,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: willRemove
-                      ? theme.colorScheme.tertiary.withValues(alpha: 0.5)
-                      : theme.colorScheme.tertiary,
-                  fontFamily: AppTheme.fontFamily,
+                  color: willRemove ? ds.textMuted : ds.textStrong,
                   decoration: willRemove ? TextDecoration.lineThrough : null,
+                  decorationColor: ds.textMuted,
                 ),
               ),
               const Spacer(),
-              _buildRowStepper(context, row, displayedQty),
+              _buildRowStepper(context, ds, row, displayedQty),
             ],
           ),
         ],
@@ -554,34 +545,26 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
   Widget _buildEditButton(
     BuildContext context,
     AppLocalizations? l10n,
-    ThemeData theme,
+    DsPalette ds,
     UserCart row,
   ) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _onEditRow(row),
-        borderRadius: BorderRadius.circular(4.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n?.edit ?? 'Edit',
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 16 : 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                  fontFamily: AppTheme.fontFamily,
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: isTablet(context) ? 20 : 16.r,
-                color: AppTheme.primaryColor,
-              ),
-            ],
+        borderRadius: DsRadius.pillAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget - 8, minWidth: DsSize.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(l10n?.edit ?? 'Edit', style: DsText.link(ds)),
+                Icon(Icons.chevron_right_rounded, size: 18, color: ds.brandText),
+              ],
+            ),
           ),
         ),
       ),
@@ -589,36 +572,36 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
   }
 
   Widget _buildRowStepper(
-      BuildContext context, UserCart row, int displayedQty) {
+      BuildContext context, DsPalette ds, UserCart row, int displayedQty) {
     final bool canDecrement = displayedQty > 0;
     return Container(
-      height: isTablet(context) ? 40.h : 38,
+      height: 40,
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 0.5),
-        borderRadius: BorderRadius.circular(8.r),
+        color: ds.brand,
+        borderRadius: DsRadius.pillAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _StepperIconButton(
-            icon: Icons.remove,
+            icon: Icons.remove_rounded,
             enabled: canDecrement,
             onTap: () => _onDecrement(row),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 0.w),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 24),
             child: Text(
               displayedQty.toString(),
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: isTablet(context) ? 16 : 14.sp,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.primaryColor,
-                fontFamily: AppTheme.fontFamily,
+                color: ds.onBrand,
               ),
             ),
           ),
           _StepperIconButton(
-            icon: Icons.add,
+            icon: Icons.add_rounded,
             enabled: true,
             onTap: () => _onIncrement(row),
           ),
@@ -629,7 +612,7 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
 
   /// Sticky Confirm CTA at the bottom of the sheet.
   Widget _buildStickyConfirm(
-      BuildContext context, AppLocalizations? l10n, ThemeData theme) {
+      BuildContext context, AppLocalizations? l10n, DsPalette ds) {
     return AnimatedSize(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -637,33 +620,21 @@ class _CustomisationsSheetBodyState extends State<_CustomisationsSheetBody> {
       child: _hasChanges
           ? Container(
               width: double.infinity,
-              padding:
-                  EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                        alpha: theme.brightness == Brightness.dark
-                            ? 0.3
-                            : 0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
+                color: ds.surface,
+                border: Border(top: BorderSide(color: ds.divider)),
               ),
               child: SafeArea(
                 top: false,
-                bottom: false,
                 child: CustomButton(
                   onPressed: _onConfirm,
                   child: Text(
                     l10n?.confirm ?? 'Confirm',
                     // CROSS-REVIEW-2 #1: inherit CustomButton's white label.
-                    style: TextStyle(
-                      fontSize: isTablet(context) ? 16 : 14.sp,
+                    style: const TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      fontFamily: AppTheme.fontFamily,
                     ),
                   ),
                 ),
@@ -687,29 +658,30 @@ class _StepperIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = enabled
-        ? AppTheme.primaryColor
-        : AppTheme.primaryColor.withValues(alpha: 0.35);
+    final ds = context.ds;
     // customer-app-06: give the +/- stepper an accessible name and role.
     final l10n = AppLocalizations.of(context);
     return Semantics(
       container: true,
       button: true,
       enabled: enabled,
-      label: icon == Icons.add
+      label: icon == Icons.add_rounded
           ? l10n?.a11yIncreaseQuantity
           : l10n?.a11yDecreaseQuantity,
-      child: InkWell(
+      excludeSemantics: true,
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(4.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-        child: Icon(
-          icon,
-          size: isTablet(context) ? 20 : 16.r,
-          color: color,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: DsSize.tapTarget - 4,
+          height: DsSize.tapTarget - 8,
+          child: Icon(
+            icon,
+            size: 20,
+            color: ds.onBrand.withValues(alpha: enabled ? 1 : 0.55),
+          ),
         ),
-      ),
       ),
     );
   }

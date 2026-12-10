@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/auth/bloc/apply_referral/apply_referral_bloc.dart';
 import 'package:aasyou/services/referral_attribution_service.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
 
@@ -121,119 +119,82 @@ class _ReferralCodeEntryPageState extends State<ReferralCodeEntryPage> {
                 appBarActions: [
                   TextButton(
                     onPressed: isLoading ? null : _onSkip,
-                    child: Text(
-                      l10n.skipReferral,
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontFamily,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
-                      ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.ds.textMuted,
+                      minimumSize:
+                          const Size(DsSize.tapTarget, DsSize.tapTarget),
                     ),
+                    child: Text(l10n.skipReferral, style: DsText.button),
                   ),
-                  const SizedBox(width: 10,)
+                  const SizedBox(width: DsSpace.sm),
                 ],
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                backgroundColor: context.ds.surface,
                 body: SafeArea(
                   child: AbsorbPointer(
                     absorbing: isLoading,
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      padding: DsLayout.pageInsets(context,
+                              top: DsSpace.xl, bottom: DsSpace.xxl)
+                          .add(const EdgeInsets.symmetric(
+                              horizontal: DsSpace.sm)),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(height: 5.h),
-                          _buildHeroIcon(),
-                          SizedBox(height: 28.h),
-                          Text(
-                            l10n.referralCodeTitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          const Center(
+                              child: AuthHeroIcon(
+                                  icon: Icons.card_giftcard_rounded)),
+                          const SizedBox(height: DsSpace.xxl),
+                          Semantics(
+                            header: true,
                             child: Text(
-                              l10n.referralCodeSubtitle,
+                              l10n.referralCodeTitle,
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: AppTheme.fontFamily,
-                                fontSize: 14.sp,
-                                color: Colors.grey[600],
-                                height: 1.5,
-                              ),
+                              style: DsText.stat(context.ds)
+                                  .copyWith(fontSize: 24),
                             ),
                           ),
-                          SizedBox(height: 32.h),
-                          CustomTextFormField(
+                          const SizedBox(height: DsSpace.sm),
+                          Text(
+                            l10n.referralCodeSubtitle,
+                            textAlign: TextAlign.center,
+                            style: DsText.body(context.ds).copyWith(
+                                color: context.ds.textMuted, height: 1.5),
+                          ),
+                          const SizedBox(height: DsSpace.xxl + DsSpace.sm),
+                          DsTextField(
                             controller: _codeController,
-                            hintText: l10n.referralCodeHint,
-                            prefixIcon: Icons.card_giftcard_outlined,
+                            hint: l10n.referralCodeHint,
+                            prefixIcon:
+                                const Icon(Icons.card_giftcard_outlined),
                             enabled: !isLoading,
                             keyboardType: TextInputType.text,
                             textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _onApply(),
+                            onSubmitted: (_) => _onApply(),
                           ),
                           if (_hasPrefilled) ...[
-                            SizedBox(height: 8.h),
+                            const SizedBox(height: DsSpace.sm),
                             Row(
                               children: [
                                 Icon(Icons.info_outline,
-                                    size: 14.sp,
-                                    color: AppTheme.primaryColor),
-                                SizedBox(width: 6.w),
+                                    size: 16, color: context.ds.brandText),
+                                const SizedBox(width: DsSpace.sm - 2),
                                 Expanded(
                                   child: Text(
                                     l10n.referralCodePrefilledHint,
-                                    style: TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontSize: 12.sp,
-                                      color: AppTheme.primaryColor,
-                                    ),
+                                    style: DsText.caption(context.ds)
+                                        .copyWith(color: context.ds.brandText),
                                   ),
                                 ),
                               ],
                             ),
                           ],
-                          SizedBox(height: 10.h),
-                          SizedBox(
-                            width: double.infinity,
-                            child: CustomButton(
-                              onPressed: isLoading ? () {} : _onApply,
-                              child: Text(
-                                l10n.applyReferralCode,
-                                style: TextStyle(
-                                  fontFamily: AppTheme.fontFamily,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                          const SizedBox(height: DsSpace.xl),
+                          DsButton(
+                            height: 52,
+                            label: l10n.applyReferralCode,
+                            onPressed: isLoading ? () {} : _onApply,
                           ),
-                          SizedBox(height: 12.h),
-                          /*TextButton(
-                            onPressed: isLoading ? null : _onSkip,
-                            style: TextButton.styleFrom(
-                              minimumSize: Size(double.infinity, 48.h),
-                            ),
-                            child: Text(
-                              l10n.skipReferral,
-                              style: TextStyle(
-                                fontFamily: AppTheme.fontFamily,
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey[700],
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 24.h),*/
                         ],
                       ),
                     ),
@@ -244,28 +205,6 @@ class _ReferralCodeEntryPageState extends State<ReferralCodeEntryPage> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildHeroIcon() {
-    return Container(
-      padding: EdgeInsets.all(24.w),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryColor.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.card_giftcard_rounded,
-        color: Colors.white,
-        size: 44.sp,
       ),
     );
   }

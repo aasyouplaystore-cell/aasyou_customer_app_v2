@@ -14,7 +14,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/address_list_page/bloc/get_address_list_bloc/get_address_list_bloc.dart';
 import 'package:aasyou/utils/widgets/animated_button.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/custom_textfield.dart';
@@ -63,6 +63,9 @@ class LocationPickerWidget extends StatefulWidget {
   @override
   State<LocationPickerWidget> createState() => _LocationPickerWidgetState();
 }
+
+/// Landscape tablet: width of the address card / form column on the right of the map.
+const double _tabletPanelWidth = 440;
 
 class _LocationPickerWidgetState extends State<LocationPickerWidget>
     with TickerProviderStateMixin {
@@ -672,7 +675,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
             content: Text(_deliveryMessage.isEmpty
                 ? l10n.deliveryNotAvailableAtThisLocation
                 : _deliveryMessage),
-            backgroundColor: Colors.red,
+            backgroundColor: context.ds.errorFill,
           ),
         );
         return;
@@ -681,7 +684,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.sorryWeDontDeliverHereYet),
-          backgroundColor: Colors.orange.shade800,
+          backgroundColor: context.ds.warningFill,
         ),
       );
     }
@@ -719,62 +722,46 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
   // Updated method to build delivery status indicator
   Widget _buildDeliveryStatusIndicator() {
     if (!_isDeliveryAvailable && _deliveryMessage.isNotEmpty) {
+      final ds = context.ds;
+      final l10n = AppLocalizations.of(context)!;
       return Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.md),
         decoration: BoxDecoration(
-          color: Colors.red.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
+          color: ds.errorSoft,
+          borderRadius: DsRadius.cardAll,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              // height: 30.h,
-              decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.location_off_rounded,
-                size: isTablet(context) ? 18.r : 20.sp,
-                color: Colors.red,
-              ),
+            Icon(
+              Icons.location_off_rounded,
+              size: 22,
+              color: ds.error,
             ),
-            SizedBox(width: 12.w),
+            const SizedBox(width: DsSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Builder(
-                    builder: (context) {
-                      final l10n = AppLocalizations.of(context)!;
-                      return Text(
-                        l10n.sorryWeDontDeliverHereYet,
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 20 : 14.sp,
-                          color: Colors.red,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 2,
-                      );
-                    },
+                  Text(
+                    l10n.sorryWeDontDeliverHereYet,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: ds.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 2,
                   ),
-                  SizedBox(height: 4.h),
-                  Builder(
-                    builder: (context) {
-                      final l10n = AppLocalizations.of(context)!;
-                      return Text(
-                        l10n.thisLocationIsOutsideOurDeliveryZone,
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 18 : 12.sp,
-                          color: Colors.red.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.w400,
-                        ),
-                        maxLines: 5,
-                      );
-                    },
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.thisLocationIsOutsideOurDeliveryZone,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: ds.error,
+                      height: 1.3,
+                    ),
+                    maxLines: 5,
                   ),
                 ],
               ),
@@ -807,9 +794,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.addressDetails,
                       textAlign: TextAlign.start,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 20 : 14.sp,
-                          fontWeight: FontWeight.w500),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -930,9 +915,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.contactDetails,
                       textAlign: TextAlign.start,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 20 : 14.sp,
-                          fontWeight: FontWeight.w500),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -964,9 +947,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                     return Text(
                       l10n.saveAddressAs,
                       textAlign: TextAlign.start,
-                      style: TextStyle(
-                          fontSize: isTablet(context) ? 20 : 14.sp,
-                          fontWeight: FontWeight.w500),
+                      style: DsText.label(context.ds).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
                     );
                   },
                 ),
@@ -1046,42 +1027,52 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
     bool isSelected,
     VoidCallback onTap,
   ) {
-    return GestureDetector(
+    final ds = context.ds;
+    final fg = isSelected ? ds.onBrandSoft : ds.text;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppTheme.primaryColor.withValues(alpha: 0.1)
-              : Colors.transparent,
-          border: Border.all(
-            color: isSelected
-                ? AppTheme.primaryColor.withValues(alpha: 0.8)
-                : Colors.grey[300]!,
-            width: 1.5,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? ds.brandSoft : ds.surface,
+            border: Border.all(
+              color: isSelected ? ds.brandText : ds.fieldBorder,
+              width: isSelected ? 1.5 : 1,
+            ),
+            borderRadius: DsRadius.inputAll,
           ),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? AppTheme.primaryColor : null,
-              size: isTablet(context) ? 25 : 20.sp,
-            ),
-            SizedBox(width: 4.w),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: isTablet(context) ? 18 : 12.sp,
-                fontWeight: FontWeight.w500,
-                color: isSelected ? AppTheme.primaryColor : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? ds.onBrandSoft : ds.textMuted,
+                size: 20,
               ),
-            ),
-          ],
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: fg,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1150,11 +1141,25 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
       );
     }
 
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
     double screenHeight = MediaQuery.of(context).size.height;
     double mapHeight =
         _showForm ? MediaQuery.of(context).size.height * 0.35 : screenHeight;
+    // Tablets (phones: all zero / unchanged). Landscape: the map keeps the full height and, while the
+    // address form is open, the left part of the screen (map | form, form [_tabletPanelWidth] wide on
+    // the right). Portrait: the bottom card / form centred at the form width.
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final bool expanded = context.isExpanded;
+    final double formSide = context.isTablet && !expanded
+        ? math.max(0.0, (screenWidth - DsSize.maxFormWidth) / 2)
+        : 0.0;
+    if (expanded) mapHeight = screenHeight;
 
     log('Build Map: Store: ${_selectedStore?.name}, Offset: $_cardOffset, Moving: $_isMoving');
+
+    // Floating controls over the map: white circle / pill with a soft shadow.
+    final floatingShadow = DsShadow.floating(ds);
 
     return MultiBlocListener(
       listeners: [
@@ -1197,7 +1202,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
         create: (context) => _checkDeliveryZoneBloc,
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          backgroundColor: Colors.white,
+          backgroundColor: ds.surface,
           body: BlocListener<CheckDeliveryZoneBloc, CheckDeliveryZoneState>(
             listener: (context, state) {
               if (state is CheckDeliveryZoneSuccess) {
@@ -1229,6 +1234,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeInOut,
                   height: mapHeight,
+                  width: expanded && _showForm ? screenWidth - _tabletPanelWidth : null,
                   child: Stack(
                     children: [
                       GoogleMap(
@@ -1253,32 +1259,30 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                         polygons: _deliveryZonePolygons,
                         style: isDarkMode(context) ? darkMapStyle : null,
                       ),
+                      // The pin: its tip sits on the centre of the map.
                       Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              alignment: Alignment.bottomCenter,
-                              child: const Icon(
-                                Remix.map_pin_range_fill,
-                                color: AppTheme.primaryColor,
-                                size: 40,
-                              ),
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          alignment: Alignment.bottomCenter,
+                          child: ExcludeSemantics(
+                            child: Icon(
+                              Remix.map_pin_range_fill,
+                              color: ds.brand,
+                              size: 40,
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-
                 Positioned(
-                  top: MediaQuery.of(context).padding.top + 16,
+                  top: MediaQuery.of(context).padding.top + 12,
                   left: 16,
-                  right: 16,
+                  // Tablets: back button + search at most 600 wide, not across the whole map.
+                  right: context.isTablet ? math.max(16.0, screenWidth - 16 - DsSize.maxContentWidth) : 16,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1286,76 +1290,53 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                         children: [
                           // Back button
                           Container(
-                            height: 45,
-                            width: 45,
+                            height: DsSize.tapTarget,
+                            width: DsSize.tapTarget,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
+                              color: ds.surface,
                               shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.12),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
+                              boxShadow: floatingShadow,
                             ),
                             child: IconButton(
                               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                              icon: const Icon(Icons.arrow_back),
+                              icon: Icon(Icons.arrow_back_rounded, color: ds.textStrong),
                               onPressed: () => Navigator.pop(context),
                             ),
                           ),
-                          SizedBox(width: 12.w),
+                          const SizedBox(width: DsSpace.md),
 
                           // Search field
                           if (!_showForm)
                             Expanded(
-                              child: Container(
+                              child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.1),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
+                                  borderRadius: DsRadius.pillAll,
+                                  boxShadow: floatingShadow,
                                 ),
-                                child: TextField(
+                                child: DsSearchField(
                                   controller: _searchController,
+                                  hint: l10n.searchAnAreaOrAddress,
                                   onChanged: _onPlaceQueryChanged,
-                                  cursorColor: Theme.of(context).colorScheme.tertiary,
-                                  decoration: InputDecoration(
-                                    hintText: AppLocalizations.of(context)!.searchAnAreaOrAddress,
-                                    hintStyle: TextStyle(color: Colors.grey[500]),
-                                    prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
-                                    suffixIcon: _isSearchingPlaces
-                                        ? const Padding(
-                                      padding: EdgeInsets.all(12),
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                                      ),
-                                    )
-                                        : _searchController.text.isNotEmpty
-                                        ? IconButton(
-                                      tooltip: AppLocalizations.of(context)?.a11yClearText,
-                                      icon: Icon(Icons.clear, color: Colors.grey[700]),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        _placesSession.cancel();
-                                        setState(() => _placeSuggestions.clear());
-                                      },
-                                    )
-                                        : null,
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 4.w,
-                                      vertical: 10.h,
-                                    ),
-                                  ),
+                                  trailing: _isSearchingPlaces
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(DsSpace.md + 2),
+                                          child: SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(strokeWidth: 2.4),
+                                          ),
+                                        )
+                                      : _searchController.text.isNotEmpty
+                                          ? IconButton(
+                                              tooltip: l10n.a11yClearText,
+                                              icon: Icon(Icons.clear, color: ds.textMuted),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                _placesSession.cancel();
+                                                setState(() => _placeSuggestions.clear());
+                                              },
+                                            )
+                                          : null,
                                 ),
                               ),
                             ),
@@ -1365,39 +1346,36 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                       // Suggestions dropdown
                       if (!_showForm && _placeSuggestions.isNotEmpty)
                         Container(
-                          margin: EdgeInsets.only(top: 8.h),
-                          constraints: BoxConstraints(maxHeight: 320.h),
+                          margin: const EdgeInsets.only(top: DsSpace.sm),
+                          constraints: const BoxConstraints(maxHeight: 320),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface,
-                            borderRadius: BorderRadius.circular(12.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 12,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
+                            color: ds.surface,
+                            borderRadius: DsRadius.cardAll,
+                            boxShadow: floatingShadow,
                           ),
-                          child: ListView.builder(
+                          clipBehavior: Clip.antiAlias,
+                          child: ListView.separated(
                             shrinkWrap: true,
                             padding: EdgeInsets.zero,
                             itemCount: _placeSuggestions.length,
+                            separatorBuilder: (_, __) => Divider(height: 1, indent: 60, color: ds.divider),
                             itemBuilder: (context, index) {
                               final sug = _placeSuggestions[index];
                               return ListTile(
                                 leading: Icon(
                                   TablerIcons.map_pin,
-                                  color: Colors.grey[700],
+                                  color: ds.textMuted,
                                 ),
                                 title: Text(
                                   sug.displayName.isNotEmpty ? sug.displayName : sug.address,
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  style: TextStyle(fontWeight: FontWeight.w600, color: ds.textStrong),
                                 ),
                                 subtitle: sug.displayName.isNotEmpty
                                     ? Text(
                                   sug.address,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
+                                  style: DsText.caption(ds),
                                 )
                                     : null,
                                 onTap: () => _selectSuggestion(sug),
@@ -1412,44 +1390,38 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                 // Bottom address card/form with animation
                 Positioned(
                   bottom: 0,
-                  left: 0,
-                  right: 0,
+                  left: expanded ? screenWidth - _tabletPanelWidth : formSide,
+                  right: formSide,
                   child: Column(
                     children: [
                       if (!_showForm) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            AnimatedButton(
-                              onTap: () {
-                                _moveToCurrentLocation();
-                              },
-                              child: Container(
-                                margin: EdgeInsets.only(
-                                  top: _showForm ? 0 : 20,
-                                  bottom: _showForm ? 0 : 5,
-                                  left: _showForm ? 0 : 20,
-                                  right: _showForm ? 0 : 20,
-                                ),
-                                height: 60,
-                                padding: const EdgeInsets.all(12.0),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Theme.of(context).colorScheme.surface,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.2),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  TablerIcons.current_location,
-                                  size: isTablet(context) ? 24.r : 24.r,
-                                  color: AppTheme.primaryColor,
+                            Semantics(
+                              button: true,
+                              label: l10n.currentLocation,
+                              excludeSemantics: true,
+                              onTap: _moveToCurrentLocation,
+                              child: AnimatedButton(
+                                onTap: () {
+                                  _moveToCurrentLocation();
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                                  width: 52,
+                                  height: 52,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: ds.surface,
+                                    boxShadow: floatingShadow,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    TablerIcons.current_location,
+                                    size: 24,
+                                    color: ds.brandText,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1458,7 +1430,7 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                       ],
                       Container(
                         margin: EdgeInsets.only(
-                            top: _showForm ? 0 : 5,
+                            top: _showForm ? 0 : 0,
                             bottom: _showForm ? 0 : 16,
                             left: _showForm ? 0 : 16,
                             right: _showForm ? 0 : 16,
@@ -1471,28 +1443,32 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                             duration: const Duration(milliseconds: 800),
                             curve: Curves.easeInOut,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.all(
-                                  Radius.circular(_showForm ? 0 : 20)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                              color: ds.surface,
+                              borderRadius: BorderRadius.vertical(
+                                top: const Radius.circular(DsRadius.sheet),
+                                bottom: Radius.circular(_showForm ? 0 : DsRadius.sheet),
+                              ),
+                              boxShadow: floatingShadow,
                             ),
                             child: Column(
                               children: [
                                 // Content wrapper
                                 SizedBox(
                                   height: _showForm
-                                      ? MediaQuery.of(context).size.height *
-                                          0.65
+                                      ? (expanded
+                                          ? screenHeight
+                                          : MediaQuery.of(context).size.height *
+                                              0.65)
                                       : null,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 18, vertical: 18),
+                                    padding: EdgeInsets.fromLTRB(
+                                        DsSpace.xl,
+                                        DsSpace.xl +
+                                            (expanded && _showForm
+                                                ? MediaQuery.of(context).padding.top
+                                                : 0),
+                                        DsSpace.xl,
+                                        DsSpace.xl),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:
@@ -1500,27 +1476,16 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                       children: [
                                         // Header with back button for form
                                         if (_showForm)
-                                          Builder(
-                                            builder: (context) {
-                                              final l10n =
-                                                  AppLocalizations.of(context)!;
-                                              return Row(
-                                                children: [
-                                                  Text(
-                                                    l10n.enterCompleteAddress,
-                                                    style: const TextStyle(
-                                                      fontSize: 20,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            },
+                                          Semantics(
+                                            header: true,
+                                            child: Text(
+                                              l10n.enterCompleteAddress,
+                                              style: DsText.sectionTitle(ds).copyWith(fontSize: 20),
+                                            ),
                                           ),
 
                                         if (_showForm)
-                                          const SizedBox(height: 20),
+                                          const SizedBox(height: 16),
 
                                         // Form fields or address display
                                         if (_showForm)
@@ -1532,57 +1497,17 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                                 Row(
                                                   children: [
                                                     Expanded(
-                                                      child: SizedBox(
-                                                        height:
-                                                            isTablet(context)
-                                                                ? 40.h
-                                                                : 48,
-                                                        child: OutlinedButton(
-                                                          onPressed:
-                                                              _toggleForm,
-                                                          style: OutlinedButton
-                                                              .styleFrom(
-                                                            side: const BorderSide(
-                                                                color: AppTheme
-                                                                    .primaryColor),
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          8),
-                                                            ),
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                                    vertical:
-                                                                        14),
-                                                          ),
-                                                          child: Builder(
-                                                            builder: (context) {
-                                                              final l10n =
-                                                                  AppLocalizations.of(
-                                                                      context)!;
-                                                              return Text(
-                                                                l10n.cancel,
-                                                                style:
-                                                                    const TextStyle(
-                                                                  fontSize: 16,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  color: AppTheme
-                                                                      .primaryColor,
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ),
+                                                      child: DsButton(
+                                                        label: l10n.cancel,
+                                                        variant: DsButtonVariant.outline,
+                                                        onPressed: _toggleForm,
                                                       ),
                                                     ),
                                                     const SizedBox(width: 12),
                                                     Expanded(
-                                                      child: CustomButton(
+                                                      child: DsButton(
+                                                        label: widget.isEdit ? l10n.update : l10n.confirm,
+                                                        loading: isLoading,
                                                         onPressed: () {
                                                           log('Form state ${_formKey.currentState!.validate()}');
                                                           log('Form state ${widget.isEdit}');
@@ -1596,43 +1521,6 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                                             }
                                                           }
                                                         },
-                                                        child: isLoading
-                                                            ? const SizedBox(
-                                                                width: 20,
-                                                                height: 20,
-                                                                child:
-                                                                    CircularProgressIndicator(
-                                                                  strokeWidth:
-                                                                      2,
-                                                                  valueColor: AlwaysStoppedAnimation<
-                                                                          Color>(
-                                                                      Colors
-                                                                          .white),
-                                                                ),
-                                                              )
-                                                            : Builder(
-                                                                builder:
-                                                                    (context) {
-                                                                  final l10n =
-                                                                      AppLocalizations.of(
-                                                                          context)!;
-                                                                  return Text(
-                                                                    widget.isEdit
-                                                                        ? l10n
-                                                                            .update
-                                                                        : l10n
-                                                                            .confirm,
-                                                                    style:
-                                                                        const TextStyle(
-                                                                      fontSize:
-                                                                          16,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              ),
                                                       ),
                                                     ),
                                                   ],
@@ -1655,14 +1543,18 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   children: [
-                                                    const Icon(
-                                                      TablerIcons
-                                                          .map_pin_filled,
-                                                      color:
-                                                          AppTheme.primaryColor,
-                                                      size: 35,
+                                                    Container(
+                                                      width: 44,
+                                                      height: 44,
+                                                      decoration: BoxDecoration(
+                                                          color: ds.brandSoft, shape: BoxShape.circle),
+                                                      child: Icon(
+                                                        TablerIcons.map_pin_filled,
+                                                        color: ds.onBrandSoft,
+                                                        size: 24,
+                                                      ),
                                                     ),
-                                                    const SizedBox(width: 8),
+                                                    const SizedBox(width: 12),
                                                     Expanded(
                                                       child: Column(
                                                         crossAxisAlignment:
@@ -1673,22 +1565,17 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                                             _currentAddress
                                                                 .split(',')
                                                                 .first,
-                                                            style:
-                                                                const TextStyle(
+                                                            style: TextStyle(
                                                               fontSize: 18,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
+                                                              fontWeight: FontWeight.w800,
+                                                              color: ds.textStrong,
+                                                              height: 1.25,
                                                             ),
                                                           ),
+                                                          const SizedBox(height: 2),
                                                           Text(
                                                             _currentAddress,
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 14,
-                                                              color:
-                                                                  Colors.grey,
-                                                            ),
+                                                            style: DsText.subtitle(ds),
                                                             maxLines: 3,
                                                             overflow:
                                                                 TextOverflow
@@ -1726,104 +1613,23 @@ class _LocationPickerWidgetState extends State<LocationPickerWidget>
                                               const SizedBox(height: 20),
 
                                               // Proceed button
-                                              SizedBox(
-                                                width: double.infinity,
-                                                height: 50,
-                                                child: ElevatedButton(
-                                                  onPressed: (_isMoving ||
-                                                          _isCheckingDelivery ||
-                                                          (!_isDeliveryAvailable &&
-                                                              _deliveryMessage
-                                                                  .isNotEmpty))
-                                                      ? null
-                                                      : _confirmLocation,
-                                                  style:
-                                                      ElevatedButton.styleFrom(
-                                                    backgroundColor:
-                                                        _isDeliveryAvailable
-                                                            ? AppTheme
-                                                                .primaryColor
-                                                            : Colors.red,
-                                                    foregroundColor:
-                                                        Colors.white,
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                    elevation: 2,
-                                                  ),
-                                                  child: _isCheckingDelivery
-                                                      ? Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          children: [
-                                                            const SizedBox(
-                                                              width: 20,
-                                                              height: 20,
-                                                              child:
-                                                                  CircularProgressIndicator(
-                                                                strokeWidth: 2,
-                                                                valueColor:
-                                                                    AlwaysStoppedAnimation<
-                                                                            Color>(
-                                                                        Colors
-                                                                            .white),
-                                                              ),
-                                                            ),
-                                                            const SizedBox(width: 10),
-                                                            Builder(
-                                                              builder:
-                                                                  (context) {
-                                                                final l10n =
-                                                                    AppLocalizations.of(
-                                                                        context)!;
-                                                                return Text(
-                                                                  l10n.checkingDelivery,
-                                                                  style:
-                                                                      const TextStyle(
-                                                                    fontSize:
-                                                                        16,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ),
-                                                          ],
-                                                        )
-                                                      : Builder(
-                                                          builder: (context) {
-                                                            final l10n =
-                                                                AppLocalizations
-                                                                    .of(context)!;
-                                                            return Text(
-                                                              !widget
-                                                                      .isFromAddressPage
-                                                                  ? l10n
-                                                                      .confirmLocation
-                                                                  : (_isDeliveryAvailable
-                                                                      ? widget
-                                                                              .isEdit
-                                                                          ? l10n
-                                                                              .confirmAddressToProceed
-                                                                          : l10n
-                                                                              .addAddressToProceed
-                                                                      : l10n
-                                                                          .deliveryNotAvailable),
-                                                              style: const TextStyle(
-                                                                fontSize: 16,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
-                                                            );
-                                                          },
-                                                        ),
-                                                ),
+                                              DsButton(
+                                                destructive: !_isDeliveryAvailable,
+                                                loading: _isCheckingDelivery,
+                                                label: _isCheckingDelivery
+                                                    ? l10n.checkingDelivery
+                                                    : !widget.isFromAddressPage
+                                                        ? l10n.confirmLocation
+                                                        : (_isDeliveryAvailable
+                                                            ? widget.isEdit
+                                                                ? l10n.confirmAddressToProceed
+                                                                : l10n.addAddressToProceed
+                                                            : l10n.deliveryNotAvailable),
+                                                onPressed: (_isMoving ||
+                                                        (!_isDeliveryAvailable &&
+                                                            _deliveryMessage.isNotEmpty))
+                                                    ? null
+                                                    : (_isCheckingDelivery ? () {} : _confirmLocation),
                                               ),
                                             ],
                                           ),

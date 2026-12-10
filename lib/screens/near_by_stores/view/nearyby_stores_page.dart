@@ -1,29 +1,22 @@
+import 'package:aasyou/config/image_aspects.dart';
+import 'dart:math' as math;
 import 'dart:async';
-import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
-import 'package:aasyou/screens/near_by_stores/widgets/pickup_only_tag.dart';
+import 'package:aasyou/screens/near_by_stores/widgets/store_banner_card.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
-import 'package:aasyou/utils/widgets/recommend_badge.dart';
-import 'package:aasyou/utils/widgets/store_follow_heart.dart';
-import 'package:shimmer/shimmer.dart';
-import '../../../config/helper.dart';
-import '../../../config/image_aspects.dart';
-import '../../../config/theme.dart';
-import '../../../screens/store_follow/bloc/store_follow_bloc.dart';
-import '../../../utils/store_name_display.dart';
+import '../../../services/location/header_location.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
-import '../../../utils/widgets/custom_textfield.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 
 class NearbyStoresPage extends StatefulWidget {
   const NearbyStoresPage({super.key});
@@ -43,7 +36,6 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   late NearByStoreBloc _bloc;
-  String? _lastLocationIdentifier;
   Timer? _debounceTimer;
   String _currentSearchQuery = '';
   final FocusNode _searchFocus = FocusNode();
@@ -57,6 +49,19 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     _searchController.addListener(_onSearchChanged);
     NearbyStoresPage.searchRequests.addListener(_answerSearchRequest);
     _answerSearchRequest();
+    // The header's delivery location (#196); none chosen = nothing to fetch, the gate asks for one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchStores();
+    });
+  }
+
+  /// The shops serving the header location (its coordinates go with the request), for the current search.
+  void _fetchStores() {
+    if (!HeaderLocation.isSet) return;
+    _bloc.add(FetchNearByStores(
+      perPage: 15,
+      searchQuery: _currentSearchQuery,
+    ));
   }
 
   void _answerSearchRequest() {
@@ -91,6 +96,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     }
 
     // Trigger search
+    if (!HeaderLocation.isSet) return;
     _bloc.add(FetchNearByStores(perPage: 15, searchQuery: searchQuery));
   }
 
@@ -106,8 +112,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
 
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent - 200 &&
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200 &&
         _bloc.state is NearByStoreLoaded) {
       final state = _bloc.state as NearByStoreLoaded;
       if (!state.hasReachedMax) {
@@ -132,56 +137,40 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: true,
-      // title: AppLocalizations.of(context)?.nearbyStores ??
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        title: Text(
-          AppLocalizations.of(context)?.nearbyStores ?? 'Nearby Stores',
-          style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.tertiary,
-              fontSize: isTablet(context) ? 24 : 16.sp),
-        ),
-        bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(50), child: _buildSearchBar()),
+      backgroundColor: ds.bg,
+      appBar: DsSubPageBar(
+        title: AppLocalizations.of(context)?.nearbyStores ?? 'Nearby Stores',
+        showBack: false,
+        // Tablets: a form-width search field instead of one across the page.
+        bottom: context.isTablet
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+                  child: _buildSearchBar(),
+                ),
+              )
+            : _buildSearchBar(),
       ),
-      body: ValueListenableBuilder(
-        valueListenable: Hive.box<dynamic>('userLocationBox').listenable(),
-        builder: (context, Box<dynamic> box, _) {
-          final storedLocation = box.get('user_location');
-          final locationIdentifier = storedLocation == null
-              ? null
-              : '${storedLocation.latitude}_${storedLocation.longitude}_${storedLocation.fullAddress}_${storedLocation.area}_${storedLocation.city}_${storedLocation.pincode}';
-
-          // Refresh stores when location changes
-          if (_lastLocationIdentifier != locationIdentifier) {
-            _lastLocationIdentifier = locationIdentifier;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _bloc.add(FetchNearByStores(
-                  perPage: 15,
-                  searchQuery: _currentSearchQuery,
-                ));
-              }
-            });
-          }
-
+      // Runs off the header's delivery location (#196): "choose your location" while none is chosen, a new
+      // location fetches again (with the current search).
+      body: HeaderLocationGate(
+        onLocationChanged: (location) {
+          if (location != null) _fetchStores();
+        },
+        builder: (context, _) {
           return BlocProvider.value(
             value: _bloc,
             child: CustomRefreshIndicator(
               onRefresh: () async {
-                _bloc.add(FetchNearByStores(
-                  perPage: 15,
-                  searchQuery: _currentSearchQuery,
-                ));
+                _fetchStores();
               },
               child: BlocBuilder<NearByStoreBloc, NearByStoreState>(
                 builder: (context, state) {
-                  if (state is NearByStoreInitial ||
-                      state is NearByStoreLoading) {
+                  if (state is NearByStoreInitial || state is NearByStoreLoading) {
                     return const CustomCircularProgressIndicator();
                   }
                   if (state is NearByStoreFailed) {
@@ -197,17 +186,25 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
                     final stores = state.stores.stores;
 
                     if (stores.isEmpty) {
-                      return NoStorePage(
-                        onRetry: () {
-                          _clearSearch();
-                        },
-                      );
+                      // A search with no match: offer to clear it. No search: no shop serves this place - the
+                      // same "We're not here yet" as Home and Markets (#196).
+                      if (_currentSearchQuery.isNotEmpty) {
+                        return NoStorePage(
+                          onRetry: () {
+                            _clearSearch();
+                          },
+                        );
+                      }
+                      return const NotServedHerePage();
                     }
+
+                    if (context.isTablet) return _buildTabletGrid(context, state);
 
                     return ListView.builder(
                       clipBehavior: Clip.antiAlias,
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(top: 20),
+                      // Room under the last card for the sticky cart bar.
+                      padding: const EdgeInsets.only(top: DsSpace.sm, bottom: DsCartBar.reservedHeight),
                       controller: _scrollController,
                       itemCount: stores.length + (state.hasReachedMax ? 0 : 1),
                       itemBuilder: (context, index) {
@@ -243,39 +240,94 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     );
   }
 
+  /// Tablets: the store cards in rows of 2 (portrait) / 3 (landscape), equally tall per row, inside a
+  /// centred [DsSize.maxPageWidth] column. Same cards, taps and paging as the phone list.
+  Widget _buildTabletGrid(BuildContext context, NearByStoreLoaded state) {
+    final stores = state.stores.stores;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = math.min(constraints.maxWidth, DsSize.maxPageWidth);
+        final columns = DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: width);
+        final rows = TabletRows.rowCount(stores.length, columns);
+        return ListView.builder(
+          clipBehavior: Clip.antiAlias,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: DsSpace.sm,
+            bottom: DsCartBar.reservedHeight,
+            left: (constraints.maxWidth - width) / 2,
+            right: (constraints.maxWidth - width) / 2,
+          ),
+          controller: _scrollController,
+          itemCount: rows + (state.hasReachedMax ? 0 : 1),
+          itemBuilder: (context, row) {
+            if (row >= rows) {
+              return TabletRow(
+                columns: columns,
+                gap: 0,
+                children: List.generate(columns, (_) => const ShimmerStoreCard()),
+              );
+            }
+            // The cards bring their own 16dp side / 8dp vertical margins.
+            return TabletRow(
+              columns: columns,
+              gap: 0,
+              children: [
+                for (final store in TabletRows.rowOf(stores, row, columns))
+                  StoreCardBanner(
+                    key: Key(store.slug ?? store.id.toString()),
+                    store: store,
+                    isRecommended: store.isRecommended ?? false,
+                    onTap: () {
+                      GoRouter.of(context).push(
+                        AppRoutes.nearbyStoreDetails,
+                        extra: {
+                          'store-slug': store.slug,
+                          'store-name': store.name,
+                        },
+                      );
+                    },
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildSearchBar() {
-    return Container(
-      height: 45,
-      margin:
-          const EdgeInsetsGeometry.directional(end: 12, start: 12, bottom: 12),
-      child: ValueListenableBuilder(
-        valueListenable: _searchController,
-        builder: (context, TextEditingValue value, __) {
-          return CustomTextFormField(
-            controller: _searchController,
-            focusNode: _searchFocus,
-            hintText: AppLocalizations.of(context)!.searchForStore,
-            prefixIcon: Icons.search,
-            suffixIcon: value.text.isNotEmpty ? Icons.close : null,
-            suffixIconSemanticLabel: AppLocalizations.of(context)!.a11yClearText,
-            onSuffixIconTap: () {
-              if (_searchController.text.isNotEmpty) {
-                _clearSearch();
-              }
-            },
-            onChanged: (value) {
-              _onSearchChanged();
-            },
-            onFieldSubmitted: (value) {
-              // Immediate search on submit
-              _debounceTimer?.cancel();
-              _currentSearchQuery = value.trim();
-              _performSearch(_currentSearchQuery);
-              FocusScope.of(context).unfocus();
-            },
-          );
-        },
-      ),
+    return ValueListenableBuilder(
+      valueListenable: _searchController,
+      builder: (context, TextEditingValue value, __) {
+        return DsSearchField(
+          controller: _searchController,
+          focusNode: _searchFocus,
+          fillColor: context.ds.bg,
+          hint: AppLocalizations.of(context)!.searchForStore,
+          trailing: value.text.isNotEmpty
+              ? IconButton(
+                  tooltip: AppLocalizations.of(context)!.a11yClearText,
+                  icon: Icon(Icons.close, color: context.ds.textMuted),
+                  onPressed: () {
+                    if (_searchController.text.isNotEmpty) {
+                      _clearSearch();
+                    }
+                  },
+                )
+              : null,
+          onChanged: (value) {
+            _onSearchChanged();
+          },
+          onSubmitted: (value) {
+            // Immediate search on submit
+            _debounceTimer?.cancel();
+            _currentSearchQuery = value.trim();
+            _performSearch(_currentSearchQuery);
+            FocusScope.of(context).unfocus();
+          },
+        );
+      },
     );
   }
 }
@@ -283,6 +335,7 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
 /* -------------------------------------------------------------------------- */
 /*                               STORE CARD WIDGET                              */
 /* -------------------------------------------------------------------------- */
+/// One store on the Stores tab (also the market-detail stores list): the big cover-photo card.
 class StoreCardBanner extends StatelessWidget {
   final StoreData store;
   final VoidCallback? onTap;
@@ -297,236 +350,8 @@ class StoreCardBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double distance = store.distance ?? 0.0;
-    final double rating = double.parse(store.avgStoreRating ?? '0.0');
-    final int totalStoreFeedback = store.totalStoreFeedback!;
-    log('Store Distance ${distance.toStringAsFixed(1)}');
-
-    // Seed the Shop-Follow controller from the server snapshot so this
-    // banner and every other card showing the same store flip together
-    // the moment any one of them is tapped.
-    final int? storeId = store.id;
-    if (storeId != null) {
-      StoreFollowController.instance.seedFromStore(
-        storeId: storeId,
-        isFollowed: store.isFollowed,
-        followersCount: store.followersCount,
-      );
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.onPrimary,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ------------------- Banner + Logo + Rating -------------------
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Banner. The frame is the CANONICAL 2:1 banner shape, not a
-                // fixed pixel height: at 120px tall and full card width the
-                // box was ~2.8:1, so a correctly-cropped 2:1 banner shrank to
-                // an island with grey bars down both sides — about a quarter
-                // of the strip. Sized off the ratio it fits exactly, and
-                // `cover` means a legacy off-ratio upload fills the frame
-                // instead of letterboxing.
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: AspectRatio(
-                    aspectRatio: ImageAspects.storeBanner,
-                    child: Container(
-                      width: double.infinity,
-                      color:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: store.banner?.isNotEmpty == true
-                          ? CustomImageContainer(
-                              imagePath: store.banner!,
-                              fit: BoxFit.cover,
-                              memCacheWidth: 900,
-                            )
-                          : _gradientPlaceholder(),
-                    ),
-                  ),
-                ),
-
-                if (isRecommended)
-                  const PositionedDirectional(
-                    top: 8,
-                    start: 8,
-                    child: RecommendBadge(
-                      style: RecommendBadgeStyle.chip,
-                    ),
-                  ),
-
-                // Shop-Follow heart anchored to the banner top-right so it
-                // sits over the banner image without colliding with the
-                // overhanging logo (start) or rating pill (bottom-end).
-                if (storeId != null)
-                  PositionedDirectional(
-                    top: 8,
-                    end: 8,
-                    child: Material(
-                      color:
-                          Theme.of(context).colorScheme.surface.withValues(
-                                alpha: 0.92,
-                              ),
-                      shape: const CircleBorder(),
-                      elevation: 1,
-                      shadowColor: Colors.black.withValues(alpha: 0.18),
-                      child: StoreFollowHeart(
-                        storeId: storeId,
-                        fallbackIsFollowed: store.isFollowed ?? false,
-                        fallbackFollowersCount: store.followersCount ?? 0,
-                        iconSize: 20,
-                      ),
-                    ),
-                  ),
-
-                PositionedDirectional(
-                  start: 16,
-                  bottom: -60,
-                  child: Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      border: Border.all(
-                          color: Colors.white,
-                          width: 2,
-                          strokeAlign: BorderSide.strokeAlignCenter),
-                    ),
-                    child: ClipOval(
-                      child: store.logo?.isNotEmpty == true
-                          ? CustomImageContainer(
-                              imagePath: store.logo!,
-                              fit: BoxFit.cover,
-                            )
-                          : _iconPlaceholder(),
-                    ),
-                  ),
-                ),
-
-                // Rating badge (top-right)
-                PositionedDirectional(
-                  end: 12,
-                  bottom: -40,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(AppTheme.ratingStarIconFilled,
-                            size: 16, color: AppTheme.ratingStarColor),
-                        const SizedBox(width: 4),
-                        Text(
-                            '${rating.toStringAsFixed(1)}/5 ($totalStoreFeedback)',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .tertiary
-                                    .withValues(alpha: 0.8))),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            // ------------------- Store Info -------------------
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 40, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    store.name?.toStoreDisplayName() ?? (AppLocalizations.of(context)?.shopUnknownStore ?? "Unknown Store"),
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (store.isPickupOnly) ...[
-                    const SizedBox(height: 4),
-                    const PickupOnlyTag(),
-                  ],
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_outlined,
-                          size: 16, color: Colors.grey[600]),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          store.address ?? (AppLocalizations.of(context)?.shopNoAddress ?? "No address"),
-                          style:
-                              TextStyle(fontSize: 13, color: Colors.grey[600]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade50,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${distance.toStringAsFixed(1)} km',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.green.shade700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return StoreBannerCard(store: store, onTap: onTap, isRecommended: isRecommended);
   }
-
-  Widget _gradientPlaceholder() => Container(
-        decoration: const BoxDecoration(color: AppTheme.primaryColor),
-        child: const Center(
-            child: Icon(Icons.store, size: 50, color: Colors.white70)),
-      );
-
-  Widget _iconPlaceholder() => Container(
-        color: Colors.blue.shade50,
-        child: const Icon(Icons.store, size: 28, color: AppTheme.primaryColor),
-      );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -537,37 +362,31 @@ class ShimmerStoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+    final ds = context.ds;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.sm),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: ds.surface,
+          borderRadius: DsRadius.cardAll,
+          boxShadow: DsShadow.card(ds),
         ),
-        child: Column(
+        clipBehavior: Clip.antiAlias,
+        child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(height: 130, width: double.infinity, color: Colors.grey),
-            const SizedBox(height: 30),
+            AspectRatio(
+              aspectRatio: ImageAspects.storeBanner, // every shop banner is uploaded 2:1; any other frame cuts the name off
+              child: DsSkeleton(width: double.infinity, height: double.infinity, borderRadius: BorderRadius.zero),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 40, 16, 14),
+              padding: EdgeInsets.all(DsSpace.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(width: 200, height: 18, color: Colors.grey),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Container(width: 16, height: 16, color: Colors.grey),
-                      const SizedBox(width: 4),
-                      Expanded(
-                          child: Container(height: 13, color: Colors.grey)),
-                      const SizedBox(width: 8),
-                      Container(width: 60, height: 20, color: Colors.grey),
-                    ],
-                  ),
+                  DsSkeleton(width: 180, height: 18),
+                  SizedBox(height: DsSpace.sm),
+                  DsSkeleton(width: 120, height: 12),
                 ],
               ),
             ),

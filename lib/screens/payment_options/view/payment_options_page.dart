@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/payment_config.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/screens/cart_page/widgets/cart_shops_note.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import '../../../../l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import '../../../config/helper.dart';
 
 class PaymentOptionsPage extends StatefulWidget {
   final double totalAmount;
   final bool? isFromAddMoney;
 
+  /// The shops the order goes to (checkout only): shown under the amount so the customer sees them
+  /// before paying.
+  final List<String> shopNames;
+
   const PaymentOptionsPage({
     super.key,
     required this.totalAmount,
-    this.isFromAddMoney = false
+    this.isFromAddMoney = false,
+    this.shopNames = const [],
   });
 
   @override
@@ -24,215 +29,123 @@ class _PaymentOptionsPageState extends State<PaymentOptionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: false,
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.ordPaymentOptions,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        elevation: 0,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: Icon(
-            Icons.arrow_back_ios,
-            size: 20.sp,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        centerTitle: true,
+      backgroundColor: ds.bg,
+      appBar: DsSubPageBar(
+        title: l10n.ordPaymentOptions,
+        onBack: () => Navigator.pop(context),
       ),
-      body: Column(
+      body: ListView(
+        padding: DsLayout.pageInsets(context,
+            top: DsSpace.lg, bottom: DsSpace.xxl),
         children: [
           // Payment Summary
           _buildPaymentSummary(),
+          if (widget.shopNames.isNotEmpty && widget.isFromAddMoney != true) ...[
+            const SizedBox(height: DsSpace.md),
+            CartShopsNote(shops: widget.shopNames, boxed: true),
+          ],
+          const SizedBox(height: DsSpace.xl),
           // Payment Options
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Online Payment Methods
-                  _buildPaymentSection(
-                    title: AppLocalizations.of(context)!.onlinePaymentMethods,
-                    methods: PaymentConfig.allPaymentMethods,
-                    showAddIcon: false,
-                  ),
-                  SizedBox(height: 16.h),
-                  // Unavailable payment method message
-                  SizedBox(height: 20.h), // Bottom spacing
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: DsSpace.md),
+            child: Semantics(
+              header: true,
+              child: Text(l10n.acctPaymentSelectHint,
+                  style: DsText.sectionTitle(ds)),
             ),
           ),
+          for (final method in PaymentConfig.allPaymentMethods)
+            _buildPaymentOption(method: method),
         ],
       ),
     );
   }
 
   Widget _buildPaymentSummary() {
-    return Container(
-      margin: EdgeInsets.only(
-        bottom: 16.w
-      ),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final ds = context.ds;
+    final isFromAddMoney = widget.isFromAddMoney ?? false;
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.xl),
       child: Row(
         children: [
-          Text(
-            AppLocalizations.of(context)!.toPay,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.toPay, style: DsText.subtitle(ds)),
+                const SizedBox(height: DsSpace.xs),
+                DsAmountText(
+                  amount: widget.totalAmount,
+                  showSign: false,
+                  currencySymbol: AppHelpers.currency,
+                  style: DsText.stat(ds).copyWith(
+                      fontSize: 30, fontWeight: FontWeight.w800),
+                ),
+                if (isFromAddMoney) ...[
+                  const SizedBox(height: DsSpace.xs),
+                  Text(l10n.acctPaymentAddMoneyFor,
+                      style: DsText.caption(ds)),
+                ],
+              ],
             ),
           ),
-          SizedBox(width: 10.w,),
-          Text(
-            '${AppHelpers.currency}${widget.totalAmount.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              // customer-app-04: 16sp orange text needs 4.5:1 on light pages.
-              color: AppTheme.primaryTextColor(context),
-            ),
+          const SizedBox(width: DsSpace.md),
+          Container(
+            width: 52,
+            height: 52,
+            decoration:
+                BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+            child: Icon(Icons.account_balance_wallet_outlined,
+                size: 26, color: ds.onBrandSoft),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPaymentSection({
-    required String title,
-    required List<PaymentMethod> methods,
-    required bool showAddIcon,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onPrimary,
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
-            spreadRadius: 1,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: methods.asMap().entries.map((entry) {
-          final index = entry.key;
-          final method = entry.value;
-          final isLast = index == methods.length - 1;
-
-          return _buildPaymentOption(
-            method: method,
-            showAddIcon: showAddIcon,
-            isLast: isLast,
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption({
-    required PaymentMethod method,
-    required bool showAddIcon,
-    required bool isLast,
-  }) {
+  Widget _buildPaymentOption({required PaymentMethod method}) {
+    final ds = context.ds;
     final isEnabled = PaymentConfig.isPaymentMethodEnabledInSettings(method.id);
     final isFromAddMoney = widget.isFromAddMoney ?? false;
-    if(isEnabled){
-      if(method.type == PaymentMethodType.cod && isFromAddMoney) {
-        return const SizedBox.shrink();
-      } else {
-        return Container(
-          decoration: BoxDecoration(
-            border: isLast
-                ? null
-                : Border(
-              bottom: BorderSide(
-                color: Colors.grey.withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-          ),
-          child: ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-            leading: SizedBox(
-              width: 35.w,
-              height: 35.w,
-              child: Opacity(
-                opacity: isEnabled ? 1.0 : 0.5,
-                child: method.getDisplayWidget(size: 20.sp),
-              ),
-            ),
-            title: Text(
-              method.name,
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                color: isEnabled ? Theme.of(context).colorScheme.tertiary : Colors.grey[600],
-              ),
-            ),
-            subtitle: !isEnabled
-                ? Text(
-              AppLocalizations.of(context)!.currentlyUnavailable,
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: Colors.grey[500],
-                fontStyle: FontStyle.italic,
-              ),
-            )
-                : null,
-            trailing: showAddIcon
-                ? Container(
-              width: 24.w,
-              height: 24.w,
-              decoration: BoxDecoration(
-                color: Colors.green,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Icon(
-                Icons.add,
-                color: Colors.white,
-                size: 16.sp,
-              ),
-            )
-                : isEnabled
-                ? Icon(
-              Icons.arrow_forward_ios,
-              color: Colors.grey[400],
-              size: 16.sp,
-            )
-                : Icon(
-              Icons.block,
-              color: Colors.grey[400],
-              size: 16.sp,
-            ),
-            onTap: isEnabled && !showAddIcon
-                ? () {
-              Navigator.pop(context, method.type);
-            }
-                : null,
-          ),
-        );
-      }
+    if (!isEnabled) return const SizedBox.shrink();
+    if (method.type == PaymentMethodType.cod && isFromAddMoney) {
+      return const SizedBox.shrink();
     }
-    return const SizedBox.shrink();
+    return DsCard(
+      margin: const EdgeInsets.only(bottom: DsSpace.md),
+      padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.lg, vertical: DsSpace.md),
+      semanticLabel: method.name,
+      onTap: () {
+        Navigator.pop(context, method.type);
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              padding: const EdgeInsets.all(DsSpace.sm),
+              decoration: BoxDecoration(
+                color: ds.surfaceMuted,
+                borderRadius: DsRadius.tileAll,
+              ),
+              child: ExcludeSemantics(child: method.getDisplayWidget(size: 28)),
+            ),
+            const SizedBox(width: DsSpace.lg),
+            Expanded(
+              child: Text(method.name, style: DsText.cardTitle(ds)),
+            ),
+            Icon(Icons.chevron_right_rounded, color: ds.textMuted),
+          ],
+        ),
+      ),
+    );
   }
 }

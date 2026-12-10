@@ -15,14 +15,27 @@ class HomeMarketCategoriesLoaded extends HomeMarketCategoriesState {
   final String message;
   final bool hasReachedMax;
 
+  /// Local markets inside the market categories (`GET market-categories/sub-categories`, zone-filtered,
+  /// only markets with at least one shop). Arrives just after [categoryData]; empty until then or when the
+  /// call fails. Home's "Popular Markets" rail.
+  final List<MarketCategoryData> subMarkets;
+
   HomeMarketCategoriesLoaded({
     required this.message,
     required this.categoryData,
     required this.hasReachedMax,
+    this.subMarkets = const [],
   });
 
+  HomeMarketCategoriesLoaded copyWith({List<MarketCategoryData>? subMarkets}) => HomeMarketCategoriesLoaded(
+        message: message,
+        categoryData: categoryData,
+        hasReachedMax: hasReachedMax,
+        subMarkets: subMarkets ?? this.subMarkets,
+      );
+
   @override
-  List<Object?> get props => [message, categoryData, hasReachedMax];
+  List<Object?> get props => [message, categoryData, hasReachedMax, subMarkets];
 }
 
 class HomeMarketCategoriesFailed extends HomeMarketCategoriesState {

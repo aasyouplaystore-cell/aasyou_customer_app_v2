@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_bloc.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_event.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_state.dart';
 import 'package:aasyou/screens/user_profile/bloc/user_profile_bloc/user_profile_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
 
@@ -144,218 +142,211 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
 
-    return CustomScaffold(
-      title: l10n.emailVerification,
-      showAppBar: true,
-      showViewCart: false,
-      body: MultiBlocListener(
-        listeners: [
-          // React to "Send Verification Email" API result.
-          BlocListener<SendEmailVerificationBloc, SendEmailVerificationState>(
-            listener: (context, state) {
-              if (state is SendEmailVerificationSuccess) {
+    return MultiBlocListener(
+      listeners: [
+        // React to "Send Verification Email" API result.
+        BlocListener<SendEmailVerificationBloc, SendEmailVerificationState>(
+          listener: (context, state) {
+            if (state is SendEmailVerificationSuccess) {
+              ToastManager.show(
+                context: context,
+                message: l10n.verificationEmailSentSuccessfully,
+                type: ToastType.success,
+              );
+            } else if (state is SendEmailVerificationError) {
+              ToastManager.show(
+                context: context,
+                message: state.error,
+                type: ToastType.error,
+              );
+            }
+          },
+        ),
+        // React to "Check Verification Status" refresh result.
+        BlocListener<UserProfileBloc, UserProfileState>(
+          listener: (context, state) {
+            if (!_checkingStatus) return;
+            if (state is UserProfileLoaded) {
+              _checkingStatus = false;
+              final nowVerified =
+                  (Global.userData?.emailVerified ?? '').trim().isNotEmpty;
+              if (nowVerified) {
                 ToastManager.show(
                   context: context,
-                  message: l10n.verificationEmailSentSuccessfully,
+                  message: l10n.emailIsNowVerified,
                   type: ToastType.success,
                 );
-              } else if (state is SendEmailVerificationError) {
+                if (context.mounted) GoRouter.of(context).pop();
+              } else {
                 ToastManager.show(
                   context: context,
-                  message: state.error,
+                  message: l10n.emailStillNotVerified,
                   type: ToastType.error,
                 );
               }
-            },
-          ),
-          // React to "Check Verification Status" refresh result.
-          BlocListener<UserProfileBloc, UserProfileState>(
-            listener: (context, state) {
-              if (!_checkingStatus) return;
-              if (state is UserProfileLoaded) {
-                _checkingStatus = false;
-                final nowVerified = (Global.userData?.emailVerified ?? '')
-                    .trim()
-                    .isNotEmpty;
-                if (nowVerified) {
-                  ToastManager.show(
-                    context: context,
-                    message: l10n.emailIsNowVerified,
-                    type: ToastType.success,
-                  );
-                  if (context.mounted) GoRouter.of(context).pop();
-                } else {
-                  ToastManager.show(
-                    context: context,
-                    message: l10n.emailStillNotVerified,
-                    type: ToastType.error,
-                  );
-                }
-              } else if (state is UserProfileFailed) {
-                _checkingStatus = false;
-                ToastManager.show(
-                  context: context,
-                  message: state.error,
-                  type: ToastType.error,
-                );
-              }
-            },
-          ),
-        ],
-        child: BlocBuilder<SendEmailVerificationBloc,
-            SendEmailVerificationState>(
-          builder: (context, sendState) {
-            final isSending = sendState is SendEmailVerificationLoading;
-            final hasSent = sendState is SendEmailVerificationSuccess;
+            } else if (state is UserProfileFailed) {
+              _checkingStatus = false;
+              ToastManager.show(
+                context: context,
+                message: state.error,
+                type: ToastType.error,
+              );
+            }
+          },
+        ),
+      ],
+      child: BlocBuilder<SendEmailVerificationBloc, SendEmailVerificationState>(
+        builder: (context, sendState) {
+          final isSending = sendState is SendEmailVerificationLoading;
+          final hasSent = sendState is SendEmailVerificationSuccess;
 
-            return BlocBuilder<UserProfileBloc, UserProfileState>(
-              builder: (context, profileState) {
-                final isCheckingStatus = _checkingStatus &&
-                    profileState is UserProfileLoading;
-                final isBusy = isSending || isCheckingStatus;
+          return BlocBuilder<UserProfileBloc, UserProfileState>(
+            builder: (context, profileState) {
+              final isCheckingStatus =
+                  _checkingStatus && profileState is UserProfileLoading;
+              final isBusy = isSending || isCheckingStatus;
 
-                return Stack(
+              return CustomScaffold(
+                title: l10n.emailVerification,
+                showAppBar: true,
+                showViewCart: false,
+                backgroundColor: ds.bg,
+                bottomNavigationBar: _showAsVerified
+                    ? null
+                    : DsBottomBar(
+                        child: DsContent(
+                      maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                      child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              BlocBuilder<UserVerificationBloc,
+                                  UserVerificationState>(
+                                builder: (context, verState) {
+                                  final isVerifying = verState is VerifyingUser;
+                                  final isTaken = verState is UserVerified &&
+                                      verState.isUserVerified == true;
+                                  final disabled =
+                                      isBusy || isVerifying || isTaken;
+                                  return DsButton(
+                                    height: 52,
+                                    onPressed: disabled ? null : _onSendPressed,
+                                    label: hasSent
+                                        ? l10n.resendEmail
+                                        : l10n.sendVerificationEmail,
+                                  );
+                                },
+                              ),
+                              if (hasSent) ...[
+                                const SizedBox(height: DsSpace.sm),
+                                DsButton(
+                                  height: 52,
+                                  variant: DsButtonVariant.outline,
+                                  onPressed:
+                                      isBusy ? null : _onCheckStatusPressed,
+                                  label: l10n.checkVerificationStatus,
+                                ),
+                              ],
+                            ],
+                          ),
+                    ),
+                      ),
+                body: Stack(
                   children: [
                     SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 32.h),
+                      padding: DsLayout.pageInsets(context,
+                          top: DsSpace.lg, bottom: DsSpace.xxl),
                       child: Form(
                         key: _formKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _HeaderIcon(colorScheme: colorScheme),
-                            SizedBox(height: 18.h),
-                            _Headline(
-                              l10n: l10n,
-                              alreadyVerified: _showAsVerified,
-                              hasSent: hasSent,
-                            ),
-                            SizedBox(height: 16.h),
-                            // Editable so users with no email on file can
-                            CustomTextFormField(
-                              controller: _emailController,
-                              labelText: l10n.email,
-                              hintText: l10n.enterYourEmail,
-                              prefixIcon: Icons.email_outlined,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.done,
-                              enabled: !_showAsVerified && !isBusy,
-                              onChanged: _showAsVerified ? null : _onEmailChanged,
-                              validator: (value) {
-                                if (_showAsVerified) return null;
-                                final trimmed = (value ?? '').trim();
-                                if (trimmed.isEmpty) {
-                                  return l10n.pleaseEnterYourEmail;
-                                }
-                                if (!_emailRegex.hasMatch(trimmed)) {
-                                  return l10n.pleaseEnterAValidEmail;
-                                }
-                                return null;
-                              },
-                            ),
-                            // Inline helper row — verifying / available /
-                            if (!_showAsVerified)
-                              _EmailVerificationHelper(l10n: l10n),
-                            SizedBox(height: 24.h),
-                            if (_showAsVerified)
-                              _AlreadyVerifiedCallout(
-                                l10n: l10n,
-                                onChangePressed: isBusy
-                                    ? null
-                                    : () {
-                                        // Reset verification when entering
-                                        context
-                                            .read<UserVerificationBloc>()
-                                            .add(ResetVerification());
-                                        setState(() => _editing = true);
-                                      },
-                              )
-                            else ...[
-                              BlocBuilder<UserVerificationBloc,
-                                  UserVerificationState>(
-                                builder: (context, verState) {
-                                  final isVerifying =
-                                      verState is VerifyingUser;
-                                  final isTaken = verState is UserVerified &&
-                                      verState.isUserVerified == true;
-                                  final disabled =
-                                      isBusy || isVerifying || isTaken;
-                                  return CustomButton(
-                                    onPressed: disabled ? null : _onSendPressed,
-                                    child: Text(
-                                      hasSent
-                                          ? l10n.resendEmail
-                                          : l10n.sendVerificationEmail,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  );
-                                },
+                            DsCard(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: DsSpace.lg,
+                                  vertical: DsSpace.xxl),
+                              child: Column(
+                                children: [
+                                  AuthHeroIcon(
+                                    icon: _showAsVerified
+                                        ? Icons.mark_email_read_outlined
+                                        : Icons.mark_email_unread_outlined,
+                                    size: 80,
+                                  ),
+                                  const SizedBox(height: DsSpace.lg),
+                                  _Headline(
+                                    l10n: l10n,
+                                    alreadyVerified: _showAsVerified,
+                                    hasSent: hasSent,
+                                  ),
+                                ],
                               ),
-                              if (hasSent) ...[
-                                SizedBox(height: 12.h),
-                                OutlinedButton(
-                                  onPressed:
-                                      isBusy ? null : _onCheckStatusPressed,
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 14),
-                                    side: const BorderSide(
-                                        color: AppTheme.primaryColor),
-                                    foregroundColor: AppTheme.primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                            ),
+                            const SizedBox(height: DsSpace.md),
+                            DsFormCard(
+                              children: [
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    // Editable so users with no email on file can add one.
+                                    DsTextField(
+                                      controller: _emailController,
+                                      label: l10n.email,
+                                      hint: l10n.enterYourEmail,
+                                      prefixIcon:
+                                          const Icon(Icons.email_outlined),
+                                      keyboardType:
+                                          TextInputType.emailAddress,
+                                      textInputAction: TextInputAction.done,
+                                      enabled: !_showAsVerified && !isBusy,
+                                      onChanged: _showAsVerified
+                                          ? null
+                                          : _onEmailChanged,
+                                      validator: (value) {
+                                        if (_showAsVerified) return null;
+                                        final trimmed = (value ?? '').trim();
+                                        if (trimmed.isEmpty) {
+                                          return l10n.pleaseEnterYourEmail;
+                                        }
+                                        if (!_emailRegex.hasMatch(trimmed)) {
+                                          return l10n.pleaseEnterAValidEmail;
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                  ),
-                                  child: Text(
-                                    l10n.checkVerificationStatus,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                                    // Inline helper row — verifying / available / taken
+                                    if (!_showAsVerified)
+                                      _EmailVerificationHelper(l10n: l10n),
+                                  ],
                                 ),
+                                if (_showAsVerified)
+                                  _AlreadyVerifiedCallout(
+                                    l10n: l10n,
+                                    onChangePressed: isBusy
+                                        ? null
+                                        : () {
+                                            // Reset verification when entering edit mode
+                                            context
+                                                .read<UserVerificationBloc>()
+                                                .add(ResetVerification());
+                                            setState(() => _editing = true);
+                                          },
+                                  ),
                               ],
-                            ],
+                            ),
                           ],
                         ),
                       ),
                     ),
                     if (isBusy) const WholePageProgress(),
                   ],
-                );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _HeaderIcon extends StatelessWidget {
-  final ColorScheme colorScheme;
-  const _HeaderIcon({required this.colorScheme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.mark_email_unread_outlined,
-          size: 48,
-          color: AppTheme.primaryColor,
-        ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -374,7 +365,7 @@ class _Headline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
     final String title;
     if (alreadyVerified) {
       title = l10n.verified;
@@ -383,16 +374,15 @@ class _Headline extends StatelessWidget {
     } else {
       title = l10n.emailVerification;
     }
-    return Text(
-      title,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: hasSent && !alreadyVerified ? 14.5 : 17.5,
-        fontWeight:
-            hasSent && !alreadyVerified ? FontWeight.w500 : FontWeight.w700,
-        color: hasSent && !alreadyVerified
-            ? colorScheme.onSurfaceVariant
-            : colorScheme.onSurface,
+    final quiet = hasSent && !alreadyVerified;
+    return Semantics(
+      header: true,
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: quiet
+            ? DsText.body(ds).copyWith(color: ds.textMuted, height: 1.45)
+            : DsText.sectionTitle(ds),
       ),
     );
   }
@@ -406,6 +396,7 @@ class _EmailVerificationHelper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return BlocBuilder<UserVerificationBloc, UserVerificationState>(
       builder: (context, state) {
         String? message;
@@ -414,15 +405,12 @@ class _EmailVerificationHelper extends StatelessWidget {
 
         if (state is VerifyingUser) {
           message = l10n.verifying;
-          icon = const SizedBox(
+          icon = SizedBox(
             width: 14,
             height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppTheme.warningColor,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: ds.warning),
           );
-          color = AppTheme.warningColor;
+          color = ds.warning;
         } else if (state is UserVerified) {
           // REGISTER semantic: email must be available (not already taken).
           final taken = state.isUserVerified == true;
@@ -430,39 +418,17 @@ class _EmailVerificationHelper extends StatelessWidget {
           icon = Icon(
             taken ? Icons.cancel : Icons.check_circle,
             size: 16,
-            color: taken ? AppTheme.errorColor : AppTheme.successColor,
+            color: taken ? ds.error : ds.success,
           );
-          color = taken ? AppTheme.errorColor : AppTheme.successColor;
+          color = taken ? ds.error : ds.success;
         } else if (state is UserVerificationFailed) {
           message = l10n.unableToVerifyUser;
-          icon = const Icon(Icons.error,
-              size: 16, color: AppTheme.errorColor);
-          color = AppTheme.errorColor;
+          icon = Icon(Icons.error, size: 16, color: ds.error);
+          color = ds.error;
         }
 
         if (message == null) return const SizedBox.shrink();
-
-        return Padding(
-          padding: EdgeInsets.only(top: 6.h, left: 4.w),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                icon,
-                SizedBox(width: 6.w),
-              ],
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
+        return AuthStatusLine(text: message, icon: icon, color: color!);
       },
     );
   }
@@ -471,7 +437,7 @@ class _EmailVerificationHelper extends StatelessWidget {
 class _AlreadyVerifiedCallout extends StatelessWidget {
   final AppLocalizations l10n;
 
-  /// When non-null, a "Change" button is rendered to the right of the.
+  /// When non-null, a "Change" button is rendered to the right of the message.
   final VoidCallback? onChangePressed;
 
   const _AlreadyVerifiedCallout({
@@ -481,48 +447,37 @@ class _AlreadyVerifiedCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(left: DsSpace.lg, top: DsSpace.xs, bottom: DsSpace.xs),
       decoration: BoxDecoration(
-        color: AppTheme.successColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: AppTheme.successColor.withValues(alpha: 0.35)),
+        color: ds.successSoft,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle,
-              color: AppTheme.successColor, size: 22),
-          const SizedBox(width: 10),
+          Icon(Icons.check_circle_rounded, color: ds.success, size: 24),
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: Text(
               l10n.emailIsNowVerified,
-              style: const TextStyle(
-                fontSize: 14,
+              style: DsText.body(ds).copyWith(
                 fontWeight: FontWeight.w600,
-                color: AppTheme.successColor,
+                color: ds.textStrong,
               ),
             ),
           ),
-          if (onChangePressed != null) ...[
-            const SizedBox(width: 8),
+          if (onChangePressed != null)
             TextButton(
               onPressed: onChangePressed,
               style: TextButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: ds.brandText,
+                minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
               ),
-              child: Text(
-                l10n.change,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+              child: Text(l10n.change, style: DsText.link(ds)),
+            )
+          else
+            const SizedBox(width: DsSpace.lg),
         ],
       ),
     );

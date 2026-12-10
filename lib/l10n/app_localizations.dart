@@ -1761,6 +1761,18 @@ abstract class AppLocalizations {
   /// **'Warranty Period'**
   String get warrantyPeriod;
 
+  /// No description provided for @productWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get productWeight;
+
+  /// No description provided for @productSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (L × B × H)'**
+  String get productSize;
+
   /// No description provided for @returnable.
   ///
   /// In en, this message translates to:
@@ -7310,6 +7322,732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from {wishlistName}'**
   String a11yRemoveFromWishlist(String wishlistName);
+
+  /// No description provided for @dsViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get dsViewAll;
+
+  /// No description provided for @dsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get dsBack;
+
+  /// No description provided for @dsMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get dsMoreOptions;
+
+  /// No description provided for @dsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dsRemove;
+
+  /// No description provided for @dsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'required'**
+  String get dsRequired;
+
+  /// No description provided for @dsSelectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an option'**
+  String get dsSelectOption;
+
+  /// No description provided for @dsUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get dsUpload;
+
+  /// No description provided for @dsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get dsUnread;
+
+  /// No description provided for @dsAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to cart'**
+  String dsAddToCart(String name);
+
+  /// No description provided for @dsInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in cart'**
+  String dsInCart(int count);
+
+  /// No description provided for @dsPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String dsPercentOff(int percent);
+
+  /// No description provided for @dsPriceA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Price {price}, MRP {mrp}'**
+  String dsPriceA11y(String price, String mrp);
+
+  /// No description provided for @dsItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String dsItemCount(int count);
+
+  /// No description provided for @dsViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get dsViewCart;
+
+  /// No description provided for @dsYouSave.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount}'**
+  String dsYouSave(String amount);
+
+  /// No description provided for @dsDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km'**
+  String dsDistanceKm(String distance);
+
+  /// No description provided for @dsOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get dsOpenNow;
+
+  /// No description provided for @dsRatingA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String dsRatingA11y(String rating);
+
+  /// No description provided for @dsDeliveryIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery in {minutes} min'**
+  String dsDeliveryIn(String minutes);
+
+  /// No description provided for @dsStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dsStepDone;
+
+  /// No description provided for @dsStepNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get dsStepNow;
+
+  /// No description provided for @dsStepPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get dsStepPending;
+
+  /// No description provided for @dsVariantOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} options'**
+  String dsVariantOptions(int count);
+
+  /// No description provided for @dsShopByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by category'**
+  String get dsShopByCategory;
+
+  /// No description provided for @dsStoresNearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores near you'**
+  String get dsStoresNearYou;
+
+  /// No description provided for @dsBillTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill total'**
+  String get dsBillTotal;
+
+  /// No description provided for @dsItemsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Items total'**
+  String get dsItemsTotal;
+
+  /// No description provided for @dsProceedToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to pay'**
+  String get dsProceedToPay;
+
+  /// No description provided for @dsSoldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by {store}'**
+  String dsSoldBy(String store);
+
+  /// No description provided for @cartAddMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more items'**
+  String get cartAddMoreItems;
+
+  /// No description provided for @pdpAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get pdpAddToCart;
+
+  /// No description provided for @pdpRatingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rating} other{{count} ratings}}'**
+  String pdpRatingCount(int count);
+
+  /// No description provided for @pdpSoldByCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by'**
+  String get pdpSoldByCaption;
+
+  /// No description provided for @pdpPhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String pdpPhotoOf(int current, int total);
+
+  /// No description provided for @acctSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to see your orders, wallet and more'**
+  String get acctSignInHint;
+
+  /// No description provided for @acctGroupShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping and payments'**
+  String get acctGroupShopping;
+
+  /// No description provided for @acctGroupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get acctGroupPreferences;
+
+  /// No description provided for @acctGroupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and policies'**
+  String get acctGroupHelp;
+
+  /// No description provided for @acctWalletSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance and add money'**
+  String get acctWalletSub;
+
+  /// No description provided for @acctReferSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends and earn rewards'**
+  String get acctReferSub;
+
+  /// No description provided for @acctOrderTxnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments made for your orders'**
+  String get acctOrderTxnSub;
+
+  /// No description provided for @acctSupportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Call or email us'**
+  String get acctSupportSub;
+
+  /// No description provided for @acctRefreshBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh balance'**
+  String get acctRefreshBalance;
+
+  /// No description provided for @acctWalletBalanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your balance to pay for orders'**
+  String get acctWalletBalanceHint;
+
+  /// No description provided for @acctQuickAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick amounts'**
+  String get acctQuickAmounts;
+
+  /// No description provided for @acctCouponSaveFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String acctCouponSaveFlat(String amount);
+
+  /// No description provided for @acctCouponPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String acctCouponPercentOff(String percent);
+
+  /// No description provided for @acctCouponPercentUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off up to {amount}'**
+  String acctCouponPercentUpTo(String percent, String amount);
+
+  /// No description provided for @acctCouponMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. order {amount}'**
+  String acctCouponMinOrder(String amount);
+
+  /// No description provided for @acctCouponValidTill.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid till {date}'**
+  String acctCouponValidTill(String date);
+
+  /// No description provided for @acctCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get acctCopyCode;
+
+  /// No description provided for @acctReferFriendsJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends joined'**
+  String get acctReferFriendsJoined;
+
+  /// No description provided for @acctReferTotalEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned'**
+  String get acctReferTotalEarned;
+
+  /// No description provided for @acctReferYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your referral code'**
+  String get acctReferYourCode;
+
+  /// No description provided for @acctPaymentSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to pay'**
+  String get acctPaymentSelectHint;
+
+  /// No description provided for @acctPaymentAddMoneyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding to wallet'**
+  String get acctPaymentAddMoneyFor;
+
+  /// No description provided for @b6LoginSellerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Own a shop? Sell on AasYou'**
+  String get b6LoginSellerHint;
+
+  /// No description provided for @b6LoginTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our Terms & Conditions and Privacy Policy.'**
+  String get b6LoginTerms;
+
+  /// No description provided for @b6IntroShopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop from stores near you'**
+  String get b6IntroShopsTitle;
+
+  /// No description provided for @b6IntroShopsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries, fresh produce and more from trusted local shops, all in one app.'**
+  String get b6IntroShopsBody;
+
+  /// No description provided for @b6IntroFastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast delivery or pickup'**
+  String get b6IntroFastTitle;
+
+  /// No description provided for @b6IntroFastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your order at your door in minutes, or pick it up from the shop yourself.'**
+  String get b6IntroFastBody;
+
+  /// No description provided for @b6IntroOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and wallet, built in'**
+  String get b6IntroOffersTitle;
+
+  /// No description provided for @b6IntroOffersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use coupons and wallet money, and refer friends to save on every order.'**
+  String get b6IntroOffersBody;
+
+  /// No description provided for @b6IntroTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your order live'**
+  String get b6IntroTrackTitle;
+
+  /// No description provided for @b6IntroTrackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See every step from packing to delivery, and your rider on the way.'**
+  String get b6IntroTrackBody;
+
+  /// No description provided for @b6IntroDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get b6IntroDeliverTo;
+
+  /// No description provided for @b6IntroNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get b6IntroNearby;
+
+  /// No description provided for @b6IntroOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get b6IntroOpen;
+
+  /// No description provided for @b6IntroDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get b6IntroDelivery;
+
+  /// No description provided for @b6IntroPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get b6IntroPickup;
+
+  /// No description provided for @b6IntroRiderOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider is on the way'**
+  String get b6IntroRiderOnWay;
+
+  /// No description provided for @b6IntroCouponTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat ₹50 off'**
+  String get b6IntroCouponTitle;
+
+  /// No description provided for @b6IntroCouponBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On your first order'**
+  String get b6IntroCouponBody;
+
+  /// No description provided for @b6IntroApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get b6IntroApply;
+
+  /// No description provided for @b6IntroWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'AasYou wallet'**
+  String get b6IntroWallet;
+
+  /// No description provided for @b6IntroSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'You saved ₹68 today'**
+  String get b6IntroSaved;
+
+  /// No description provided for @b6IntroStepPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get b6IntroStepPlaced;
+
+  /// No description provided for @b6IntroStepPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get b6IntroStepPacked;
+
+  /// No description provided for @b6IntroStepOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get b6IntroStepOut;
+
+  /// No description provided for @b6IntroStepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get b6IntroStepDelivered;
+
+  /// No description provided for @ordRdStepPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get ordRdStepPlaced;
+
+  /// No description provided for @ordRdStepConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get ordRdStepConfirmed;
+
+  /// No description provided for @ordRdStepPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get ordRdStepPacked;
+
+  /// No description provided for @ordRdStepOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get ordRdStepOutForDelivery;
+
+  /// No description provided for @ordRdStepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get ordRdStepDelivered;
+
+  /// No description provided for @ordRdStepReadyForPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get ordRdStepReadyForPickup;
+
+  /// No description provided for @ordRdStepPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get ordRdStepPickedUp;
+
+  /// No description provided for @ordRdOrderNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{id}'**
+  String ordRdOrderNo(String id);
+
+  /// No description provided for @ordRdTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ordRdTotalLabel;
+
+  /// No description provided for @ordRdAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} + {count} more'**
+  String ordRdAndMore(String first, int count);
+
+  /// No description provided for @ordRdContinueShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue shopping'**
+  String get ordRdContinueShopping;
+
+  /// No description provided for @ordRdRefreshTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh location'**
+  String get ordRdRefreshTracking;
+
+  /// No description provided for @addrSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get addrSelected;
+
+  /// No description provided for @addrFullScreenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen map'**
+  String get addrFullScreenMap;
+
+  /// No description provided for @homePopularMarkets.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Markets'**
+  String get homePopularMarkets;
+
+  /// No description provided for @homeFeaturedStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured Stores'**
+  String get homeFeaturedStores;
+
+  /// No description provided for @ordCancelNotAllowedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in this order can\'t be cancelled now'**
+  String get ordCancelNotAllowedNote;
+
+  /// No description provided for @cartOrderingFromShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering from {shop}'**
+  String cartOrderingFromShop(String shop);
+
+  /// No description provided for @cartOrderingFromShops.
+  ///
+  /// In en, this message translates to:
+  /// **'You are ordering from {count} shops'**
+  String cartOrderingFromShops(int count);
+
+  /// No description provided for @cartUpdatedCheckBeforeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart was just updated. Check it, then tap again to continue.'**
+  String get cartUpdatedCheckBeforeOrder;
+
+  /// No description provided for @cartItemsNotAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} couldn\'t be added to your cart yet. Check your internet, or tap again to continue without it.'**
+  String cartItemsNotAddedYet(String items);
+
+  /// No description provided for @homeSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search markets, stores, products…'**
+  String get homeSearchPlaceholder;
+
+  /// No description provided for @homeMarketCategoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse markets near you'**
+  String get homeMarketCategoriesSubtitle;
+
+  /// No description provided for @storeAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get storeAllProducts;
+
+  /// No description provided for @storeWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get storeWhatsApp;
+
+  /// No description provided for @storeClosesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes at {time}'**
+  String storeClosesAt(String time);
+
+  /// No description provided for @storeVerifiedShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified shop'**
+  String get storeVerifiedShop;
+
+  /// No description provided for @storeCategoryTabsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product categories'**
+  String get storeCategoryTabsLabel;
+
+  /// No description provided for @storeOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at {time}'**
+  String storeOpensAt(String time);
+
+  /// No description provided for @storeOpensTomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens tomorrow at {time}'**
+  String storeOpensTomorrowAt(String time);
+
+  /// No description provided for @storeOpensDayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {day} at {time}'**
+  String storeOpensDayAt(String day, String time);
+
+  /// No description provided for @storeDayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get storeDayMon;
+
+  /// No description provided for @storeDayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get storeDayTue;
+
+  /// No description provided for @storeDayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get storeDayWed;
+
+  /// No description provided for @storeDayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get storeDayThu;
+
+  /// No description provided for @storeDayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get storeDayFri;
+
+  /// No description provided for @storeDaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get storeDaySat;
+
+  /// No description provided for @storeDaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get storeDaySun;
+
+  /// No description provided for @chooseYourLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your location'**
+  String get chooseYourLocation;
+
+  /// No description provided for @chooseYourLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your delivery location to see the markets, shops and products near you.'**
+  String get chooseYourLocationDescription;
 }
 
 class _AppLocalizationsDelegate

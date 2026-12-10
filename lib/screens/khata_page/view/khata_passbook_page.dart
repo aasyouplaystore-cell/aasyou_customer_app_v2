@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
-import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 
 import '../model/khata_models.dart';
@@ -47,55 +47,74 @@ class _KhataPassbookPageState extends State<KhataPassbookPage> {
 
     return CustomScaffold(
       showViewCart: false,
-      showAppBar: true,
-      title: widget.storeName.isNotEmpty
-          ? widget.storeName.toStoreDisplayName()
-          : l10n.meraKhata,
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(
+        title: widget.storeName.isNotEmpty
+            ? widget.storeName.toStoreDisplayName()
+            : l10n.meraKhata,
+      ),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: FutureBuilder<KhataPassbook>(
           future: _passbook,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const CustomCircularProgressIndicator();
+              return const Center(child: DsLoader());
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(32),
                 children: [
-                  const SizedBox(height: 80),
-                  Text(l10n.khataLoadFailed, textAlign: TextAlign.center)
+                  SizedBox(
+                    height: 420,
+                    child: DsEmptyState(
+                        icon: Icons.error_outline, title: l10n.khataLoadFailed),
+                  ),
                 ],
               );
             }
             final passbook = snapshot.data!;
             final entries = passbook.entries.reversed.toList();
+            final ds = context.ds;
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg, bottom: DsSpace.xxl),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                DsCard(
+                  padding: const EdgeInsets.all(DsSpace.xl),
                   child: Text(
                     khataBalanceLabel(l10n, passbook.account.balance),
                     key: const ValueKey('khata-passbook-balance'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: khataBalanceColor(
-                              context, passbook.account.balance),
-                        ),
+                    style: DsText.stat(ds).copyWith(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color:
+                          khataBalanceColor(context, passbook.account.balance),
+                    ),
                   ),
                 ),
+                const SizedBox(height: DsSpace.lg),
                 if (entries.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child:
-                        Text(l10n.khataNoEntries, textAlign: TextAlign.center),
+                  SizedBox(
+                    height: 240,
+                    child: DsEmptyState(
+                        icon: Icons.menu_book_outlined,
+                        title: l10n.khataNoEntries),
+                  )
+                else
+                  DsCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < entries.length; i++) ...[
+                          if (i > 0)
+                            Divider(height: 1, thickness: 1, color: ds.divider),
+                          KhataEntryTile(entry: entries[i]),
+                        ],
+                      ],
+                    ),
                   ),
-                for (final entry in entries) ...[
-                  KhataEntryTile(entry: entry),
-                  const Divider(height: 1),
-                ],
               ],
             );
           },

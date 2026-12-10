@@ -5,9 +5,9 @@ import 'package:heroicons_flutter/heroicons_flutter.dart';
 
 import '../../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../../bloc/user_cart_bloc/user_cart_state.dart';
-import '../../../../config/theme.dart';
 import '../../../../router/app_routes.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class HomeAppBarSection extends StatelessWidget {
   final bool canUseTabController;
@@ -35,18 +35,45 @@ class HomeAppBarSection extends StatelessWidget {
     this.notificationsAction,
   });
 
+  /// Toolbar row: the delivery location (two lines) with the bell and cart on the same centre line.
+  static const double toolbarHeight = 64;
+
+  /// Search pill (48) + 12 below it.
+  static const double searchBarHeight = 60;
+
   @override
   Widget build(BuildContext context) {
+    // Landscape tablets: the search pill keeps a form width under the address instead of running across
+    // the whole page.
+    final Widget searchField = context.isExpanded
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: DsSize.maxFormWidth),
+              child: this.searchField,
+            ),
+          )
+        : this.searchField;
+    // Customer redesign: a fixed-height white header (location row + search pill), pinned. The bottom's
+    // preferred size is its real height, so the location row never gets squeezed when the page scrolls.
     return SliverAppBar(
-      expandedHeight: canUseTabController ? 210.0 : 120,
+      expandedHeight: canUseTabController ? 210.0 : null,
+      toolbarHeight: toolbarHeight,
       floating: false,
       pinned: true,
-      elevation: 3,
-      shadowColor:
-          Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.2),
+      centerTitle: false,
+      titleSpacing: DsSpace.lg,
+      // Flat white header; once scrolled it settles on the surface colour with a hairline.
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shape: appBarOpacity < 0.5
+          ? Border(bottom: BorderSide(color: context.ds.divider))
+          : null,
       backgroundColor: Color.lerp(
         Colors.transparent,
-        isDarkMode ? const Color(0xFF0A1628) : const Color(0xFFBDDCFB),
+        context.ds.surface,
         1 - appBarOpacity,
       ),
       automaticallyImplyLeading: false,
@@ -54,20 +81,6 @@ class HomeAppBarSection extends StatelessWidget {
       flexibleSpace: Container(
         decoration: BoxDecoration(
           color: isDarkMode ? darkBackgroundColor : null,
-          gradient: isDarkMode
-              ? null
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppTheme.primaryColor,
-                    AppTheme.primaryColor,
-                    AppTheme.primaryColor.withValues(alpha: 0.55),
-                    AppTheme.primaryColor.withValues(alpha: 0.0),
-                    AppTheme.primaryColor.withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.0, 0.35, 0.60, 0.75, 1.0],
-                ),
         ),
         child: FlexibleSpaceBar(
           background: flexibleSpaceBackground,
@@ -76,7 +89,7 @@ class HomeAppBarSection extends StatelessWidget {
       actions: [
         if (notificationsAction != null) notificationsAction!,
         _buildCartAction(context),
-        const SizedBox(width: 10),
+        const SizedBox(width: DsSpace.sm),
       ],
       bottom: canUseTabController
           ? PreferredSize(
@@ -90,9 +103,9 @@ class HomeAppBarSection extends StatelessWidget {
               ),
             )
           : PreferredSize(
-              preferredSize: const Size.fromHeight(30),
+              preferredSize: const Size.fromHeight(searchBarHeight),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.only(bottom: DsSpace.md),
                 child: searchField,
               ),
             ),
@@ -123,7 +136,8 @@ class HomeAppBarSection extends StatelessWidget {
                 height: 1.0,
               ),
             ),
-            backgroundColor: Colors.red.shade600,
+            // Owner's home reference: a brand badge on the cart.
+            backgroundColor: context.ds.brand,
             textColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Icon(HeroiconsOutline.shoppingCart, color: textColor),

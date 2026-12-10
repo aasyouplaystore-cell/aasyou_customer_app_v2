@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 
 class CustomButton extends StatelessWidget {
@@ -29,16 +27,15 @@ class CustomButton extends StatelessWidget {
     final effectiveOnPressed = (isDisabled || isLoading) ? null : onPressed;
 
     return SizedBox(
-      height: height ?? (isTablet(context) ? 40.h : 48),
+      height: height ?? 48, // phone and tablet: 48dp tap target (.h is 1:1 on tablets now)
       width: width,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           // customer-app-04: white label needs 4.5:1 (was 2.9:1 on #FF6A1F).
           backgroundColor: AppTheme.primaryColorAA,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          // Customer redesign: brand pill, like every primary action of the ds kit.
+          shape: const StadiumBorder(),
           elevation: 0,
           disabledBackgroundColor: AppTheme.primaryColor.withValues(alpha: 0.5),
         ),

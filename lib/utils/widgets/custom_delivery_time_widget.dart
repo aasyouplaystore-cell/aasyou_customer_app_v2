@@ -60,14 +60,14 @@ class DeliveryTimeWidget extends StatelessWidget {
           children: [
             Image.asset(
               'assets/images/icons/clock.png',
-              height: isTablet(context) ? 18 : 12,
+              height: isTablet(context) ? 14 : 12,
             ),
             const SizedBox(width: 3),
             Text(
               '$time min',
               style: TextStyle(
                 color: const Color(0xFF004487),
-                fontSize: isTablet(context) ? 16 : 10,
+                fontSize: isTablet(context) ? 12 : 10,
                 fontFamily: AppTheme.fontFamily,
                 fontWeight: FontWeight.bold,
               ),

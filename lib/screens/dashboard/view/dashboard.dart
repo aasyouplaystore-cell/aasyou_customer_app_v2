@@ -18,6 +18,17 @@ import '../../../services/location/location_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/cart_service.dart';
 import '../../../utils/widgets/custom_toast.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+
+/// Bottom-nav item that is highlighted for shell branch [shellIndex]. The bottom nav has 4 items, but My
+/// Orders is a 5th shell branch (index 4): in single-vendor mode it is the nav's 3rd item ("My Orders"); in
+/// multi-vendor mode the Account page opens it, so Account (item 3) stays highlighted. Returning 4 there
+/// failed BottomNavigationBar's currentIndex range assert.
+@visibleForTesting
+int dashboardNavIndex(int shellIndex, {required bool singleVendor}) {
+  if (shellIndex == 4) return singleVendor ? 2 : 3;
+  return shellIndex;
+}
 
 class Dashboard extends StatefulWidget {
   final int index;
@@ -88,14 +99,10 @@ class _DashboardState extends State<Dashboard>
     }
   }
 
-  int _calculateCurrentIndex() {
-    int shellIndex = widget.navigationShell.currentIndex;
-    if (AppHelpers.systemVendorTypeIsSingle) {
-      if (shellIndex == 4) return 2;
-      return shellIndex;
-    }
-    return shellIndex;
-  }
+  int _calculateCurrentIndex() => dashboardNavIndex(
+        widget.navigationShell.currentIndex,
+        singleVendor: AppHelpers.systemVendorTypeIsSingle,
+      );
 
   void _goBranch(int index) {
     // Always reveal the bottom nav when user switches tabs — they'd expect
@@ -189,75 +196,13 @@ class _DashboardState extends State<Dashboard>
           if (didPop) return;
           await _handleBack(context);
         },
-        child: Scaffold(
-          // Listen to scroll notifications from any descendant page and
-          body: NotificationListener<UserScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: widget.navigationShell,
-          ),
-          // SizeTransition both slides the nav down and shrinks its
-          bottomNavigationBar: SizeTransition(
-            sizeFactor: _bottomNavController,
-            axisAlignment: -1,
-            child: Container(
-            height: AppHelpers.bottomNavBarHeight,
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  width: 1.0,
-                ),
-              ),
-            ),
-            // Stack the moving indicator on top of the BottomNavigationBar
-            child: BottomNavigationBar(
-              type: BottomNavigationBarType.fixed,
-              currentIndex: _currentIndex,
-              selectedItemColor: isDarkMode(context)
-                  ? AppTheme.primaryColor
-                  : Theme.of(context).colorScheme.tertiary,
-              unselectedItemColor: isDarkMode(context)
-                  ? AppTheme.darkNavUnselected // customer-app-15
-                  : Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.6),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              onTap: _goBranch,
-              items: [
-                BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 0
-                      ? RemixIcons.home_smile_fill
-                      : RemixIcons.home_smile_line),
-                  label: l10n?.home ?? 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 1
-                      ? RemixIcons.community_fill
-                      : RemixIcons.community_line),
-                  label: l10n?.cmnMarkets ?? 'Markets',
-                ),
-                if (AppHelpers.systemVendorTypeIsSingle)
-                  BottomNavigationBarItem(
-                    icon: Icon(widget.navigationShell.currentIndex == 4
-                        ? HeroiconsSolid.shoppingCart
-                        : HeroiconsOutline.shoppingCart),
-                    label: l10n?.myOrders ?? 'My Orders',
-                  )
-                else
-                  BottomNavigationBarItem(
-                    icon: Icon(widget.navigationShell.currentIndex == 2
-                        ? HeroiconsSolid.buildingStorefront
-                        : HeroiconsOutline.buildingStorefront),
-                    label: l10n?.stores ?? 'Stores',
-                  ),
-                BottomNavigationBarItem(
-                  icon: Icon(widget.navigationShell.currentIndex == 3
-                      ? HeroiconsSolid.userCircle
-                      : HeroiconsOutline.userCircle),
-                  label: l10n?.account ?? 'Account',
-                ),
-              ]),
-            ),
-          ),
+        child: DashboardNavScaffold(
+          currentIndex: _currentIndex,
+          singleVendor: AppHelpers.systemVendorTypeIsSingle,
+          onDestinationSelected: _goBranch,
+          bottomNavAnimation: _bottomNavController,
+          onUserScroll: _handleScrollNotification,
+          body: widget.navigationShell,
         ),
       ),
     );
@@ -267,5 +212,178 @@ class _DashboardState extends State<Dashboard>
   void dispose() {
     _bottomNavController.dispose();
     super.dispose();
+  }
+}
+
+/// The Dashboard's scaffold around the shell body (separate so tests can pump it without the app's
+/// plugins). Phones and portrait tablets (compact / medium): today's bottom nav, hidden on scroll down.
+/// Landscape tablets (DsBreakpoint.expanded): the same 4 destinations - labels, icons and selected index
+/// - in a NavigationRail on the left, with no hide-on-scroll (the rail never covers content).
+class DashboardNavScaffold extends StatelessWidget {
+  const DashboardNavScaffold({
+    super.key,
+    required this.currentIndex,
+    required this.singleVendor,
+    required this.onDestinationSelected,
+    required this.body,
+    this.bottomNavAnimation = kAlwaysCompleteAnimation,
+    this.onUserScroll,
+  });
+
+  /// Selected item (0..3), from [dashboardNavIndex].
+  final int currentIndex;
+  final bool singleVendor;
+  final ValueChanged<int> onDestinationSelected;
+  final Widget body;
+
+  /// 1 = bottom nav shown, 0 = hidden (scrolled away). Not used by the rail.
+  final Animation<double> bottomNavAnimation;
+  final bool Function(UserScrollNotification notification)? onUserScroll;
+
+  @override
+  Widget build(BuildContext context) {
+    return context.isExpanded ? _rail(context) : _bottomNav(context);
+  }
+
+  Widget _bottomNav(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    return Scaffold(
+      // Listen to scroll notifications from any descendant page and hide / show the bottom nav.
+      body: NotificationListener<UserScrollNotification>(
+        onNotification: onUserScroll,
+        child: body,
+      ),
+      // SizeTransition both slides the nav down and shrinks its slot.
+      bottomNavigationBar: SizeTransition(
+        sizeFactor: bottomNavAnimation,
+        axisAlignment: -1,
+        child: Container(
+          height: AppHelpers.bottomNavBarHeight,
+          decoration: BoxDecoration(
+            color: ds.surface,
+            border: Border(
+              top: BorderSide(
+                color: ds.divider,
+                width: 1.0,
+              ),
+            ),
+          ),
+          // Customer redesign: white bar, brand active item with a soft pill behind its icon.
+          child: BottomNavigationBar(
+              type: BottomNavigationBarType.fixed,
+              currentIndex: currentIndex,
+              backgroundColor: ds.surface,
+              elevation: 0,
+              selectedItemColor: isDarkMode(context) ? ds.brandText : ds.brand,
+              unselectedItemColor: isDarkMode(context)
+                  ? AppTheme.darkNavUnselected // customer-app-15
+                  : ds.textMuted,
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+              onTap: onDestinationSelected,
+              items: [
+                BottomNavigationBarItem(
+                  icon: _navIcon(context, RemixIcons.home_smile_line),
+                  activeIcon: _navIcon(context, RemixIcons.home_smile_fill, active: true),
+                  label: l10n?.home ?? 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: _navIcon(context, RemixIcons.community_line),
+                  activeIcon: _navIcon(context, RemixIcons.community_fill, active: true),
+                  label: l10n?.cmnMarkets ?? 'Markets',
+                ),
+                if (singleVendor)
+                  BottomNavigationBarItem(
+                    icon: _navIcon(context, HeroiconsOutline.shoppingCart),
+                    activeIcon: _navIcon(context, HeroiconsSolid.shoppingCart, active: true),
+                    label: l10n?.myOrders ?? 'My Orders',
+                  )
+                else
+                  BottomNavigationBarItem(
+                    icon: _navIcon(context, HeroiconsOutline.buildingStorefront),
+                    activeIcon: _navIcon(context, HeroiconsSolid.buildingStorefront, active: true),
+                    label: l10n?.stores ?? 'Stores',
+                  ),
+                BottomNavigationBarItem(
+                  icon: _navIcon(context, HeroiconsOutline.userCircle),
+                  activeIcon: _navIcon(context, HeroiconsSolid.userCircle, active: true),
+                  label: l10n?.account ?? 'Account',
+                ),
+              ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _rail(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    final dark = isDarkMode(context);
+    final selected = dark ? ds.brandText : ds.brand;
+    final unselected = dark ? AppTheme.darkNavUnselected : ds.textMuted;
+    NavigationRailDestination dest(IconData icon, IconData activeIcon, String label) => NavigationRailDestination(
+          icon: Icon(icon, size: 24),
+          selectedIcon: Icon(activeIcon, size: 24),
+          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        );
+    return Scaffold(
+      backgroundColor: ds.bg,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ColoredBox(
+            color: ds.surface,
+            child: SafeArea(
+              right: false,
+              child: NavigationRail(
+                key: const ValueKey('dashboard-rail'),
+                minWidth: DsSize.railWidth,
+                backgroundColor: ds.surface,
+                selectedIndex: currentIndex,
+                onDestinationSelected: onDestinationSelected,
+                labelType: NavigationRailLabelType.all,
+                groupAlignment: -0.85,
+                useIndicator: true,
+                indicatorColor: ds.brandSoft,
+                selectedIconTheme: IconThemeData(color: selected, size: 24),
+                unselectedIconTheme: IconThemeData(color: unselected, size: 24),
+                selectedLabelTextStyle: TextStyle(
+                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 12, color: selected),
+                unselectedLabelTextStyle: TextStyle(
+                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w500, fontSize: 12, color: unselected),
+                destinations: [
+                  dest(RemixIcons.home_smile_line, RemixIcons.home_smile_fill, l10n?.home ?? 'Home'),
+                  dest(RemixIcons.community_line, RemixIcons.community_fill, l10n?.cmnMarkets ?? 'Markets'),
+                  if (singleVendor)
+                    dest(HeroiconsOutline.shoppingCart, HeroiconsSolid.shoppingCart, l10n?.myOrders ?? 'My Orders')
+                  else
+                    dest(HeroiconsOutline.buildingStorefront, HeroiconsSolid.buildingStorefront,
+                        l10n?.stores ?? 'Stores'),
+                  dest(HeroiconsOutline.userCircle, HeroiconsSolid.userCircle, l10n?.account ?? 'Account'),
+                ],
+              ),
+            ),
+          ),
+          VerticalDivider(width: 1, thickness: 1, color: ds.divider),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+
+  /// Nav icon; the active one sits on a soft brand pill (Paytm / vendor app bottom bar).
+  Widget _navIcon(BuildContext context, IconData icon, {bool active = false}) {
+    if (!active) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Icon(icon, size: 24),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      decoration: ShapeDecoration(color: context.ds.brandSoft, shape: const StadiumBorder()),
+      child: Icon(icon, size: 24),
+    );
   }
 }

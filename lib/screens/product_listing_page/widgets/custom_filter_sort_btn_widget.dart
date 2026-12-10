@@ -1,43 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// "Filter" / "Sort" pill of a product listing (also used on the store page). An outlined pill with a
+/// small icon; [selected] (a filter or sort is active) turns it into the soft brand pill with a tick.
 class CustomFilterSortBtnWidget extends StatelessWidget {
   final IconData iconData;
   final String buttonName;
   final VoidCallback onTap;
+  final bool selected;
   const CustomFilterSortBtnWidget({
     super.key,
     required this.iconData,
     required this.buttonName,
     required this.onTap,
+    this.selected = false,
 });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return DsPillChip(
+      label: buttonName,
+      icon: iconData,
+      selected: selected,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 6,
-            vertical: 6
-        ),
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                width: 1.0
-            )
-        ),
-        child: Row(
-          children: [
-            Icon(iconData, size: 18,),
-            const SizedBox(width: 5,),
-            Text(buttonName),
-            const SizedBox(width: 5,),
-            const Icon(TablerIcons.chevron_down, size: 15,)
-          ],
-        ),
-      ),
     );
   }
 }

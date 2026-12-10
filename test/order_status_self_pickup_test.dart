@@ -22,6 +22,22 @@ void main() {
           OrderStatus.readyForPickup);
     });
 
+    test('maps the order statuses the server really sends (OrderStatusEnum)', () {
+      expect(OrderStatusX.fromString('pending'), OrderStatus.placed);
+      expect(OrderStatusX.fromString('awaiting_store_response'), OrderStatus.placed);
+      expect(OrderStatusX.fromString('partially_accepted'), OrderStatus.partiallyAccepted);
+      // These three parsed to unknown before (hero pill "UNKNOWN", raw code as the headline, no timeline).
+      expect(OrderStatusX.fromString('accepted_by_seller'), OrderStatus.confirmed);
+      expect(OrderStatusX.fromString('rejected_by_seller'), OrderStatus.cancelled);
+      expect(OrderStatusX.fromString('collected'), OrderStatus.outForDelivery);
+      expect(OrderStatusX.fromString('preparing'), OrderStatus.preparing);
+      expect(OrderStatusX.fromString('assigned'), OrderStatus.assigned);
+      expect(OrderStatusX.fromString('out_for_delivery'), OrderStatus.outForDelivery);
+      expect(OrderStatusX.fromString('delivered'), OrderStatus.delivered);
+      expect(OrderStatusX.fromString('cancelled'), OrderStatus.cancelled);
+      expect(OrderStatusX.fromString('failed'), OrderStatus.failed);
+    });
+
     test('picked up is terminal and re-orderable, never returnable or trackable', () {
       const s = OrderStatus.pickedUpByCustomer;
       expect(s.isTerminal, isTrue);

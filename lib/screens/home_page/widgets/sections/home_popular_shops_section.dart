@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../config/helper.dart';
@@ -10,6 +9,9 @@ import '../../../../utils/widgets/popular_shop_card.dart';
 import '../../../near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import '../../../near_by_stores/model/near_by_store_model.dart';
 import '../../../store_follow/bloc/store_follow_bloc.dart';
+import 'home_section_frame.dart';
+
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Home tab section: "Followed Shops".
 ///
@@ -42,8 +44,8 @@ class HomePopularShopsSection extends StatelessWidget {
     return 2;
   }
 
-  /// Max grid rows to keep the section compact - the "See All" link routes
-  /// to the full store list when the user follows more than fit.
+  /// Max grid rows to keep the section compact - "View all" opens every
+  /// followed shop (#240).
   int _maxVisible(BuildContext context) {
     final cols = _crossAxisCount(context);
     return cols * 2; // 2 rows
@@ -109,54 +111,55 @@ class _LoadedSection extends StatelessWidget {
     final visible =
         stores.length > maxVisible ? stores.sublist(0, maxVisible) : stores;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeading(),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final spacing = 12.w;
-              final tileWidth =
-                  (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
-                      crossAxisCount;
-              // One measurement for the whole grid: every tile reserves the
-              // same name height, so they all fill their cell exactly.
-              final nameLines = popularShopNameLines(
-                context,
-                names: visible.map((s) => s.name),
-                tileWidth: tileWidth,
-              );
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: visible.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: spacing,
-                  mainAxisSpacing: 12.h,
-                  // Measured, not guessed. The old `childAspectRatio: 0.68`
-                  // was a fixed ratio the card's real content never matched,
-                  // so every tile carried a blank strip under the rating row.
-                  mainAxisExtent: popularShopTileExtent(
-                    context,
-                    tileWidth: tileWidth,
-                    nameLines: nameLines,
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  return PopularShopCard(
-                    store: visible[index],
-                    nameLines: nameLines,
-                  );
-                },
-              );
-            },
-          ),
+    return HomeSection(
+      title: AppLocalizations.of(context)?.shopFollowedShops ?? 'Followed Shops',
+      // #240: every followed shop, not the nearby list.
+      onViewAll: () => GoRouter.of(context).push(AppRoutes.followedShops),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const spacing = DsSpace.md;
+            final tileWidth =
+                (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+                    crossAxisCount;
+            // One measurement for the whole grid: every tile reserves the
+            // same name height, so they all fill their cell exactly.
+            final nameLines = popularShopNameLines(
+              context,
+              names: visible.map((s) => s.name),
+              tileWidth: tileWidth,
+            );
+            return GridView.builder(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: visible.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: spacing,
+                mainAxisSpacing: spacing,
+                // Measured, not guessed. The old `childAspectRatio: 0.68`
+                // was a fixed ratio the card's real content never matched,
+                // so every tile carried a blank strip under the rating row.
+                // +1: room for the dark theme's 0.5dp card hairline.
+                mainAxisExtent: popularShopTileExtent(
+                      context,
+                      tileWidth: tileWidth,
+                      nameLines: nameLines,
+                    ) +
+                    1,
+              ),
+              itemBuilder: (context, index) {
+                return PopularShopCard(
+                  store: visible[index],
+                  nameLines: nameLines,
+                );
+              },
+            );
+          },
         ),
-        SizedBox(height: 8.h),
-      ],
+      ),
     );
   }
 }
@@ -170,51 +173,4 @@ double popularShopTileExtent(
 }) {
   return (tileWidth / kStoreBannerAspect) +
       popularShopCardBodyHeight(context, nameLines: nameLines);
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 10.w,
-        right: 10.w,
-        top: 10.h,
-        bottom: 6.h,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              l10n?.shopFollowedShops ?? 'Followed Shops',
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(8.r),
-            onTap: () => GoRouter.of(context).push(AppRoutes.nearbyStores),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-              child: Text(
-                l10n?.seeAll ?? 'See All',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.tertiary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

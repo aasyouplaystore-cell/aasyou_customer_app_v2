@@ -9,6 +9,7 @@ import 'package:aasyou/utils/widgets/animated_button.dart';
 import '../../../config/helper.dart';
 import '../../../utils/widgets/custom_dotted_divider.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class BillSummaryWidget extends StatelessWidget {
   final double itemsOriginalPrice;
@@ -67,8 +68,9 @@ class BillSummaryWidget extends StatelessWidget {
     final totalPayable = this.totalPayable;
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        color: context.ds.surface,
+        borderRadius: DsRadius.cardAll,
+        boxShadow: DsShadow.card(context.ds),
       ),
       child: Padding(
         padding: EdgeInsets.only(
@@ -83,7 +85,7 @@ class BillSummaryWidget extends StatelessWidget {
             Text(
               l10n?.billDetails ?? 'Bill details',
               style: TextStyle(
-                fontSize: isTablet(context) ? 24 : 18,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.tertiary,
               ),
@@ -130,25 +132,25 @@ class BillSummaryWidget extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bolt,
                       size: 18,
-                      color: AppTheme.primaryColor,
+                      color: context.ds.brandText,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       l10n?.rushDeliveryActive ?? 'Rush Delivery Active',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
+                        color: context.ds.brandText,
                       ),
                     ),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor,
+                        color: context.ds.brandText,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -452,14 +454,14 @@ class BillSummaryWidget extends StatelessWidget {
                           const Icon(
                             TablerIcons.download,
                             size: 20,
-                            color: AppTheme.primaryColor,
+                            color: context.ds.brandText,
                           ),
                           const SizedBox(width: 10),
                           Text(
                             l10n?.downloadInvoice ?? 'Download Invoice',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
-                              color: AppTheme.primaryColor,
+                              color: context.ds.brandText,
                             ),
                           ),
                         ],
@@ -624,9 +626,9 @@ class BillSummaryWidget extends StatelessWidget {
               if (additionalInfo != null)
                 Text(
                   additionalInfo,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: AppTheme.primaryColor,
+                    color: context.ds.brandText,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

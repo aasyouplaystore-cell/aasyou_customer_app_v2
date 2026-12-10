@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
-import '../../../config/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../model/product_review_model.dart';
 import '../view/product_detail_page.dart';
 
+/// Rating summary: the average in big type with stars and the review count, and the 5-to-1 breakdown.
 class RatingInfoCard extends StatelessWidget {
   final ProductReviewData reviewModel;
   const RatingInfoCard({super.key, required this.reviewModel});
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     final reviewData = reviewModel.data;
 
     // Safe parsing with fallbacks
@@ -28,10 +30,10 @@ class RatingInfoCard extends StatelessWidget {
     };
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: const EdgeInsets.all(DsSpace.lg),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onPrimary,
-        borderRadius: BorderRadius.circular(12.r),
+        color: ds.isDark ? ds.surfaceMuted : ds.bg,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Row(
         children: [
@@ -43,27 +45,27 @@ class RatingInfoCard extends StatelessWidget {
                 Text(
                   rating.toStringAsFixed(1),
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary,
-                    fontSize: 48.sp,
-                    fontWeight: FontWeight.w900,
+                    color: ds.textStrong,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w800,
+                    height: 1.1,
                   ),
                 ),
+                const SizedBox(height: DsSpace.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: _buildDynamicStarRating(rating),
+                  children: _buildDynamicStarRating(ds, rating),
                 ),
-                SizedBox(height: 4.h),
+                const SizedBox(height: DsSpace.xs),
                 Text(
                   AppLocalizations.of(context)!.nReviews(totalReviews),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 14.sp,
-                  ),
+                  textAlign: TextAlign.center,
+                  style: DsText.caption(ds),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 24.w),
+          const SizedBox(width: DsSpace.lg),
 
           // Right side - Rating breakdown
           Expanded(
@@ -85,15 +87,16 @@ class RatingInfoCard extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildDynamicStarRating(double rating) {
+  List<Widget> _buildDynamicStarRating(DsPalette ds, double rating) {
+    final empty = ds.isDark ? ds.divider : const Color(0xFFD1D5DB);
     List<Widget> stars = [];
     for (int i = 1; i <= 5; i++) {
       if (i <= rating) {
-        stars.add(Icon(AppTheme.ratingStarIconFilled, color: AppTheme.ratingStarColor, size: 18.sp));
+        stars.add(const Icon(AppTheme.ratingStarIconFilled, color: AppTheme.ratingStarColor, size: 18));
       } else if (i - 0.5 <= rating) {
-        stars.add(Icon(AppTheme.ratingStarIconHalfFilled, color: AppTheme.ratingStarColor, size: 18.sp));
+        stars.add(const Icon(AppTheme.ratingStarIconHalfFilled, color: AppTheme.ratingStarColor, size: 18));
       } else {
-        stars.add(Icon(AppTheme.ratingStarIconFilled, color:Colors.grey, size: 18.sp));
+        stars.add(Icon(AppTheme.ratingStarIconFilled, color: empty, size: 18));
       }
     }
     return stars;

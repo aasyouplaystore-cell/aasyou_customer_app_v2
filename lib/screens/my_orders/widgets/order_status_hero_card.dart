@@ -1,85 +1,101 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/my_orders/model/order_detail_model.dart';
 import 'package:aasyou/screens/my_orders/model/order_status.dart';
+import 'package:aasyou/screens/my_orders/model/order_status_tone.dart';
+import 'package:aasyou/screens/my_orders/model/order_timeline.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:intl/intl.dart';
 
 class OrderStatusHeroCard extends StatelessWidget {
   final OrderDetailData order;
   final OrderStatus status;
 
+  /// Opens live tracking; the "Track your order" button shows only when this is set.
+  final VoidCallback? onTrack;
+
   const OrderStatusHeroCard({
     super.key,
     required this.order,
     required this.status,
+    this.onTrack,
   });
 
   @override
   Widget build(BuildContext context) {
-    final palette = status.palette(context);
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
 
     final headline = _buildHeadline(context, l10n);
     final secondary = _buildSecondary(context, l10n);
     final pill = _statusLabel(l10n);
+    final steps = l10n == null
+        ? const <DsTimelineStep>[]
+        : buildOrderTimelineSteps(
+            l10n,
+            status,
+            selfPickup: (order.deliveryMode ?? '') == 'self_pickup',
+            placedAt: order.createdAt,
+            doneAt: order.updatedAt,
+          );
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: palette.bg,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(999.r),
-                ),
-                child: Text(
-                  pill,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w500,
-                    color: palette.fg,
-                    letterSpacing: 0.3,
-                  ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: DsStatusPill(label: pill, tone: status.tone, icon: status.icon),
                 ),
               ),
+              const SizedBox(width: DsSpace.sm),
               if (order.id != null)
-                Text(
-                  '#${order.id}',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    color: palette.accent,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm + 2, vertical: DsSpace.xs),
+                  decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.pillAll),
+                  child: Text(
+                    '#${order.id}',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ds.text),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: 6.h),
-          Text(
-            headline,
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w500,
-              color: palette.fg,
+          const SizedBox(height: DsSpace.md),
+          Semantics(
+            header: true,
+            child: Text(
+              headline,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                color: ds.textStrong,
+              ),
             ),
           ),
-          SizedBox(height: 2.h),
-          Text(
-            secondary,
-            style: TextStyle(
-              fontSize: 11.sp,
-              color: palette.accent,
+          if (secondary.isNotEmpty) ...[
+            const SizedBox(height: DsSpace.xs),
+            Text(secondary, style: DsText.subtitle(ds).copyWith(fontSize: 14)),
+          ],
+          if (onTrack != null) ...[
+            const SizedBox(height: DsSpace.lg),
+            DsButton(
+              label: l10n?.ordTrackYourOrder ?? 'Track your order',
+              icon: TablerIcons.map_pin,
+              onPressed: onTrack,
             ),
-          ),
+          ],
+          if (steps.isNotEmpty) ...[
+            const SizedBox(height: DsSpace.lg),
+            Divider(height: 1, color: ds.divider),
+            const SizedBox(height: DsSpace.lg),
+            DsOrderTimeline(steps: steps),
+          ],
         ],
       ),
     );

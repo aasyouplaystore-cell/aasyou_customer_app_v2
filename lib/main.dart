@@ -19,6 +19,7 @@ import 'app/app_bootstrap.dart';
 import 'app/app_startup_listener.dart';
 import 'config/app_locales.dart';
 import 'config/global.dart';
+import 'config/helper.dart';
 import 'config/dependency_injection_container.dart';
 import 'config/global_bloc_providers.dart';
 import 'config/theme.dart';
@@ -83,6 +84,7 @@ class _AnimatedThemeWrapper extends StatelessWidget {
                   return GestureDetector(
                     onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
                     child: ScreenUtilInit(
+                      designSize: screenUtilDesignSize(context),
                       child: SafeArea(
                         top: false,
                         bottom: Platform.isIOS ? false : true,

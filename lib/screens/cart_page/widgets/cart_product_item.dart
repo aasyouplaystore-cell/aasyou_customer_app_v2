@@ -15,7 +15,6 @@ import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/save_for_later_page/bloc/save_for_later_bloc/save_for_later_event.dart';
 import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_dotted_divider.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:open_filex/open_filex.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_event.dart';
@@ -33,6 +32,7 @@ import 'addon_edit_bottom_sheet.dart';
 import 'package:path/path.dart' as path;
 import 'package:aasyou/config/app_locales.dart';
 import 'package:aasyou/utils/store_name_display.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 
 class CartItemAttachment {
@@ -150,11 +150,14 @@ class CartWidget extends StatelessWidget {
     final groupedStores = groupCartItemsByStore(items);
     return Column(
       children: groupedStores.map((storeGroup) {
+        final ds = context.ds;
         return Container(
-          margin: EdgeInsets.only(bottom: 9.h),
+          margin: const EdgeInsets.only(bottom: DsSpace.md),
           decoration: BoxDecoration(
-            color: backgroundColor ?? Theme.of(context).colorScheme.tertiary,
-            borderRadius: BorderRadius.circular(16.r),
+            color: backgroundColor ?? ds.surface,
+            borderRadius: DsRadius.cardAll,
+            boxShadow: DsShadow.card(ds),
+            border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
           ),
           child: Column(
             children: [
@@ -198,9 +201,9 @@ class CartWidget extends StatelessWidget {
                     }
 
                   },
-                  borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(16.r),
-                      bottomRight: Radius.circular(16.r)
+                  borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(DsRadius.card),
+                      bottomRight: Radius.circular(DsRadius.card)
                   ),
                   child: Ink(
                     child: Opacity(
@@ -213,16 +216,16 @@ class CartWidget extends StatelessWidget {
                           children: [
                             Icon(
                               TablerIcons.circle_plus,
-                              size: isTablet(context) ? 28 : 18.r,
-                              color: (storeGroup.storeStatus == false) ? Theme.of(context).colorScheme.outlineVariant : AppTheme.primaryColor,
+                              size: 20,
+                              color: (storeGroup.storeStatus == false) ? ds.textMuted : ds.brandText,
                             ),
-                            SizedBox(width: 5.w,),
+                            const SizedBox(width: 6),
                             Text(
-                              AppLocalizations.of(context)!.addMoreItemsTapped,
+                              AppLocalizations.of(context)!.cartAddMoreItems,
                               style: TextStyle(
-                                  color: (storeGroup.storeStatus == false) ? Theme.of(context).colorScheme.outlineVariant : AppTheme.primaryColor,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: isTablet(context) ? 20 : 14.sp
+                                  color: (storeGroup.storeStatus == false) ? ds.textMuted : ds.brandText,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14
                               ),
                             )
                           ],
@@ -319,14 +322,8 @@ class _StoreCartSectionState extends State<StoreCartSection> {
 
   Widget _buildStoreHeader(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Theme.of(context).colorScheme.secondary : Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16.r),
-          topRight: Radius.circular(16.r),
-        ),
-      ),
-      padding: widget.padding ?? const EdgeInsets.all(16),
+      // Customer redesign: the shop card carries the fill.
+      padding: widget.padding ?? const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -337,8 +334,10 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               maxLines: 3,
               style: widget.headerTextStyle ??
                   TextStyle(
-                    fontSize: isTablet(context) ? 24 : 15.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                    color: context.ds.textStrong,
                     fontFamily: AppTheme.fontFamily,
                   ),
             ),
@@ -362,9 +361,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
             AppLocalizations.of(context)?.shopProductCount(widget.items.length) ?? '${widget.items.length} Product${widget.items.length != 1 ? 's' : ''}',
             style: widget.deliveryTextStyle ??
                 TextStyle(
-                  fontSize: isTablet(context) ? 18 : 12.sp,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 12.5,
+                  color: context.ds.textMuted,
+                  fontWeight: FontWeight.w500,
                   fontFamily: AppTheme.fontFamily,
                 ),
           ),
@@ -380,7 +379,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
 
       // Backgrounds (same as before)
       background: Container(
-        color: AppTheme.primaryColor,
+        color: context.ds.brand,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.centerLeft,
         child: Row(
@@ -474,7 +473,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
         opacity: (widget.storeStatus == false) ? 0.3 : 1,
         child: Container(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: isDarkMode(context) ? Colors.grey.shade800 : Colors.grey[200]!, width: 0.5)),
+            border: Border(top: BorderSide(color: context.ds.divider, width: 0.5)),
           ),
           padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           child: Column(
@@ -494,17 +493,23 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildProductImage(item.product!.image!),
+                          _buildProductImage(item.product!.image!, item.product?.name ?? ''),
                           SizedBox(width: 10.w),
                           Expanded(child: _buildProductInfo(item)),
                         ],
                       ),
                     ),
                   ),
-                  SizedBox(width: 10.w),
-                  _buildQuantityControl(item),
-                  SizedBox(width: 12.w),
-                  _buildPriceSection(item),
+                  const SizedBox(width: 8),
+                  // Customer redesign: stepper with the line total under it (Instamart cart row).
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildQuantityControl(item),
+                      _buildPriceSection(item),
+                    ],
+                  ),
                 ],
               ),
 
@@ -521,24 +526,21 @@ class _StoreCartSectionState extends State<StoreCartSection> {
     );
   }
 
-  Widget _buildProductImage(String imageUrl) {
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Theme.of(context).colorScheme.surface,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: CustomImageContainer(imagePath: imageUrl, fit: BoxFit.contain,),
+  Widget _buildProductImage(String imageUrl, String name) {
+    return SizedBox(
+      width: 60,
+      height: 60,
+      child: DsNetImage(
+        path: imageUrl,
+        fallbackText: name,
+        padding: const EdgeInsets.all(4),
+        memCacheWidth: 180,
       ),
     );
   }
 
   Widget _buildProductInfo(CartItem item) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     final String variantTitle = item.variant?.title ?? '';
     final String addonsText = item.addons
@@ -558,8 +560,10 @@ class _StoreCartSectionState extends State<StoreCartSection> {
           Text(
             item.product!.name!,
             style: TextStyle(
-                fontSize: isTablet(context) ? 20 : 12.sp,
-                fontWeight: FontWeight.w500,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+                color: context.ds.textStrong,
                 fontFamily: AppTheme.fontFamily),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -570,11 +574,10 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               child: Text(
                 description,
                 style: TextStyle(
-                  fontSize: isTablet(context) ? 15 : 10.sp,
-                  fontWeight: FontWeight.w300,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
                   fontFamily: AppTheme.fontFamily,
-                  color: theme.colorScheme.tertiary
-                      .withValues(alpha: 0.75),
+                  color: context.ds.textMuted,
                   height: 1.3,
                 ),
                 maxLines: 5,
@@ -606,17 +609,17 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                       Text(
                         l10n?.edit ?? 'Edit',
                         style: TextStyle(
-                          fontSize: isTablet(context) ? 15 : 11.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: context.ds.brandText,
                           fontFamily: AppTheme.fontFamily,
                         ),
                       ),
                       SizedBox(width: 2.w),
                       Icon(
                         Icons.arrow_right,
-                        size: isTablet(context) ? 18 : 14.r,
-                        color: AppTheme.primaryColor,
+                        size: 16,
+                        color: context.ds.brandText,
                       ),
                     ],
                   ),
@@ -648,31 +651,26 @@ class _StoreCartSectionState extends State<StoreCartSection> {
 
         if (item.variant!.stock! <= 0) {
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(6),
+              color: context.ds.errorSoft,
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               AppLocalizations.of(context)!.outOfStock,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
+              style: DsText.pill(context.ds.error),
             ),
           );
         }
 
-        return Container(
-          height: 34,
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[400]!),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+        return SizedBox(
+          width: 108,
+          child: DsCartStepper(
+            quantity: displayQty,
+            productName: item.product?.name,
+            onAdd: null,
               // Minus / Remove
-              _buildQtyBtn(
-                icon: Icons.remove,
-                onTap: () {
+              onDecrement: () {
                   HapticFeedback.lightImpact();
                   if (displayQty <= item.product!.quantityStepSize!) {
                     // Remove from local
@@ -703,24 +701,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                     ));
                   }
                 },
-              ),
-
-              // Quantity display
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  '$displayQty',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
 
               // Plus
-              _buildQtyBtn(
-                icon: Icons.add,
-                onTap: () {
+              onIncrement: () {
                   HapticFeedback.lightImpact();
                   final newQty = displayQty + item.product!.quantityStepSize!;
                   // Update local
@@ -756,29 +739,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                   ));
                   // Trigger server update
                 },
-              ),
-            ],
           ),
         );
       },
-    );
-  }
-
-  Widget _buildQtyBtn({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Icon(
-          icon,
-          size: 18,
-          color: AppTheme.primaryColor,
-        ),
-      ),
     );
   }
 
@@ -834,7 +797,7 @@ class _StoreCartSectionState extends State<StoreCartSection> {
         final String formattedRegular = PriceUtils.formatPrice(totalRegular);
 
         return SizedBox(
-          width: isTablet(context) ? 80 : 70,
+          width: 70,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
@@ -844,12 +807,11 @@ class _StoreCartSectionState extends State<StoreCartSection> {
                 Text(
                   formattedRegular,
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 16 : 11.sp,
+                    fontSize: 12,
                     fontFamily: AppTheme.fontFamily,
-                    color: widget.originalPriceColor ?? Colors.grey[600],
+                    color: context.ds.textMuted,
                     decoration: TextDecoration.lineThrough,
-                    decorationColor: Colors.grey[600],
-                    decorationThickness: 1.5,
+                    decorationColor: context.ds.textMuted,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -859,8 +821,9 @@ class _StoreCartSectionState extends State<StoreCartSection> {
               Text(
                 formattedMain,
                 style: TextStyle(
-                  fontSize: isTablet(context) ? 20 : 14.sp,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
+                  color: context.ds.textStrong,
                   fontFamily: AppTheme.fontFamily,
                 ),
               ),
@@ -1092,6 +1055,74 @@ class _StoreCartSectionState extends State<StoreCartSection> {
   }
 
   void _showAttachmentOptions(CartItem item) {
+    if (dsSheetAsDialog(context)) {
+      showDsDialogSheet(
+      context,
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context)?.shopAddAttachment ?? 'Add Attachment',
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppLocalizations.of(context)?.shopChooseFileType ?? 'Choose file type to upload',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                _buildAttachmentOption(
+                  icon: TablerIcons.photo,
+                  label: AppLocalizations.of(context)!.imagesLabel,
+                  subtitle: AppLocalizations.of(context)!.imagesSubtitle,
+                  color: Colors.green,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'image');
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildAttachmentOption(
+                  icon: TablerIcons.file_type_pdf,
+                  label: AppLocalizations.of(context)!.pdfDocumentLabel,
+                  subtitle: AppLocalizations.of(context)!.pdfDocumentSubtitle,
+                  color: Colors.red,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'pdf');
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildAttachmentOption(
+                  icon: TablerIcons.file_type_docx,
+                  label: AppLocalizations.of(context)!.wordDocumentLabel,
+                  subtitle: AppLocalizations.of(context)!.wordDocumentSubtitle,
+                  color: Colors.blue,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickFile(item, 'docx');
+                  },
+                ),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(

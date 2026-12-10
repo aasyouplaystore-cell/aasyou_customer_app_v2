@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
 import 'package:aasyou/config/constant.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 
 import 'parcel_tracking.dart';
@@ -111,31 +110,23 @@ class _ParcelTrackPageState extends State<ParcelTrackPage> {
     if (parcel != null) {
       body = _ParcelDetails(parcel: parcel, statusLabel: (s) => _statusLabel(l10n, s));
     } else if (_failed) {
-      body = Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.inventory_2_outlined, size: 40.r, color: Colors.grey),
-              SizedBox(height: 8.h),
-              Text(
-                l10n?.parcelLoadFailed ?? 'Parcel not found',
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              TextButton(onPressed: _retry, child: Text(l10n?.retry ?? 'Retry')),
-            ],
-          ),
-        ),
+      body = DsEmptyState(
+        icon: Icons.inventory_2_outlined,
+        title: l10n?.parcelLoadFailed ?? 'Parcel not found',
+        actionLabel: l10n?.retry ?? 'Retry',
+        onAction: _retry,
       );
     } else {
       body = const Center(child: CircularProgressIndicator());
     }
 
     return Scaffold(
+      backgroundColor: context.ds.bg,
       appBar: AppBar(title: Text(l10n?.parcelTrackTitle ?? 'Parcel tracking')),
-      body: body,
+      body: DsContent(
+  maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+  child: body,
+),
     );
   }
 }
@@ -149,166 +140,136 @@ class _ParcelDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7);
+    final ds = context.ds;
     final storeName = parcel.storeName.toStoreDisplayName();
     final headline = parcel.isReceive
         ? (l10n?.parcelForStore(storeName) ?? storeName)
         : (l10n?.parcelSentBy(storeName) ?? storeName);
-    final steps = parcel.visibleSteps;
-    final current = steps.indexOf(parcel.status);
+    final allSteps = parcel.visibleSteps;
+    final cancelled = parcel.status == ParcelTracking.cancelled;
+    final steps = [for (final st in allSteps) if (st != ParcelTracking.cancelled) st];
+    final current = allSteps.indexOf(parcel.status);
     final cod = parcel.codAmount;
 
+    String? timeText(String step) {
+      final t = parcel.timeOf(step);
+      return t == null ? null : DateFormat('d MMM, h:mm a').format(t);
+    }
+
+    final timeline = DsOrderTimeline(steps: [
+      for (var i = 0; i < steps.length; i++)
+        DsTimelineStep(
+          title: statusLabel(steps[i]),
+          subtitle: i <= current ? timeText(steps[i]) : null,
+          state: cancelled
+              ? DsStepState.done
+              : (i < current || (i == current && parcel.isFinal)
+                  ? DsStepState.done
+                  : (i == current ? DsStepState.current : DsStepState.upcoming)),
+        ),
+    ]);
+
     return ListView(
-      padding: EdgeInsets.all(16.w),
+      padding: const EdgeInsets.all(DsSpace.lg),
       children: [
         if (parcel.storeLogo != null)
           Center(
             child: ClipOval(
               child: Image.network(
                 parcel.storeLogo!,
-                width: 56.r,
-                height: 56.r,
+                width: 64,
+                height: 64,
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           ),
-        SizedBox(height: 8.h),
-        Text(
-          headline,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
-        ),
-        SizedBox(height: 12.h),
-        if (parcel.riderFirstName != null || parcel.etaMinutes != null)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.delivery_dining, color: AppTheme.primaryColor),
-              title: parcel.riderFirstName != null
-                  ? Text(l10n?.parcelRider(parcel.riderFirstName!) ?? parcel.riderFirstName!)
-                  : null,
-              subtitle: parcel.etaMinutes != null
-                  ? Text(l10n?.parcelEta(parcel.etaMinutes!) ?? '~${parcel.etaMinutes} min')
-                  : null,
-            ),
+        const SizedBox(height: DsSpace.sm),
+        Semantics(
+          header: true,
+          child: Text(
+            headline,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.25, color: ds.textStrong),
           ),
-        Card(
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Column(
+        ),
+        const SizedBox(height: DsSpace.lg),
+        if (parcel.riderFirstName != null || parcel.etaMinutes != null) ...[
+          DsCard(
+            child: Row(
               children: [
-                for (var i = 0; i < steps.length; i++)
-                  _StepRow(
-                    label: statusLabel(steps[i]),
-                    time: i <= current ? parcel.timeOf(steps[i]) : null,
-                    reached: i <= current,
-                    done: i < current || (i == current && parcel.isFinal),
-                    cancelled: steps[i] == ParcelTracking.cancelled,
-                    last: i == steps.length - 1,
-                    muted: muted,
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                  child: Icon(Icons.delivery_dining, size: 26, color: ds.brandText),
+                ),
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (parcel.riderFirstName != null)
+                        Text(
+                          l10n?.parcelRider(parcel.riderFirstName!) ?? parcel.riderFirstName!,
+                          style: DsText.cardTitle(ds),
+                        ),
+                      if (parcel.etaMinutes != null)
+                        Text(
+                          l10n?.parcelEta(parcel.etaMinutes!) ?? '~${parcel.etaMinutes} min',
+                          style: DsText.subtitle(ds),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
-        ),
-        if (cod != null)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.account_balance_wallet_outlined, color: AppTheme.primaryColor),
-              title: Text(
-                parcel.codPaid
-                    ? (l10n?.parcelCodPaid(ParcelTracking.rupees(cod)) ?? ParcelTracking.rupees(cod))
-                    : (l10n?.parcelCodDue(ParcelTracking.rupees(cod)) ?? ParcelTracking.rupees(cod)),
-              ),
-              trailing: parcel.codPaid ? const Icon(Icons.check_circle, color: Colors.green) : null,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _StepRow extends StatelessWidget {
-  const _StepRow({
-    required this.label,
-    required this.time,
-    required this.reached,
-    required this.done,
-    required this.cancelled,
-    required this.last,
-    required this.muted,
-  });
-
-  final String label;
-  final DateTime? time;
-  final bool reached;
-  final bool done;
-  final bool cancelled;
-  final bool last;
-  final Color? muted;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color dot = cancelled
-        ? Colors.red
-        : done
-            ? Colors.green
-            : reached
-                ? AppTheme.primaryColor
-                : Colors.grey.shade300;
-    final IconData icon = cancelled
-        ? Icons.close
-        : done
-            ? Icons.check
-            : Icons.circle;
-
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
+          const SizedBox(height: DsSpace.md),
+        ],
+        DsCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 12.r,
-                backgroundColor: dot,
-                child: Icon(icon, size: 14.r, color: Colors.white),
-              ),
-              if (!last)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    color: done ? Colors.green : Colors.grey.shade300,
-                  ),
+              if (cancelled) ...[
+                DsStatusPill(
+                  label: [statusLabel(ParcelTracking.cancelled), if (timeText(ParcelTracking.cancelled) != null) timeText(ParcelTracking.cancelled)!]
+                      .join(' · '),
+                  tone: DsTone.error,
+                  icon: Icons.close_rounded,
                 ),
+                const SizedBox(height: DsSpace.lg),
+              ],
+              timeline,
             ],
           ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : 16.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: reached ? FontWeight.w600 : FontWeight.w400,
-                      color: reached ? null : muted,
-                    ),
+        ),
+        if (cod != null) ...[
+          const SizedBox(height: DsSpace.md),
+          DsCard(
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                  child: Icon(Icons.account_balance_wallet_outlined, size: 24, color: ds.brandText),
+                ),
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: Text(
+                    parcel.codPaid
+                        ? (l10n?.parcelCodPaid(ParcelTracking.rupees(cod)) ?? ParcelTracking.rupees(cod))
+                        : (l10n?.parcelCodDue(ParcelTracking.rupees(cod)) ?? ParcelTracking.rupees(cod)),
+                    style: DsText.label(ds),
                   ),
-                  if (time != null)
-                    Text(
-                      DateFormat('d MMM, h:mm a').format(time!),
-                      style: TextStyle(fontSize: 12.sp, color: muted),
-                    ),
-                ],
-              ),
+                ),
+                if (parcel.codPaid) Icon(Icons.check_circle, color: ds.success),
+              ],
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

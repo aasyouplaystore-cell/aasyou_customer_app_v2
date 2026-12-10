@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/shopping_list_page/bloc/shopping_list_bloc/shopping_list_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import '../../../router/app_routes.dart';
 import '../../../services/shopping_list_hive.dart';
@@ -83,21 +83,28 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
     return CustomScaffold(
       showViewCart: false,
+      backgroundColor: ds.bg,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shadowColor: Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: 0.2),
+        backgroundColor: ds.surface,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.shoppingList,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              l10n.shoppingList,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: ds.textStrong,
+                fontFamily: AppTheme.fontFamily,
+              ),
             ),
             Text(
-              '${items.length} ${AppLocalizations.of(context)!.itemsAdded}',
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
+              '${items.length} ${l10n.itemsAdded}',
+              style: TextStyle(color: ds.textMuted, fontSize: 12, fontFamily: AppTheme.fontFamily),
             ),
           ],
         ),
@@ -106,146 +113,105 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       body: GestureDetector(
         onTap: () {},
         behavior: HitTestBehavior.opaque,
-        child: Column(
-          children: [
-            Expanded(
-              child: items.isEmpty && !_isAddingItem
-                  ? _buildEmptyState()
-                  : _buildListWithItems(),
-            ),
-            _buildBottomButton(),
-          ],
+        // Tablets: the composer is a centred DsSize.maxFormWidth column.
+        child: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+          child: Column(
+            children: [
+              Expanded(
+                child: items.isEmpty && !_isAddingItem
+                    ? _buildEmptyState()
+                    : _buildListWithItems(),
+              ),
+              _buildBottomButton(),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// The composer: one white card with a checkbox row per item, the new-item field and the "List item" button.
   Widget _buildListWithItems() {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: items.length + (_isAddingItem ? 1 : 0) + 1,
-      itemBuilder: (context, index) {
-        // Add item input field
-        if (_isAddingItem && index == items.length) {
-          return _buildAddItemField();
-        }
-
+    final ds = context.ds;
+    return ListView(
+      padding: const EdgeInsets.all(DsSpace.lg),
+      children: [
+        DsCard(
+          padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) Divider(height: 1, thickness: 1, indent: DsSpace.lg, color: ds.divider),
+                _buildListItem(i),
+              ],
+              if (_isAddingItem) ...[
+                if (items.isNotEmpty) Divider(height: 1, thickness: 1, indent: DsSpace.lg, color: ds.divider),
+                _buildAddItemField(),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: DsSpace.md),
         // "Add Item" button at bottom
-        if (index == items.length + (_isAddingItem ? 1 : 0)) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: GestureDetector(
-              onTap: _addItem,
-              child: Row(
-                children: [
-                  const Icon(Icons.add, color: AppTheme.primaryColor, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context)!.listItem,
-                    style: const TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        // List item
-        return _buildListItem(index);
-      },
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: DsButton(
+            label: AppLocalizations.of(context)!.listItem,
+            variant: DsButtonVariant.tonal,
+            icon: Icons.add_rounded,
+            expand: false,
+            onPressed: _addItem,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.shopping_cart_outlined,
-              size: 64,
-              color: AppTheme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            AppLocalizations.of(context)!.yourShoppingListIsEmpty,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(context)!.addItemsToGetStarted,
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
-          ),
-          const SizedBox(height: 32),
-          ElevatedButton.icon(
-            onPressed: _addItem,
-            icon: const Icon(Icons.add),
-            label: Text(AppLocalizations.of(context)!.addFirstItem),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
-        ],
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return DsEmptyState(
+      icon: Icons.shopping_cart_outlined,
+      title: l10n.yourShoppingListIsEmpty,
+      message: l10n.addItemsToGetStarted,
+      actionLabel: l10n.addFirstItem,
+      onAction: _addItem,
     );
   }
 
   Widget _buildAddItemField() {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+    final ds = context.ds;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: DsSpace.lg, end: DsSpace.xs),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: _submitItem,
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade400, width: 2),
-                borderRadius: BorderRadius.circular(4),
-                color: Colors.transparent,
-              ),
-              child: const Icon(Icons.check, size: 18, color: AppTheme.primaryColor),
-            ),
-          ),
-          const SizedBox(width: 12),
+          Icon(Icons.check_box_outline_blank_rounded, color: ds.textMuted),
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,
-              cursorColor: AppTheme.primaryColor,
+              cursorColor: ds.brand,
+              textInputAction: TextInputAction.done,
               decoration: InputDecoration(
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 hintText: AppLocalizations.of(context)!.typeItemName,
-                hintStyle: const TextStyle(
-                  color: Colors.grey
-                ),
+                hintStyle: TextStyle(color: ds.textMuted),
                 isDense: true,
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.symmetric(vertical: DsSpace.lg),
               ),
-              style: const TextStyle(fontSize: 16),
+              style: TextStyle(fontSize: 16, color: ds.textStrong),
               onSubmitted: (_) => _submitItem(),
             ),
           ),
           IconButton(
             tooltip: AppLocalizations.of(context)?.add,
-            icon: const Icon(Icons.add, size: 24),
+            icon: const Icon(Icons.add_rounded, size: 24),
             onPressed: _submitItem,
-            color: AppTheme.primaryColor,
+            color: ds.brandText,
           ),
         ],
       ),
@@ -253,77 +219,47 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   }
 
   Widget _buildListItem(int index) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => _toggleItem(index),
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Colors.grey,
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(4),
-                color: items[index].isChecked ? Colors.transparent : Colors.transparent,
-              ),
-              child: items[index].isChecked
-                  ? const Icon(Icons.check, size: 18, color: AppTheme.primaryColor)
-                  : null,
-            ),
+    final ds = context.ds;
+    return Row(
+      children: [
+        const SizedBox(width: DsSpace.xs),
+        Checkbox(
+          value: items[index].isChecked,
+          onChanged: (_) => _toggleItem(index),
+        ),
+        Expanded(
+          child: Text(
+            items[index].name,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: ds.textStrong),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              items[index].name,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-            ),
-          ),
-          IconButton(
-            tooltip: AppLocalizations.of(context)?.removeItem,
-            icon: const Icon(Icons.close, size: 20),
-            onPressed: () => _removeItem(index),
-          ),
-        ],
-      ),
+        ),
+        IconButton(
+          tooltip: AppLocalizations.of(context)?.removeItem,
+          icon: Icon(Icons.close_rounded, size: 20, color: ds.textMuted),
+          onPressed: () => _removeItem(index),
+        ),
+      ],
     );
   }
 
   Widget _buildBottomButton() {
-    return items.isNotEmpty ? Padding(
-      padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: double.infinity,
-        height: 50,
-        child: CustomButton(
-          onPressed: () {
-            final keywords = items.where((e) => e.isChecked).map((e) => e.name).join(',');
-            if (keywords.isEmpty) {
-              ToastManager.show(
-                context: context,
-                message: AppLocalizations.of(context)!.atleast1ItemIsRequired,
-              );
-              return;
-            }
+    return items.isNotEmpty ? DsBottomBar(
+      child: DsButton(
+        label: AppLocalizations.of(context)!.startShopping,
+        icon: Icons.arrow_forward_rounded,
+        onPressed: () {
+          final keywords = items.where((e) => e.isChecked).map((e) => e.name).join(',');
+          if (keywords.isEmpty) {
+            ToastManager.show(
+              context: context,
+              message: AppLocalizations.of(context)!.atleast1ItemIsRequired,
+            );
+            return;
+          }
 
-            context.read<ShoppingListBloc>().add(CreateShoppingList(keywords: keywords));
-            GoRouter.of(context).push(AppRoutes.shoppingListResult);
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.startShopping,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward, size: 20),
-            ],
-          ),
-        ),
+          context.read<ShoppingListBloc>().add(CreateShoppingList(keywords: keywords));
+          GoRouter.of(context).push(AppRoutes.shoppingListResult);
+        },
       ),
     ) : const SizedBox.shrink();
   }

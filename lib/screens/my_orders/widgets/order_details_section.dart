@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// Order id, payment and placed-on rows of the tracking page.
 class OrderDetailsSection extends StatelessWidget {
   final String orderId;
   final String payment;
@@ -17,47 +20,41 @@ class OrderDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, left: 12, right: 12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context)!.orderDetails,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 5),
-            Column(
-              children: [
-                _buildOrderDetailRow(
-                    AppLocalizations.of(context)!.orderId, orderId),
-                _buildOrderDetailRow(
-                    AppLocalizations.of(context)!.payment, payment),
-                _buildOrderDetailRow(
-                    AppLocalizations.of(context)!.orderPlaced, placedAt),
-              ],
-            ),
-          ],
-        ),
+    final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
+    final parsed = DateTime.tryParse(placedAt);
+    final placedText = parsed == null ? placedAt : formatDateTime(parsed);
+
+    return DsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text(l10n.orderDetails, style: DsText.cardTitle(ds))),
+          const SizedBox(height: DsSpace.xs),
+          _row(context, l10n.orderId, orderId),
+          _row(context, l10n.payment, payment),
+          _row(context, l10n.orderPlaced, placedText),
+        ],
       ),
     );
   }
 
-  Widget _buildOrderDetailRow(String label, String value) {
+  Widget _row(BuildContext context, String label, String value) {
+    final ds = context.ds;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(label, style: DsText.subtitle(ds)),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ds.textStrong),
+            ),
+          ),
         ],
       ),
     );

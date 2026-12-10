@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 import '../../screens/home_page/model/market_category_model.dart';
 import 'custom_image_container.dart';
@@ -37,7 +38,7 @@ class CustomMarketCategoryCard extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 4 / 5,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: DsRadius.cardAll,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -81,10 +82,10 @@ class CustomMarketCategoryCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [0.45, 1.0],
+                      stops: [0.4, 1.0],
                       colors: [
                         Colors.transparent,
-                        Colors.black87,
+                        Color(0xE6101418),
                       ],
                     ),
                   ),
@@ -92,9 +93,9 @@ class CustomMarketCategoryCard extends StatelessWidget {
 
                 // Layer 3: bottom-start title + subtitle
                 PositionedDirectional(
-                  bottom: 12,
-                  start: 12,
-                  end: 12,
+                  bottom: 10,
+                  start: 10,
+                  end: 10,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -105,8 +106,8 @@ class CustomMarketCategoryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
                           height: 1.2,
                         ),
                       ),
@@ -118,8 +119,8 @@ class CustomMarketCategoryCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
+                              color: Color(0xDEFFFFFF),
+                              fontSize: 11,
                               height: 1.2,
                             ),
                           ),

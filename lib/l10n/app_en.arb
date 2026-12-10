@@ -347,6 +347,8 @@
   "indicator": "Indicator",
   "guaranteePeriod": "Guarantee Period",
   "warrantyPeriod": "Warranty Period",
+  "productWeight": "Weight",
+  "productSize": "Size (L × B × H)",
   "returnable": "Returnable",
   "na": "N/A",
   "yes": "Yes",
@@ -2094,5 +2096,330 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dsViewAll": "View all",
+  "dsBack": "Back",
+  "dsMoreOptions": "More options",
+  "dsRemove": "Remove",
+  "dsRequired": "required",
+  "dsSelectOption": "Select an option",
+  "dsUpload": "Upload",
+  "dsUnread": "unread",
+  "dsAddToCart": "Add {name} to cart",
+  "@dsAddToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dsInCart": "{count} in cart",
+  "@dsInCart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsPercentOff": "{percent}% off",
+  "@dsPercentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dsPriceA11y": "Price {price}, MRP {mrp}",
+  "@dsPriceA11y": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "mrp": {
+        "type": "String"
+      }
+    }
+  },
+  "dsItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@dsItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsViewCart": "View cart",
+  "dsYouSave": "You save {amount}",
+  "@dsYouSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dsDistanceKm": "{distance} km",
+  "@dsDistanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "dsOpenNow": "Open",
+  "dsRatingA11y": "Rated {rating} out of 5",
+  "@dsRatingA11y": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "dsDeliveryIn": "Delivery in {minutes} min",
+  "@dsDeliveryIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "dsStepDone": "Done",
+  "dsStepNow": "In progress",
+  "dsStepPending": "Pending",
+  "dsVariantOptions": "{count} options",
+  "@dsVariantOptions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dsShopByCategory": "Shop by category",
+  "dsStoresNearYou": "Stores near you",
+  "dsBillTotal": "Bill total",
+  "dsItemsTotal": "Items total",
+  "dsProceedToPay": "Proceed to pay",
+  "dsSoldBy": "Sold by {store}",
+  "@dsSoldBy": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "cartAddMoreItems": "Add more items",
+  "pdpAddToCart": "Add to cart",
+  "pdpRatingCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "@pdpRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdpSoldByCaption": "Sold by",
+  "pdpPhotoOf": "Photo {current} of {total}",
+  "@pdpPhotoOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "acctSignInHint": "Log in to see your orders, wallet and more",
+  "acctGroupShopping": "Shopping and payments",
+  "acctGroupPreferences": "Preferences",
+  "acctGroupHelp": "Help and policies",
+  "acctWalletSub": "Balance and add money",
+  "acctReferSub": "Invite friends and earn rewards",
+  "acctOrderTxnSub": "Payments made for your orders",
+  "acctSupportSub": "Call or email us",
+  "acctRefreshBalance": "Refresh balance",
+  "acctWalletBalanceHint": "Use your balance to pay for orders",
+  "acctQuickAmounts": "Quick amounts",
+  "acctCouponSaveFlat": "Save {amount}",
+  "@acctCouponSaveFlat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponPercentOff": "{percent}% off",
+  "@acctCouponPercentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponPercentUpTo": "{percent}% off up to {amount}",
+  "@acctCouponPercentUpTo": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponMinOrder": "Min. order {amount}",
+  "@acctCouponMinOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCouponValidTill": "Valid till {date}",
+  "@acctCouponValidTill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "acctCopyCode": "Copy code",
+  "acctReferFriendsJoined": "Friends joined",
+  "acctReferTotalEarned": "You earned",
+  "acctReferYourCode": "Your referral code",
+  "acctPaymentSelectHint": "Choose how you want to pay",
+  "acctPaymentAddMoneyFor": "Adding to wallet",
+  "b6LoginSellerHint": "Own a shop? Sell on AasYou",
+  "b6LoginTerms": "By continuing, you agree to our Terms & Conditions and Privacy Policy.",
+  "b6IntroShopsTitle": "Shop from stores near you",
+  "b6IntroShopsBody": "Groceries, fresh produce and more from trusted local shops, all in one app.",
+  "b6IntroFastTitle": "Fast delivery or pickup",
+  "b6IntroFastBody": "Get your order at your door in minutes, or pick it up from the shop yourself.",
+  "b6IntroOffersTitle": "Offers and wallet, built in",
+  "b6IntroOffersBody": "Use coupons and wallet money, and refer friends to save on every order.",
+  "b6IntroTrackTitle": "Track your order live",
+  "b6IntroTrackBody": "See every step from packing to delivery, and your rider on the way.",
+  "b6IntroDeliverTo": "Deliver to",
+  "b6IntroNearby": "Nearby",
+  "b6IntroOpen": "Open",
+  "b6IntroDelivery": "Delivery",
+  "b6IntroPickup": "Pickup",
+  "b6IntroRiderOnWay": "Rider is on the way",
+  "b6IntroCouponTitle": "Flat ₹50 off",
+  "b6IntroCouponBody": "On your first order",
+  "b6IntroApply": "Apply",
+  "b6IntroWallet": "AasYou wallet",
+  "b6IntroSaved": "You saved ₹68 today",
+  "b6IntroStepPlaced": "Order placed",
+  "b6IntroStepPacked": "Packed",
+  "b6IntroStepOut": "Out for delivery",
+  "b6IntroStepDelivered": "Delivered",
+  "ordRdStepPlaced": "Order placed",
+  "ordRdStepConfirmed": "Confirmed",
+  "ordRdStepPacked": "Packed",
+  "ordRdStepOutForDelivery": "Out for delivery",
+  "ordRdStepDelivered": "Delivered",
+  "ordRdStepReadyForPickup": "Ready for pickup",
+  "ordRdStepPickedUp": "Picked up",
+  "ordRdOrderNo": "Order #{id}",
+  "@ordRdOrderNo": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "ordRdTotalLabel": "Total",
+  "ordRdAndMore": "{first} + {count} more",
+  "@ordRdAndMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordRdContinueShopping": "Continue shopping",
+  "ordRdRefreshTracking": "Refresh location",
+  "addrSelected": "Selected",
+  "addrFullScreenMap": "Open full screen map",
+  "homePopularMarkets": "Popular Markets",
+  "homeFeaturedStores": "Featured Stores",
+  "ordCancelNotAllowedNote": "Items in this order can't be cancelled now",
+  "cartOrderingFromShop": "Ordering from {shop}",
+  "@cartOrderingFromShop": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "cartOrderingFromShops": "You are ordering from {count} shops",
+  "@cartOrderingFromShops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartUpdatedCheckBeforeOrder": "Your cart was just updated. Check it, then tap again to continue.",
+  "cartItemsNotAddedYet": "{items} couldn't be added to your cart yet. Check your internet, or tap again to continue without it.",
+  "@cartItemsNotAddedYet": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSearchPlaceholder": "Search markets, stores, products…",
+  "homeMarketCategoriesSubtitle": "Browse markets near you",
+  "storeAllProducts": "All products",
+  "storeWhatsApp": "WhatsApp",
+  "storeClosesAt": "Closes at {time}",
+  "@storeClosesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeVerifiedShop": "Verified shop",
+  "storeCategoryTabsLabel": "Product categories",
+  "storeOpensAt": "Opens at {time}",
+  "@storeOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpensTomorrowAt": "Opens tomorrow at {time}",
+  "@storeOpensTomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeOpensDayAt": "Opens {day} at {time}",
+  "@storeOpensDayAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeDayMon": "Monday",
+  "storeDayTue": "Tuesday",
+  "storeDayWed": "Wednesday",
+  "storeDayThu": "Thursday",
+  "storeDayFri": "Friday",
+  "storeDaySat": "Saturday",
+  "storeDaySun": "Sunday",
+  "chooseYourLocation": "Choose your location",
+  "chooseYourLocationDescription": "Pick your delivery location to see the markets, shops and products near you."
 }

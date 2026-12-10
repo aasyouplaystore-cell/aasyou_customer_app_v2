@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/cart_page/widgets/bill_summary_widget.dart';
@@ -30,15 +29,19 @@ import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../utils/widgets/dialog_box_animation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/order_detail/order_detail_bloc.dart';
 import '../widgets/order_note_display_widget.dart';
 
 class OrderDetailPage extends StatefulWidget {
   final String orderSlug;
-  const OrderDetailPage({super.key, required this.orderSlug});
+
+  /// Shown in the right pane of My orders on a landscape tablet (not pushed as a route): the title bar
+  /// has no back button and the action bar stays inside the pane.
+  final bool embedded;
+  const OrderDetailPage({super.key, required this.orderSlug, this.embedded = false});
 
   @override
   State<OrderDetailPage> createState() => _OrderDetailPageState();
@@ -82,15 +85,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   void _showReturnDialog(OrderDetailData order) {
-    openSlideUpDialog(
-      context,
-      ReturnItemsDialog(
-        items: order.items,
-        orderSlug: order.slug ?? widget.orderSlug,
-        isDelivered: order.status == 'delivered',
-        orderStatus: order.status,
-      ),
-    );
+    openOrderItemsActionDialog(context, order, fallbackSlug: widget.orderSlug);
   }
 
   @override
@@ -106,18 +101,24 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         children: [
           BlocBuilder<OrderDetailBloc, OrderDetailState>(
             builder: (context, state) {
+              final bar = _buildBottomBar(state);
               return CustomScaffold(
                 showViewCart: false,
                 title: AppLocalizations.of(context)?.orderSummary ??
                     'Order Summary',
                 showAppBar: true,
-                backgroundColor:
-                    Theme.of(context).colorScheme.surfaceContainer,
-                body: CustomRefreshIndicator(
-                  onRefresh: _fetchOrder,
-                  child: _buildBody(context, state),
+                appBar: widget.embedded ? _embeddedTitleBar(context) : null,
+                backgroundColor: context.ds.bg,
+                body: _capped(
+                  context,
+                  CustomRefreshIndicator(
+                    onRefresh: _fetchOrder,
+                    child: _buildBody(context, state),
+                  ),
                 ),
-                bottomNavigationBar: _buildBottomBar(state),
+                bottomNavigationBar: bar == null || !context.isTablet
+                    ? bar
+                    : ColoredBox(color: context.ds.surface, child: _capped(context, bar)),
               );
             },
           ),
@@ -140,6 +141,34 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  /// Tablets: the order column centred at the form width (standalone and in the My orders pane).
+  /// Phones: unchanged.
+  Widget _capped(BuildContext context, Widget child) {
+    if (!context.isTablet) return child;
+    return DsContent(maxWidth: DsSize.maxFormWidth, child: child);
+  }
+
+  /// Title bar of the embedded detail pane: same title, no back button (nothing to go back to).
+  PreferredSizeWidget _embeddedTitleBar(BuildContext context) {
+    final ds = context.ds;
+    return AppBar(
+      key: const Key('order-detail-pane-bar'),
+      automaticallyImplyLeading: false,
+      backgroundColor: ds.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      titleSpacing: DsSpace.lg,
+      title: Text(
+        AppLocalizations.of(context)?.orderSummary ?? 'Order Summary',
+        style: DsText.sectionTitle(ds),
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: ds.divider),
       ),
     );
   }
@@ -240,11 +269,25 @@ class _LoadedBody extends StatelessWidget {
     required this.onDownloadInvoice,
   });
 
+  /// Live tracking exists for delivery orders that are on their way with a rider (same rule as the
+  /// "Track your order" button of My Orders); self pickup has nothing to track on a map.
+  bool get _canTrack =>
+      status.allowsTrack &&
+      (order.deliveryMode ?? '') != 'self_pickup' &&
+      order.deliveryBoyId != null &&
+      (order.slug ?? '').isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final children = <Widget>[
-      OrderStatusHeroCard(order: order, status: status),
+      OrderStatusHeroCard(
+        order: order,
+        status: status,
+        onTrack: _canTrack
+            ? () => context.push(AppRoutes.deliveryTracking, extra: {'order-slug': order.slug})
+            : null,
+      ),
       // Self-pickup handover: the store asks for this OTP at the counter. The
       // endpoint only answers while the order is ready_for_customer_pickup, so
       // the card is mounted for exactly that status.
@@ -269,19 +312,22 @@ class _LoadedBody extends StatelessWidget {
         onRated: onRated,
         avgRating: avgRatingCalculation(),
       ),
-      SizedBox(height: 10.h),
+      const SizedBox(height: DsSpace.md),
       OrderItemsPreviewCard(
         items: order.items,
         subtotal: order.subtotal,
       ),
       if (status.allowsCancel) ...[
-        SizedBox(height: 10.h),
+        const SizedBox(height: DsSpace.md),
         OrderCancelTile(
           status: status,
           onCancelTap: onReturnTap,
+          // Products are not cancellable unless the shop allows it: say so on the row itself instead of
+          // leaving "Cancel order" to look broken (client, order #133).
+          canCancelAnyItem: order.items.any(canCustomerCancelOrderItem),
         ),
       ],
-      SizedBox(height: 10.h),
+      const SizedBox(height: DsSpace.md),
       OrderAddressCard(
         label: status == OrderStatus.delivered
             ? (l10n?.deliveredTo ?? 'Delivered to')
@@ -290,15 +336,15 @@ class _LoadedBody extends StatelessWidget {
         addressType: order.shippingAddressType,
       ),
       if ((order.orderNote ?? '').trim().isNotEmpty) ...[
-        SizedBox(height: 10.h),
+        const SizedBox(height: DsSpace.md),
         OrderNoteDisplayWidget(orderNote: order.orderNote ?? ''),
       ],
-      SizedBox(height: 10.h),
+      const SizedBox(height: DsSpace.md),
       _BillSummaryGuard(
         order: order,
         onDownloadInvoice: onDownloadInvoice,
       ),
-      SizedBox(height: 10.h),
+      const SizedBox(height: DsSpace.md),
       OrderMetaCard(
         orderId: order.id?.toString() ?? '',
         paymentMethod: order.paymentMethod ?? '',
@@ -306,13 +352,13 @@ class _LoadedBody extends StatelessWidget {
         invoiceUrl: order.invoice,
         onDownloadInvoice: onDownloadInvoice,
       ),
-      SizedBox(height: 8.h),
+      const SizedBox(height: DsSpace.sm),
       const OrderHelpLink(),
-      SizedBox(height: 12.h),
+      const SizedBox(height: DsSpace.lg),
     ];
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsSpace.lg),
       child: Column(children: children),
     );
   }
@@ -384,31 +430,11 @@ class _ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off, size: 36.sp, color: scheme.onSurfaceVariant),
-            SizedBox(height: 8.h),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(height: 12.h),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: Text(l10n?.retryLabel ?? 'Retry'),
-            ),
-          ],
-        ),
-      ),
+    return DsEmptyState(
+      icon: Icons.cloud_off_rounded,
+      title: message,
+      actionLabel: l10n?.retryLabel ?? 'Retry',
+      onAction: onRetry,
     );
   }
 }

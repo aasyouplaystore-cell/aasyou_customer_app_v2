@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Where the crop frame lands on the source image, and how big the result is.
 ///
@@ -288,7 +290,6 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -297,18 +298,31 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
         backgroundColor: const Color(0xFF14181F),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleTextStyle: const TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
         title: Text(widget.title ?? l10n?.cmnAdjustPhoto ?? 'Adjust photo'),
         actions: [
-          TextButton(
-            onPressed: _working || _image == null ? null : _confirm,
-            child: Text(
-              l10n?.cmnDone ?? 'Done',
-              style: TextStyle(
-                color: _working || _image == null
-                    ? Colors.white38
-                    : theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+          // Brand "Done" pill (48dp tall, white label on the AA brand fill).
+          Padding(
+            padding: const EdgeInsets.only(right: DsSpace.md),
+            child: FilledButton(
+              onPressed: _working || _image == null ? null : _confirm,
+              style: FilledButton.styleFrom(
+                backgroundColor: DsPalette.light.brand,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.white12,
+                disabledForegroundColor: Colors.white54,
+                minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget - 8),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                l10n?.cmnDone ?? 'Done',
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
               ),
             ),
           ),
@@ -389,6 +403,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                           color: Colors.white54, size: 18),
                       Expanded(
                         child: Slider(
+                          activeColor: DsPalette.dark.brandText,
+                          inactiveColor: Colors.white24,
                           value: _scale,
                           min: 1,
                           max: 5,

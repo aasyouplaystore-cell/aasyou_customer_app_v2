@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/notification_page/model/notification_list_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
@@ -17,116 +16,95 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context);
     final isRead = notification.isRead ?? true;
     final type = notification.type ?? '';
     final metadata = notification.metadata;
     final subtitle = _getSubtitle(metadata, type);
+    final (tileColor, iconColor) = _tileColors(ds, notification.type ?? 'general');
+    final time = _formatRelativeTime(notification.createdAt);
 
-    return InkWell(
+    return DsCard(
+      margin: const EdgeInsets.only(bottom: DsSpace.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.lg, vertical: DsSpace.md),
       onTap: () => _handleTap(context, notification.type ?? 'general', metadata),
-      child: Container(
-        // color: isRead ? theme.cardColor : colorScheme.primary.withOpacity(0.06),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14.r),
-
-        ),
-        margin: EdgeInsets.only(left: 10.w, right: 10.w, bottom: 12.w),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 8.h),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (!isRead)
-                    Container(
-                      width: 4.w,
-                      height: 4.w,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primaryColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 44.w,
-                    height: 44.w,
-                    decoration: BoxDecoration(
-                      color: _iconBgColor(notification.type ?? 'general'),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Icon(
-                        _iconForType(notification.type ?? 'general'),
-                        color: _iconColor(notification.type ?? 'general', colorScheme),
-                        size: 20.sp,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
+      semanticLabel: isRead ? null : (l10n?.dsUnread ?? 'unread'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: tileColor, shape: BoxShape.circle),
+            child: Icon(
+              _iconForType(notification.type ?? 'general'),
+              color: iconColor,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notification.title ??
-                                AppLocalizations.of(context)?.cmnNotification ??
-                                'Notification',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13.5.sp,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      notification.message ?? '',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12.5.sp,
-                        color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.75),
-                        height: 1.4,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (subtitle != null) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11.5.sp,
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Text(
+                        notification.title ??
+                            AppLocalizations.of(context)?.cmnNotification ??
+                            'Notification',
+                        style: DsText.cardTitle(ds).copyWith(
+                          fontSize: 15,
+                          fontWeight: isRead ? FontWeight.w600 : FontWeight.w700,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                    SizedBox(height: 8.h),
-                    Text(
-                      _formatRelativeTime(notification.createdAt),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontSize: 11.sp,
-                        color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.5),
-                      ),
                     ),
+                    if (!isRead)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                            left: DsSpace.sm, top: DsSpace.xs + 1),
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: ds.brand,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  notification.message ?? '',
+                  style: DsText.subtitle(ds),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: DsSpace.xs),
+                  Text(
+                    subtitle,
+                    style: DsText.caption(ds).copyWith(
+                        color: ds.brandText, fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (time.isNotEmpty) ...[
+                  const SizedBox(height: DsSpace.sm),
+                  Text(time, style: DsText.caption(ds)),
+                ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -148,45 +126,26 @@ class NotificationCard extends StatelessWidget {
     }
   }
 
-  Color _iconBgColor(String type) {
+  /// Soft tile and icon colour per kind: orders blue, returns amber, offers violet, wallet green, rest brand.
+  (Color, Color) _tileColors(DsPalette ds, String type) {
     switch (type) {
       case 'new_order':
       case 'order_update':
-        return const Color(0xFFE8F0FE);
+        return (ds.infoSoft, ds.info);
       case 'return_order':
       case 'return_order_update':
-        return const Color(0xFFFFF8E1);
+        return (ds.warningSoft, ds.warning);
       case 'offer':
       case 'promotion':
-        return const Color(0xFFF3E8FD);
+        return (ds.accentSoft, ds.accent);
       case 'wallet_transaction':
       case 'wallet':
       case 'settlement_process':
       case 'settlement_create':
       case 'withdrawal_request':
-        return const Color(0xFFE0F7FA);
+        return (ds.successSoft, ds.success);
       default:
-        return AppTheme.primaryColor.withValues(alpha: 0.08);
-    }
-  }
-
-  Color _iconColor(String type, ColorScheme colorScheme) {
-    switch (type) {
-      case 'new_order':
-        return const Color(0xFF0D47A1);
-      case 'order_update':
-        return const Color(0xFF1B5E20);
-      case 'return_order':
-      case 'return_order_update':
-        return const Color(0xFFE65100);
-      case 'offer':
-      case 'promotion':
-        return const Color(0xFF6A1B9A);
-      case 'wallet_transaction':
-      case 'wallet':
-        return const Color(0xFF004D40);
-      default:
-        return colorScheme.primary;
+        return (ds.brandSoft, ds.onBrandSoft);
     }
   }
 

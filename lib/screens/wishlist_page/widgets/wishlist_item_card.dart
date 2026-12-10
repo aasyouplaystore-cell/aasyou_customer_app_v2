@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../config/helper.dart';
 import '../model/user_wishlist_model.dart';
 import 'edit_wishlist_dialog.dart';
 
+/// One wishlist of the "My Wishlist" page: the picture of its latest item, the name, the item count and an
+/// Edit / Delete menu. The whole card opens the list.
 class WishlistItemCard extends StatelessWidget {
   final WishlistData wishlistItem;
   final Function(String)? onEdit;
   final Function()? onDelete;
   final VoidCallback onTap;
+
+  /// The list shown in the right pane (landscape tablet two-pane): a brand outline.
+  final bool selected;
 
   const WishlistItemCard({
     super.key,
@@ -19,128 +22,106 @@ class WishlistItemCard extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     required this.onTap,
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: wishlistItem.items.isNotEmpty
-                  ? ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  wishlistItem.items.last.product?.image ?? '',
-                  fit: BoxFit.contain,
-                  cacheWidth: 150,
-                  errorBuilder: (context, error, stackTrace) => Icon(
-                    Icons.image_not_supported,
-                    color: Colors.grey[400],
-                  ),
+    final ds = context.ds;
+    final l10n = AppLocalizations.of(context)!;
+    final name = wishlistItem.title ?? l10n.cmnUnnamedWishlist;
+    final count = wishlistItem.itemsCount ?? 0;
+    final card = DsCard(
+      onTap: onTap,
+      padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.md, DsSpace.md, DsSpace.xs, DsSpace.md),
+      semanticLabel: '$name, ${l10n.itemsCount(count)}',
+      child: Row(
+        children: [
+          wishlistItem.items.isNotEmpty
+              ? DsNetImage(
+                  path: wishlistItem.items.last.product?.image ?? '',
+                  fallbackText: name,
+                  width: 56,
+                  height: 56,
+                  padding: const EdgeInsets.all(DsSpace.xs),
+                  memCacheWidth: 150,
+                )
+              : Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.tileAll),
+                  child: Icon(AppHelpers.wishListedIcon, color: ds.onBrandSoft),
                 ),
-              )
-                  : Icon(
-                AppHelpers.wishListedIcon,
-                color: Colors.grey[400],
-              ),
-            ),
-            const SizedBox(width: 16),
+          const SizedBox(width: DsSpace.md),
 
-            // Wishlist info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    wishlistItem.title ??
-                        AppLocalizations.of(context)?.cmnUnnamedWishlist ??
-                        'Unnamed Wishlist',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${wishlistItem.itemsCount ?? 0} items',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.blue[600]!,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // Popup menu for actions
-            PopupMenuButton<String>(
-              onSelected: (String value) {
-                switch (value) {
-                  case 'edit':
-                    _showEditWishlistDialog(context);
-                    break;
-                  case 'delete':
-                    _showDeleteConfirmationDialog(context);
-                    break;
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.edit_outlined, size: 20),
-                      const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context)!.edit),
-                    ],
-                  ),
+          // Wishlist info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  name,
+                  style: DsText.cardTitle(ds),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                      const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: Colors.red)),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: 2),
+                Text(l10n.itemsCount(count), style: DsText.subtitle(ds)),
               ],
-              child: SizedBox(
-                height: 30,
-                width: 30,
-                child: Icon(
-                  Icons.more_vert,
-                  size: 18,
-                  color: Colors.grey[600],
+            ),
+          ),
+
+          // Popup menu for actions
+          PopupMenuButton<String>(
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            icon: Icon(Icons.more_vert, color: ds.textMuted),
+            onSelected: (String value) {
+              switch (value) {
+                case 'edit':
+                  _showEditWishlistDialog(context);
+                  break;
+                case 'delete':
+                  _showDeleteConfirmationDialog(context);
+                  break;
+              }
+            },
+            itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    const Icon(Icons.edit_outlined, size: 20),
+                    const SizedBox(width: DsSpace.sm),
+                    Text(l10n.edit),
+                  ],
                 ),
               ),
-            ),
-          ],
+              PopupMenuItem<String>(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, size: 20, color: ds.error),
+                    const SizedBox(width: DsSpace.sm),
+                    Text(l10n.delete, style: TextStyle(color: ds.error)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!selected) return card;
+    return Semantics(
+      selected: true,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: DsRadius.cardAll,
+          border: Border.all(color: ds.brand, width: 1.5),
         ),
+        child: card,
       ),
     );
   }
@@ -156,67 +137,16 @@ class WishlistItemCard extends StatelessWidget {
   }
 
   void _showDeleteConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 50.h),
-          title: Column(
-            children: [
-              Container(
-                height: 70,
-                width: 70,
-                decoration: BoxDecoration(
-                  color: AppTheme.errorColor.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(100)
-                ),
-                child: Icon(TablerIcons.trash, color: AppTheme.errorColor, size: 28.r,),
-              ),
-              SizedBox(height: 10.h,),
-              Text(AppLocalizations.of(context)!
-                  .deleteWishlistName('${wishlistItem.title}')),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                textAlign: TextAlign.center,
-                AppLocalizations.of(context)!.deleteWishlistConfirmation,
-                style: const TextStyle(fontSize: 14,),
-              ),
-              Text(
-                textAlign: TextAlign.center,
-                AppLocalizations.of(context)!.cmnWishlistDeleteWarning,
-                style: const TextStyle(fontSize: 14,),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                AppLocalizations.of(context)!.cancel,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                onDelete?.call();
-              },
-              child: Text(
-                AppLocalizations.of(context)!.delete,
-                style: const TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        );
-      },
+    final l10n = AppLocalizations.of(context)!;
+    showDsConfirmDialog(
+      context,
+      title: l10n.deleteWishlistName('${wishlistItem.title}'),
+      message: '${l10n.deleteWishlistConfirmation}\n${l10n.cmnWishlistDeleteWarning}',
+      icon: Icons.delete_outline_rounded,
+      destructive: true,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      onConfirm: onDelete,
     );
   }
 }

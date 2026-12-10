@@ -1,38 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../config/helper.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../utils/widgets/price_utils.dart';
-import 'package:aasyou/l10n/app_localizations.dart';
 
+/// Price, struck-through MRP and "% off" of a product / variant (Blinkit-style price row, one screen-reader
+/// line). The discount is shown only when the special price is a real reduction of [originalPrice].
 class PriceRowWidget extends StatelessWidget {
   final double originalPrice;
   final double? salePrice;
-  final double? fontSize;
-  final double? originalFontSize;
-  final double? discountFontSize;
-  final FontWeight? fontWeight;
-  final Color? priceColor;
-  final Color? originalPriceColor;
-  final Color? discountBackgroundColor;
-  final Color? discountTextColor;
+  final DsPriceSize size;
 
   const PriceRowWidget({
     super.key,
     required this.originalPrice,
     this.salePrice,
-    this.fontSize,
-    this.originalFontSize,
-    this.discountFontSize,
-    this.fontWeight,
-    this.priceColor,
-    this.originalPriceColor,
-    this.discountBackgroundColor,
-    this.discountTextColor,
+    this.size = DsPriceSize.md,
   });
 
   @override
   Widget build(BuildContext context) {
-    // ────────────────────────────────────────────────
     final displayPrice = salePrice != null && salePrice! > 0 ? salePrice! : originalPrice;
 
     // Only show discount UI if there's a meaningful discount
@@ -41,64 +26,14 @@ class PriceRowWidget extends StatelessWidget {
         salePrice! < originalPrice &&
         (originalPrice - salePrice!).abs() > 0.01; // avoid floating-point noise
 
-    final discountPercentage = hasRealDiscount
-        ? PriceUtils.calculateDiscountPercentage(originalPrice, salePrice!)
-        : 0;
+    final discountPercentage =
+        hasRealDiscount ? PriceUtils.calculateDiscountPercentage(originalPrice, salePrice!) : 0;
 
-    // ────────────────────────────────────────────────
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        // Main (effective) price ─ always shown
-        Text(
-          PriceUtils.formatPrice(displayPrice),
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: fontWeight ?? FontWeight.bold,
-            color: priceColor ?? Theme.of(context).colorScheme.tertiary,
-            letterSpacing: 0.2,
-          ),
-        ),
-
-        // Only show crossed price + badge when there is a real discount
-        if (hasRealDiscount) ...[
-          const SizedBox(width: 8),
-
-          // Original (struck-through) price
-          Text(
-            PriceUtils.formatPrice(originalPrice),
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              color: originalPriceColor ?? Theme.of(context).colorScheme.onSurfaceVariant,
-              decoration: TextDecoration.lineThrough,
-              decorationColor: Theme.of(context).colorScheme.onSurfaceVariant,
-              decorationThickness: 1.5,
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Discount badge
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-            decoration: BoxDecoration(
-              color: discountBackgroundColor ?? Theme.of(context).colorScheme.error.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(4.r),
-            ),
-            child: Text(
-              AppLocalizations.of(context)?.shopDiscountPercentOff('$discountPercentage') ?? '$discountPercentage% OFF',
-              style: TextStyle(
-                fontSize: isTablet(context) ? 14 : 10.sp,
-                fontWeight: FontWeight.w500,
-                color: discountTextColor ?? Theme.of(context).colorScheme.error,
-                height: 1.1,
-              ),
-            ),
-          ),
-        ],
-      ],
+    return DsPriceBlock(
+      price: PriceUtils.formatPrice(displayPrice),
+      mrp: hasRealDiscount ? PriceUtils.formatPrice(originalPrice) : null,
+      percentOff: discountPercentage,
+      size: size,
     );
   }
 }

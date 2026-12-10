@@ -60,17 +60,20 @@ void main() {
           r'BoxDecoration\(\s*(//[^\n]*\n\s*)?color: (isInCart\s*\?\s*)?'
           r'AppTheme\.primaryColor\b(?!AA|\.with)');
       const steppers = {
-        // product-card pill + store-grid stepper
-        'lib/utils/widgets/custom_product_card.dart': 2,
-        // product-detail bottom bar: outer container + stepper
-        'lib/screens/product_detail_page/widgets/product_bottom_cart_bar.dart': 2,
+        // Customer redesign: every product-card variant uses the one ds DsCartStepper (filled with the AA
+        // brand #C2410C, ds.brand), counted below with the AppTheme.primaryColorAA fills.
+        'lib/utils/widgets/custom_product_card.dart': 1,
+        // product-detail bottom bar: one ds DsCartStepper (AA brand fill, ds.brand)
+        'lib/screens/product_detail_page/widgets/product_bottom_cart_bar.dart': 1,
         // cart "edit add-ons" sheet footer
         'lib/screens/cart_page/widgets/addon_edit_bottom_sheet.dart': 1,
       };
       steppers.forEach((path, aaFills) {
         final src = File(path).readAsStringSync();
         expect(brightFill.hasMatch(src), isFalse, reason: path);
-        expect('AppTheme.primaryColorAA'.allMatches(src).length,
+        expect(
+            'AppTheme.primaryColorAA'.allMatches(src).length +
+                'DsCartStepper('.allMatches(src).length,
             greaterThanOrEqualTo(aaFills),
             reason: path);
       });

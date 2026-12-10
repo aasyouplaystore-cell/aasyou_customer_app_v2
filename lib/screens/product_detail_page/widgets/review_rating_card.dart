@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
-import '../../../config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// One customer review: green rating pill, date, the review photos and the text.
 class ReviewRatingCard extends StatelessWidget {
   final double rating;
   final String date;
@@ -24,115 +23,62 @@ class ReviewRatingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Container(
-      // margin: EdgeInsets.only(right: 12.w),
-      margin: EdgeInsets.only(top: 4.h, bottom: 4.h, left: 12.w),
-      padding: EdgeInsets.all(12.w),
+      margin: const EdgeInsets.symmetric(vertical: DsSpace.xs, horizontal: DsSpace.xs),
+      padding: const EdgeInsets.all(DsSpace.md + 2),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
+        color: ds.surface,
+        borderRadius: DsRadius.cardAll,
+        border: Border.all(color: ds.divider),
       ),
-      child: IntrinsicHeight(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Rating and date row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Star rating
-                Row(
-                  children: [
-                    RatingBar.builder(
-                      initialRating: rating,
-                      minRating: 1,
-                      direction: Axis.horizontal,
-                      allowHalfRating: true,
-                      itemCount: 5,
-                      itemSize: 14,
-                      itemBuilder: (context, _) => const Icon(
-                        AppTheme.ratingStarIconFilled,
-                        color: AppTheme.ratingStarColor,
-                      ),
-                      ignoreGestures: true,
-                      onRatingUpdate: (rating) {},
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      rating.toString(),
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ),
-                // Date
-                Text(
-                  formatIsoDateToCustomFormat(date),
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: Colors.grey.shade500,
-                  ),
-                ),
-              ],
-            ),
-
-            // Horizontal Image List (if images are provided)
-            if (images != null && images!.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 50.h, // Fixed height for image list
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: images!.length,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      margin: EdgeInsets.only(right: 8.w),
-                      width: 50.w,
-                      height: 50.h,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6.r),
-                        border: Border.all(
-                          color: Colors.grey.shade300,
-                          width: 1,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6.r),
-                        child: CustomImageContainer(
-                          imagePath:  images![index],
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              DsRating(rating: rating, pill: true),
+              Text(formatIsoDateToCustomFormat(date), style: DsText.caption(ds)),
             ],
-
-            const SizedBox(height: 10),
-            // Review text
-            Expanded(
-              child: Text(
-                reviewText,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.8),
-                  height: 1.3,
-                ),
-                maxLines: maxLines ?? 100,
-                overflow: TextOverflow.ellipsis,
+          ),
+          if (images != null && images!.isNotEmpty) ...[
+            const SizedBox(height: DsSpace.md),
+            SizedBox(
+              height: 56,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: images!.length,
+                itemBuilder: (context, index) {
+                  return Container(
+                    margin: const EdgeInsetsDirectional.only(end: DsSpace.sm),
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: DsRadius.tileAll,
+                      border: Border.all(color: ds.divider),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: DsRadius.tileAll,
+                      child: CustomImageContainer(
+                        imagePath: images![index],
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
-        ),
+          const SizedBox(height: DsSpace.md),
+          Text(
+            reviewText,
+            style: TextStyle(fontSize: 14, color: ds.text, height: 1.4),
+            maxLines: maxLines ?? 100,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

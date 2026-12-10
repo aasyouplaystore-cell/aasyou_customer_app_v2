@@ -14,10 +14,17 @@ class NearbyStoresModel {
   });
 
   factory NearbyStoresModel.fromJson(Map<String, dynamic> json) {
+    final raw = json['data'];
     return NearbyStoresModel(
       success: parseBool(json['success']),
       message: parseString(json['message']),
-      data: json['data'] != null ? NearbyStoresPageData.fromJson(json['data']) : null,
+      // Outside every delivery zone `GET delivery-zone/stores` answers `data: []` (no paginator): that is
+      // "no shop serves this place", an empty first and last page, not a parse error (#196).
+      data: raw is Map<String, dynamic>
+          ? NearbyStoresPageData.fromJson(raw)
+          : raw is List && raw.isEmpty
+              ? NearbyStoresPageData(currentPage: 1, lastPage: 1, total: 0)
+              : null,
     );
   }
 
@@ -294,21 +301,36 @@ class StoreStatus {
   final bool? isOpen;
   final String? status;
 
+  /// Next change by the store's hours (#175 follow-up), "HH:MM" store-local; null when unknown:
+  /// [closesAt] while open, [opensAt] + [opensDay] ('today' | 'tomorrow' | mon..sun) while closed.
+  final String? opensAt;
+  final String? opensDay;
+  final String? closesAt;
+
   StoreStatus({
     this.isOpen,
     this.status,
+    this.opensAt,
+    this.opensDay,
+    this.closesAt,
   });
 
   factory StoreStatus.fromJson(Map<String, dynamic> json) {
     return StoreStatus(
       isOpen: parseBool(json['is_open']),
       status: parseString(json['status']),
+      opensAt: parseString(json['opens_at']),
+      opensDay: parseString(json['opens_day']),
+      closesAt: parseString(json['closes_at']),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'is_open': isOpen,
     'status': status,
+    'opens_at': opensAt,
+    'opens_day': opensDay,
+    'closes_at': closesAt,
   };
 }
 

@@ -2,21 +2,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_event.dart';
 import '../bloc/auth/auth_state.dart';
+import '../widgets/auth_widgets.dart';
 
 class OTPVerificationPage extends StatefulWidget {
   final String phoneNumber;
@@ -267,7 +267,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
 
     return BlocConsumer<AuthBloc, AuthState>(
       listener: _handleAuthState,
@@ -280,83 +280,85 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
           children: [
             CustomScaffold(
               showViewCart: false,
+              backgroundColor: ds.surface,
               appBar: AppBar(
                 leading: IconButton(
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => GoRouter.of(context).pop(),
                   icon: const Icon(TablerIcons.chevron_left),
                 ),
-                title: Text(
-                  l10n.verifyOtp,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.tertiary,
-                    fontSize: 16.sp,
-                  ),
-                ),
+                title: Text(l10n.verifyOtp),
               ),
               body: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 32.h),
+                padding: DsLayout.pageInsets(
+                  context,
+                  top: DsSpace.xxl,
+                  bottom: DsSpace.xxl + DsSpace.sm,
+                ).add(const EdgeInsets.symmetric(horizontal: DsSpace.sm)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _HeaderIcon(),
-                    SizedBox(height: 24.h),
+                    const Center(child: AuthHeroIcon(icon: Icons.sms_outlined)),
+                    const SizedBox(height: DsSpace.xxl),
                     _Title(text: l10n.verifyYourPhone),
-                    SizedBox(height: 8.h),
-                    _Subtitle(
-                      text: l10n.weSentVerificationCodeTo,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    SizedBox(height: 4.h),
+                    const SizedBox(height: DsSpace.sm),
+                    _Subtitle(text: l10n.weSentVerificationCodeTo),
+                    const SizedBox(height: DsSpace.xs),
                     _PhoneNumberText(phone: widget.phoneNumber),
-                    SizedBox(height: 32.h),
+                    const SizedBox(height: DsSpace.xxl + DsSpace.sm),
                     // customer-app-17: accessible name for the 6-box OTP input.
                     Semantics(
                       container: true,
                       label: l10n.otpSentTo(widget.phoneNumber),
                       child: _OtpField(
-                      controller: _otpController,
-                      enabled: !isLoading,
-                      onChanged: (c) {
-                        if (_otpError != null) _setOtpError(null);
-                        if (c.length == 6) _submitOtp(c);
-                      },
-                      onCompleted: _submitOtp,
-                    ),
+                        controller: _otpController,
+                        enabled: !isLoading,
+                        hasError: _otpError != null,
+                        onChanged: (c) {
+                          if (_otpError != null) _setOtpError(null);
+                          if (c.length == 6) _submitOtp(c);
+                        },
+                        onCompleted: _submitOtp,
+                      ),
                     ),
                     // customer-app-17: persistent error text, only after a failure.
                     if (_otpError != null) ...[
-                      SizedBox(height: 8.h),
-                      Text(
-                        _otpError!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontFamily,
-                          fontSize: 13.sp,
-                          color: colorScheme.error,
-                        ),
+                      const SizedBox(height: DsSpace.md),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Icon(Icons.error_outline_rounded, size: 16, color: ds.error),
+                          ),
+                          const SizedBox(width: DsSpace.xs + 2),
+                          Flexible(
+                            child: Text(
+                              _otpError!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                fontSize: 13.5,
+                                height: 1.3,
+                                color: ds.error,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                    SizedBox(height: 28.h),
-                    CustomButton(
+                    const SizedBox(height: DsSpace.xxl + DsSpace.sm),
+                    DsButton(
+                      label: l10n.verifyOtp,
                       onPressed: isLoading ? null : _onVerifyPressed,
-                      child: Text(
-                        l10n.verifyOtp,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
                     ),
-                    SizedBox(height: 20.h),
+                    const SizedBox(height: DsSpace.lg),
                     _ResendRow(
                       canResend: _canResend,
                       secondsLeft: _resendSeconds,
                       onResend: _onResendPressed,
-                      mutedColor: colorScheme.onSurfaceVariant,
                     ),
-                    SizedBox(height: 20.h),
                   ],
                 ),
               ),
@@ -367,7 +369,6 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
       },
     );
   }
-
 
   void _completeRegistration() {
     final bloc = context.read<AuthBloc>();
@@ -402,49 +403,25 @@ class _OTPVerificationPageState extends State<OTPVerificationPage>
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: EdgeInsets.all(22.r),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.18),
-              AppTheme.primaryColor.withValues(alpha: 0.05),
-            ],
-          ),
-        ),
-        child: Icon(
-          Icons.sms_outlined,
-          size: 48.r,
-          color: AppTheme.primaryColor,
-        ),
-      ),
-    );
-  }
-}
-
 class _Title extends StatelessWidget {
   final String text;
   const _Title({required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontWeight: FontWeight.bold,
-        fontFamily: AppTheme.fontFamily,
-        fontSize: 22.sp,
-        color: Theme.of(context).colorScheme.onSurface,
+    final ds = context.ds;
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontFamily: AppTheme.fontFamily,
+          fontSize: 24,
+          height: 1.2,
+          color: ds.textStrong,
+        ),
       ),
     );
   }
@@ -452,19 +429,15 @@ class _Title extends StatelessWidget {
 
 class _Subtitle extends StatelessWidget {
   final String text;
-  final Color color;
-  const _Subtitle({required this.text, required this.color});
+  const _Subtitle({required this.text});
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Text(
       text,
       textAlign: TextAlign.center,
-      style: TextStyle(
-        fontFamily: AppTheme.fontFamily,
-        fontSize: 13.5.sp,
-        color: color,
-      ),
+      style: DsText.body(ds).copyWith(color: ds.textMuted),
     );
   }
 }
@@ -475,76 +448,84 @@ class _PhoneNumberText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Text(
       phone,
       textAlign: TextAlign.center,
       style: TextStyle(
         fontWeight: FontWeight.w700,
         fontFamily: AppTheme.fontFamily,
-        fontSize: 16.sp,
-        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 17,
+        color: ds.textStrong,
         letterSpacing: 0.3,
       ),
     );
   }
 }
 
-
+/// Six big boxes (the brand outline follows the box being typed in). One hidden text field underneath.
 class _OtpField extends StatelessWidget {
   final TextEditingController controller;
   final bool enabled;
+  final bool hasError;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onCompleted;
 
   const _OtpField({
     required this.controller,
     required this.enabled,
+    required this.hasError,
     required this.onChanged,
     required this.onCompleted,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
+    final filled = hasError ? ds.errorSoft : ds.brandSoft;
+    final outline = hasError ? ds.error : ds.brandText;
     return AbsorbPointer(
       absorbing: !enabled,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: PinCodeTextField(
-          appContext: context,
-          length: 6,
-          controller: controller,
-          // Page owns this controller and disposes it in State.dispose().
-          // Default true would make the field dispose it first (child unmounts
-          // before parent) => double dispose crash (TC-001 retest).
-          autoDisposeControllers: false,
-          obscureText: false,
-          animationType: AnimationType.fade,
-          animationDuration: const Duration(milliseconds: 300),
-          keyboardType: TextInputType.number,
-          enableActiveFill: true,
-          cursorColor: AppTheme.primaryColor,
-          textStyle: TextStyle(
-            color: colorScheme.tertiary,
-            fontWeight: FontWeight.bold,
-            fontSize: 18.sp,
-          ),
-          pinTheme: PinTheme(
-            shape: PinCodeFieldShape.box,
-            borderRadius: BorderRadius.circular(10.r),
-            fieldHeight: 50.h,
-            fieldWidth: 45.w,
-            activeFillColor: colorScheme.surface,
-            inactiveFillColor: colorScheme.surfaceContainer,
-            selectedFillColor: colorScheme.surface,
-            activeColor: AppTheme.primaryColor,
-            inactiveColor: colorScheme.outline,
-            selectedColor: AppTheme.primaryColor,
-            errorBorderColor: colorScheme.error,
-          ),
-          onChanged: onChanged,
-          onCompleted: onCompleted,
+      child: PinCodeTextField(
+        appContext: context,
+        length: 6,
+        controller: controller,
+        // Page owns this controller and disposes it in State.dispose().
+        // Default true would make the field dispose it first (child unmounts
+        // before parent) => double dispose crash (TC-001 retest).
+        autoDisposeControllers: false,
+        obscureText: false,
+        animationType: AnimationType.fade,
+        animationDuration: const Duration(milliseconds: 300),
+        keyboardType: TextInputType.number,
+        enableActiveFill: true,
+        cursorColor: ds.brandText,
+        cursorHeight: 24,
+        textStyle: TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          color: ds.textStrong,
+          fontWeight: FontWeight.w700,
+          fontSize: 22,
         ),
+        pinTheme: PinTheme(
+          shape: PinCodeFieldShape.box,
+          borderRadius: DsRadius.inputAll,
+          fieldHeight: 58,
+          fieldWidth: 48,
+          borderWidth: 1,
+          activeBorderWidth: 1.5,
+          inactiveBorderWidth: 1,
+          selectedBorderWidth: 2,
+          activeFillColor: filled,
+          inactiveFillColor: ds.surface,
+          selectedFillColor: ds.surface,
+          activeColor: hasError ? ds.error : ds.brand,
+          inactiveColor: hasError ? ds.error : ds.fieldBorder,
+          selectedColor: outline,
+          errorBorderColor: ds.error,
+        ),
+        onChanged: onChanged,
+        onCompleted: onCompleted,
       ),
     );
   }
@@ -554,52 +535,45 @@ class _ResendRow extends StatelessWidget {
   final bool canResend;
   final int secondsLeft;
   final VoidCallback onResend;
-  final Color mutedColor;
 
   const _ResendRow({
     required this.canResend,
     required this.secondsLeft,
     required this.onResend,
-    required this.mutedColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final ds = context.ds;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: DsSpace.xs,
       children: [
-        Text(
-          l10n.didntReceiveCode,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
-              ?.copyWith(color: mutedColor),
-        ),
-        SizedBox(width: 4.w),
+        Text(l10n.didntReceiveCode, style: DsText.body(ds).copyWith(color: ds.textMuted)),
         if (canResend)
           TextButton(
             onPressed: onResend,
             style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-              minimumSize: const Size(0, 32),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              foregroundColor: ds.brandText,
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+              minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
             ),
             child: Text(
               l10n.resendOtp,
-              // customer-app-04: orange link text needs 4.5:1 on light pages.
-              style: TextStyle(
-                color: AppTheme.primaryTextColor(context),
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           )
         else
-          Text(
-            l10n.resendInSeconds(secondsLeft),
-            style: TextStyle(
-              color: mutedColor,
-              fontWeight: FontWeight.w500,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                l10n.resendInSeconds(secondsLeft),
+                style: DsText.body(ds).copyWith(fontWeight: FontWeight.w600, color: ds.textStrong),
+              ),
             ),
           ),
       ],

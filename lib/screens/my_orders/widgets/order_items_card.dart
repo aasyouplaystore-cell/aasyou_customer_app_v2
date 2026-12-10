@@ -4,9 +4,8 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/screens/my_orders/widgets/product_not_found_widget.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/hero_tags.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../config/helper.dart';
@@ -115,10 +114,11 @@ class OrderItemsCard extends StatelessWidget {
         final storeItems = entry.value;
 
         return Container(
-          margin: EdgeInsets.only(bottom: 10.h),
+          margin: const EdgeInsets.only(bottom: DsSpace.md),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(16.r),
+            color: context.ds.surface,
+            borderRadius: DsRadius.cardAll,
+            boxShadow: DsShadow.card(context.ds),
           ),
           child: StoreCartSection(
             storeName: storeName,
@@ -167,40 +167,26 @@ class StoreCartSection extends StatelessWidget {
   }
 
   Widget _buildStoreHeader(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16.r),
-          topRight: Radius.circular(16.r),
-        ),
-      ),
-      padding: const EdgeInsets.all(16),
+    final ds = context.ds;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Text(
-                AppHelpers.systemVendorTypeIsSingle
-                    ? AppLocalizations.of(context)!.totalItems
-                    : storeName.toStoreDisplayName(),
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 24 : 16.sp,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: AppTheme.fontFamily,
-                ),
-              ),
-            ],
+          Expanded(
+            child: Text(
+              AppHelpers.systemVendorTypeIsSingle
+                  ? AppLocalizations.of(context)!.totalItems
+                  : storeName.toStoreDisplayName(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DsText.cardTitle(ds),
+            ),
           ),
+          const SizedBox(width: DsSpace.sm),
           Text(
             AppLocalizations.of(context)!.ordProductCount(items.length),
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 12.sp,
-              color: Colors.grey,
-              fontWeight: FontWeight.w400,
-              fontFamily: AppTheme.fontFamily,
-            ),
+            style: DsText.caption(ds),
           ),
         ],
       ),
@@ -238,14 +224,9 @@ class StoreCartSection extends StatelessWidget {
         closedBuilder: (context, openContainer) {
           return Container(
             decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 0.5,
-                ),
-              ),
+              border: Border(top: BorderSide(color: context.ds.divider)),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg, vertical: DsSpace.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -285,11 +266,8 @@ class StoreCartSection extends StatelessWidget {
                       padding:
                           const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                       decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
-                              .withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(8.r)),
+                          color: context.ds.surfaceMuted,
+                          borderRadius: DsRadius.tileAll),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,8 +282,8 @@ class StoreCartSection extends StatelessWidget {
                             child: Text(
                               status.message!,
                               style: TextStyle(
-                                color: status.color,
-                                fontSize: 13.5.sp,
+                                color: context.ds.text,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 height: 1.3,
                               ),
@@ -326,40 +304,16 @@ class StoreCartSection extends StatelessWidget {
   }
 
   Widget _buildProductImage(String? imageUrl, String productSlug, bool isValid) {
-    if (!isValid || imageUrl == null || imageUrl.trim().isEmpty) {
-      return Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.grey.shade200,
-        ),
-        child: Icon(
-          TablerIcons.package,
-          size: 24.sp,
-          color: Colors.grey.shade500,
-        ),
-      );
-    }
-
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Hero(
-          tag: productHeroTag(productSlug),
-          child: CustomImageContainer(
-            imagePath: imageUrl,
-            fit: BoxFit.contain,
-          ),
-        ),
-      ),
+    final image = DsNetImage(
+      path: isValid ? imageUrl : null,
+      fallbackText: productSlug,
+      width: 56,
+      height: 56,
+      padding: const EdgeInsets.all(4),
+      memCacheWidth: 160,
     );
+    if (!isValid || imageUrl == null || imageUrl.trim().isEmpty) return image;
+    return Hero(tag: productHeroTag(productSlug), child: image);
   }
 
   Widget _buildProductInfo(OrderItems item, BuildContext context) {
@@ -378,9 +332,10 @@ class StoreCartSection extends StatelessWidget {
           Text(
             item.product?.name! ?? item.title!,
             style: TextStyle(
-                fontSize: isTablet(context) ? 18 : 12.sp,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppTheme.fontFamily),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+                color: context.ds.textStrong),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -391,11 +346,10 @@ class StoreCartSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${item.variant?.title! ?? item.variantTitle!}, $addonsText ',
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 16 : 10.sp,
-                    color: Colors.grey[500],
-                  ),
+                  [item.variant?.title ?? item.variantTitle ?? '', addonsText]
+                      .where((t) => t.trim().isNotEmpty)
+                      .join(', '),
+                  style: DsText.caption(context.ds),
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -408,10 +362,7 @@ class StoreCartSection extends StatelessWidget {
           ),
           Text(
             '${AppLocalizations.of(context)!.qty}: ${item.quantity}',
-            style: TextStyle(
-              fontSize: isTablet(context) ? 16 : 10.sp,
-              color: Colors.grey[500],
-            ),
+            style: DsText.caption(context.ds),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -443,17 +394,16 @@ class StoreCartSection extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  border: Border.all(color: const Color(0xFFFECACA)),
-                  borderRadius: BorderRadius.circular(6),
+                  color: context.ds.errorSoft,
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline,
                       size: 14,
-                      color: Color(0xFFB91C1C),
+                      color: context.ds.error,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -461,9 +411,8 @@ class StoreCartSection extends StatelessWidget {
                         AppLocalizations.of(context)!
                             .ordRejectionReason(item.rejectionReason!.trim()),
                         style: TextStyle(
-                          fontSize: isTablet(context) ? 13 : 10.sp,
-                          color: const Color(0xFF991B1B),
-                          fontFamily: AppTheme.fontFamily,
+                          fontSize: 12,
+                          color: context.ds.error,
                         ),
                       ),
                     ),
@@ -498,9 +447,9 @@ class StoreCartSection extends StatelessWidget {
           Text(
             itemTotal,
             style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 12.sp,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppTheme.fontFamily,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: context.ds.textStrong,
             ),
           ),
         ],
@@ -526,10 +475,8 @@ class StoreCartSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: isDarkMode(context)
-            ? Colors.grey.shade800.withValues(alpha: 0.4)
-            : Colors.blueGrey.shade50,
-        borderRadius: BorderRadius.circular(15.r),
+        color: context.ds.surfaceMuted,
+        borderRadius: DsRadius.tileAll,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,7 +496,7 @@ class StoreCartSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: isDarkMode(context) ? Colors.white70 : Colors.black87,
+                  color: context.ds.text,
                 ),
               ),
             ],
@@ -568,16 +515,9 @@ class StoreCartSection extends StatelessWidget {
                 margin: EdgeInsets.only(bottom: 8.h),
                 padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.ds.surface,
                   borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: Colors.grey.shade300),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
+                  border: Border.all(color: context.ds.divider),
                 ),
                 child: Row(
                   children: [
@@ -619,7 +559,7 @@ class StoreCartSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w500,
-                              color: Colors.black87,
+                              color: context.ds.textStrong,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -629,10 +569,7 @@ class StoreCartSection extends StatelessWidget {
                             isImage
                                 ? AppLocalizations.of(context)!.ordFileTypeImage
                                 : _getFileTypeFromUrl(url, context),
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: Colors.grey.shade600,
-                            ),
+                            style: DsText.caption(context.ds),
                           ),
                         ],
                       ),
@@ -642,7 +579,7 @@ class StoreCartSection extends StatelessWidget {
                     Icon(
                       TablerIcons.external_link,
                       size: 18.sp,
-                      color: AppTheme.primaryColor,
+                      color: context.ds.brandText,
                     ),
                   ],
                 ),
@@ -813,18 +750,17 @@ class _ItemStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: DsRadius.pillAll,
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 9.sp,
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: fg,
-          letterSpacing: 0.2,
         ),
       ),
     );

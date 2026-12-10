@@ -1,42 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// Shown on the tracking page until a delivery partner has been assigned.
 class DeliveryPartnerNotAssigned extends StatelessWidget {
   const DeliveryPartnerNotAssigned({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: 12,
-        left: 12,
-        right: 12,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.circular(16)),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            CircleAvatar(
-                radius: 25,
-                backgroundColor: Colors.grey[200],
-                child: Icon(Icons.person, size: 30, color: Colors.grey[600])),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                      AppLocalizations.of(context)!.ordDeliveryPartnerWillBeAssigned,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
-                ],
-              ),
+    final ds = context.ds;
+    return DsCard(
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: ds.surfaceMuted, shape: BoxShape.circle),
+            child: Icon(TablerIcons.user, size: 26, color: ds.textMuted),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.ordDeliveryPartnerWillBeAssigned,
+              style: DsText.label(ds),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

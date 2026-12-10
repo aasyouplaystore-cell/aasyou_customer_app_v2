@@ -103,6 +103,24 @@ void main() {
     expect(find.byKey(const ValueKey('khata-total')), findsNothing);
   });
 
+  // #209: a customer who signed up without OTP saw only this line and no way forward.
+  testWidgets('an unverified mobile gets a Verify button that opens verification',
+      (tester) async {
+    var verifyTapped = 0;
+    await pump(
+      tester,
+      KhataSummaryView(
+        summary:
+            KhataSummary.fromJson({'mobile_verified': false, 'accounts': []}),
+        onOpenAccount: (_) {},
+        onVerifyMobile: () => verifyTapped++,
+      ),
+    );
+
+    await tester.tap(find.text('Verify'));
+    expect(verifyTapped, 1);
+  });
+
   testWidgets('no khata anywhere says so', (tester) async {
     await pump(
       tester,

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/payment_options/bloc/payment_event.dart';
 import 'package:aasyou/screens/wallet_page/bloc/user_wallet/user_wallet_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
 import '../../../config/global.dart';
@@ -84,136 +84,101 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
         }
       },
       builder: (context, state) {
+        final l10n = context.l10n;
+        final ds = context.ds;
         return Stack(
           children: [
             CustomScaffold(
               showViewCart: false,
-              appBar: AppBar(
-                title: Text(AppLocalizations.of(context)!.addMoney),
-              ),
-              body: Container(
-                color: Theme.of(context).colorScheme.surface,
-                child: Column(
-                  children: [
-                    Container(
-                      height: isTablet(context) ? 300 : 250,
-                      color: Theme.of(context).colorScheme.surface,
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              backgroundColor: ds.bg,
+              appBar: DsSubPageBar(title: l10n.addMoney),
+              body: ListView(
+                padding: DsLayout.pageInsets(context,
+                    top: DsSpace.lg,
+                    bottom: DsSpace.xxl,
+                    // Tablets: forms at the form width.
+                    maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
+                children: [
+                  DsCard(
+                    padding: const EdgeInsets.all(DsSpace.xl),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Enter Amount label + amount input field
+                        DsTextField(
+                          controller: _amountController,
+                          label: l10n.enterAmount,
+                          prefixText: AppHelpers.currency,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedAmount = int.tryParse(value);
+                            });
+                          },
+                        ),
+                        const SizedBox(height: DsSpace.lg),
+                        Text(l10n.acctQuickAmounts, style: DsText.caption(ds)),
+                        const SizedBox(height: DsSpace.sm),
+                        // Suggested amount chips
+                        Wrap(
+                          spacing: DsSpace.sm,
+                          runSpacing: DsSpace.sm,
                           children: [
-                            // Enter Amount label
-                            Text(
-                              AppLocalizations.of(context)!.enterAmount,
-                              style: TextStyle(
-                                fontSize: isTablet(context) ? 24 : 16.sp,
-                                fontWeight: FontWeight.w500,
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontFamily: AppTheme.fontFamily,
+                            for (final amount in [..._suggestedAmounts]..sort())
+                              DsPillChip(
+                                label: '${AppHelpers.currency}'
+                                    '${NumberFormat('#,##,##0', 'en_IN').format(amount)}',
+                                selected: _selectedAmount == amount,
+                                onTap: () => _onAmountSelected(amount),
                               ),
-                            ),
-                            SizedBox(height: 12.h),
-                            // Amount input field
-                            CustomTextFormField(
-                              controller: _amountController,
-                              keyboardType: TextInputType.phone,
-                              onChanged: (value){
-                                setState(() {
-                                  _selectedAmount = int.tryParse(value);
-                                });
-                              },
-                            ),
-                            SizedBox(height: 20.h),
-                            // Suggested amount buttons
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: _suggestedAmounts.map((amount) {
-                                final isSelected = _selectedAmount == amount;
-                                return Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      right: amount != _suggestedAmounts.last ? 12.w : 0,
-                                    ),
-                                    child: ElevatedButton(
-                                      onPressed: () => _onAmountSelected(amount),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: isSelected
-                                            ? const Color(0xFFE3F2FD)
-                                            : Colors.grey.shade100,
-                                        foregroundColor: isSelected
-                                            ? AppTheme.primaryColor
-                                            : Colors.black87,
-                                        side: BorderSide(
-                                          color: isSelected
-                                              ? AppTheme.primaryColor
-                                              : Colors.grey.shade300,
-                                          width: 1.5,
-                                        ),
-                                        padding: EdgeInsets.symmetric(vertical: 8.h),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12.r),
-                                        ),
-                                        elevation: 0,
-                                      ),
-                                      child: Text(
-                                        '$amount',
-                                        style: TextStyle(
-                                          fontSize: isTablet(context) ? 18 : 14.sp,
-                                          fontWeight: FontWeight.w500,
-                                          fontFamily: AppTheme.fontFamily,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
                           ],
                         ),
-                      ),
+                      ],
                     ),
-                    Expanded(child: Container(
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.note,
-                            style: TextStyle(
-                              fontSize: isTablet(context) ? 18 : 14.sp,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: AppTheme.fontFamily,
-                            ),
-                          ),
-                          const SizedBox(height: 10,),
-                          _buildBulletPoint(
-                            AppLocalizations.of(context)!.hyperlocalWalletBalanceValidFor1Year,
-                          ),
-                          SizedBox(height: 8.h),
-                          _buildBulletPoint(
-                            AppLocalizations.of(context)!.hyperlocalWalletBalanceCannotBeTransferred,
-                          ),
-                        ],
-                      ),
-                    )),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: DsSpace.lg),
+                  DsCard(
+                    color: ds.surfaceTint,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.info_outline_rounded,
+                                size: 20, color: ds.text),
+                            const SizedBox(width: DsSpace.sm),
+                            Text(l10n.note, style: DsText.cardTitle(ds)),
+                          ],
+                        ),
+                        const SizedBox(height: DsSpace.md),
+                        _buildBulletPoint(
+                          l10n.hyperlocalWalletBalanceValidFor1Year,
+                        ),
+                        const SizedBox(height: DsSpace.sm),
+                        _buildBulletPoint(
+                          l10n.hyperlocalWalletBalanceCannotBeTransferred,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              bottomNavigationBar: Container(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                padding: EdgeInsets.symmetric(horizontal: 20.h, vertical: 15.h),
-                child: SizedBox(
-                  height: 60,
-                  width: double.infinity,
-                  child: CustomButton(
+              bottomNavigationBar: DsBottomBar(
+                child: DsContent(
+                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                child: DsButton(
+                    label: l10n.addMoney,
+                    icon: Icons.arrow_forward_rounded,
                     onPressed: () async {
                       // Validate amount
                       if (_selectedAmount == null || _selectedAmount! < 1) {
                         ToastManager.show(
                           context: context,
-                          message: AppLocalizations.of(context)!.pleaseEnterAnAmountGreaterThanOrEqualTo1,
+                          message: AppLocalizations.of(context)!
+                              .pleaseEnterAnAmountGreaterThanOrEqualTo1,
                           type: ToastType.error,
                         );
                         return;
@@ -227,8 +192,10 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                         },
                       );
 
-                      if (paymentMethodType != null && paymentMethodType is PaymentMethodType) {
-                        final paymentMethod = PaymentConfig.getPaymentMethodByType(paymentMethodType);
+                      if (paymentMethodType != null &&
+                          paymentMethodType is PaymentMethodType) {
+                        final paymentMethod = PaymentConfig.getPaymentMethodByType(
+                            paymentMethodType);
                         if (paymentMethod != null) {
                           setState(() {
                             selectedPaymentMethod = paymentMethod.id;
@@ -236,41 +203,23 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                           });
                         }
                       }
-                      if(context.mounted){
+                      if (context.mounted) {
                         context.read<PaymentBloc>().add(InitiatePaymentEvent(
                             amount: _selectedAmount!.toDouble(),
                             paymentMethodType: selectedPaymentMethodType!,
                             additionalData: {
-                              'customerName': Global.userData?.name.toString() ?? '',
+                              'customerName':
+                                  Global.userData?.name.toString() ?? '',
                               'email': Global.userData?.email.toString() ?? '',
                               'phone': Global.userData?.mobile.toString() ?? '',
                             },
                             description: '',
                             addMoneyToWallet: true,
-                            context: context
-                        ));
+                            context: context));
                       }
                     },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.addMoney,
-                          style: TextStyle(
-                            fontSize: isTablet(context) ? 24 : 16.sp,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: AppTheme.fontFamily,
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: isTablet(context) ? 12.sp : 20.sp,
-                        ),
-                      ],
-                    ),
                   ),
-                ),
+              ),
               ),
             ),
 
@@ -283,28 +232,12 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
   }
 
   Widget _buildBulletPoint(String text) {
+    final ds = context.ds;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '• ',
-          style: TextStyle(
-            fontSize: isTablet(context) ? 18 : 12.sp,
-            color: Colors.grey.shade600,
-            fontFamily: AppTheme.fontFamily,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 11.sp,
-              fontWeight: FontWeight.w400,
-              color: Colors.grey.shade600,
-              fontFamily: AppTheme.fontFamily,
-            ),
-          ),
-        ),
+        Text('• ', style: DsText.subtitle(ds)),
+        Expanded(child: Text(text, style: DsText.subtitle(ds))),
       ],
     );
   }

@@ -33,6 +33,9 @@ extension OrderStatusX on OrderStatus {
         return OrderStatus.partiallyAccepted;
       case 'confirmed':
       case 'accepted':
+      // The order-level status the server sets once the store has answered every item and accepted
+      // at least one (OrderStatusEnum::ACCEPTED_BY_SELLER).
+      case 'accepted_by_seller':
         return OrderStatus.confirmed;
       case 'preparing':
       case 'processing':
@@ -59,6 +62,8 @@ extension OrderStatusX on OrderStatus {
       case 'out_for_delivery':
       case 'outfordelivery':
       case 'out-for-delivery':
+      // The rider has collected the items of at least one shop and is still picking up the rest.
+      case 'collected':
         return OrderStatus.outForDelivery;
       case 'delivered':
       case 'completed':
@@ -66,6 +71,8 @@ extension OrderStatusX on OrderStatus {
       case 'cancelled':
       case 'canceled':
       case 'rejected':
+      // Every item rejected by the store (OrderStatusEnum::REJECTED_BY_SELLER).
+      case 'rejected_by_seller':
         return OrderStatus.cancelled;
       case 'returned':
       case 'refunded':

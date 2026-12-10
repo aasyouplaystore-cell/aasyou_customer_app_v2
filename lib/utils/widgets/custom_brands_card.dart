@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 
@@ -26,24 +27,48 @@ class CustomBrandsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double size = isTablet(context) ? 80 : 64;
+    final hasLogo = brandImage.trim().isNotEmpty && !isServerPlaceholderImage(brandImage);
 
     return SizedBox(
       width: size,
       height: size,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Material(
-          color: Theme.of(context).colorScheme.surface,
-          child: InkWell(
-            onTap: onTap,
-            child: CustomImageContainer(
-              imagePath: brandImage,
-              width: size,
-              height: size,
-              // Brand LOGO — never edge-crop a logo.
-              fit: BoxFit.contain,
-              memCacheWidth: 200,
-            ),
+      child: Material(
+        color: context.ds.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: DsRadius.tileAll,
+          side: BorderSide(color: context.ds.divider),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(DsSpace.xs),
+            // #221 (client, 9 Dec 2026): brands without a logo come back as the server's grey "LOGO"
+            // picture (assets/images/brand-placeholder.png), so Top Brands was a row of identical
+            // "LOGO" tiles. Such a brand shows its name instead.
+            child: hasLogo
+                ? CustomImageContainer(
+                    imagePath: brandImage,
+                    width: size,
+                    height: size,
+                    // Brand LOGO — never edge-crop a logo.
+                    fit: BoxFit.contain,
+                    memCacheWidth: 200,
+                  )
+                : Center(
+                    child: Text(
+                      brandName,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: size >= 80 ? 12.5 : 11,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
+                        color: context.ds.textStrong,
+                      ),
+                    ),
+                  ),
           ),
         ),
       ),

@@ -28,10 +28,15 @@ class HomeMarketCategoriesBloc
   final MarketCategoryRepository repository = MarketCategoryRepository();
   final DefaultCacheManager cacheManager = DefaultCacheManager();
 
+  /// Bumped by every fetch, so a slow sub-markets answer from an older fetch (location changed, pulled to
+  /// refresh) never lands on a newer list.
+  int _fetchGeneration = 0;
+
   Future<void> _onFetch(
     FetchHomeMarketCategories event,
     Emitter<HomeMarketCategoriesState> emit,
   ) async {
+    final generation = ++_fetchGeneration;
     try {
       perPage = 30;
       currentPage = 1;
@@ -63,6 +68,7 @@ class HomeMarketCategoriesBloc
             categoryData: categoryData,
             hasReachedMax: hasReachedMax,
           ));
+          await _loadSubMarkets(generation, emit);
         } else {
           emit(HomeMarketCategoriesFailed(
             error: (response['message'] ?? 'Failed to load market categories')
@@ -117,6 +123,7 @@ class HomeMarketCategoriesBloc
           categoryData: merged,
           message: (response['message'] ?? '').toString(),
           hasReachedMax: hasReachedMax,
+          subMarkets: currentState.subMarkets,
         ));
       } catch (e) {
         emit(HomeMarketCategoriesFailed(error: e.toString()));
@@ -124,6 +131,33 @@ class HomeMarketCategoriesBloc
         isLoadingMore = false;
       }
     }
+  }
+
+  /// Home "Popular Markets": the local markets inside the categories, from the existing
+  /// `GET market-categories/sub-categories` endpoint (one call). Added to the loaded state after the
+  /// categories themselves, so the categories grid never waits for it. Failure = no rail.
+  Future<void> _loadSubMarkets(
+    int generation,
+    Emitter<HomeMarketCategoriesState> emit,
+  ) async {
+    List<MarketCategoryData> subMarkets;
+    try {
+      final response =
+          await repository.fetchMarketCategorySubCategories(perPage: 20);
+      if (response['success'] != true) return;
+      subMarkets = _parseList(response);
+    } catch (_) {
+      return;
+    }
+    final current = state;
+    if (generation != _fetchGeneration ||
+        emit.isDone ||
+        subMarkets.isEmpty ||
+        current is! HomeMarketCategoriesLoaded) {
+      return;
+    }
+    _prewarmImages(subMarkets);
+    emit(current.copyWith(subMarkets: subMarkets));
   }
 
   // ----- helpers -----

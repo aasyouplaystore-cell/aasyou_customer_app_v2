@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:aasyou/config/helper.dart';
+import 'package:aasyou/config/theme.dart';
 
 class CustomScaffoldDefaultAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -20,10 +20,12 @@ class CustomScaffoldDefaultAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     return AppBar(
       title: title != null ? Text(title!) : null,
+      // Redesign: the app font (the title rendered in the platform font without it), left-aligned 18 / w700.
       titleTextStyle: TextStyle(
-        fontWeight: FontWeight.w600,
+        fontFamily: AppTheme.fontFamily,
+        fontWeight: FontWeight.w700,
         color: Theme.of(context).colorScheme.tertiary,
-        fontSize: isTablet(context) ? 24 : 16.sp,
+        fontSize: isTablet(context) ? 20 : 18,
       ),
       actions: actions,
       backgroundColor: Theme.of(context).colorScheme.surface,

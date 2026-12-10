@@ -2,17 +2,15 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/auth/bloc/forgot_password/forgot_password_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 class ForgotPassword extends StatefulWidget {
   const ForgotPassword({super.key});
@@ -107,10 +105,11 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           children: [
             CustomScaffold(
               showViewCart: false,
+              backgroundColor: context.ds.surface,
               appBar: AppBar(
                 leading: IconButton(
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: Icon(Icons.arrow_back_ios_new, size: 20.sp),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
                   onPressed: () => GoRouter.of(context).pop(),
                 ),
                 title: const Text(''),
@@ -127,143 +126,73 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   }
 
   Widget _buildBody(bool isLoading) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(height: 20.h),
+      padding: DsLayout.pageInsets(context, top: DsSpace.xl, bottom: DsSpace.xxl)
+          .add(const EdgeInsets.symmetric(horizontal: DsSpace.sm)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Center(child: AuthHeroIcon(icon: Icons.lock_reset_rounded)),
+          const SizedBox(height: DsSpace.xxl),
 
-            // Icon Container with subtle shadow
-            Container(
-              padding: EdgeInsets.all(28.w),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.lock_reset_rounded,
-                color: Colors.white,
-                size: 48.sp,
-              ),
+          // Title
+          Semantics(
+            header: true,
+            child: Text(
+              l10n?.forgotPassword ?? 'Forgot Password?',
+              textAlign: TextAlign.center,
+              style: DsText.stat(ds).copyWith(fontSize: 24),
             ),
+          ),
 
-            SizedBox(height: 32.h),
+          const SizedBox(height: DsSpace.sm),
 
-            // Title
-            Text(
-              AppLocalizations.of(context)?.forgotPassword ?? 'Forgot Password?',
-              style: TextStyle(
-                fontFamily: AppTheme.fontFamily,
-                fontSize: 28.sp,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.5,
-              ),
+          // Description
+          Text(
+            l10n?.authForgotPasswordDescription ??
+                "Don't worry! Enter your email and we'll send you instructions to reset your password.",
+            textAlign: TextAlign.center,
+            style: DsText.body(ds).copyWith(color: ds.textMuted, height: 1.5),
+          ),
+
+          const SizedBox(height: DsSpace.xxl + DsSpace.sm),
+
+          // Email input
+          DsTextField(
+            controller: _emailController,
+            label: l10n?.emailAddress,
+            prefixIcon: const Icon(Icons.email_outlined),
+            keyboardType: TextInputType.emailAddress,
+            enabled: !isLoading,
+            onChanged: _validateEmail,
+          ),
+
+          // Error message
+          if (_errorMessage != null) ...[
+            const SizedBox(height: DsSpace.md),
+            DsStatusCard(
+              icon: Icons.error_outline_rounded,
+              title: _errorMessage!,
+              tone: DsTone.error,
             ),
-
-            SizedBox(height: 12.h),
-
-            // Description
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8.w),
-              child: Text(
-                AppLocalizations.of(context)?.authForgotPasswordDescription ??
-                    "Don't worry! Enter your email and we'll send you instructions to reset your password.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppTheme.fontFamily,
-                  fontSize: 15.sp,
-                  color: Colors.grey[600],
-                  height: 1.6,
-                ),
-              ),
-            ),
-
-            SizedBox(height: 40.h),
-
-            // Email Input with enhanced styling
-            CustomTextFormField(
-              controller: _emailController,
-              hintText: AppLocalizations.of(context)!.emailAddress,
-              prefixIcon: Icons.email_outlined,
-              keyboardType: TextInputType.emailAddress,
-              enabled: !isLoading,
-              onChanged: _validateEmail,
-            ),
-
-            // Error Message
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              height: _errorMessage != null ? null : 0,
-              child: _errorMessage != null
-                  ? Column(
-                children: [
-                  SizedBox(height: 12.h),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 14.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: Colors.red[200]!,
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.error_outline_rounded,
-                          color: Colors.red[700],
-                          size: 20.sp,
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: TextStyle(
-                              fontFamily: AppTheme.fontFamily,
-                              fontSize: 13.sp,
-                              color: Colors.red[700],
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              )
-                  : const SizedBox.shrink(),
-            ),
-
-            SizedBox(height: 32.h),
-
-            // Send Button
-            CustomButton(
-              text: isLoading
-                  ? (AppLocalizations.of(context)?.authSending ?? 'Sending...')
-                  : (AppLocalizations.of(context)?.authSendResetLink ??
-                      'Send Reset Link'),
-              onPressed: () => _handleSendResetLink(context),
-              isDisabled: _isDisabled || isLoading,
-            ),
-
-            SizedBox(height: 40.h),
           ],
-        ),
+
+          const SizedBox(height: DsSpace.xxl),
+
+          // Send button
+          DsButton(
+            height: 52,
+            label: isLoading
+                ? (l10n?.authSending ?? 'Sending...')
+                : (l10n?.authSendResetLink ?? 'Send Reset Link'),
+            onPressed: _isDisabled || isLoading
+                ? null
+                : () => _handleSendResetLink(context),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/router/app_routes.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Thin shell route used by deep-links and the legacy `/login` path.
 ///
@@ -35,11 +36,10 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     // Brief blank frame while the post-frame callback above fires the
-    // replacement push. Keeping it the brand orange so the transition
-    // matches the OTP page's header colour and looks intentional.
-    return const Scaffold(
-      backgroundColor: Color(0xFFFF6A1F),
-      body: SizedBox.shrink(),
+    // replacement push. Same colour as the login page so nothing flashes.
+    return Scaffold(
+      backgroundColor: context.ds.surface,
+      body: const SizedBox.shrink(),
     );
   }
 }

@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/wallet_page/bloc/wallect_transactions/wallet_transactions_bloc.dart';
+import 'package:aasyou/screens/wallet_page/view/transaction_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/wallet_page/bloc/user_wallet/user_wallet_bloc.dart';
-import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'dart:math' as math;
-
-import '../../../l10n/app_localizations.dart';
 
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key});
@@ -21,10 +20,8 @@ class WalletPage extends StatefulWidget {
 }
 
 class _WalletPageState extends State<WalletPage> with TickerProviderStateMixin {
-  late AnimationController _coinFlipController;
-  late AnimationController _glowController;
-  late Animation<double> _flipAnimation;
-  late Animation<double> _glowAnimation;
+  late AnimationController _refreshController;
+  late Animation<double> _spinAnimation;
   bool _isRefreshing = false;
 
   @override
@@ -32,29 +29,19 @@ class _WalletPageState extends State<WalletPage> with TickerProviderStateMixin {
     super.initState();
     context.read<UserWalletBloc>().add(FetchUserWallet());
 
-    // Coin flip animation controller
-    _coinFlipController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+    // The refresh icon turns once while the balance is fetched again.
+    _refreshController = AnimationController(
+      duration: const Duration(milliseconds: 900),
       vsync: this,
     );
 
-    // Glow pulse animation controller
-    _glowController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
+    _spinAnimation = Tween<double>(begin: 0, end: 2 * math.pi).animate(
+      CurvedAnimation(parent: _refreshController, curve: Curves.easeInOut),
     );
 
-    _flipAnimation = Tween<double>(begin: 0, end: 2 * math.pi).animate(
-      CurvedAnimation(parent: _coinFlipController, curve: Curves.easeInOutBack),
-    );
-
-    _glowAnimation = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
-    );
-
-    _coinFlipController.addStatusListener((status) {
+    _refreshController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        _coinFlipController.reset();
+        _refreshController.reset();
         setState(() => _isRefreshing = false);
       }
     });
@@ -62,8 +49,7 @@ class _WalletPageState extends State<WalletPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _coinFlipController.dispose();
-    _glowController.dispose();
+    _refreshController.dispose();
     super.dispose();
   }
 
@@ -71,407 +57,140 @@ class _WalletPageState extends State<WalletPage> with TickerProviderStateMixin {
     if (_isRefreshing) return;
 
     setState(() => _isRefreshing = true);
-    _coinFlipController.forward();
-    _glowController.repeat(reverse: true);
+    _refreshController.forward();
 
     // Call API to refresh balance
     context.read<UserWalletBloc>().add(FetchUserWallet());
-
-    // Stop glow after coin flip
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      _glowController.stop();
-      _glowController.reset();
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final backgroundHeight = screenHeight * 0.4;
+    final l10n = context.l10n;
+    final ds = context.ds;
 
     return CustomScaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: ds.bg,
       showViewCart: false,
-      body: Stack(
-        children: [
-          const SizedBox(
-            height: double.infinity,
-            width: double.infinity,
-          ),
-
-          Container(
-            height: 450,
-            decoration: const BoxDecoration(
-              color: Colors.black,
-              image: DecorationImage(
-                image: AssetImage('assets/images/wallet/wallet-bg-image.png'),
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-              ),
-            ),
-          ),
-
-          SafeArea(child: _buildAppBar(context)),
-
-          Positioned(
-            top: backgroundHeight,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
-              ),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 100, left: 20, right: 20),
-                    child: Column(
-                      children: [
-                        _buildTransactionsRow(),
-                        Expanded(child: Container()),
-                        _buildBottomButtons(context),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: backgroundHeight - 60,
-            left: 20,
-            right: 20,
-            child: _buildBalanceCard(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 24,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context)!.wallet,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: isTablet(context) ? 24 : 16.sp,
-                fontWeight: FontWeight.bold,
-                shadows: [
-                  Shadow(
-                    offset: const Offset(0, 1),
-                    blurRadius: 3,
-                    color: Colors.black.withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 40),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBalanceCard() {
-    return AnimatedBuilder(
-      animation: _glowAnimation,
-      builder: (context, child) {
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFF2196F3),
-                Color(0xFF0861B9),
+      appBar: DsSubPageBar(title: l10n.wallet),
+      body: context.isExpanded
+          ? _buildTwoPane(context)
+          : ListView(
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg, bottom: DsSpace.xxl),
+              children: [
+                _buildBalanceCard(context),
+                const SizedBox(height: DsSpace.lg),
+                _buildTransactionsRow(context),
               ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
             ),
-            borderRadius: BorderRadius.circular(20),
+    );
+  }
 
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  /// Landscape tablet: the balance card on the left, the transactions list on the right (the same
+  /// page the "View transactions" row opens, with its own bloc like its route).
+  Widget _buildTwoPane(BuildContext context) {
+    return DsTwoPane(
+      key: const Key('wallet-two-pane'),
+      master: ListView(
+        padding: const EdgeInsets.all(DsSpace.lg),
+        children: [_buildBalanceCard(context)],
+      ),
+      detail: BlocProvider(
+        create: (_) => WalletTransactionsBloc(),
+        child: const TransactionPage(embedded: true),
+      ),
+    );
+  }
+
+  Widget _buildBalanceCard(BuildContext context) {
+    final l10n = context.l10n;
+    final ds = context.ds;
+
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.balance,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    BlocBuilder<UserWalletBloc, UserWalletState>(
-                      builder: (BuildContext context, UserWalletState state) {
-                        if (state is UserWalletLoaded) {
-                          return Text(
-                            state.userWallet.first.balance ?? '0.00',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          );
-                        } else if (state is UserWalletLoading) {
-                          return Container(
-                            height: 30,
-                            width: 60,
-                            alignment: Alignment.centerLeft,
-                            child: const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.0,
-                              ),
-                            ),
-                          );
-                        }
-                        return Container(
-                          height: 30,
-                          width: 60,
-                          alignment: Alignment.centerLeft,
-                          child: const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.0,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    // Tap to refresh hint with animated icon
-                    Row(
-                      children: [
-                        AnimatedBuilder(
-                          animation: _flipAnimation,
-                          builder: (context, child) {
-                            return Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.identity()
-                                ..setEntry(3, 2, 0.001)
-                                ..rotateY(_flipAnimation.value),
-                              child: Icon(
-                                TablerIcons.coin,
-                                color: Colors.white.withValues(alpha: 0.8),
-                                size: 16,
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          AppLocalizations.of(context)!.tapCoinToRefresh,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration:
+                    BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+                child: Icon(TablerIcons.wallet, size: 22, color: ds.onBrandSoft),
               ),
-              // Interactive coin with flip animation
-              GestureDetector(
-                onTap: _refreshBalance,
-                child: AnimatedBuilder(
-                  animation: _flipAnimation,
-                  builder: (context, child) {
-                    final angle = _flipAnimation.value;
-                    final isFront = (angle / math.pi) % 2 < 1;
-
-                    return Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, 0.002)
-                        ..rotateY(angle),
-                      child: Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: _isRefreshing ? [
-                            BoxShadow(
-                              color: Colors.yellow.withValues(alpha: 0.5 * _glowAnimation.value),
-                              blurRadius: 20,
-                              spreadRadius: 5,
-                            ),
-                          ] : [],
-                        ),
-                        child: isFront
-                            ? const CustomImageContainer(
-                          imagePath:  'assets/images/wallet/wallet-coins.png',
-                          width: 100,
-                          height: 100,
-                        )
-                            : Transform(
-                          alignment: Alignment.center,
-                          transform: Matrix4.identity()..rotateY(math.pi),
-                          child: const CustomImageContainer(
-                            imagePath:  'assets/images/wallet/wallet-coins.png',
-                            width: 100,
-                            height: 100,
-                          ),
-
-                          // child: Image.asset(
-                        ),
-                      ),
-                    );
-                  },
+              const SizedBox(width: DsSpace.md),
+              Expanded(
+                child: Text(l10n.balance, style: DsText.cardTitle(ds)),
+              ),
+              // Tap to refresh the balance.
+              IconButton(
+                tooltip: l10n.acctRefreshBalance,
+                onPressed: _refreshBalance,
+                icon: AnimatedBuilder(
+                  animation: _spinAnimation,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _spinAnimation.value,
+                    child: child,
+                  ),
+                  child: Icon(Icons.refresh_rounded, color: ds.brandText),
                 ),
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildTransactionsRow() {
-    return GestureDetector(
-      onTap: () {
-        GoRouter.of(context).push(AppRoutes.transactions);
-        // Navigate to transactions page
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isDarkMode(context) ? Theme.of(context).colorScheme.onSecondary : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2196F3).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                TablerIcons.notebook,
-                color: Color(0xFF2196F3),
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context)!.viewTransactions,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: Colors.grey.shade600,
-              size: 16,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomButtons(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildActionButton(
-            AppLocalizations.of(context)!.addMoney,
-            AppTheme.primaryColor,
-            Colors.white,
-            Colors.transparent,
-                () {
-              GoRouter.of(context).push(AppRoutes.addMoney);
+          const SizedBox(height: DsSpace.md),
+          BlocBuilder<UserWalletBloc, UserWalletState>(
+            builder: (BuildContext context, UserWalletState state) {
+              if (state is UserWalletLoaded) {
+                final raw = state.userWallet.first.balance ?? '0.00';
+                final value = double.tryParse(raw.replaceAll(',', ''));
+                if (value == null) {
+                  return Text(raw, style: _balanceStyle(ds));
+                }
+                return DsAmountText(
+                  amount: value,
+                  showSign: false,
+                  currencySymbol: AppHelpers.currency,
+                  style: _balanceStyle(ds),
+                );
+              }
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 6),
+                child: DsSkeleton(width: 160, height: 36),
+              );
             },
           ),
-        ),
-      ],
+          const SizedBox(height: DsSpace.xs),
+          Text(l10n.acctWalletBalanceHint, style: DsText.subtitle(ds)),
+          const SizedBox(height: DsSpace.xl),
+          DsButton(
+            label: l10n.addMoney,
+            icon: Icons.add_rounded,
+            onPressed: () => GoRouter.of(context).push(AppRoutes.addMoney),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildActionButton(
-      String text,
-      Color backgroundColor,
-      Color textColor,
-      Color borderColor,
-      VoidCallback onTap,
-      ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: borderColor != Colors.transparent
-                ? borderColor
-                : Colors.transparent,
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.2),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+  TextStyle _balanceStyle(DsPalette ds) => DsText.stat(ds).copyWith(
+        fontSize: 36,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
+      );
+
+  Widget _buildTransactionsRow(BuildContext context) {
+    final l10n = context.l10n;
+    return DsSettingsGroup(
+      children: [
+        DsSettingsTile(
+          icon: TablerIcons.notebook,
+          title: l10n.viewTransactions,
+          // Navigate to transactions page
+          onTap: () => GoRouter.of(context).push(AppRoutes.transactions),
         ),
-        child: Center(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: textColor,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

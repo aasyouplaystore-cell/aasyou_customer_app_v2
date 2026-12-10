@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/settings_data_instance.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/screens/auth/bloc/auth/auth_state.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_state.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/shake_widget.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import '../../../config/helper.dart';
 import '../../../router/app_routes.dart';
@@ -20,6 +17,7 @@ import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_event.dart';
 import '../bloc/user_verification/user_verification_bloc.dart';
 import '../bloc/user_verification/user_verification_event.dart';
+import '../widgets/auth_widgets.dart';
 
 /// Pair of (ShakeWidget key, FocusNode) used to highlight the first invalid.
 typedef _FieldHandle = ({
@@ -184,19 +182,20 @@ class _RegisterPageState extends State<RegisterPage> {
     if (_activeVerifyField != _VerifyingField.phone) return;
 
     if (state is VerifyingUser) {
+      final ds = context.ds;
       setState(() {
         _phoneVerified = null;
         _phoneHelperText = l10n.verifying;
-        _phoneStatusIcon = const SizedBox(
+        _phoneStatusIcon = SizedBox(
           width: 16,
           height: 16,
-          child: CircularProgressIndicator(
-              strokeWidth: 2, color: AppTheme.warningColor),
+          child: CircularProgressIndicator(strokeWidth: 2, color: ds.warning),
         );
       });
     } else if (state is UserVerified) {
       // On REGISTER the phone must be NEW (not already registered)
       final alreadyTaken = state.isUserVerified == true;
+      final ds = context.ds;
       setState(() {
         _phoneVerified = alreadyTaken ? false : true;
         _phoneHelperText = alreadyTaken
@@ -204,16 +203,16 @@ class _RegisterPageState extends State<RegisterPage> {
             : l10n.phoneNumberAvailable;
         _phoneStatusIcon = Icon(
           alreadyTaken ? Icons.cancel : Icons.check_circle,
-          color: alreadyTaken ? AppTheme.errorColor : AppTheme.successColor,
+          color: alreadyTaken ? ds.error : ds.success,
           size: 16,
         );
       });
     } else if (state is UserVerificationFailed) {
+      final ds = context.ds;
       setState(() {
         _phoneVerified = null;
         _phoneHelperText = l10n.unableToVerifyUser;
-        _phoneStatusIcon =
-        const Icon(Icons.error, color: AppTheme.errorColor, size: 16);
+        _phoneStatusIcon = Icon(Icons.error, color: ds.error, size: 16);
       });
     }
   }
@@ -441,11 +440,44 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
 
     return CustomScaffold(
       title: l10n.register,
       showAppBar: true,
       showViewCart: false,
+      backgroundColor: ds.bg,
+      bottomNavigationBar: DsBottomBar(
+        child: DsContent(
+        maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // ── Submit button ─────────────────────────────────────────
+              _SubmitButton(onPressed: _submit),
+              // ── Login link ────────────────────────────────────────────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l10n.alreadyHaveAnAccount,
+                    style: DsText.body(ds).copyWith(color: ds.textMuted),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: ds.brandText,
+                      padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+                      minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
+                    ),
+                    child: Text(l10n.login, style: DsText.link(ds)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+      ),
+      ),
       body: MultiBlocListener(
         listeners: [
           // Auth events
@@ -470,161 +502,135 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
         ],
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: DsLayout.pageInsets(context, top: DsSpace.lg, bottom: DsSpace.xxl),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 20),
-
                 // ── Header ──────────────────────────────────────────────
-                Text(
-                  l10n.createAccount,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontFamily: AppTheme.fontFamily,
-                    fontSize: isTablet(context) ? 28 : 20.sp,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.pleaseFillDetailsCreateYourAccount,
-                  style: TextStyle(
-                      color: Colors.grey[600], fontFamily: AppTheme.fontFamily),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-
-                // ── Full Name ────────────────────────────────────────────
-                ShakeWidget(
-                  key: _nameShakeKey,
-                  shakeOffset: 8,
-                  child: CustomTextFormField(
-                    controller: _nameController,
-                    focusNode: _nameFocus,
-                    labelText: l10n.fullName,
-                    hintText: l10n.enterYourFullName,
-                    prefixIcon: Icons.person,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.next,
-                    validator: (value) => _validateName(value, l10n),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Email ────────────────────────────────────────────────
-                ShakeWidget(
-                  key: _emailShakeKey,
-                  shakeOffset: 8,
-                  child: _EmailField(
-                    controller: _emailController,
-                    focusNode: _emailFocus,
-                    onChanged: _onEmailChanged,
-                    validator: (value) => _validateEmail(value, l10n),
-                    // Only show email verification state when email is the active field
-                    showVerificationState: _activeVerifyField == _VerifyingField.email,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Phone ────────────────────────────────────────────────
-                ShakeWidget(
-                  key: _phoneShakeKey,
-                  shakeOffset: 8,
-                  child: _buildPhoneField(l10n),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Password ─────────────────────────────────────────────
-                ShakeWidget(
-                  key: _passwordShakeKey,
-                  shakeOffset: 8,
-                  child: CustomTextFormField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocus,
-                    labelText: l10n.password,
-                    hintText: l10n.enterYourPassword,
-                    prefixIcon: Icons.lock,
-                    suffixIcon: _isPasswordVisible
-                        ? Icons.visibility_off
-                        : Icons.visibility,
-                    suffixIconSemanticLabel: _isPasswordVisible
-                        ? l10n.a11yHidePassword
-                        : l10n.a11yShowPassword,
-                    onSuffixIconTap: () => setState(
-                        () => _isPasswordVisible = !_isPasswordVisible),
-                    obscureText: !_isPasswordVisible,
-                    textInputAction: TextInputAction.next,
-                    validator: (value) => _validatePassword(value, l10n),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Confirm Password ──────────────────────────────────────
-                ShakeWidget(
-                  key: _confirmPasswordShakeKey,
-                  shakeOffset: 8,
-                  child: CustomTextFormField(
-                    controller: _confirmPasswordController,
-                    focusNode: _confirmPasswordFocus,
-                    labelText: l10n.confirmPassword,
-                    hintText: l10n.confirmYourPassword,
-                    prefixIcon: Icons.lock,
-                    suffixIcon: _isConfirmPasswordVisible
-                        ? Icons.visibility_off
-                        : Icons.visibility,
-                    suffixIconSemanticLabel: _isConfirmPasswordVisible
-                        ? l10n.a11yHidePassword
-                        : l10n.a11yShowPassword,
-                    onSuffixIconTap: () => setState(() =>
-                        _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
-                    obscureText: !_isConfirmPasswordVisible,
-                    textInputAction: TextInputAction.done,
-                    validator: (value) =>
-                        _validateConfirmPassword(value, l10n),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                if(SettingsData.instance.system!.referEarnStatus == true)...[
-                  CustomTextFormField(
-                    controller: _referralCodeController,
-                    labelText: l10n.referralCode,
-                    hintText: l10n.referralCodeHintText,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.done,
-                  ),
-                  const SizedBox(height: 32),
-                ],
-
-                // ── Submit button ─────────────────────────────────────────
-                _SubmitButton(onPressed: _submit),
-                const SizedBox(height: 16),
-
-                // ── Login link ────────────────────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      l10n.alreadyHaveAnAccount,
-                      style:
-                      TextStyle(fontSize: isTablet(context) ? 18 : 14),
-                    ),
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Text(
-                        l10n.login,
-                        style: TextStyle(
-                          color: AppTheme.primaryColor,
-                          fontSize: isTablet(context) ? 18 : 14,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.createAccount,
+                          style: DsText.stat(ds).copyWith(fontSize: 24),
                         ),
+                      ),
+                      const SizedBox(height: DsSpace.xs + 2),
+                      Text(
+                        l10n.pleaseFillDetailsCreateYourAccount,
+                        style: DsText.body(ds).copyWith(color: ds.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: DsSpace.lg),
+
+                DsFormCard(
+                  children: [
+                    // ── Full Name ────────────────────────────────────────
+                    ShakeWidget(
+                      key: _nameShakeKey,
+                      shakeOffset: 8,
+                      child: DsTextField(
+                        controller: _nameController,
+                        focusNode: _nameFocus,
+                        label: l10n.fullName,
+                        hint: l10n.enterYourFullName,
+                        prefixIcon: const Icon(Icons.person_outline_rounded),
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        validator: (value) => _validateName(value, l10n),
+                      ),
+                    ),
+
+                    // ── Email ────────────────────────────────────────────
+                    ShakeWidget(
+                      key: _emailShakeKey,
+                      shakeOffset: 8,
+                      child: _EmailField(
+                        controller: _emailController,
+                        focusNode: _emailFocus,
+                        onChanged: _onEmailChanged,
+                        validator: (value) => _validateEmail(value, l10n),
+                        // Only show email verification state when email is the active field
+                        showVerificationState:
+                            _activeVerifyField == _VerifyingField.email,
+                      ),
+                    ),
+
+                    // ── Phone ────────────────────────────────────────────
+                    ShakeWidget(
+                      key: _phoneShakeKey,
+                      shakeOffset: 8,
+                      child: _buildPhoneField(l10n),
+                    ),
+
+                    // ── Password ─────────────────────────────────────────
+                    ShakeWidget(
+                      key: _passwordShakeKey,
+                      shakeOffset: 8,
+                      child: DsTextField(
+                        controller: _passwordController,
+                        focusNode: _passwordFocus,
+                        label: l10n.password,
+                        hint: l10n.enterYourPassword,
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: _VisibilityToggle(
+                          visible: _isPasswordVisible,
+                          onTap: () => setState(
+                              () => _isPasswordVisible = !_isPasswordVisible),
+                        ),
+                        obscureText: !_isPasswordVisible,
+                        textInputAction: TextInputAction.next,
+                        validator: (value) => _validatePassword(value, l10n),
+                      ),
+                    ),
+
+                    // ── Confirm Password ─────────────────────────────────
+                    ShakeWidget(
+                      key: _confirmPasswordShakeKey,
+                      shakeOffset: 8,
+                      child: DsTextField(
+                        controller: _confirmPasswordController,
+                        focusNode: _confirmPasswordFocus,
+                        label: l10n.confirmPassword,
+                        hint: l10n.confirmYourPassword,
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: _VisibilityToggle(
+                          visible: _isConfirmPasswordVisible,
+                          onTap: () => setState(() =>
+                              _isConfirmPasswordVisible =
+                                  !_isConfirmPasswordVisible),
+                        ),
+                        obscureText: !_isConfirmPasswordVisible,
+                        textInputAction: TextInputAction.done,
+                        validator: (value) =>
+                            _validateConfirmPassword(value, l10n),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+
+                if (SettingsData.instance.system!.referEarnStatus == true) ...[
+                  const SizedBox(height: DsSpace.md),
+                  DsFormCard(
+                    children: [
+                      DsTextField(
+                        controller: _referralCodeController,
+                        label: l10n.referralCode,
+                        hint: l10n.referralCodeHintText,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.done,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -635,79 +641,23 @@ class _RegisterPageState extends State<RegisterPage> {
 
   // ─── Phone field widget ───────────────────────────────────────────────────
   Widget _buildPhoneField(AppLocalizations l10n) {
+    final ds = context.ds;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        DsFieldLabel(l10n.phoneNumber),
+        const SizedBox(height: DsSpace.sm - 2),
         IntlPhoneField(
           showDropdownIcon: false,
           showCountryFlag: false,
           disableLengthCheck: true,
-          cursorColor: Theme.of(context).colorScheme.tertiary,
-          decoration: InputDecoration(
-            labelText: l10n.phoneNumber,
-            labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-              fontSize: isTablet(context) ? 20 : 16,
-            ),
-            contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-            hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-              fontSize: isTablet(context) ? 20 : 16,
-            ),
-            hintText: l10n.enterYourPhoneNumber,
-            prefixIcon: Icon(
-              Icons.phone,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-            ),
-            prefixStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-              fontSize: isTablet(context) ? 20 : 16,
-            ),
-            border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8))),
-            // Border colors handle both code paths:
-            enabledBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: _phoneErrorText != null
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.outline,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: _phoneErrorText != null
-                    ? Theme.of(context).colorScheme.error
-                    : AppTheme.primaryColor,
-                width: 2,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.error,
-                width: 2,
-              ),
-            ),
+          cursorColor: ds.brandText,
+          style: DsText.input(ds),
+          dropdownTextStyle: DsText.input(ds),
+          decoration: authPhoneDecoration(
+            context,
+            hint: l10n.enterYourPhoneNumber,
+            hasError: _phoneErrorText != null,
           ),
           initialCountryCode: phoneInputInitialIso2,
           countries: phoneInputAllowedCountries,
@@ -727,52 +677,42 @@ class _RegisterPageState extends State<RegisterPage> {
             });
             _onPhoneChanged(phone.number);
           },
-          validator: (phone) =>
-              _validatePhoneString(phone?.number, l10n),
+          validator: (phone) => _validatePhoneString(phone?.number, l10n),
         ),
 
         // Manual errorText row — IntlPhoneField doesn't render it itself.
-        if (_phoneErrorText != null) ...[
-          SizedBox(height: 6.h),
-          Padding(
-            padding: EdgeInsets.only(left: 12.w),
-            child: Text(
-              _phoneErrorText!,
-              style: TextStyle(
-                fontSize: isTablet(context) ? 16 : 12.sp,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-          ),
-        ],
+        if (_phoneErrorText != null)
+          AuthStatusLine(text: _phoneErrorText!, color: ds.error),
 
         // Helper row – driven by snapshotted phone state
-        if (_phoneHelperText != null) ...[
-          SizedBox(height: 6.h),
-          Row(
-            children: [
-              if (_phoneStatusIcon != null) ...[
-                _phoneStatusIcon!,
-                SizedBox(width: 6.w),
-              ],
-              Expanded(
-                child: Text(
-                  _phoneHelperText!,
-                  style: TextStyle(
-                    fontSize: isTablet(context) ? 18 : 12.sp,
-                    color: _phoneVerified == true
-                        ? AppTheme.successColor
-                        : _phoneVerified == false
-                        ? AppTheme.errorColor
-                        : AppTheme.warningColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
+        if (_phoneHelperText != null)
+          AuthStatusLine(
+            text: _phoneHelperText!,
+            icon: _phoneStatusIcon,
+            color: _phoneVerified == true
+                ? ds.success
+                : _phoneVerified == false
+                    ? ds.error
+                    : ds.warning,
           ),
-        ],
       ],
+    );
+  }
+}
+
+/// Eye button at the end of a password field (48dp, announces what it does).
+class _VisibilityToggle extends StatelessWidget {
+  final bool visible;
+  final VoidCallback onTap;
+  const _VisibilityToggle({required this.visible, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return IconButton(
+      tooltip: visible ? l10n.a11yHidePassword : l10n.a11yShowPassword,
+      onPressed: onTap,
+      icon: Icon(visible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
     );
   }
 }
@@ -796,6 +736,7 @@ class _EmailField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
 
     return BlocBuilder<UserVerificationBloc, UserVerificationState>(
       builder: (context, state) {
@@ -806,7 +747,7 @@ class _EmailField extends StatelessWidget {
 
         if (showVerificationState && controller.text.isNotEmpty) {
           if (state is VerifyingUser) {
-            // spinner shown inline via Stack below
+            // spinner shown inline in the field
           } else if (state is UserVerified) {
             isVerified = state.isUserVerified; // true = already registered
             // On REGISTER: already registered = BAD (red), not registered = GOOD (green)
@@ -815,79 +756,49 @@ class _EmailField extends StatelessWidget {
                 : l10n.emailAvailable;
             statusIcon = Icon(
               isVerified == true ? Icons.cancel : Icons.check_circle,
-              color: isVerified == true
-                  ? AppTheme.errorColor
-                  : AppTheme.successColor,
+              color: isVerified == true ? ds.error : ds.success,
               size: 16,
             );
           } else if (state is UserVerificationFailed) {
             helperText = l10n.errorVerifyingEmail;
-            statusIcon =
-                const Icon(Icons.error, color: AppTheme.errorColor, size: 16);
+            statusIcon = Icon(Icons.error, color: ds.error, size: 16);
           }
         }
 
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            IntrinsicHeight(
-              child: Stack(
-                children: [
-                  CustomTextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    labelText: l10n.email,
-                    hintText: l10n.enterYourEmail,
-                    prefixIcon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    onChanged: onChanged,
-                    validator: validator,
-                  ),
-                  // Inline spinner while verifying
-                  if (showVerificationState && state is VerifyingUser)
-                    const Positioned(
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
-                      width: 40,
-                      child: Center(
-                        child: SizedBox(
-                          height: 16,
-                          width: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                                AppTheme.primaryColor),
-                          ),
+            DsTextField(
+              controller: controller,
+              focusNode: focusNode,
+              label: l10n.email,
+              hint: l10n.enterYourEmail,
+              prefixIcon: const Icon(Icons.email_outlined),
+              // Inline spinner while verifying
+              suffixIcon: showVerificationState && state is VerifyingUser
+                  ? Padding(
+                      padding: const EdgeInsets.all(DsSpace.md + 2),
+                      child: SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: ds.brandText,
                         ),
                       ),
-                    ),
-                ],
-              ),
+                    )
+                  : null,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              onChanged: onChanged,
+              validator: validator,
             ),
-            if (helperText != null) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  if (statusIcon != null) ...[
-                    statusIcon,
-                    const SizedBox(width: 4),
-                  ],
-                  Expanded(
-                    child: Text(
-                      helperText,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isVerified == true
-                            ? AppTheme.errorColor
-                            : AppTheme.successColor,
-                      ),
-                    ),
-                  ),
-                ],
+            if (helperText != null)
+              AuthStatusLine(
+                text: helperText,
+                icon: statusIcon,
+                color: isVerified == true ? ds.error : ds.success,
               ),
-            ],
           ],
         );
       },
@@ -914,36 +825,11 @@ class _SubmitButton extends StatelessWidget {
             final isVerifying = verState is VerifyingUser;
             final isDisabled = isAuthLoading || isVerifying;
 
-            return CustomButton(
+            return DsButton(
+              height: 52,
+              label: isVerifying ? l10n.checkingEmail : l10n.createAccount,
+              loading: isAuthLoading,
               onPressed: isDisabled ? null : onPressed,
-              child: isAuthLoading
-                  ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                    color: Colors.white, strokeWidth: 2),
-              )
-                  : isVerifying
-                  ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(l10n.checkingEmail),
-                ],
-              )
-                  : Text(
-                l10n.createAccount,
-                style: TextStyle(
-                  fontSize: isTablet(context) ? 28 : 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             );
           },
         );

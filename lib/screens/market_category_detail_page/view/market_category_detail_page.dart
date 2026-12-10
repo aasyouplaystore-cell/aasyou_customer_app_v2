@@ -1,20 +1,24 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../config/helper.dart';
-import '../../../config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_routes.dart';
+import '../../../services/location/header_location.dart';
 import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../utils/widgets/custom_image_container.dart';
 import '../../../utils/widgets/custom_market_category_card.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../../../utils/widgets/empty_states_page.dart';
+import '../../../utils/widgets/header_location_gate.dart';
 import '../../home_page/model/market_category_model.dart';
 import '../../near_by_stores/view/nearyby_stores_page.dart';
 import '../bloc/market_category_detail_bloc/market_category_detail_bloc.dart';
@@ -31,6 +35,9 @@ import '../bloc/market_category_stores_bloc/market_category_stores_state.dart';
 ///     when `banner` is empty).
 ///   * Subcategories grid (recursive drill-down via Market Category card).
 ///   * Stores list filtered by `market_category_slug`.
+///   * Runs off the header's delivery location (#196): "choose your
+///     location" while none is chosen, "We're not here yet" when this market
+///     does not serve it, and a new location refetches.
 class MarketCategoryDetailPage extends StatelessWidget {
   final String slug;
 
@@ -41,12 +48,22 @@ class MarketCategoryDetailPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => MarketCategoryDetailBloc()
-            ..add(FetchMarketCategoryDetail(slug: slug)),
+          create: (_) {
+            final bloc = MarketCategoryDetailBloc();
+            if (HeaderLocation.isSet) {
+              bloc.add(FetchMarketCategoryDetail(slug: slug));
+            }
+            return bloc;
+          },
         ),
         BlocProvider(
-          create: (_) => MarketCategoryStoresBloc()
-            ..add(FetchMarketCategoryStores(marketCategorySlug: slug)),
+          create: (_) {
+            final bloc = MarketCategoryStoresBloc();
+            if (HeaderLocation.isSet) {
+              bloc.add(FetchMarketCategoryStores(marketCategorySlug: slug));
+            }
+            return bloc;
+          },
         ),
       ],
       child: _MarketCategoryDetailView(slug: slug),
@@ -98,6 +115,7 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
   }
 
   Future<void> _onRefresh() async {
+    if (!HeaderLocation.isSet) return;
     context.read<MarketCategoryDetailBloc>().add(
           FetchMarketCategoryDetail(slug: widget.slug),
         );
@@ -133,6 +151,7 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
         return CustomScaffold(
           showViewCart: true,
           showAppBar: true,
+          backgroundColor: context.ds.bg,
           title: title,
           onConnectivityRestored: (_) async {
             _onRefresh();
@@ -146,7 +165,12 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
               icon: const Icon(TablerIcons.search),
             ),
           ],
-          body: _buildBody(context, detailState),
+          body: HeaderLocationGate(
+            onLocationChanged: (location) {
+              if (location != null) _onRefresh();
+            },
+            builder: (context, _) => _buildBody(context, detailState),
+          ),
         );
       },
     );
@@ -161,10 +185,21 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
     if (detailState is MarketCategoryDetailFailed) {
       return Center(child: NoCategoryPage(onRetry: _onRefresh));
     }
+    if (detailState is MarketCategoryDetailLoaded &&
+        detailState.mainCategory == null) {
+      // The backend answers an empty `main_category_data` for a market that
+      // does not serve the header location (no shop in its zone, or outside
+      // the market's "Show up to (km)" radius, #170): not another place's
+      // market, the same "We're not here yet" as the tabs (#196).
+      return const NotServedHerePage();
+    }
     if (detailState is MarketCategoryDetailLoaded) {
+      // Tablets: a centred column of at most DsSize.maxPageWidth.
       return CustomRefreshIndicator(
         onRefresh: _onRefresh,
-        child: CustomScrollView(
+        child: DsContent(
+          maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
+          child: CustomScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -182,7 +217,7 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
                 sliver: _SubcategoriesSliverGrid(
                   subcategories: detailState.subcategories,
                 ),
@@ -201,8 +236,9 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
               ),
               _StoresSliverSection(marketCategorySlug: widget.slug),
             ],
-            const SliverToBoxAdapter(child: SizedBox(height: 70)),
+            const SliverToBoxAdapter(child: SizedBox(height: DsCartBar.reservedHeight)),
           ],
+        ),
         ),
       );
     }
@@ -211,11 +247,30 @@ class _MarketCategoryDetailViewState extends State<_MarketCategoryDetailView> {
   }
 }
 
-/// Banner hero with CachedNetworkImage and gradient overlay.
-///
-/// Falls back to a small leading thumbnail using [_HeroLeadingThumb] when
-/// the backend doesn't provide a banner image (so the screen never has a
-/// blank hero).
+/// The hero's 3:1 frame; on tablets at most [maxTabletHeight] tall (cover-cropped), so the banner never
+/// fills the screen.
+class _HeroFrame extends StatelessWidget {
+  const _HeroFrame({required this.child});
+
+  final Widget child;
+
+  static const double maxTabletHeight = 280;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.isTablet) return AspectRatio(aspectRatio: 3 / 1, child: child);
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: double.infinity,
+        height: math.min(constraints.maxWidth / 3, maxTabletHeight),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Banner hero: the wide banner in a rounded card, or - when the market has no wide banner yet - a compact
+/// card with the market picture and name (so the screen never has a blank hero).
 class _HeroHeader extends StatelessWidget {
   final MarketCategoryData? mainCategory;
   const _HeroHeader({required this.mainCategory});
@@ -229,6 +284,7 @@ class _HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     final cat = mainCategory;
     // The hero takes the WIDE banner only. `banner` is the 4:5 portrait the
     // home cover tiles use; painting it here (as this did) left the artwork a
@@ -239,94 +295,90 @@ class _HeroHeader extends StatelessWidget {
     final image = cat?.image;
 
     if (wideBanner != null && wideBanner.isNotEmpty) {
-      return AspectRatio(
-        aspectRatio: 3 / 1,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Container(color: AppTheme.primaryColor.withValues(alpha: 0.08)),
-            CachedNetworkImage(
-              imageUrl: wideBanner,
-              // 3:1 is the shape the admin crops to, so this fills the hero
-              // exactly; an off-ratio legacy upload fills it too rather than
-              // showing bars.
-              fit: BoxFit.cover,
-              memCacheWidth: 1200,
-              placeholder: (_, __) => Container(
-                color: AppTheme.primaryColor.withValues(alpha: 0.08),
-              ),
-              errorWidget: (_, __, ___) => Container(
-                color: AppTheme.primaryColor.withValues(alpha: 0.10),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.image_outlined,
-                  color: Colors.white70,
-                  size: 36,
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
+        child: ClipRRect(
+          borderRadius: DsRadius.dialogAll,
+          child: _HeroFrame(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: ds.brandSoft),
+                CachedNetworkImage(
+                  imageUrl: wideBanner,
+                  // 3:1 is the shape the admin crops to, so this fills the hero
+                  // exactly; an off-ratio legacy upload fills it too rather than
+                  // showing bars.
+                  fit: BoxFit.cover,
+                  memCacheWidth: 1200,
+                  placeholder: (_, __) => ColoredBox(color: ds.brandSoft),
+                  errorWidget: (_, __, ___) => Container(
+                    color: ds.brandSoft,
+                    alignment: Alignment.center,
+                    child: Icon(Icons.image_outlined, color: ds.onBrandSoft, size: 36),
+                  ),
                 ),
-              ),
+                // Gradient overlay for legibility of any badge / future text.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.0),
+                        Colors.black.withValues(alpha: 0.35),
+                      ],
+                    ),
+                  ),
+                ),
+                // Store count pill intentionally hidden — design preference.
+              ],
             ),
-            // Gradient overlay for legibility of any badge / future text.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.0),
-                    Colors.black.withValues(alpha: 0.45),
-                  ],
+          ),
+        ),
+      );
+    }
+
+    // No banner — a card with the market picture and name, on the backend background_color when set.
+    final bgColor = _isCustomColor(cat?.backgroundColor)
+        ? hexStringToColor(cat!.backgroundColor)
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
+      child: DsCard(
+        color: bgColor ?? ds.brandSoft,
+        padding: const EdgeInsets.all(DsSpace.lg),
+        child: Row(
+          children: [
+            if (image != null && image.isNotEmpty)
+              ClipRRect(
+                borderRadius: DsRadius.tileAll,
+                child: SizedBox(
+                  width: 72,
+                  height: 72,
+                  // Fills the square. `image` arrives in whatever shape the
+                  // admin uploaded, and containing it left gaps down the sides
+                  // of the thumb.
+                  child: CustomImageContainer(
+                    imagePath: image,
+                    fit: BoxFit.cover,
+                    memCacheWidth: 240,
+                  ),
                 ),
+              ),
+            if (image != null && image.isNotEmpty) const SizedBox(width: DsSpace.md),
+            Expanded(
+              child: Text(
+                cat?.title ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: DsText.sectionTitle(ds).copyWith(color: bgColor == null ? ds.onBrandSoft : null),
               ),
             ),
             // Store count pill intentionally hidden — design preference.
           ],
         ),
-      );
-    }
-
-    // No banner — use a smaller leading thumb hero w/ brand soft bg or
-    // the backend background_color, keeping visual continuity.
-    final bgColor = _isCustomColor(cat?.backgroundColor)
-        ? hexStringToColor(cat!.backgroundColor)
-        : null;
-
-    return Container(
-      height: 110.h,
-      color: bgColor ?? AppTheme.primaryColor.withValues(alpha: 0.10),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      child: Row(
-        children: [
-          if (image != null && image.isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 80.w,
-                height: 80.w,
-                // Fills the square. `image` arrives in whatever shape the
-                // admin uploaded, and containing it left gaps down the sides
-                // of the thumb.
-                child: CustomImageContainer(
-                  imagePath: image,
-                  fit: BoxFit.cover,
-                  memCacheWidth: 240,
-                ),
-              ),
-            ),
-          if (image != null && image.isNotEmpty) SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              cat?.title ?? '',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
-          // Store count pill intentionally hidden — design preference.
-        ],
       ),
     );
   }
@@ -346,18 +398,8 @@ class _TitleDescription extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 4.h),
-      child: Text(
-        description,
-        style: TextStyle(
-          fontSize: 13.sp,
-          color: Theme.of(context)
-              .colorScheme
-              .onSurface
-              .withValues(alpha: 0.75),
-          height: 1.4,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, 0),
+      child: Text(description, style: DsText.body(context.ds)),
     );
   }
 }
@@ -368,16 +410,9 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 8.h),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 17.sp,
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
-      ),
+    return DsSectionHeader(
+      title: title,
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.xl, DsSpace.lg, DsSpace.md),
     );
   }
 }
@@ -401,10 +436,23 @@ class _SubcategoriesSliverGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = MediaQuery.of(context).size.width * 0.03;
+    // Tablets: 5 (portrait) / 6 (landscape) columns with DsSpace gaps.
+    if (context.isTablet) {
+      return SliverLayoutBuilder(
+        builder: (context, constraints) => _grid(
+          context,
+          columns: DsLayout.columns(context, phone: 3, tablet: 5, wide: 6, width: constraints.crossAxisExtent),
+          spacing: DsSpace.md,
+        ),
+      );
+    }
+    return _grid(context, columns: _crossAxisCount(context), spacing: MediaQuery.of(context).size.width * 0.03);
+  }
+
+  Widget _grid(BuildContext context, {required int columns, required double spacing}) {
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: _crossAxisCount(context),
+        crossAxisCount: columns,
         crossAxisSpacing: spacing,
         mainAxisSpacing: spacing,
         childAspectRatio: 4 / 5,
@@ -453,7 +501,7 @@ class _StoresSliverSection extends StatelessWidget {
         if (state is MarketCategoryStoresFailed) {
           return SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24.h),
+              padding: const EdgeInsets.symmetric(vertical: DsSpace.xxl),
               child: Center(
                 child: NoStorePage(
                   onRetry: () {
@@ -472,23 +520,18 @@ class _StoresSliverSection extends StatelessWidget {
         if (state is MarketCategoryStoresLoaded) {
           final stores = state.stores.stores;
           if (stores.isEmpty) {
-            return SliverToBoxAdapter(
+            // No shop of this market serves the header location (the list
+            // carries its coordinates): "We're not here yet", like the tabs
+            // (#196).
+            return const SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.h),
-                child: Center(
-                  child: NoStorePage(
-                    onRetry: () {
-                      context.read<MarketCategoryStoresBloc>().add(
-                            FetchMarketCategoryStores(
-                              marketCategorySlug: marketCategorySlug,
-                            ),
-                          );
-                    },
-                  ),
-                ),
+                padding: EdgeInsets.symmetric(vertical: DsSpace.xxl),
+                child: Center(child: NotServedHerePage()),
               ),
             );
           }
+
+          if (context.isTablet) return _tabletGrid(context, state);
 
           return SliverList(
             delegate: SliverChildBuilderDelegate(
@@ -524,6 +567,52 @@ class _StoresSliverSection extends StatelessWidget {
         }
 
         return const SliverToBoxAdapter(child: SizedBox.shrink());
+      },
+    );
+  }
+
+  /// Tablets: the store cards in rows of 2 (portrait) / 3 (landscape), equally tall per row.
+  Widget _tabletGrid(BuildContext context, MarketCategoryStoresLoaded state) {
+    final stores = state.stores.stores;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final columns = DsLayout.columns(context, phone: 1, tablet: 2, wide: 3, width: constraints.crossAxisExtent);
+        final rows = TabletRows.rowCount(stores.length, columns);
+        return SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, row) {
+              if (row >= rows) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CustomCircularProgressIndicator()),
+                );
+              }
+              // The cards bring their own 16dp side / 8dp vertical margins.
+              return TabletRow(
+                columns: columns,
+                gap: 0,
+                children: [
+                  for (final store in TabletRows.rowOf(stores, row, columns))
+                    StoreCardBanner(
+                      key: Key(store.slug ?? store.id.toString()),
+                      store: store,
+                      isRecommended: store.isRecommended ?? false,
+                      onTap: () {
+                        GoRouter.of(context).push(
+                          AppRoutes.nearbyStoreDetails,
+                          extra: {
+                            'store-slug': store.slug,
+                            'store-name': store.name,
+                          },
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+            childCount: rows + (state.hasReachedMax ? 0 : 1),
+          ),
+        );
       },
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
+/// "Delivery address" / "Delivered to" card: location tile, label, HOME / WORK chip and the address.
 class OrderAddressCard extends StatelessWidget {
   final String label;
   final String address;
@@ -17,55 +19,48 @@ class OrderAddressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
     final chip = _addressTypeLabel(l10n);
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
-      child: Column(
+    return DsCard(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              if (chip != null)
-                Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                  child: Text(
-                    chip,
-                    style: TextStyle(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-            ],
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: ds.brandSoft, shape: BoxShape.circle),
+            child: Icon(TablerIcons.map_pin, size: 20, color: ds.brandText),
           ),
-          SizedBox(height: 4.h),
-          Text(
-            address,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: Theme.of(context).colorScheme.onSurface,
-              height: 1.5,
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(child: Text(label, style: DsText.label(ds))),
+                    if (chip != null) ...[
+                      const SizedBox(width: DsSpace.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm, vertical: 2),
+                        decoration: BoxDecoration(color: ds.surfaceMuted, borderRadius: DsRadius.pillAll),
+                        child: Text(
+                          chip,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                            color: ds.text,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: DsSpace.xs),
+                Text(address, style: DsText.body(ds)),
+              ],
             ),
           ),
         ],

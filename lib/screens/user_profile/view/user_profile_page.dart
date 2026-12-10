@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
-import 'package:aasyou/utils/widgets/custom_textfield.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:aasyou/utils/image_crop_screen.dart';
@@ -142,8 +141,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return CustomScaffold(
-      title: AppLocalizations.of(context)!.profile,
-      showAppBar: true,
+      backgroundColor: context.ds.bg,
+      appBar: DsSubPageBar(title: AppLocalizations.of(context)!.profile),
       showViewCart: false,
       body: BlocConsumer<UserProfileBloc, UserProfileState>(
         listener: (context, state) {
@@ -173,22 +172,21 @@ class _UserProfilePageState extends State<UserProfilePage> {
             }
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg,
+                  bottom: DsSpace.xxl,
+                  // Tablets: forms at the form width.
+                  maxWidth: context.isTablet ? DsSize.maxFormWidth : DsSize.maxContentWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildHero(userData, colorScheme),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: DsSpace.lg),
                   if (_isEditing)
                     _buildEditForm(colorScheme)
                   else
                     _buildViewActions(colorScheme),
-                  const SizedBox(height: 28),
-                  _buildSectionTitle(
-                    AppLocalizations.of(context)!.accountInformation,
-                    colorScheme,
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DsSpace.xl),
                   _buildDetailsCard(userData, colorScheme),
                 ],
               ),
@@ -211,38 +209,27 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   // ---------------------------------------------------------------------------
   Widget _buildHero(dynamic userData, ColorScheme colorScheme) {
+    final ds = context.ds;
     final hasRemoteImage =
         userData.profileImage != null && userData.profileImage!.isNotEmpty;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-        ),
-      ),
+    return DsCard(
+      padding: const EdgeInsets.symmetric(
+          vertical: DsSpace.xxl, horizontal: DsSpace.xl),
       child: Column(
         children: [
           Stack(
+            clipBehavior: Clip.none,
             children: [
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppTheme.primaryColor.withValues(alpha: 0.9),
-                      AppTheme.primaryColor.withValues(alpha: 0.3),
-                    ],
-                  ),
+                  border: Border.all(color: ds.brandText, width: 2),
                 ),
                 child: CircleAvatar(
-                  radius: 52,
-                  backgroundColor: colorScheme.surfaceContainerHighest,
+                  radius: 50,
+                  backgroundColor: ds.brandSoft,
                   backgroundImage: _selectedImage != null
                       ? FileImage(_selectedImage!) as ImageProvider
                       : (hasRemoteImage
@@ -251,68 +238,70 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   child: _selectedImage == null && !hasRemoteImage
                       ? Icon(
                           Icons.person_outline,
-                          size: 52,
-                          color: colorScheme.onSurfaceVariant,
+                          size: 50,
+                          color: ds.onBrandSoft,
                         )
                       : null,
                 ),
               ),
               if (_isEditing)
                 Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: AppHelpers.isDemo
-                        ? () => _showSnack(AppHelpers.demoModeMessage)
-                        : _pickImage,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppHelpers.isDemo
-                            ? Colors.grey
-                            : AppTheme.primaryColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colorScheme.surface,
-                          width: 2.5,
+                  bottom: -6,
+                  right: -6,
+                  child: Semantics(
+                    button: true,
+                    label: AppLocalizations.of(context)!.cmnAdjustProfilePhoto,
+                    child: InkResponse(
+                      radius: 24,
+                      onTap: AppHelpers.isDemo
+                          ? () => _showSnack(AppHelpers.demoModeMessage)
+                          : _pickImage,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color:
+                                  AppHelpers.isDemo ? ds.textMuted : ds.brand,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: ds.surface,
+                                width: 2.5,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.camera_alt_rounded,
+                              color: ds.onBrand,
+                              size: 18,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: const Icon(
-                        Icons.camera_alt_rounded,
-                        color: Colors.white,
-                        size: 18,
                       ),
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: DsSpace.lg),
           Text(
             userData.name ??
                 AppLocalizations.of(context)?.cmnNoName ??
                 'No Name',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
-              letterSpacing: -0.3,
-            ),
+            style: DsText.stat(ds),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: DsSpace.xs),
           Text(
             userData.email ??
                 AppLocalizations.of(context)?.cmnNoEmail ??
                 'No Email',
-            style: TextStyle(
-              fontSize: 13.5,
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
+            style: DsText.subtitle(ds),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: DsSpace.sm),
           if ((userData.email ?? '').toString().trim().isNotEmpty)
             Builder(
               builder: (context) {
@@ -349,19 +338,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   // ---------------------------------------------------------------------------
   Widget _buildViewActions(ColorScheme colorScheme) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.tonalIcon(
-        onPressed: _toggleEdit,
-        icon: const Icon(Icons.edit_outlined, size: 18),
-        label: Text(AppLocalizations.of(context)!.editProfile),
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      ),
+    return DsButton(
+      label: AppLocalizations.of(context)!.editProfile,
+      icon: Icons.edit_outlined,
+      variant: DsButtonVariant.tonal,
+      onPressed: _toggleEdit,
     );
   }
 
@@ -369,76 +350,46 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Widget _buildEditForm(ColorScheme colorScheme) {
     return Form(
       key: _formKey,
-      child: Column(
-        children: [
-          CustomTextFormField(
-            controller: _nameController,
-            prefixIcon: Icons.person_outline,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return AppLocalizations.of(context)!.pleaseEnterYourName;
-              }
-              if (value.trim().length < 2) {
-                return AppLocalizations.of(context)!
-                    .nameMustBeAtLeast2Characters;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _toggleEdit,
-                  icon: const Icon(Icons.close_rounded, size: 18),
-                  label: Text(AppLocalizations.of(context)!.cancel),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colorScheme.onSurface,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    side: BorderSide(
-                      color: colorScheme.outlineVariant,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+      child: DsCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DsTextField(
+              controller: _nameController,
+              hint: AppLocalizations.of(context)!.pleaseEnterYourName,
+              prefixIcon: const Icon(Icons.person_outline),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return AppLocalizations.of(context)!.pleaseEnterYourName;
+                }
+                if (value.trim().length < 2) {
+                  return AppLocalizations.of(context)!
+                      .nameMustBeAtLeast2Characters;
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: DsSpace.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: DsButton(
+                    label: AppLocalizations.of(context)!.cancel,
+                    variant: DsButtonVariant.outline,
+                    onPressed: _toggleEdit,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _saveProfile,
-                  icon: const Icon(Icons.check_rounded, size: 18),
-                  label: Text(AppLocalizations.of(context)!.saveChanges),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                const SizedBox(width: DsSpace.md),
+                Expanded(
+                  child: DsButton(
+                    label: AppLocalizations.of(context)!.saveChanges,
+                    icon: Icons.check_rounded,
+                    onPressed: _saveProfile,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  Widget _buildSectionTitle(String title, ColorScheme colorScheme) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: colorScheme.onSurface,
-          letterSpacing: 0.2,
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -480,44 +431,45 @@ class _UserProfilePageState extends State<UserProfilePage> {
         icon: Icons.public_outlined,
         label: l.country,
         value: userData.country ?? l.notProvided,
-
       ),
       _DetailEntry(
         icon: Icons.account_balance_wallet_outlined,
         label: '${l.wallet} ${l.balance}',
         value:
             '${AppHelpers.currency}${userData.walletBalance?.toString() ?? '0'}',
-        valueColor: AppTheme.primaryColor,
+        emphasis: true,
       ),
-      // _DetailEntry(
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-        ),
-      ),
+    final ds = context.ds;
+    return DsCard(
+      padding: EdgeInsets.zero,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.xs),
+            child: Semantics(
+              header: true,
+              child: Text(l.accountInformation, style: DsText.sectionTitle(ds)),
+            ),
+          ),
           for (int i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: DsSettingsTile.textInset,
+                color: ds.divider,
+              ),
             _buildInfoItem(
               items[i].icon,
               items[i].label,
               items[i].value,
-              valueColor: items[i].valueColor,
+              emphasis: items[i].emphasis,
               trailing: items[i].trailing,
             ),
-            if (i != items.length - 1)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 60,
-                endIndent: 16,
-                color: colorScheme.outlineVariant.withValues(alpha: 0.35),
-              ),
           ],
         ],
       ),
@@ -528,74 +480,40 @@ class _UserProfilePageState extends State<UserProfilePage> {
     IconData icon,
     String label,
     String value, {
-    Color? valueColor,
-    bool showCopyButton = false,
+    bool emphasis = false,
     Widget? trailing,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: AppTheme.primaryColor,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.3,
-                  ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: DsSpace.lg, vertical: DsSpace.md),
+        child: Row(
+          children: [
+            Icon(icon, size: DsSize.icon, color: ds.text),
+            const SizedBox(width: DsSpace.lg),
+            Expanded(
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: DsText.caption(ds)),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      style: DsText.cardTitle(ds).copyWith(
+                        color: emphasis ? ds.brandText : ds.textStrong,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: valueColor ?? colorScheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (trailing != null)
-            trailing
-          else if (showCopyButton)
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).copyButtonLabel,
-              onPressed: () {
-                _showSnack(AppLocalizations.of(context)!
-                    .labelCopiedToClipboard(label));
-              },
-              icon: Icon(
-                Icons.copy_outlined,
-                size: 18,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              style: IconButton.styleFrom(
-                minimumSize: const Size(32, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
-        ],
+            if (trailing != null) trailing,
+          ],
+        ),
       ),
     );
   }
@@ -606,14 +524,14 @@ class _DetailEntry {
   final IconData icon;
   final String label;
   final String value;
-  final Color? valueColor;
+  final bool emphasis;
   final Widget? trailing;
 
   _DetailEntry({
     required this.icon,
     required this.label,
     required this.value,
-    this.valueColor,
+    this.emphasis = false,
     this.trailing,
   });
 }
@@ -632,33 +550,13 @@ class _VerificationAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final ds = context.ds;
 
     if (verified) {
-      final badge = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppTheme.successColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-              color: AppTheme.successColor.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.check_circle,
-                size: 14, color: AppTheme.successColor),
-            const SizedBox(width: 4),
-            Text(
-              l10n.verified,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.successColor,
-              ),
-            ),
-          ],
-        ),
+      final badge = DsStatusPill(
+        label: l10n.verified,
+        tone: DsTone.success,
+        icon: Icons.check_circle_rounded,
       );
 
       if (onEdit == null) return badge;
@@ -667,37 +565,17 @@ class _VerificationAction extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           badge,
-          const SizedBox(width: 4),
           IconButton(
             onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            color: AppTheme.primaryColor,
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            color: ds.brandText,
             tooltip: l10n.change,
-            padding: const EdgeInsets.all(6),
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            visualDensity: VisualDensity.compact,
           ),
         ],
       );
     }
 
-    return OutlinedButton(
-      onPressed: onVerify,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppTheme.primaryColor,
-        side: const BorderSide(color: AppTheme.primaryColor),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        minimumSize: const Size(0, 32),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
-        ),
-      ),
-      child: Text(l10n.verify),
-    );
+    return _PillAction(label: l10n.verify, onTap: onVerify);
   }
 }
 
@@ -708,18 +586,56 @@ class _AddFieldAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: const Icon(Icons.add, size: 16),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppTheme.primaryColor,
-        side: const BorderSide(color: AppTheme.primaryColor),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        minimumSize: const Size(0, 32),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+    return _PillAction(label: label, icon: Icons.add, onTap: onTap);
+  }
+}
+
+/// A small outlined brand pill with a 48dp tap area.
+class _PillAction extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback onTap;
+  const _PillAction({required this.label, this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: DsRadius.pillAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DsSpace.md + 2, vertical: DsSpace.xs + 2),
+              decoration: BoxDecoration(
+                borderRadius: DsRadius.pillAll,
+                border: Border.all(color: ds.brandText),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: ds.brandText),
+                    const SizedBox(width: DsSpace.xs),
+                  ],
+                  Text(label,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: ds.brandText)),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -732,59 +648,13 @@ class _NotLoggedInView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_outline,
-                size: 56,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              AppLocalizations.of(context)!.notLoggedIn,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppLocalizations.of(context)!.pleaseLoginToViewYourProfile,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 13.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: () => GoRouter.of(context).push(AppRoutes.login),
-              icon: const Icon(Icons.login_rounded, size: 18),
-              label: Text(AppLocalizations.of(context)!.goToLogin),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return DsEmptyState(
+      icon: Icons.person_outline,
+      title: l10n.notLoggedIn,
+      message: l10n.pleaseLoginToViewYourProfile,
+      actionLabel: l10n.goToLogin,
+      onAction: () => GoRouter.of(context).push(AppRoutes.login),
     );
   }
 }
@@ -796,23 +666,7 @@ class _LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(
-            color: AppTheme.primaryColor,
-            strokeWidth: 2.5,
-          ),
-          const SizedBox(height: 14),
-          Text(
-            AppLocalizations.of(context)!.loadingProfile,
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
+      child: DsLoader(label: AppLocalizations.of(context)!.loadingProfile),
     );
   }
 }
@@ -824,59 +678,13 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: colorScheme.errorContainer.withValues(alpha: 0.3),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.error_outline,
-                size: 56,
-                color: colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              AppLocalizations.of(context)!.failedToLoadProfile,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppLocalizations.of(context)!.pleaseCheckConnection,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 13.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text(AppLocalizations.of(context)!.tryAgain),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return DsEmptyState(
+      icon: Icons.error_outline,
+      title: l10n.failedToLoadProfile,
+      message: l10n.pleaseCheckConnection,
+      actionLabel: l10n.tryAgain,
+      onAction: onRetry,
     );
   }
 }
@@ -887,28 +695,9 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.person_outline,
-              size: 56,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              AppLocalizations.of(context)!.noProfileDataAvailable,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return DsEmptyState(
+      icon: Icons.person_outline,
+      title: AppLocalizations.of(context)!.noProfileDataAvailable,
     );
   }
 }

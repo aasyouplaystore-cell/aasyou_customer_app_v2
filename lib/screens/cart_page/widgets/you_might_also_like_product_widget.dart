@@ -54,7 +54,7 @@ class YouMightAlsoLikeProductWidget extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.youMightAlsoLike,
                   style: TextStyle(
-                    fontSize: isTablet(context) ? 24 : 16.sp,
+                    fontSize: isTablet(context) ? 18 : 16.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -191,7 +191,7 @@ class YouMightAlsoLikeProductWidget extends StatelessWidget {
                 return Padding(
                   padding: EdgeInsets.only(right: 12.0.w),
                   child: SizedBox(
-                    width: isTablet(context) ? 80.w : 120.w,
+                    width: isTablet(context) ? 140 : 120.w,
                     child: cardWidget,
                   ),
                 );

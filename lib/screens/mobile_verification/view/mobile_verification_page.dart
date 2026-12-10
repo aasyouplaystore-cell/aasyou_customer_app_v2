@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aasyou/config/global.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
+import 'package:aasyou/screens/auth/widgets/auth_widgets.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/auth/bloc/auth/auth_bloc.dart';
 import 'package:aasyou/screens/auth/bloc/auth/auth_event.dart';
@@ -15,7 +15,6 @@ import 'package:aasyou/screens/auth/bloc/auth/auth_state.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_bloc.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_event.dart';
 import 'package:aasyou/screens/auth/bloc/user_verification/user_verification_state.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
 import 'package:aasyou/utils/widgets/custom_toast.dart';
 import 'package:aasyou/utils/widgets/whole_page_progress.dart';
@@ -162,135 +161,155 @@ class _MobileVerificationPageState extends State<MobileVerificationPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    return CustomScaffold(
-      title: l10n.mobileVerification,
-      showAppBar: true,
-      showViewCart: false,
-      body: BlocConsumer<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is LoginPhoneCodeSentState) {
-            ToastManager.show(
-              context: context,
-              message: l10n.otpSentTo(_completePhoneNumber),
-              type: ToastType.success,
-            );
-            _didPushOtp = true;
-            GoRouter.of(context).push(
-              AppRoutes.otpVerification,
-              extra: {
-                'phoneNumber': _completePhoneNumber,
-                'registrationData': <String, dynamic>{},
-                'verificationId': state.verificationId,
-                'userNumber': _phoneNumber,
-                'countryCode': _countryCode,
-                'isoCode': _countryIso2,
-                'isLogin': true,
-                'userName': Global.userData?.name ?? '',
-                'referralCode': '',
-                // Backend: preserve session token (this is a re-verification).
-                'isUpdate': true,
-                // View: this is an inline flow — after AuthSuccess, pop
-                'popOnSuccess': true,
-              },
-            );
-          }
-          else if (state is AuthSuccess && !_didPushOtp) {
-            // Silent Firebase verification path (no OTP screen shown) —
-            ToastManager.show(
-              context: context,
-              message: state.message,
-              type: ToastType.success,
-            );
-            GoRouter.of(context).pop();
-          } else if (state is AuthFailed) {
-            ToastManager.show(
-              context: context,
-              message: state.error,
-              type: ToastType.error,
-            );
-          }
-        },
-        builder: (context, state) {
-          final isBusy = state is AuthLoading ||
-              state is LoginCodeSentProgress;
+    final ds = context.ds;
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is LoginPhoneCodeSentState) {
+          ToastManager.show(
+            context: context,
+            message: l10n.otpSentTo(_completePhoneNumber),
+            type: ToastType.success,
+          );
+          _didPushOtp = true;
+          GoRouter.of(context).push(
+            AppRoutes.otpVerification,
+            extra: {
+              'phoneNumber': _completePhoneNumber,
+              'registrationData': <String, dynamic>{},
+              'verificationId': state.verificationId,
+              'userNumber': _phoneNumber,
+              'countryCode': _countryCode,
+              'isoCode': _countryIso2,
+              'isLogin': true,
+              'userName': Global.userData?.name ?? '',
+              'referralCode': '',
+              // Backend: preserve session token (this is a re-verification).
+              'isUpdate': true,
+              // View: this is an inline flow — after AuthSuccess, pop
+              'popOnSuccess': true,
+            },
+          );
+        } else if (state is AuthSuccess && !_didPushOtp) {
+          // Silent Firebase verification path (no OTP screen shown) —
+          ToastManager.show(
+            context: context,
+            message: state.message,
+            type: ToastType.success,
+          );
+          GoRouter.of(context).pop();
+        } else if (state is AuthFailed) {
+          ToastManager.show(
+            context: context,
+            message: state.error,
+            type: ToastType.error,
+          );
+        }
+      },
+      builder: (context, state) {
+        final isBusy = state is AuthLoading || state is LoginCodeSentProgress;
 
-          return Stack(
+        return CustomScaffold(
+          title: l10n.mobileVerification,
+          showAppBar: true,
+          showViewCart: false,
+          backgroundColor: ds.bg,
+          bottomNavigationBar: _showAsVerified
+              ? null
+              : DsBottomBar(
+                  child: DsContent(
+                maxWidth: DsLayout.capFor(context, tablet: DsSize.maxFormWidth),
+                child: BlocBuilder<UserVerificationBloc, UserVerificationState>(
+                      builder: (context, verState) {
+                        final isVerifying = verState is VerifyingUser;
+                        final isTaken = verState is UserVerified &&
+                            verState.isUserVerified == true;
+                        final disabled = isBusy || isVerifying || isTaken;
+                        return DsButton(
+                          height: 52,
+                          label: l10n.sendOtp,
+                          onPressed: disabled ? null : _onSendPressed,
+                        );
+                      },
+                    ),
+              ),
+                ),
+          body: Stack(
             children: [
               SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 32.h),
+                padding: DsLayout.pageInsets(context,
+                    top: DsSpace.lg, bottom: DsSpace.xxl),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _HeaderIcon(),
-                      SizedBox(height: 18.h),
-                      Text(
-                        _showAsVerified
-                            ? l10n.verified
-                            : l10n.enterYourPhoneNumberToReceiveOtp,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: _showAsVerified ? 17.5 : 14.5,
-                          fontWeight: _showAsVerified
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: _showAsVerified
-                              ? colorScheme.onSurface
-                              : colorScheme.onSurfaceVariant,
+                      DsCard(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: DsSpace.lg, vertical: DsSpace.xxl),
+                        child: Column(
+                          children: [
+                            AuthHeroIcon(
+                              icon: _showAsVerified
+                                  ? Icons.verified_user_outlined
+                                  : Icons.phone_iphone_rounded,
+                              size: 80,
+                            ),
+                            const SizedBox(height: DsSpace.lg),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                _showAsVerified
+                                    ? l10n.verified
+                                    : l10n.enterYourPhoneNumberToReceiveOtp,
+                                textAlign: TextAlign.center,
+                                style: _showAsVerified
+                                    ? DsText.sectionTitle(ds)
+                                    : DsText.body(ds).copyWith(
+                                        color: ds.textMuted, height: 1.45),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 20.h),
-                      _buildPhoneField(l10n, enabled: !_showAsVerified && !isBusy),
-                      // Inline verification helper — spinner / available /
-                      if (!_showAsVerified)
-                        _MobileVerificationHelper(l10n: l10n),
-                      SizedBox(height: 24.h),
-                      if (_showAsVerified)
-                        _AlreadyVerifiedCallout(
-                          l10n: l10n,
-                          onChangePressed: isBusy
-                              ? null
-                              : () {
-                                  // Reset verification when entering edit
-                                  context
-                                      .read<UserVerificationBloc>()
-                                      .add(ResetVerification());
-                                  setState(() => _editing = true);
-                                },
-                        )
-                      else
-                        BlocBuilder<UserVerificationBloc,
-                            UserVerificationState>(
-                          builder: (context, verState) {
-                            final isVerifying = verState is VerifyingUser;
-                            final isTaken = verState is UserVerified &&
-                                verState.isUserVerified == true;
-                            final disabled =
-                                isBusy || isVerifying || isTaken;
-                            return CustomButton(
-                              onPressed: disabled ? null : _onSendPressed,
-                              child: Text(
-                                l10n.sendOtp,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                      const SizedBox(height: DsSpace.md),
+                      DsFormCard(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DsFieldLabel(l10n.phoneNumber),
+                              const SizedBox(height: DsSpace.sm - 2),
+                              _buildPhoneField(l10n,
+                                  enabled: !_showAsVerified && !isBusy),
+                              // Inline verification helper — spinner / available / taken
+                              if (!_showAsVerified)
+                                _MobileVerificationHelper(l10n: l10n),
+                            ],
+                          ),
+                          if (_showAsVerified)
+                            _AlreadyVerifiedCallout(
+                              l10n: l10n,
+                              onChangePressed: isBusy
+                                  ? null
+                                  : () {
+                                      // Reset verification when entering edit mode
+                                      context
+                                          .read<UserVerificationBloc>()
+                                          .add(ResetVerification());
+                                      setState(() => _editing = true);
+                                    },
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
               if (isBusy) const WholePageProgress(),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -305,49 +324,19 @@ class _MobileVerificationPageState extends State<MobileVerificationPage> {
   }
 
   Widget _phoneField(AppLocalizations l10n) {
+    final ds = context.ds;
     return IntlPhoneField(
       initialValue: _initialPhone,
       showDropdownIcon: false,
       showCountryFlag: false,
       disableLengthCheck: true,
-      cursorColor: Theme.of(context).colorScheme.tertiary,
+      cursorColor: ds.brandText,
+      style: DsText.input(ds),
+      dropdownTextStyle: DsText.input(ds),
       initialCountryCode: _initialCountryCode,
       countries: phoneInputAllowedCountries,
       textInputAction: TextInputAction.done,
-      decoration: InputDecoration(
-        labelText: l10n.phoneNumber,
-        labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-              fontSize: isTablet(context) ? 20 : 16,
-            ),
-        hintText: l10n.enterYourPhoneNumber,
-        hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.5),
-              fontSize: isTablet(context) ? 20 : 16,
-            ),
-        contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-        prefixIcon: Icon(
-          Icons.phone,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-        ),
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(8)),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-        ),
-        focusedBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-          borderSide: BorderSide(color: Colors.blue, width: 2),
-        ),
-      ),
+      decoration: authPhoneDecoration(context, hint: l10n.enterYourPhoneNumber),
       onChanged: (phone) {
         setState(() {
           _phoneNumber = phone.number;
@@ -382,6 +371,7 @@ class _MobileVerificationHelper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return BlocBuilder<UserVerificationBloc, UserVerificationState>(
       builder: (context, state) {
         String? message;
@@ -390,15 +380,12 @@ class _MobileVerificationHelper extends StatelessWidget {
 
         if (state is VerifyingUser) {
           message = l10n.verifying;
-          icon = const SizedBox(
+          icon = SizedBox(
             width: 14,
             height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppTheme.warningColor,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: ds.warning),
           );
-          color = AppTheme.warningColor;
+          color = ds.warning;
         } else if (state is UserVerified) {
           // REGISTER semantic: number must be available (not already taken).
           final taken = state.isUserVerified == true;
@@ -408,62 +395,18 @@ class _MobileVerificationHelper extends StatelessWidget {
           icon = Icon(
             taken ? Icons.cancel : Icons.check_circle,
             size: 16,
-            color: taken ? AppTheme.errorColor : AppTheme.successColor,
+            color: taken ? ds.error : ds.success,
           );
-          color = taken ? AppTheme.errorColor : AppTheme.successColor;
+          color = taken ? ds.error : ds.success;
         } else if (state is UserVerificationFailed) {
           message = l10n.unableToVerifyUser;
-          icon = const Icon(Icons.error,
-              size: 16, color: AppTheme.errorColor);
-          color = AppTheme.errorColor;
+          icon = Icon(Icons.error, size: 16, color: ds.error);
+          color = ds.error;
         }
 
         if (message == null) return const SizedBox.shrink();
-
-        return Padding(
-          padding: EdgeInsets.only(top: 6.h, left: 4.w),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                icon,
-                SizedBox(width: 6.w),
-              ],
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
+        return AuthStatusLine(text: message, icon: icon, color: color!);
       },
-    );
-  }
-}
-
-class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.phone_iphone,
-          size: 48,
-          color: AppTheme.primaryColor,
-        ),
-      ),
     );
   }
 }
@@ -471,7 +414,7 @@ class _HeaderIcon extends StatelessWidget {
 class _AlreadyVerifiedCallout extends StatelessWidget {
   final AppLocalizations l10n;
 
-  /// When non-null, a "Change" button is rendered to the right of the.
+  /// When non-null, a "Change" button is rendered to the right of the message.
   final VoidCallback? onChangePressed;
 
   const _AlreadyVerifiedCallout({
@@ -481,48 +424,37 @@ class _AlreadyVerifiedCallout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(left: DsSpace.lg, top: DsSpace.xs, bottom: DsSpace.xs),
       decoration: BoxDecoration(
-        color: AppTheme.successColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: AppTheme.successColor.withValues(alpha: 0.35)),
+        color: ds.successSoft,
+        borderRadius: DsRadius.cardAll,
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle,
-              color: AppTheme.successColor, size: 22),
-          const SizedBox(width: 10),
+          Icon(Icons.check_circle_rounded, color: ds.success, size: 24),
+          const SizedBox(width: DsSpace.md),
           Expanded(
             child: Text(
               l10n.phoneNumberVerifiedSuccessfully,
-              style: const TextStyle(
-                fontSize: 14,
+              style: DsText.body(ds).copyWith(
                 fontWeight: FontWeight.w600,
-                color: AppTheme.successColor,
+                color: ds.textStrong,
               ),
             ),
           ),
-          if (onChangePressed != null) ...[
-            const SizedBox(width: 8),
+          if (onChangePressed != null)
             TextButton(
               onPressed: onChangePressed,
               style: TextButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: ds.brandText,
+                minimumSize: const Size(DsSize.tapTarget, DsSize.tapTarget),
               ),
-              child: Text(
-                l10n.change,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+              child: Text(l10n.change, style: DsText.link(ds)),
+            )
+          else
+            const SizedBox(width: DsSpace.lg),
         ],
       ),
     );

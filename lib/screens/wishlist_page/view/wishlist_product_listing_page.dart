@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_refresh_indicator.dart';
-import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import 'package:aasyou/utils/widgets/empty_states_page.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_event.dart';
@@ -18,12 +16,19 @@ import '../bloc/wishlist_product_bloc/wishlist_product_bloc.dart';
 import '../model/wishlist_product_model.dart';
 import '../repo/wishlist_repo.dart';
 import '../widgets/wishlist_cart_actions.dart';
+import '../../home_page/widgets/tablet_rows.dart';
 
 class WishlistProductListingPage extends StatefulWidget {
   final int wishlistId;
+
+  /// Shown in the right pane of the wishlist page (landscape tablet): no back arrow (the page itself is
+  /// the left pane's), no cart bar of its own.
+  final bool embedded;
+
   const WishlistProductListingPage({
     super.key,
-    required this.wishlistId
+    required this.wishlistId,
+    this.embedded = false,
   });
 
   @override
@@ -44,50 +49,52 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
     );
     if (mounted) setState(() => _addingAll = false);
   }
+
   @override
   void initState() {
     super.initState();
 
     context.read<WishlistProductBloc>().add(
-      FetchWishlistProductData(
-        wishlistId: widget.wishlistId,
-      ),
-    );
+          FetchWishlistProductData(
+            wishlistId: widget.wishlistId,
+          ),
+        );
   }
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
-      showViewCart: true,
-      backgroundColor: Theme.of(context).colorScheme.secondary,
+      showViewCart: !widget.embedded,
+      backgroundColor: ds.bg,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: ds.surface,
+        automaticallyImplyLeading: !widget.embedded,
         centerTitle: false,
         title: BlocBuilder<WishlistProductBloc, WishlistProductState>(
           builder: (BuildContext context, WishlistProductState state) {
-
             if (state is WishlistProductLoaded) {
-              return Row(
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.wishlistName,
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 24 : 20.sp,
-                          fontFamily: AppTheme.fontFamily,
-                         ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context)!.wishlistItemsCount(state.totalProducts),
-                        style: TextStyle(
-                          fontSize: isTablet(context) ? 14 : 10.sp,
-                          color: Colors.grey,
-                          fontFamily: AppTheme.fontFamily,
-                        ),
-                      )
-                    ],
+                  Text(
+                    state.wishlistName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: ds.textStrong,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations.of(context)!.wishlistItemsCount(state.totalProducts),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ds.textMuted,
+                      fontFamily: AppTheme.fontFamily,
+                    ),
                   ),
                 ],
               );
@@ -113,6 +120,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                     ),
                   ),
                   PopupMenuButton<String>(
+                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
                     onSelected: (value) {
                       if (value == 'stop') {
                         WishlistCartActions.stopSharing(context, wishlistId: widget.wishlistId);
@@ -131,10 +139,10 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
       body: CustomRefreshIndicator(
         onRefresh: () async {
           context.read<WishlistProductBloc>().add(
-            FetchWishlistProductData(
-              wishlistId: widget.wishlistId,
-            ),
-          );
+                FetchWishlistProductData(
+                  wishlistId: widget.wishlistId,
+                ),
+              );
         },
         child: BlocConsumer<WishlistProductBloc, WishlistProductState>(
           listener: (BuildContext context, WishlistProductState state) {},
@@ -144,19 +152,14 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
                 onNotification: (scrollInfo) {
                   if (scrollInfo is ScrollUpdateNotification &&
                       !state.hasReachedMax &&
-                      scrollInfo.metrics.pixels >=
-                          scrollInfo.metrics.maxScrollExtent - 50) {}
+                      scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 50) {}
                   return false;
                 },
-                child: Container(
-                  color: Theme.of(context).colorScheme.primary,
+                // Tablets: a centred column of at most DsSize.maxPageWidth.
+                child: DsContent(
+                  maxWidth: DsLayout.capFor(context, tablet: DsSize.maxPageWidth),
                   child: Column(
                     children: [
-                      Container(
-                        height: 1,
-                        color: Colors.grey.shade200,
-                        width: double.infinity,
-                      ),
                       if (state.wishlistProductItems.isNotEmpty) _addAllButton(),
                       productList(
                         productData: state.wishlistProductItems,
@@ -171,12 +174,12 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
               return const CustomCircularProgressIndicator();
             }
             return NoProductPage(
-              onRetry: (){
+              onRetry: () {
                 context.read<WishlistProductBloc>().add(
-                  FetchWishlistProductData(
-                    wishlistId: widget.wishlistId,
-                  ),
-                );
+                      FetchWishlistProductData(
+                        wishlistId: widget.wishlistId,
+                      ),
+                    );
               },
             );
           },
@@ -185,21 +188,20 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
     );
   }
 
+  /// "Add all to cart": one full-width brand pill above the list.
   Widget _addAllButton() {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 0),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
+    return Container(
+      color: context.ds.surface,
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.sm, DsSpace.lg, DsSpace.md),
+      // Tablets: a phone-wide pill at the start, not one across the page.
+      alignment: context.isTablet ? AlignmentDirectional.centerStart : null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: context.isTablet ? _tabletButtonWidth : double.infinity),
+        child: DsButton(
+          label: AppLocalizations.of(context)!.wishlistAddAllToCart,
+          icon: Icons.add_shopping_cart_rounded,
+          loading: _addingAll,
           onPressed: _addingAll ? null : _addAllToCart,
-          icon: _addingAll
-              ? SizedBox(
-                  width: 16.w,
-                  height: 16.w,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.add_shopping_cart),
-          label: Text(AppLocalizations.of(context)!.wishlistAddAllToCart),
         ),
       ),
     );
@@ -218,18 +220,17 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
   }
 
   Widget _buildContent(
-      List<WishlistProductItems> productData,
-      bool hasReachedMax,
-      ) {
-
+    List<WishlistProductItems> productData,
+    bool hasReachedMax,
+  ) {
     if (productData.isEmpty) {
       return NoProductPage(
-        onRetry: (){
+        onRetry: () {
           context.read<WishlistProductBloc>().add(
-            FetchWishlistProductData(
-              wishlistId: widget.wishlistId,
-            ),
-          );
+                FetchWishlistProductData(
+                  wishlistId: widget.wishlistId,
+                ),
+              );
         },
       );
     }
@@ -237,28 +238,49 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
     return _buildProductGrid(productData, hasReachedMax);
   }
 
+  static const double _tabletButtonWidth = 420;
+
   Widget _buildProductGrid(List<WishlistProductItems> productData, bool hasReachedMax) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      child: GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isTablet(context) ? 4 : 3,
-          crossAxisSpacing: 14.w,
-          mainAxisSpacing: 10.h,
-          // +22.h to leave room for the "Recommended" chip in the card.
-          mainAxisExtent: 222.h,
-        ),
-        itemCount: productData.length,
-        itemBuilder: (context, index) => _buildGridItem(productData, index),
-      ),
+    // Tablets: the list tiles in rows of as many ~340dp tiles as fit (2 or 3), equally tall per row.
+    if (context.isTablet) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = DsLayout.gridColumnsFor(constraints.maxWidth - 2 * DsSpace.lg, 340, min: 1, max: 3);
+          final rows = TabletRows.rowCount(productData.length, columns);
+          return ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+                DsSpace.lg, DsSpace.md, DsSpace.lg, widget.embedded ? DsSpace.xxl : DsCartBar.reservedHeight),
+            itemCount: rows,
+            separatorBuilder: (_, __) => const SizedBox(height: DsSpace.md),
+            itemBuilder: (context, row) {
+              final start = row * columns;
+              return TabletRow(
+                columns: columns,
+                equalHeight: false,
+                children: [
+                  for (var i = start; i < start + columns && i < productData.length; i++)
+                    _buildGridItem(productData, i),
+                ],
+              );
+            },
+          );
+        },
+      );
+    }
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.md, DsSpace.lg, DsCartBar.reservedHeight),
+      itemCount: productData.length,
+      separatorBuilder: (_, __) => const SizedBox(height: DsSpace.md),
+      itemBuilder: (context, index) => _buildGridItem(productData, index),
     );
   }
 
   Widget _buildGridItem(List<WishlistProductItems> productData, int index) {
-
     final product = productData[index];
     return CustomProductCard(
+      variant: ProductCardVariant.horizontal,
       productId: product.product!.id!,
       productImage: product.product!.image!,
       productSlug: product.product!.slug!,
@@ -270,7 +292,7 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
       assetImage: '',
       ratings: double.parse(product.product!.ratings.toString()),
       ratingCount: product.product!.ratingCount!,
-      onAddToCart: (){
+      onAddToCart: () {
         final item = UserCart(
             productId: product.id.toString(),
             variantId: product.variant!.id.toString(),
@@ -287,9 +309,8 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
             minQty: product.product!.minimumOrderQuantity!,
             maxQty: product.product!.totalAllowedQuantity!,
             isOutOfStock: product.variant!.stock! <= 0,
-            isSynced: false
-        );
-        context.read<CartBloc>().add(AddToCart(item: item,context:  context));
+            isSynced: false);
+        context.read<CartBloc>().add(AddToCart(item: item, context: context));
       },
       isStoreOpen: product.product!.storeStatus!.isOpen ?? true,
       isWishListed: false,
@@ -307,25 +328,4 @@ class _WishlistProductListingPageState extends State<WishlistProductListingPage>
       isRecommended: false,
     );
   }
-
-  Widget productShimmer() {
-    return Column(
-      children: [
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 130,
-          width: 130,
-          borderRadius: 15,
-        ),
-        const SizedBox(height: 10.0),
-        ShimmerWidget.rectangular(
-          isBorder: true,
-          height: 15,
-          width: 130,
-          borderRadius: 15,
-        ),
-      ],
-    );
-  }
-
 }

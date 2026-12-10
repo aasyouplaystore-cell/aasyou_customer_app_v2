@@ -72,7 +72,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
           Text(
             l10n?.fulfillmentMode ?? 'How would you like to receive?',
             style: TextStyle(
-              fontSize: isTablet(context) ? 24 : 15.sp,
+              fontSize: isTablet(context) ? 17 : 15.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -82,7 +82,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
               children: [
                 Icon(
                   TablerIcons.info_circle,
-                  size: isTablet(context) ? 18 : 14.sp,
+                  size: isTablet(context) ? 16 : 14.sp,
                   color: AppTheme.primaryColor,
                 ),
                 SizedBox(width: 4.w),
@@ -90,7 +90,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
                   child: Text(
                     note!,
                     style: TextStyle(
-                      fontSize: isTablet(context) ? 14 : 11.sp,
+                      fontSize: isTablet(context) ? 13 : 11.sp,
                       color: Colors.grey[700],
                     ),
                   ),
@@ -189,7 +189,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
               SizedBox(width: 8.w),
               Icon(
                 icon,
-                size: isTablet(context) ? 24 : 20.sp,
+                size: isTablet(context) ? 23 : 20.sp,
                 color: isSelected
                     ? AppTheme.primaryColor
                     : Colors.grey[700],
@@ -202,7 +202,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: isTablet(context) ? 18 : 12.sp,
+                        fontSize: isTablet(context) ? 14 : 12.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -210,7 +210,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        fontSize: isTablet(context) ? 14 : 10.sp,
+                        fontSize: isTablet(context) ? 12 : 10.sp,
                         color: Colors.grey[600],
                         height: 1.3,
                       ),
@@ -220,7 +220,7 @@ class FulfillmentToggleWidget extends StatelessWidget {
                       Text(
                         disabledReason,
                         style: TextStyle(
-                          fontSize: isTablet(context) ? 12 : 9.sp,
+                          fontSize: isTablet(context) ? 10 : 9.sp,
                           color: Colors.grey[500],
                           fontStyle: FontStyle.italic,
                           height: 1.3,

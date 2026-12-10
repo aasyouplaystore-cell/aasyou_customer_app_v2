@@ -6,12 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/router/app_routes.dart';
 import 'package:aasyou/screens/my_orders/bloc/delivery_tracking/delivery_tracking_bloc.dart';
 import 'package:aasyou/screens/my_orders/model/delivery_tracking_model.dart';
-import 'package:aasyou/utils/widgets/custom_button.dart';
 import 'package:aasyou/utils/widgets/custom_shimmer.dart';
 import '../utils/tracking_route_manager.dart';
 import '../widgets/delivery_details_section.dart';
@@ -20,8 +18,10 @@ import '../widgets/delivery_partner_section.dart';
 import '../widgets/delivery_success_card.dart';
 import '../widgets/order_details_section.dart';
 import '../widgets/order_summary_widget.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import '../widgets/tracking_map_widget.dart';
 import '../model/order_labels.dart';
+import '../model/payment_label.dart';
 
 /// Whether a tracked order is collected at the store (no delivery to track).
 bool isSelfPickupOrder(TrackedOrder? order) =>
@@ -123,146 +123,139 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
     final isDeliveredStatus =
         _isDelivered || _currentTracking?.data?.order?.status == 'delivered';
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      backgroundColor: ds.bg,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryColor,
         title: Text(
           isDeliveredStatus
               ? l10n.orderDelivered
               : _getStatusText(_currentTracking?.data?.order?.status),
-          style: const TextStyle(fontSize: 15, color: Colors.white),
         ),
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => context.pop(),
-          icon: const Icon(
-            TablerIcons.arrow_narrow_left,
-            size: 30,
-            color: Colors.white,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size(double.infinity, 28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                isDeliveredStatus
-                    ? l10n.successfullyDelivered
-                    : _currentTracking == null
-                        ? l10n.loading
-                        : '${l10n.arrivingIn} ${_getETAText()}',
-                style: const TextStyle(
-                  fontSize: 22,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-          ),
+          icon: const Icon(TablerIcons.arrow_narrow_left, size: 28),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 12, left: 12, right: 12),
-              child: Material(
-                clipBehavior: Clip.antiAlias,
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 250,
-                  child: isDeliveredStatus
-                      ? _SuccessAnimation(
-                          confettiController: _confettiController,
-                        )
-                      : TrackingMapWidget(
-                          key: _mapKey,
-                          routeManager: _routeManager,
-                          tracking: _currentTracking,
-                          onRefreshTap: _onRefreshTap,
-                        ),
-                ),
-              ),
-            ),
-            BlocConsumer<DeliveryTrackingBloc, DeliveryTrackingState>(
-              listener: (context, state) {
-                if (state is DeliveryTrackingLoaded) {
-                  if (isSelfPickupOrder(state.tracking.data?.order)) {
-                    _openPickupDetail();
-                    return;
-                  }
-                  if (state.tracking.data?.order?.status == 'delivered') {
-                    if (!_isDelivered) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          setState(() => _isDelivered = true);
-                          _confettiController.play();
-                          _refreshTimer?.cancel();
-                        }
-                      });
+      body: _layout(
+        context,
+        // Live map: on phones full width on top with a rounded bottom edge.
+        map: (radius) => ClipRRect(
+          borderRadius: radius,
+          child: SizedBox(
+            width: double.infinity,
+            // Landscape tablet: the map fills the left pane's height.
+            height: context.isExpanded ? double.infinity : 300,
+            child: isDeliveredStatus
+                ? _SuccessAnimation(
+                    confettiController: _confettiController,
+                  )
+                : TrackingMapWidget(
+                    key: _mapKey,
+                    routeManager: _routeManager,
+                    tracking: _currentTracking,
+                    onRefreshTap: _onRefreshTap,
+                  ),
+          ),
+        ),
+        status: BlocConsumer<DeliveryTrackingBloc, DeliveryTrackingState>(
+          listener: (context, state) {
+            if (state is DeliveryTrackingLoaded) {
+              if (isSelfPickupOrder(state.tracking.data?.order)) {
+                _openPickupDetail();
+                return;
+              }
+              if (state.tracking.data?.order?.status == 'delivered') {
+                if (!_isDelivered) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      setState(() => _isDelivered = true);
+                      _confettiController.play();
+                      _refreshTimer?.cancel();
                     }
-                  }
-                  if (!_trackingUpdateInProgress) _onTrackingLoaded(state);
+                  });
                 }
-              },
-              builder: (context, state) {
-                final isFirstLoad =
-                    _currentTracking == null && state is DeliveryTrackingLoading;
-                if (isFirstLoad) return _buildLoadingShimmer();
-                if (state is DeliveryTrackingFailed &&
-                    _currentTracking == null) {
-                  return _buildErrorView(state.error);
-                }
-                return _buildContentSections(state);
-              },
-            ),
-          ],
+              }
+              if (!_trackingUpdateInProgress) _onTrackingLoaded(state);
+            }
+          },
+          builder: (context, state) {
+            final isFirstLoad =
+                _currentTracking == null && state is DeliveryTrackingLoading;
+            if (isFirstLoad) return _buildLoadingShimmer();
+            if (state is DeliveryTrackingFailed &&
+                _currentTracking == null) {
+              return _buildErrorView(state.error);
+            }
+            return _buildContentSections(state);
+          },
         ),
       ),
     );
   }
 
-  Widget _buildLoadingShimmer() {
-    return Column(
-      children: [
-        for (final h in [100.0, 180.0, 120.0, 100.0])
-          Padding(
-            padding: const EdgeInsets.only(top: 12, left: 12, right: 12),
-            child: ShimmerWidget.rectangular(isBorder: true, height: h),
+  /// Phones (and portrait tablets, capped at the form width): the map on top, the cards below, one
+  /// scroll. Landscape tablet: the map fills the left, the status / partner / OTP cards scroll in a
+  /// 400dp column on the right.
+  Widget _layout(
+    BuildContext context, {
+    required Widget Function(BorderRadius radius) map,
+    required Widget status,
+  }) {
+    if (context.isExpanded) {
+      return Row(
+        key: const Key('tracking-two-pane'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(DsSpace.lg, DsSpace.lg, 0, DsSpace.lg),
+              child: map(DsRadius.cardAll),
+            ),
           ),
-        const SizedBox(height: 20),
-      ],
+          SizedBox(width: 400, child: SingleChildScrollView(child: status)),
+        ],
+      );
+    }
+    final column = SingleChildScrollView(
+      child: Column(
+        children: [
+          map(const BorderRadius.vertical(bottom: Radius.circular(DsRadius.sheet))),
+          status,
+        ],
+      ),
+    );
+    return context.isTablet ? DsContent(maxWidth: DsSize.maxFormWidth, child: column) : column;
+  }
+
+  Widget _buildLoadingShimmer() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.xl),
+      child: Column(
+        children: [
+          for (final h in [88.0, 80.0, 180.0, 120.0])
+            Padding(
+              padding: const EdgeInsets.only(bottom: DsSpace.md),
+              child: ShimmerWidget.rectangular(isBorder: true, height: h),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _buildErrorView(String errorMsg) {
     final l10n = AppLocalizations.of(context)!;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(height: 40),
-          const Icon(TablerIcons.shopping_bag,
-              size: 80, color: AppTheme.primaryColor),
-          const SizedBox(height: 16),
-          Text(errorMsg,
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 18),
-          CustomButton(
-            onPressed: _onRefreshTap,
-            child: Text(l10n.retry),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(top: DsSpace.xl),
+      child: DsEmptyState(
+        icon: TablerIcons.shopping_bag,
+        title: errorMsg,
+        actionLabel: l10n.retry,
+        onAction: _onRefreshTap,
       ),
     );
   }
@@ -273,32 +266,7 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
         (state is DeliveryTrackingLoaded) ? state.tracking : _currentTracking;
 
     if (tracking == null || tracking.data?.order == null) {
-      return Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: ShimmerWidget.rectangular(
-                height: 60, borderRadius: 12, isBorder: true),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              children: List.generate(
-                4,
-                (index) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ShimmerWidget.rectangular(
-                    height: [80, 140, 100, 120][index % 4].toDouble(),
-                    isBorder: true,
-                    borderRadius: 16,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 40),
-        ],
-      );
+      return _buildLoadingShimmer();
     }
 
     final order = tracking.data!.order;
@@ -313,7 +281,10 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
     final partnerPhone = order?.deliveryBoyPhone?.toString();
     final deliveryPartnerProfile = order?.deliveryBoyProfile ?? '';
 
-    final destTitle = order?.shippingAddressType ?? l10n.destinationLabel;
+    final addressType = order?.shippingAddressType;
+    final destTitle = (addressType ?? '').trim().isEmpty
+        ? l10n.destinationLabel
+        : orderAddressTypeLabel(l10n, addressType!);
     final destSubtitle = [
       order?.shippingAddress1,
       order?.shippingLandmark,
@@ -321,39 +292,50 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
     ].whereType<String>().where((s) => s.trim().isNotEmpty).join(', ');
 
     final orderIdText = order?.id?.toString() ?? '';
-    final paymentText = (order?.paymentStatus?.toLowerCase() == 'paid')
-        ? '${l10n.paidLabel} ${order?.paymentMethod ?? ''}'.trim()
-        : (order?.paymentMethod ?? '');
+    final paymentText = friendlyPaymentLabel(order?.paymentMethod ?? '', l10n);
     final placedAtText = order?.createdAt ?? '';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_isDelivered)
-          const DeliverySuccessCard()
-        else if (deliveryBoys.isEmpty)
-          const DeliveryPartnerNotAssigned()
-        else
-          DeliveryPartnerSection(
-            name: partnerName,
-            phone: partnerPhone,
-            deliveryBoyProfile: deliveryPartnerProfile,
-          ),
-        DeliveryDetailsSection(
-          stops: routeDetails,
-          destTitle: destTitle,
-          destSubtitle: destSubtitle,
-          isDelivered: _isDelivered,
+    final children = <Widget>[
+      _EtaCard(
+        isDelivered: _isDelivered,
+        etaText: _getETAText(),
+      ),
+      if (_isDelivered)
+        const DeliverySuccessCard()
+      else if (deliveryBoys.isEmpty)
+        const DeliveryPartnerNotAssigned()
+      else
+        DeliveryPartnerSection(
+          name: partnerName,
+          phone: partnerPhone,
+          deliveryBoyProfile: deliveryPartnerProfile,
         ),
-        OrderSummaryWidget(orderData: order ?? TrackedOrder()),
-        OrderDetailsSection(
-          orderId: orderIdText,
-          payment: paymentText,
-          orderPlaced: paymentText,
-          placedAt: placedAtText,
-        ),
-        const SizedBox(height: 80),
-      ],
+      DeliveryDetailsSection(
+        stops: routeDetails,
+        destTitle: destTitle,
+        destSubtitle: destSubtitle,
+        isDelivered: _isDelivered,
+      ),
+      OrderSummaryWidget(orderData: order ?? TrackedOrder()),
+      OrderDetailsSection(
+        orderId: orderIdText,
+        payment: paymentText,
+        orderPlaced: paymentText,
+        placedAt: placedAtText,
+      ),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DsSpace.lg, DsSpace.lg, DsSpace.lg, DsSpace.xxl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: DsSpace.md),
+            children[i],
+          ],
+        ],
+      ),
     );
   }
 
@@ -365,19 +347,63 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> {
   }
 }
 
+/// "Arriving in 30 minutes" hero (or "Successfully delivered" once it is done).
+class _EtaCard extends StatelessWidget {
+  final bool isDelivered;
+  final String etaText;
+  const _EtaCard({required this.isDelivered, required this.etaText});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final ds = context.ds;
+    final tone = isDelivered ? ds.success : ds.brandText;
+    return DsCard(
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: isDelivered ? ds.successSoft : ds.brandSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(isDelivered ? TablerIcons.circle_check : TablerIcons.clock, size: 26, color: tone),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(isDelivered ? l10n.orderDelivered : l10n.arrivingIn, style: DsText.subtitle(ds)),
+                const SizedBox(height: 2),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    isDelivered ? l10n.successfullyDelivered : etaText,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.2, color: ds.textStrong),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SuccessAnimation extends StatelessWidget {
   final ConfettiController confettiController;
   const _SuccessAnimation({required this.confettiController});
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Container(
       width: double.infinity,
-      height: 250,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      height: 300,
+      color: ds.surface,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -398,34 +424,22 @@ class _SuccessAnimation extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.green,
-                  size: 80,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context)!.delivered,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.green,
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(color: ds.successSoft, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(color: ds.successFill, shape: BoxShape.circle),
+                  child: const Icon(Icons.check_rounded, size: 52, color: Colors.white),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: DsSpace.lg),
               Text(
                 AppLocalizations.of(context)!.orderDeliveredSuccessfully,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                style: DsText.body(ds),
               ),
             ],
           ),

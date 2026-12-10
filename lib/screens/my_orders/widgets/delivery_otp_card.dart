@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/my_orders/repo/order_repo.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Loads the delivery code payload (`data` of GET .../delivery-otp) for a slug.
 typedef DeliveryOtpLoader = Future<Map<String, dynamic>> Function(String orderSlug);
@@ -65,55 +64,45 @@ class _DeliveryOtpView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final ds = context.ds;
 
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(top: 10.h),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(8.r),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10.r),
+    return Padding(
+      padding: const EdgeInsets.only(top: DsSpace.md),
+      child: DsCard(
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: ds.brandSoft, borderRadius: DsRadius.tileAll),
+              child: Icon(TablerIcons.shield_check, color: ds.brandText, size: 24),
             ),
-            child: Icon(TablerIcons.shield_check, color: AppTheme.primaryColor, size: 20.r),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n?.deliveryOtpTitle ?? 'Delivery code',
-                  style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  code,
-                  style: TextStyle(
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 6,
-                    color: AppTheme.primaryColor,
+            const SizedBox(width: DsSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n?.deliveryOtpTitle ?? 'Delivery code', style: DsText.label(ds)),
+                  const SizedBox(height: DsSpace.xs),
+                  Text(
+                    code,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 6,
+                      color: ds.brandText,
+                    ),
                   ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  l10n?.deliveryOtpHint ?? 'Tell this code to the delivery partner at your door',
-                  style: TextStyle(fontSize: 11.sp, color: theme.hintColor),
-                ),
-              ],
+                  const SizedBox(height: DsSpace.xs),
+                  Text(
+                    l10n?.deliveryOtpHint ?? 'Tell this code to the delivery partner at your door',
+                    style: DsText.caption(ds),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

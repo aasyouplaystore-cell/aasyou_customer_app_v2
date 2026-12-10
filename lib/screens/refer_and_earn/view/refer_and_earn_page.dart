@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:aasyou/config/helper.dart';
-import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
-import 'package:aasyou/utils/widgets/custom_circular_progress_indicator.dart';
 import 'package:aasyou/utils/widgets/custom_image_container.dart';
 import 'package:aasyou/utils/widgets/custom_scaffold/custom_scaffold.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
+import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import 'dart:io';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/settings_data_instance.dart';
-import '../../../utils/widgets/custom_button.dart';
 import '../bloc/refer_and_earn/refer_and_earn_bloc.dart';
 
 class ReferAndEarnPage extends StatefulWidget {
@@ -39,39 +39,27 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return CustomScaffold(
       showViewCart: false,
-      title: AppLocalizations.of(context)!.referAndEarn,
-      showAppBar: true,
+      appBar: DsSubPageBar(title: AppLocalizations.of(context)!.referAndEarn),
       onConnectivityRestored: (context) async {
         context.read<ReferAndEarnBloc>().add(FetchReferInfo());
       },
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      backgroundColor: ds.bg,
       body: BlocBuilder<ReferAndEarnBloc, ReferAndEarnState>(
         builder: (context, state) {
           if (state is ReferAndEarnLoading) {
-            return const CustomCircularProgressIndicator();
+            return const Center(child: DsLoader());
           }
 
           if (state is ReferAndEarnFailed) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(
-                    AppLocalizations.of(context)!.failedToLoadReferralData,
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomButton(
-                    onPressed: () =>
-                        context.read<ReferAndEarnBloc>().add(FetchReferInfo()),
-                    child: Text(AppLocalizations.of(context)!.retry),
-                  ),
-                ],
-              ),
+            return DsEmptyState(
+              icon: Icons.error_outline,
+              title: AppLocalizations.of(context)!.failedToLoadReferralData,
+              actionLabel: AppLocalizations.of(context)!.retry,
+              onAction: () =>
+                  context.read<ReferAndEarnBloc>().add(FetchReferInfo()),
             );
           }
 
@@ -90,18 +78,18 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
             referralBonusType = data.program!.referrerBonusMethod.toString();
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: DsLayout.pageInsets(context,
+                  top: DsSpace.lg, bottom: DsSpace.xxl),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // _buildEarningsCard(),
                   _buildReferAndEarnIllustrationDescription(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DsSpace.lg),
+                  _buildStats(),
+                  const SizedBox(height: DsSpace.lg),
                   _buildReferralCodeCard(),
-                  const SizedBox(height: 16),
-                  // _buildAppLinkCard(),
+                  const SizedBox(height: DsSpace.lg),
                   _buildHowItWorks(),
-                  const SizedBox(height: 32),
                 ],
               ),
             );
@@ -113,116 +101,167 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
     );
   }
 
-  // Widget _buildEarningsCard() {
+  Widget _buildReferAndEarnIllustrationDescription() {
+    final ds = context.ds;
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ExcludeSemantics(
+            child: CustomImageContainer(
+              imagePath: 'assets/images/refer-and-earn-illustration.png',
+              height: 190,
+              width: double.infinity,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: DsSpace.lg),
+          Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context)!.referAndEarnTitle,
+              style: DsText.sectionTitle(ds),
+            ),
+          ),
+          const SizedBox(height: DsSpace.sm),
+          Text(
+            AppLocalizations.of(context)!.referAndEarnDescription,
+            style: DsText.body(ds),
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _buildReferAndEarnIllustrationDescription () {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  /// Friends joined and what they earned, from the same response as the code.
+  Widget _buildStats() {
+    final l10n = context.l10n;
+    final ds = context.ds;
+    Widget tile(String label, Widget value) => Expanded(
+          child: DsCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: DsText.caption(ds)),
+                const SizedBox(height: DsSpace.xs),
+                value,
+              ],
+            ),
+          ),
+        );
+    return Row(
       children: [
-        const CustomImageContainer(
-          imagePath: 'assets/images/refer-and-earn-illustration.png'
+        tile(
+          l10n.acctReferFriendsJoined,
+          Text('$totalReferrals', style: DsText.stat(ds)),
         ),
-        const SizedBox(height: 8,),
-        Text(
-          AppLocalizations.of(context)!.referAndEarnTitle,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold
+        const SizedBox(width: DsSpace.md),
+        tile(
+          l10n.acctReferTotalEarned,
+          Text(
+            '${AppHelpers.currency}${NumberFormat('#,##,##0', 'en_IN').format(earnedAmount)}',
+            style: DsText.stat(ds).copyWith(color: ds.success),
           ),
         ),
-        const SizedBox(height: 8,),
-        Text(
-          AppLocalizations.of(context)!.referAndEarnDescription,
-          style: const TextStyle(
-            fontSize: 14,
-          ),
-        ),
-      ]
+      ],
     );
   }
 
   Widget _buildReferralCodeCard() {
-    return _buildCard(
+    final ds = context.ds;
+    final l10n = context.l10n;
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Text(
+          Text(l10n.acctReferYourCode, style: DsText.subtitle(ds)),
+          const SizedBox(height: DsSpace.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsetsDirectional.only(
+                start: DsSpace.lg, top: DsSpace.xs, bottom: DsSpace.xs),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.outlineVariant,
-              borderRadius: BorderRadius.circular(10),
+              color: ds.brandSoft,
+              borderRadius: DsRadius.tileAll,
+              border: Border.all(color: ds.brandText.withValues(alpha: 0.5)),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     referralCode,
-                    style: const TextStyle(
-                      fontSize: 20,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                      color: ds.onBrandSoft,
                     ),
                   ),
                 ),
-                GestureDetector(
-                  onTap: () {
+                IconButton(
+                  tooltip: l10n.acctCopyCode,
+                  icon: Icon(Icons.copy_rounded, color: ds.onBrandSoft),
+                  onPressed: () {
                     Clipboard.setData(ClipboardData(text: referralCode));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppLocalizations.of(context)!.codeCopied)),
+                      SnackBar(
+                          content:
+                              Text(AppLocalizations.of(context)!.codeCopied)),
                     );
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
-                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10,),
-          _buildShareButton(),
+          const SizedBox(height: DsSpace.lg),
+          DsButton(
+            label: AppLocalizations.of(context)!.share,
+            icon: Icons.share_rounded,
+            onPressed: _handleNativeShare,
+          ),
         ],
       ),
     );
   }
 
-  // Widget _buildAppLinkCard() {
-
   Widget _buildHowItWorks() {
     final currency = SettingsData.instance.system?.currencySymbol;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.howItWorks,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+    final ds = context.ds;
+    return DsCard(
+      padding: const EdgeInsets.all(DsSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context)!.howItWorks,
+              style: DsText.sectionTitle(ds),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        _buildStep(
-          number: '1',
-          title: AppLocalizations.of(context)!.shareYourCode,
-          description: AppLocalizations.of(context)!.sendYourReferralCodeOrAppLinkToFriends,
-        ),
-        _buildStep(
-          number: '2',
-          title: AppLocalizations.of(context)!.friendSignsUp,
-          description: AppLocalizations.of(context)!.theyRegisterUsingYourReferralCode,
-        ),
-        _buildStep(
-          number: '3',
-          title: AppLocalizations.of(context)!.youEarn,
-          description:
-          '${AppLocalizations.of(context)!.whenTheyCompleteTheirFirstOrderYouEarn} ${referralBonusType == 'fixed' ? currency : ''}$commissionRate${referralBonusType == 'percentage' ? '%' : ''} (${AppLocalizations.of(context)!.upTo} $currency$maxCommissionAmount).',
-          isLast: true,
-        ),
-      ],
+          const SizedBox(height: DsSpace.lg),
+          _buildStep(
+            number: '1',
+            title: AppLocalizations.of(context)!.shareYourCode,
+            description: AppLocalizations.of(context)!
+                .sendYourReferralCodeOrAppLinkToFriends,
+          ),
+          _buildStep(
+            number: '2',
+            title: AppLocalizations.of(context)!.friendSignsUp,
+            description:
+                AppLocalizations.of(context)!.theyRegisterUsingYourReferralCode,
+          ),
+          _buildStep(
+            number: '3',
+            title: AppLocalizations.of(context)!.youEarn,
+            description:
+                '${AppLocalizations.of(context)!.whenTheyCompleteTheirFirstOrderYouEarn} ${referralBonusType == 'fixed' ? currency : ''}$commissionRate${referralBonusType == 'percentage' ? '%' : ''} (${AppLocalizations.of(context)!.upTo} $currency$maxCommissionAmount).',
+            isLast: true,
+          ),
+        ],
+      ),
     );
   }
 
@@ -232,6 +271,7 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
     required String description,
     bool isLast = false,
   }) {
+    final ds = context.ds;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,15 +282,15 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: ds.brandSoft,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(
                     number,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.tertiary,
-                      fontSize: 13,
+                      color: ds.onBrandSoft,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -259,86 +299,30 @@ class _ReferAndEarnPageState extends State<ReferAndEarnPage> {
               if (!isLast)
                 Expanded(
                   child: Container(
-                    width: 1.5,
-                    color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.2),
+                    width: 2,
+                    margin: const EdgeInsets.symmetric(vertical: DsSpace.xs),
+                    color: ds.divider,
                   ),
                 ),
             ],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: DsSpace.lg),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
+              padding: EdgeInsets.only(bottom: isLast ? 0 : DsSpace.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 4),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey,
-                      height: 1.4,
-                    ),
-                  ),
+                  const SizedBox(height: DsSpace.xs),
+                  Text(title, style: DsText.cardTitle(ds).copyWith(fontSize: 15)),
+                  const SizedBox(height: DsSpace.xs),
+                  Text(description, style: DsText.subtitle(ds)),
                 ],
               ),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildShareButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isDarkMode(context) ? Colors.white : Colors.black,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        onPressed: _handleNativeShare,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // const Icon(Icons.share_rounded, size: 20),
-            Text(
-              AppLocalizations.of(context)!.share,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-
-
-      ),
-    );
-  }
-
-  Widget _buildCard({required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDarkMode(context) ? Colors.black : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: child,
     );
   }
 

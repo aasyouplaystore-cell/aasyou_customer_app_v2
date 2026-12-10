@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../widgets/ds/ds.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../config/helper.dart';
@@ -35,7 +35,7 @@ class QuantityStepperInner extends StatelessWidget {
 
   // customer-app-06: transparent hit area around the 16dp icon. Centred in
   // the same slot, so with spaceEvenly the icon positions do not move.
-  static const Size _hitArea = Size(32, 40);
+  static const Size _hitArea = Size(36, DsSize.tapTarget);
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class QuantityStepperInner extends StatelessWidget {
               child: Center(
                 child: Icon(
                   TablerIcons.minus,
-                  size: 16.r,
+                  size: 18,
                   color: color ?? Colors.white,
                 ),
               ),
@@ -69,8 +69,8 @@ class QuantityStepperInner extends StatelessWidget {
           child: Text(
             quantity.toString(),
             style: TextStyle(
-              fontSize: isTablet(context) ? 18 : 12.sp,
-              fontWeight: FontWeight.bold,
+              fontSize: isTablet(context) ? 16 : 15,
+              fontWeight: FontWeight.w700,
               color: color ?? Colors.white,
             ),
           ),
@@ -103,7 +103,7 @@ class QuantityStepperInner extends StatelessWidget {
             child: Center(
               child: Icon(
                 TablerIcons.plus,
-                size: 16.r,
+                size: 18,
                 color: color ?? Colors.white,
               ),
             ),
