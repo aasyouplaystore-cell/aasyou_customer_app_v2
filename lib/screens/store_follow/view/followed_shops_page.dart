@@ -101,7 +101,7 @@ class _FollowedShopsPageState extends State<FollowedShopsPage> {
                 onRefresh: refresh,
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: DsSpace.sm, bottom: DsSpace.xl),
+                  padding: const EdgeInsets.only(top: DsSpace.sm, bottom: DsCartBar.reservedHeight),
                   itemCount: stores.length,
                   itemBuilder: (context, i) {
                     final store = stores[i];
