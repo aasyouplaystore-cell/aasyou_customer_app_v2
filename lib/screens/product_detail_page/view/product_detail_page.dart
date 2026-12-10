@@ -256,7 +256,7 @@ class _ProductDetailPageState extends State<ProductDetailPage>
                 child: SizedBox(
                   width: double.infinity,
                   child: ProductDescriptionSection(
-                      product: product),
+                      product: product, variant: _currentVariant),
                 ),
               ),
 

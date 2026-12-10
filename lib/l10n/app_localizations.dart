@@ -1761,6 +1761,18 @@ abstract class AppLocalizations {
   /// **'Warranty Period'**
   String get warrantyPeriod;
 
+  /// No description provided for @productWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get productWeight;
+
+  /// No description provided for @productSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (L × B × H)'**
+  String get productSize;
+
   /// No description provided for @returnable.
   ///
   /// In en, this message translates to:

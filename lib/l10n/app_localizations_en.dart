@@ -882,6 +882,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warrantyPeriod => 'Warranty Period';
 
   @override
+  String get productWeight => 'Weight';
+
+  @override
+  String get productSize => 'Size (L × B × H)';
+
+  @override
   String get returnable => 'Returnable';
 
   @override

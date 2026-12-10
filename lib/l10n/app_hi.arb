@@ -277,6 +277,8 @@
   "indicator": "निशान",
   "guaranteePeriod": "गारंटी कितने समय की",
   "warrantyPeriod": "वारंटी कितने समय की",
+  "productWeight": "वज़न",
+  "productSize": "साइज़ (लं × चौ × ऊँ)",
   "returnable": "वापस हो सकता है",
   "na": "नहीं है",
   "yes": "हाँ",

@@ -878,6 +878,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get warrantyPeriod => 'वारंटी कितने समय की';
 
   @override
+  String get productWeight => 'वज़न';
+
+  @override
+  String get productSize => 'साइज़ (लं × चौ × ऊँ)';
+
+  @override
   String get returnable => 'वापस हो सकता है';
 
   @override
@@ -5388,6 +5394,12 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get warrantyPeriod => 'Warranty period';
+
+  @override
+  String get productWeight => 'Vajan';
+
+  @override
+  String get productSize => 'Size (L × B × H)';
 
   @override
   String get returnable => 'Return ho sakta hai';

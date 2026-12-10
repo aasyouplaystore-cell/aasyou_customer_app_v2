@@ -277,6 +277,8 @@
   "indicator": "Indicator",
   "guaranteePeriod": "Guarantee period",
   "warrantyPeriod": "Warranty period",
+  "productWeight": "Vajan",
+  "productSize": "Size (L × B × H)",
   "returnable": "Return ho sakta hai",
   "na": "N/A",
   "yes": "Haan",

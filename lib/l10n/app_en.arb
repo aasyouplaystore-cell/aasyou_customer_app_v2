@@ -347,6 +347,8 @@
   "indicator": "Indicator",
   "guaranteePeriod": "Guarantee Period",
   "warrantyPeriod": "Warranty Period",
+  "productWeight": "Weight",
+  "productSize": "Size (L × B × H)",
   "returnable": "Returnable",
   "na": "N/A",
   "yes": "Yes",
