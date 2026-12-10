@@ -44,8 +44,8 @@ class HomePopularShopsSection extends StatelessWidget {
     return 2;
   }
 
-  /// Max grid rows to keep the section compact - the "See All" link routes
-  /// to the full store list when the user follows more than fit.
+  /// Max grid rows to keep the section compact - "View all" opens every
+  /// followed shop (#240).
   int _maxVisible(BuildContext context) {
     final cols = _crossAxisCount(context);
     return cols * 2; // 2 rows
@@ -113,7 +113,8 @@ class _LoadedSection extends StatelessWidget {
 
     return HomeSection(
       title: AppLocalizations.of(context)?.shopFollowedShops ?? 'Followed Shops',
-      onViewAll: () => GoRouter.of(context).push(AppRoutes.nearbyStores),
+      // #240: every followed shop, not the nearby list.
+      onViewAll: () => GoRouter.of(context).push(AppRoutes.followedShops),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: kHomeGutter),
         child: LayoutBuilder(

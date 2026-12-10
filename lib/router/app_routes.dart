@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:aasyou/screens/store_follow/view/followed_shops_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -128,6 +129,7 @@ class AppRoutes {
   static const String supportPage = '/support-page';
   static const String nearbyStores = '/near-by-store';
   static const String nearbyStoreDetails = '/near-by-store-details';
+  static const String followedShops = '/followed-shops';
   static const String rateYourExp = '/rate-your-exp';
   static const String rateYourExpComments = '/rate-your-exp-comments';
   static const String forgotPassword = '/forgot-password';
@@ -749,6 +751,14 @@ class MyAppRoute {
               context: context,
               state: state
           ),
+        ),
+        GoRoute(
+          name: 'followed-shops',
+          path: AppRoutes.followedShops,
+          pageBuilder: (context, state) => platformPage(
+              const FollowedShopsPage(),
+              context: context,
+              state: state),
         ),
         GoRoute(
           name: 'near-by-store-details',
