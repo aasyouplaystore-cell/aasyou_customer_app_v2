@@ -33,11 +33,15 @@ class ProductDescriptionSection extends StatelessWidget {
     AppLocalizations l10n,
   ) {
     if (v == null) return const [];
+    // #241: a product saved without weight/size gets 1 / 1 / 1 / 1 from the
+    // server (sweets, food...) — that is "not filled", not a real 1 kg box.
+    final placeholderSize = v.length == 1 && v.breadth == 1 && v.height == 1;
+    if (placeholderSize && v.weight == 1) return const [];
     final out = <MapEntry<String, String>>[];
     if (v.weight > 0) {
       out.add(MapEntry(l10n.productWeight, '${formatMeasure(v.weight)} kg'));
     }
-    if (v.length > 0 || v.breadth > 0 || v.height > 0) {
+    if (!placeholderSize && (v.length > 0 || v.breadth > 0 || v.height > 0)) {
       final dims = [v.length, v.breadth, v.height].map(formatMeasure).join(' × ');
       out.add(MapEntry(l10n.productSize, '$dims cm'));
     }

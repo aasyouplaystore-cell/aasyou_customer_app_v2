@@ -41,4 +41,14 @@ void main() {
     expect(ProductDescriptionSection.formatMeasure(0.5), '0.5');
     expect(ProductDescriptionSection.formatMeasure(15.2), '15.2');
   });
+
+  test('#241: server placeholder 1 / 1 / 1 / 1 (field left empty) shows nothing', () {
+    final v = ProductVariants(id: 1, title: 'Samosa', weight: 1, length: 1, breadth: 1, height: 1);
+    expect(ProductDescriptionSection.measureSpecs(v, l10n), isEmpty);
+  });
+
+  test('#241: a real weight with placeholder size shows only the weight', () {
+    final v = ProductVariants(id: 1, title: 'Atta', weight: 5, length: 1, breadth: 1, height: 1);
+    expect(ProductDescriptionSection.measureSpecs(v, l10n).map((e) => e.value), ['5 kg']);
+  });
 }
