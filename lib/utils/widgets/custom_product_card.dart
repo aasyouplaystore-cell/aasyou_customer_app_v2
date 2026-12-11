@@ -222,8 +222,12 @@ class CustomProductCard extends StatelessWidget {
   Widget _picture(BuildContext context, bool isDim) {
     // Grid cards: every photo fills the same box (client, #167: "product photo chhoti badi aa rhi hai"), whatever
     // the product's own fit setting; list tiles keep the product's setting.
-    final fit = variant == ProductCardVariant.horizontal ? _boxFit : BoxFit.cover;
-    final pad = fit == BoxFit.contain ? const EdgeInsets.all(DsSpace.sm) : EdgeInsets.zero;
+    // Grid cards show the whole photo (client 11 Dec: "bahar image cut rhi hai, open karne par sahi"): contain
+    // on the white tile, no padding, so every box stays the same size (#167) and nothing is cropped.
+    final fit = variant == ProductCardVariant.horizontal ? _boxFit : BoxFit.contain;
+    final pad = variant == ProductCardVariant.horizontal && fit == BoxFit.contain
+        ? const EdgeInsets.all(DsSpace.sm)
+        : EdgeInsets.zero;
     if (productImage.isEmpty) {
       return DsNetImage(
         path: assetImage ?? '',
