@@ -617,7 +617,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ],
                 ),
 
-                if (SettingsData.instance.system!.referEarnStatus == true) ...[
+                if (SettingsData.instance.system?.referEarnStatus == true) ...[
                   const SizedBox(height: DsSpace.md),
                   DsFormCard(
                     children: [

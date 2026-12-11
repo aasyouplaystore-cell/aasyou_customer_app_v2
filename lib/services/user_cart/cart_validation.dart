@@ -52,7 +52,9 @@ class CartValidation {
     required int thisProductStoreId,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final system = SettingsData.instance.system!;
+    // Settings not loaded (server unreachable at start-up): skip the local limits, the server checks them.
+    final system = SettingsData.instance.system;
+    if (system == null) return null;
 
     final newTotalItemsCount = currentCartItemCount + requestedAddQuantity;
 
@@ -86,7 +88,9 @@ class CartValidation {
     required Set<int> storeIds,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final system = SettingsData.instance.system!;
+    // Settings not loaded (server unreachable at start-up): skip the local limits, the server checks them.
+    final system = SettingsData.instance.system;
+    if (system == null) return null;
 
     // Minimum cart amount
     if (cartTotal < system.minimumCartAmount!) {

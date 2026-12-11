@@ -43,8 +43,8 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
   void _openFilterSheet() {
     OrderFilterSheet.show(
       context: context,
-      dateOptions: SettingsData.instance.system!.dataFilterEnum!,
-      sortOptions: SettingsData.instance.system!.orderStatusEnum!,
+      dateOptions: SettingsData.instance.system?.dataFilterEnum ?? const [],
+      sortOptions: SettingsData.instance.system?.orderStatusEnum ?? const [],
       currentFilter: _filter,
       onApply: (newFilter) {
         setState(() => _filter = newFilter);

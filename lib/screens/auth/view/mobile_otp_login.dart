@@ -617,7 +617,7 @@ class _MobileOtpLoginPageState extends State<MobileOtpLoginPage>
                 child: _buildPhoneField(verificationState),
               ),
               const SizedBox(height: DsSpace.lg),
-              if (SettingsData.instance.system!.referEarnStatus == true &&
+              if (SettingsData.instance.system?.referEarnStatus == true &&
                   _isRegisterMode) ...[
                 DsTextField(
                   controller: _referralCodeController,

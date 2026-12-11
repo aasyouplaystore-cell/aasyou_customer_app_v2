@@ -25,7 +25,7 @@ class ProductTitleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final l10n = AppLocalizations.of(context)!;
-    final lowStockLimit = int.parse(SettingsData.instance.system!.lowStockLimit!);
+    final lowStockLimit = int.tryParse(SettingsData.instance.system?.lowStockLimit ?? '') ?? 0;
     final hasRating = product.ratings > 0 || product.ratingCount > 0;
     final hasEta = isValidDeliveryTime(product.estimatedDeliveryTime.toString());
     final inCart = int.tryParse(product.itemCountInCart) ?? 0;
