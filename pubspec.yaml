@@ -2,7 +2,7 @@ name: aasyou
 description: "AasYou"
 publish_to: 'none'
 
-version: 2.0.54+70
+version: 2.0.55+71
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -83,6 +83,7 @@ dependencies:
   visibility_detector: ^0.4.0+2
   firebase_crashlytics: ^5.2.4
   play_install_referrer: ^0.5.0
+  bloc_concurrency: ^0.3.1
 
 
 dev_dependencies:

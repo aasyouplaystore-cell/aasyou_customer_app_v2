@@ -21,8 +21,6 @@ import 'package:aasyou/screens/home_page/bloc/market_category/market_category_ev
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_event.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_state.dart';
-import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_bloc.dart';
-import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_event.dart';
 import 'package:aasyou/screens/near_by_stores/bloc/near_by_store/near_by_store_bloc.dart';
 import 'package:aasyou/config/dependency_injection_container.dart';
 import 'package:aasyou/screens/user_profile/bloc/user_profile_bloc/user_profile_bloc.dart';
@@ -37,7 +35,6 @@ import '../../../utils/widgets/custom_circular_progress_indicator.dart';
 import '../../../utils/widgets/custom_refresh_indicator.dart';
 import '../../../utils/widgets/custom_scaffold/custom_scaffold.dart';
 import '../bloc/banner/banner_bloc.dart';
-import '../bloc/brands/brands_bloc.dart';
 import '../model/category_model.dart';
 import '../widgets/animated_text_field.dart';
 import '../bloc/category/category_state.dart';
@@ -316,7 +313,6 @@ class _HomePageState extends State<HomePage>
     }
 
     final updatedSlug = _tabController.index == 0 ? '' : slug;
-    final isForAllCategory = _tabController.index == 0 ? true : false;
 
     // Defensive guards: bloc.add throws
     //   "Bad state: Cannot add new events after calling close"
@@ -330,15 +326,6 @@ class _HomePageState extends State<HomePage>
     final featureBloc = context.read<FeatureSectionProductBloc>();
     if (!featureBloc.isClosed) {
       featureBloc.add(FetchFeatureSectionProducts(slug: updatedSlug));
-    }
-    final subCategoryBloc = context.read<SubCategoryBloc>();
-    if (!subCategoryBloc.isClosed) {
-      subCategoryBloc.add(
-          FetchSubCategory(slug: updatedSlug, isForAllCategory: isForAllCategory));
-    }
-    final brandsBloc = context.read<BrandsBloc>();
-    if (!brandsBloc.isClosed) {
-      brandsBloc.add(FetchBrands(categorySlug: updatedSlug));
     }
     final bannerBloc = context.read<BannerBloc>();
     if (!bannerBloc.isClosed) {
@@ -416,7 +403,7 @@ class _HomePageState extends State<HomePage>
   void _refreshApiOnLocationChange() {
     context.read<CategoryBloc>().add(FetchCategory(context: context));
     // Also re-run the full home-tab fetch so zone-dependent blocs (Banner /
-    // SubCategory / FeatureSection / Brands) refresh too. Without this the
+    // FeatureSection) refresh too. Without this the
     // old "Delivery not available" state from the previous zone persists
     // and the home keeps showing "We're not here yet" even after the user
     // picks a covered zone.
@@ -570,9 +557,6 @@ class _HomePageState extends State<HomePage>
         context.read<CategoryBloc>().add(FetchCategory(context: context));
       },
       child: HomeTabContentSection(
-        brandsSectionTitle:
-            AppLocalizations.of(context)?.topBrands ?? 'Top Brands',
-        categorySlug: categorySlug,
         loadingPlaceholder: const HomeFeaturedPlaceholder(),
         buildFeatureSection: buildFeatureSection,
         onRetry: () => showHomeLocationBottomSheet(context),

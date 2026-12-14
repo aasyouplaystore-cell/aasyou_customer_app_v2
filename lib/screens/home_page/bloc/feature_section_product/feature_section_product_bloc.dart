@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_event.dart';
 import 'package:aasyou/screens/home_page/bloc/feature_section_product/feature_section_product_state.dart';
@@ -7,7 +8,7 @@ import '../../model/featured_section_product_model.dart';
 
 class FeatureSectionProductBloc extends Bloc<FeatureSectionProductEvent, FeatureSectionProductState> {
   FeatureSectionProductBloc() : super(FeatureSectionProductInitial()){
-    on<FetchFeatureSectionProducts>(_onFetchFeatureSectionProducts);
+    on<FetchFeatureSectionProducts>(_onFetchFeatureSectionProducts, transformer: restartable());
     on<FetchMoreFeatureSectionProducts>(_onFetchMoreFeatureSectionProducts);
     on<ClearFeatureSectionProducts>(_onClearProducts);
     on<RefreshFeatureSectionProducts>(_onRefreshFeatureSectionProducts);

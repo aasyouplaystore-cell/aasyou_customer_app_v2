@@ -960,9 +960,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
     final int count = state.totalProducts;
     final String countLabel = count <= 0
         ? ''
-        : count >= 120
-            ? (l10n?.shopProductsPlus120 ?? '120+ Products')
-            : (l10n?.shopProductCount(count) ?? '$count Products');
+        : (l10n?.shopProductCount(count) ?? '$count Products');
     final bool filtered =
         _selectedTab < 0 || listing.appliedBrandSlugs.isNotEmpty || listing.appliedAttributeIds.isNotEmpty;
     return Padding(

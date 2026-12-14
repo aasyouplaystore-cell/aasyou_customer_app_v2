@@ -1,3 +1,4 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:aasyou/screens/home_page/bloc/category/category_event.dart';
@@ -8,7 +9,7 @@ import '../../../../utils/widgets/cache_manager.dart';
 
 class CategoryBloc extends Bloc<CategoryEvent, CategoryState>{
   CategoryBloc() : super(CategoryInitial()){
-    on<FetchCategory>(_onFetchCategory);
+    on<FetchCategory>(_onFetchCategory, transformer: restartable());
     on<FetchMoreCategory>(_onFetchMoreCategory);
   }
   int currentPage = 0;

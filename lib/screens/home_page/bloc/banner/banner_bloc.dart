@@ -1,4 +1,5 @@
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/banner/banner_event.dart';
 import 'package:aasyou/screens/home_page/bloc/banner/banner_state.dart';
@@ -8,7 +9,7 @@ import '../../model/banner_model.dart';
 
 class BannerBloc extends Bloc<BannerEvent, BannerState> {
   BannerBloc() : super(BannerInitial()){
-    on<FetchBanner>(_onFetchBanner);
+    on<FetchBanner>(_onFetchBanner, transformer: restartable());
   }
 
   int currentPage = 0;

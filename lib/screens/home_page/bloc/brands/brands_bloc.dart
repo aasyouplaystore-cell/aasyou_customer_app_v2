@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/home_page/model/brands_model.dart';
 
@@ -9,7 +10,7 @@ part 'brands_state.dart';
 
 class BrandsBloc extends Bloc<BrandsEvent, BrandsState> {
   BrandsBloc() : super(BrandsInitial()) {
-    on<FetchBrands>(_onFetchBrands);
+    on<FetchBrands>(_onFetchBrands, transformer: restartable());
   }
 
   int currentPage = 0;

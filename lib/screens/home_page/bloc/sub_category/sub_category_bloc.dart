@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_event.dart';
 import 'package:aasyou/screens/home_page/bloc/sub_category/sub_category_state.dart';
@@ -8,7 +9,7 @@ import '../../repo/sub_category_repo.dart';
 
 class SubCategoryBloc extends Bloc<SubCategoryEvent, SubCategoryState>{
   SubCategoryBloc() : super(SubCategoryInitial()){
-    on<FetchSubCategory>(_onFetchSubCategory);
+    on<FetchSubCategory>(_onFetchSubCategory, transformer: restartable());
 
     on<FetchMoreSubCategory>(_onFetchMoreSubCategory);
   }

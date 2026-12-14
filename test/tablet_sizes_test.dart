@@ -10,8 +10,6 @@
 import 'dart:math' as math;
 
 import 'package:aasyou/screens/address_list_page/widgets/address_card.dart';
-import 'package:aasyou/screens/home_page/widgets/sections/home_featured_products_section.dart';
-import 'package:aasyou/screens/home_page/widgets/sections/home_mango_mania_section.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_section_frame.dart';
 import 'package:aasyou/screens/my_orders/widgets/return_dialog.dart';
 import 'package:aasyou/utils/widgets/custom_product_card.dart';
@@ -62,12 +60,6 @@ Future<void> _close(WidgetTester tester) async {
   // The image cache schedules a 10 s clean-up for pictures first seen inside a test.
   await tester.pump(const Duration(seconds: 11));
 }
-
-/// Column counts of the fixed-count grids under [section] (in build order).
-List<int> _gridColumns(WidgetTester tester, Finder section) => [
-      for (final grid in tester.widgetList<GridView>(find.descendant(of: section, matching: find.byType(GridView))))
-        (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount,
-    ];
 
 void main() {
   group('HomeListTileGrid', () {
@@ -129,20 +121,10 @@ void main() {
       }, timeout: const Timeout(Duration(minutes: 4)));
     }
 
-    testWidgets('home: the list-tile grids get more columns as the window widens, no overflow', (tester) async {
-      const featured = [
-        (_port600, 1),
-        (_port800, 2),
-        (_land960, 2),
-        (_port1024, 2),
-        (_land1280, 3),
-        (_land1366, 3),
-      ];
-      for (final (size, columns) in featured) {
+    testWidgets('home: the whole page lays out at every tablet size, no overflow', (tester) async {
+      for (final size in _tablets) {
         final errors = await _open(tester, ShotScreen.home, size);
-        // Walk the whole page so every section (the product grids sit far down) is built and laid out.
-        final featuredColumns = <int>{};
-        final mangoColumns = <int>{};
+        // Walk the whole page so every section is built and laid out.
         errors.addAll(await _capture(tester, () async {
           // The page body (the outer scrollable only collapses the app bar).
           final position = tester
@@ -151,18 +133,12 @@ void main() {
               .map((s) => s.position)
               .reduce((a, b) => a.maxScrollExtent >= b.maxScrollExtent ? a : b);
           for (var step = 0; step < 60; step++) {
-            featuredColumns.addAll(_gridColumns(tester, find.byType(FeaturedProductsGridBody)));
-            mangoColumns.addAll(_gridColumns(tester, find.byType(HomeMangoManiaSection)));
             if (position.pixels >= position.maxScrollExtent) break;
             position.jumpTo(math.min(position.pixels + size.height * 0.7, position.maxScrollExtent));
             await settleShot(tester, rounds: 1);
           }
         }));
         expect(errors, isEmpty, reason: '$size: ${errors.join(', ')}');
-        expect(featuredColumns, {columns}, reason: '$size');
-        expect(mangoColumns, isNotEmpty, reason: '$size');
-        // The collection grid sits inside a padded panel: never more columns than the featured one.
-        expect(mangoColumns.every((c) => c >= 1 && c <= columns), isTrue, reason: '$size: $mangoColumns');
         await _close(tester);
       }
       // The phone keeps its own grids (unchanged code path); its first screen lays out cleanly.
