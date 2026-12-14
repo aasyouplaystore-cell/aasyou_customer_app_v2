@@ -61,14 +61,15 @@ class _ScanAndGoPageState extends State<ScanAndGoPage> {
       return;
     }
     final slug = code.slug;
-    if (slug == null) {
-      _toast(l10n?.scanGoIdOnlyCode ??
-          "This code has only the shop number. Scan the shop's QR or type its shop code.");
+    final storeId = code.storeId;
+    if (slug == null && storeId == null) {
+      _toast(l10n?.scanGoUnknownCode ?? 'This is not an AasYou shop QR code.');
       return;
     }
     setState(() => _busy = true);
     unawaited(HapticFeedback.selectionClick());
-    final result = await widget.repo.lookup(slug);
+    // A slug opens the store page as it always did; a shop code (AY1023 / st1023 / 1023) is resolved by id.
+    final result = slug != null ? await widget.repo.lookup(slug) : await widget.repo.lookupById(storeId!);
     if (!mounted) return;
     setState(() => _busy = false);
     final store = result.store;
@@ -610,7 +611,7 @@ class _ShopCodeDialogState extends State<_ShopCodeDialog> {
         autocorrect: false,
         maxLength: 200,
         decoration: InputDecoration(
-          hintText: l10n?.scanGoCodeHint ?? 'Shop code, e.g. sharma-kirana-store',
+          hintText: l10n?.scanGoCodeHint ?? 'Shop code, e.g. AY1023',
           counterText: '',
           prefixIcon: const Icon(TablerIcons.qrcode),
         ),

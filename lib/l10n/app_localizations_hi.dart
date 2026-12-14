@@ -4602,7 +4602,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get scanGoNoCodeInPhoto => 'इस फ़ोटो में कोई QR कोड नहीं मिला।';
 
   @override
-  String get scanGoCodeHint => 'दुकान का कोड, जैसे sharma-kirana-store';
+  String get scanGoCodeHint => 'दुकान का कोड, जैसे AY1023';
+
+  @override
+  String get voiceSearchHint => 'दुकान, मार्केट या सामान का नाम बोलें';
+
+  @override
+  String get voiceSearchPermissionDenied =>
+      'आवाज़ से खोजने के लिए माइक की अनुमति दें।';
+
+  @override
+  String get voiceSearchUnavailable =>
+      'इस फ़ोन पर आवाज़ से खोज उपलब्ध नहीं है।';
+
+  @override
+  String get voiceSearchNoMatch => 'सुनाई नहीं दिया। फिर से बोलें।';
+
+  @override
+  String get voiceSearchTryAgain => 'फिर से बोलें';
 
   @override
   String get scanGoOpenShop => 'दुकान खोलें';
@@ -9249,7 +9266,24 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get scanGoNoCodeInPhoto => 'Is photo mein koi QR code nahi mila.';
 
   @override
-  String get scanGoCodeHint => 'Shop code, jaise sharma-kirana-store';
+  String get scanGoCodeHint => 'Shop code, jaise AY1023';
+
+  @override
+  String get voiceSearchHint => 'Dukaan, market ya saaman ka naam boliye';
+
+  @override
+  String get voiceSearchPermissionDenied =>
+      'Awaaz se search karne ke liye mic ki permission do.';
+
+  @override
+  String get voiceSearchUnavailable =>
+      'Is phone par voice search available nahi hai.';
+
+  @override
+  String get voiceSearchNoMatch => 'Samajh nahi aaya. Phir se boliye.';
+
+  @override
+  String get voiceSearchTryAgain => 'Phir se boliye';
 
   @override
   String get scanGoOpenShop => 'Dukaan kholo';

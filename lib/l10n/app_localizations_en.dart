@@ -4619,7 +4619,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanGoNoCodeInPhoto => 'No QR code found in this photo.';
 
   @override
-  String get scanGoCodeHint => 'Shop code, e.g. sharma-kirana-store';
+  String get scanGoCodeHint => 'Shop code, e.g. AY1023';
+
+  @override
+  String get voiceSearchHint => 'Say a shop, market or product name';
+
+  @override
+  String get voiceSearchPermissionDenied =>
+      'Allow microphone access to search by voice.';
+
+  @override
+  String get voiceSearchUnavailable =>
+      'Voice search is not available on this phone.';
+
+  @override
+  String get voiceSearchNoMatch => 'Didn\'t catch that. Please try again.';
+
+  @override
+  String get voiceSearchTryAgain => 'Try again';
 
   @override
   String get scanGoOpenShop => 'Open shop';

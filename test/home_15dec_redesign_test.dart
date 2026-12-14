@@ -9,6 +9,7 @@ import 'package:aasyou/screens/home_page/widgets/sections/home_picks.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_shops_section.dart';
 import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,7 +67,45 @@ void main() {
     test('the live follow state wins over the server snapshot', () {
       final stores = [_store(kSharmaKirana, followed: true), _store(kGuptaGeneral)];
       final pick = homeShopsPick(stores, isFollowed: (s) => s.slug == kGuptaGeneral.slug);
-      expect(pick.stores.single.slug, kGuptaGeneral.slug);
+      expect(pick.followed, isTrue);
+      expect(pick.stores.first.slug, kGuptaGeneral.slug, reason: 'the followed shop leads');
+      expect(pick.stores.map((s) => s.slug), [kGuptaGeneral.slug, kSharmaKirana.slug]);
+    });
+
+    test('followed shops first, then topped up with nearby open shops, then the rest; each once', () {
+      final stores = [
+        _store(kSharmaKirana, open: false),
+        _store(kGuptaGeneral, followed: true, open: false),
+        _store(kJaipurFresh, open: true),
+        _store(kGuptaGeneral, followed: true, open: false), // the same shop twice in the payload
+        _store(kShreeRamDairy, open: false),
+        _store(kAgarwalMart, open: true),
+      ];
+      final pick = homeShopsPick(stores, isFollowed: _followedFlag);
+      expect(pick.followed, isTrue);
+      expect(pick.stores.map((s) => s.slug), [
+        kGuptaGeneral.slug, // followed
+        kJaipurFresh.slug, kAgarwalMart.slug, // nearby open, nearest first
+        kSharmaKirana.slug, kShreeRamDairy.slug, // then the closed ones
+      ]);
+    });
+
+    test('a page of 15 nearby shops with 1 followed fills the section to 15', () {
+      StoreData shop(int i, {bool followed = false}) => StoreData.fromJson({
+            ...storeJson(kSharmaKirana),
+            'id': 1000 + i,
+            'slug': 'shop-$i',
+            'is_followed': followed,
+            'status': {'is_open': i.isEven, 'status': i.isEven ? 'online' : 'offline'},
+          });
+      final stores = [for (var i = 0; i < 20; i++) shop(i, followed: i == 7)];
+      final pick = homeShopsPick(stores, isFollowed: _followedFlag);
+      expect(kHomeShopsMax, 15);
+      expect(pick.stores, hasLength(kHomeShopsMax));
+      expect(pick.stores.first.slug, 'shop-7');
+      expect(pick.stores.map((s) => s.slug).toSet(), hasLength(kHomeShopsMax), reason: 'no shop twice');
+      // the 10 open ones come right after the followed shop
+      expect(pick.stores.skip(1).take(10).every((s) => s.status?.isOpen == true), isTrue);
     });
   });
 
@@ -141,6 +180,45 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('360dp phone: a long name wraps to two lines and the Open / Closed chip is never cut',
+          (tester) async {
+        StoreData long(ShotStore s, {required bool open, double km = 12.5}) => StoreData.fromJson({
+              ...storeJson(s),
+              'logo': '',
+              'banner': '',
+              // The client's screenshot: "BRD SUPER ..." on one line. (The test font's glyphs are 1em squares,
+              // wider than the app's font, so this already takes the second line here.)
+              'name': 'BRD Super',
+              'distance': km,
+              'status': {'is_open': open, 'status': open ? 'online' : 'offline'},
+            });
+        await pumpKit(tester, b,
+            size: const Size(360, 740),
+            child: HomeShopsGrid(followed: true, stores: [
+              long(kSharmaKirana, open: false),
+              long(kGuptaGeneral, open: true, km: 0.6),
+            ]));
+        expect(tester.takeException(), isNull);
+
+        final names = find.text('BRD SUPER');
+        expect(names, findsNWidgets(2));
+        final name = tester.renderObject<RenderParagraph>(names.first);
+        expect(name.didExceedMaxLines, isFalse, reason: 'the name gets a second line before any "..."');
+        expect(name.size.height, greaterThan(13.5 * 1.25 * 1.5), reason: 'two lines, not one');
+
+        for (final label in ['Closed', 'Open']) {
+          final chip = tester.renderObject<RenderParagraph>(find.text(label));
+          expect(chip.didExceedMaxLines, isFalse, reason: '$label is not ellipsised');
+          final painter = TextPainter(
+            text: TextSpan(text: label, style: chip.text.style),
+            textDirection: TextDirection.ltr,
+            textScaler: chip.textScaler,
+          )..layout();
+          expect(chip.size.width, greaterThanOrEqualTo(painter.width - 0.01), reason: '$label is shown whole');
+          painter.dispose();
+        }
+      });
+
       testWidgets('no followed shop: "Nearby Shops" in the same cards', (tester) async {
         await pumpKit(tester, b, child: HomeShopsGrid(followed: false, stores: [_store(kJaipurFresh, open: true)]));
         expect(find.text('Nearby Shops'), findsOneWidget);
@@ -165,12 +243,12 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('search bar: placeholder and mic both open the search', (tester) async {
-        var opens = 0;
-        await pumpKit(tester, b, child: HomeSearchBar(onTap: () => opens++));
+      testWidgets('search bar: placeholder opens the search, the mic the voice search', (tester) async {
+        var opens = 0, mics = 0;
+        await pumpKit(tester, b, child: HomeSearchBar(onTap: () => opens++, onMicTap: () => mics++));
         await tester.tap(find.text('Search markets, stores, products…'));
         await tester.tap(find.byTooltip('Voice search'));
-        expect(opens, 2);
+        expect((opens, mics), (1, 1));
       });
 
       testWidgets('square buttons: count bubble (9+ above nine) and unread dot', (tester) async {

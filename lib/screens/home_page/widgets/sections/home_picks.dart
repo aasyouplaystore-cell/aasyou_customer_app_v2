@@ -46,19 +46,30 @@ List<StoreData> homeFeaturedStores(List<StoreData> stores, {int max = 8}) {
   return _stableByScoreDesc(stores.where((s) => (s.slug ?? '').isNotEmpty), rank).take(max).toList();
 }
 
+/// Most shop cards the home "Followed Shops" section shows (client, 15 Dec 2026: at least 10-15, 4 was too
+/// few). The home page loads 15 nearby shops, so this is all of them.
+const int kHomeShopsMax = 15;
+
 /// Home "Followed Shops" (owner's home design, 15 Dec 2026): the shops the customer follows, in the server's
-/// order; when they follow none, the nearby shops in the same cards ([homeFeaturedStores] order) under a
-/// "Nearby Shops" heading. [isFollowed] reads the live follow state (taps this session win over the
-/// server's snapshot). Shops without a slug cannot be opened and are left out. At most [max].
+/// order, then topped up to [max] with the other nearby shops - open ones first, nearest first (the server's
+/// order) - each shop once. When they follow none, the nearby shops in the same cards ([homeFeaturedStores]
+/// order) under a "Nearby Shops" heading ([followed] false). [isFollowed] reads the live follow state (taps
+/// this session win over the server's snapshot). Shops without a slug cannot be opened and are left out.
 ({bool followed, List<StoreData> stores}) homeShopsPick(
   List<StoreData> stores, {
   required bool Function(StoreData store) isFollowed,
-  int max = 4,
+  int max = kHomeShopsMax,
 }) {
-  final openable = stores.where((s) => (s.slug ?? '').isNotEmpty).toList();
+  final seen = <Object>{};
+  final openable = [
+    for (final s in stores)
+      if ((s.slug ?? '').isNotEmpty && seen.add(s.id ?? s.slug!)) s,
+  ];
   final followed = openable.where(isFollowed).take(max).toList();
-  if (followed.isNotEmpty) return (followed: true, stores: followed);
-  return (followed: false, stores: homeFeaturedStores(openable, max: max));
+  if (followed.isEmpty) return (followed: false, stores: homeFeaturedStores(openable, max: max));
+  final others = openable.where((s) => !followed.contains(s));
+  final fill = _stableByScoreDesc(others, (s) => s.status?.isOpen == true ? 1 : 0);
+  return (followed: true, stores: [...followed, ...fill].take(max).toList());
 }
 
 /// What one home list (nearby shops, market categories) has said so far.

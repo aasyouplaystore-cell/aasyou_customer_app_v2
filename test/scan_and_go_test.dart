@@ -9,6 +9,8 @@ import 'package:aasyou/screens/scan_and_go/widgets/scan_camera_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'shots/fixtures.dart';
+import 'shots/fixtures_catalog.dart';
 import 'shots/shot_app.dart';
 import 'support/shot_harness.dart';
 import 'support/shot_http.dart';
@@ -34,12 +36,34 @@ void main() {
       expect(_p('Sharma Kirana Store')!.slug, 'sharma-kirana-store');
     });
 
-    test('only the store number: st123 / 123 (no endpoint opens a store by id)', () {
+    test('only the store number: st123 / 123 (opened by its shop code AY123)', () {
       expect(_p('st123')!.isIdOnly, isTrue);
       expect(_p('ST123')!.storeId, 123);
       expect(_p('456')!.storeId, 456);
+      expect(_p('456')!.shopCode, 'AY456');
       expect(_p('https://aasyou.com/?ref=st9')!.isIdOnly, isTrue);
       expect(_p('0'), isNull);
+    });
+
+    test('the short shop code AY1023, however it is typed', () {
+      for (final typed in ['AY1023', 'ay1023', 'Ay1023', 'AY 1023', 'ay 1023', 'AY-1023', 'ay_1023', ' AY1023 ',
+        'AY - 1023', 'st-1023', 'st 1023']) {
+        final c = _p(typed);
+        expect(c, isNotNull, reason: typed);
+        expect(c!.storeId, 1023, reason: typed);
+        expect(c.slug, isNull, reason: typed);
+        expect(c.isIdOnly, isTrue, reason: typed);
+        expect(c.shopCode, 'AY1023', reason: typed);
+      }
+      expect(ShopCode.shopCodeFor(7), 'AY7');
+      expect(_p('AY9999999999')!.storeId, 9999999999);
+      // not a shop code: a zero / leading zero / too long id is not a number we hand out
+      expect(_p('AY0')?.storeId, isNull);
+      expect(_p('AY01023')?.storeId, isNull);
+      expect(_p('AY12345678901')?.storeId, isNull);
+      // a slug that merely starts with "ay" stays a slug
+      expect(_p('ayodhya-sweets')!.slug, 'ayodhya-sweets');
+      expect(_p('AY1023x')!.slug, 'ay1023x');
     });
 
     test('anything else is not ours', () {
@@ -123,6 +147,17 @@ void main() {
       await ShotWorld.setUp();
       ShotWorld.backend.on(
         'GET',
+        'stores/by-code/AY12',
+        (_) => ShotResponse.json(
+            {'success': true, 'message': 'Store retrieved successfully', 'data': storeJson(kSharmaKirana)}),
+      );
+      ShotWorld.backend.on(
+        'GET',
+        'stores/by-code/AY999',
+        (_) => ShotResponse.json({'success': false, 'message': 'Store not found', 'data': const []}, status: 404),
+      );
+      ShotWorld.backend.on(
+        'GET',
         'stores/no-such-shop',
         (_) => ShotResponse.json({'success': false, 'message': 'Store not found', 'data': const []}, status: 404),
       );
@@ -172,6 +207,28 @@ void main() {
       await settleShot(tester);
       expect(ShotWorld.backend.requests.where((r) => r.apiPath == 'stores/sharma-kirana-store'), isNotEmpty);
       expect(find.byType(NearbyStoreDetails), findsOneWidget);
+      await close(tester);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    testWidgets('a shop code (AY12, st12, 12) opens the store page, looked up by code', (tester) async {
+      for (final code in ['AY12', 'st12', '12', 'ay-12']) {
+        await openScanTab(tester, kShotSize);
+        ShotWorld.backend.requests.clear();
+        fakeScan(code);
+        await settleShot(tester);
+        expect(ShotWorld.backend.requests.where((r) => r.apiPath == 'stores/by-code/AY12'), isNotEmpty, reason: code);
+        expect(find.byType(NearbyStoreDetails), findsOneWidget, reason: code);
+        await close(tester);
+      }
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    testWidgets('an unknown shop code: no store page, no crash', (tester) async {
+      await openScanTab(tester, kShotSize);
+      fakeScan('AY999');
+      await settleShot(tester);
+      expect(find.byType(NearbyStoreDetails), findsNothing);
+      expect(find.byType(ScanAndGoPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await close(tester);
     }, timeout: const Timeout(Duration(minutes: 3)));
 

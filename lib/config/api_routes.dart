@@ -118,6 +118,8 @@ class ApiRoutes {
       '${AppConstant.baseUrl}user/orders/items/';
   static String cancelOrderItemApi = '${AppConstant.baseUrl}user/orders/items/';
   static String storeDetailApi = '${AppConstant.baseUrl}stores/';
+  // Scan & Go shop code: stores/by-code/AY{id} -> same body as stores/{slug}.
+  static String storeByCodeApi = '${AppConstant.baseUrl}stores/by-code/';
   static String flutterwaveApi =
       '${AppConstant.baseUrl}flutterwave/create-order';
   static String cartSyncApi = '${AppConstant.baseUrl}user/cart/sync';

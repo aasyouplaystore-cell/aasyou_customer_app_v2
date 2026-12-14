@@ -145,6 +145,10 @@ class _SearchPageState extends State<SearchPage> {
         onStatus: _onSpeechStatus,
         onError: _onSpeechError,
       );
+      // SpeechToText is one shared instance that keeps the listeners of its first initialize (the home voice
+      // search may have been first): take them over.
+      _speechToText.statusListener = _onSpeechStatus;
+      _speechToText.errorListener = _onSpeechError;
       if (mounted) {
         setState(() {
           _speechAvailable = available;

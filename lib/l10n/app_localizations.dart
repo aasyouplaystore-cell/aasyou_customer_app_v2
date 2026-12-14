@@ -8202,8 +8202,38 @@ abstract class AppLocalizations {
   /// No description provided for @scanGoCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'Shop code, e.g. sharma-kirana-store'**
+  /// **'Shop code, e.g. AY1023'**
   String get scanGoCodeHint;
+
+  /// No description provided for @voiceSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a shop, market or product name'**
+  String get voiceSearchHint;
+
+  /// No description provided for @voiceSearchPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to search by voice.'**
+  String get voiceSearchPermissionDenied;
+
+  /// No description provided for @voiceSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search is not available on this phone.'**
+  String get voiceSearchUnavailable;
+
+  /// No description provided for @voiceSearchNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Please try again.'**
+  String get voiceSearchNoMatch;
+
+  /// No description provided for @voiceSearchTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get voiceSearchTryAgain;
 
   /// No description provided for @scanGoOpenShop.
   ///

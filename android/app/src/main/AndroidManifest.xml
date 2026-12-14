@@ -164,5 +164,9 @@
         </intent>
         <package android:name="com.truecaller"/>
         <package android:name="com.truecaller.debug"/>
+        <!-- Voice search (speech_to_text): Android 11+ hides the speech recognizer without this. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
     </queries>
 </manifest>

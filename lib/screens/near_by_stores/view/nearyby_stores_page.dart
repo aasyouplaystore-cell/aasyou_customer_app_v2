@@ -25,6 +25,10 @@ class NearbyStoresPage extends StatefulWidget {
   /// focuses its search box. A plain tab switch leaves the box alone.
   static final ValueNotifier<int> searchRequests = ValueNotifier<int>(0);
 
+  /// What the home voice search heard, set just before [searchRequests] is bumped: the tab answering the
+  /// request puts it in the search box and searches it at once.
+  static String? pendingQuery;
+
   /// The last request this tab answered; static because the tab page can be rebuilt.
   static int _answeredRequest = 0;
 
@@ -48,7 +52,8 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     _scrollController.addListener(_onScroll);
     _searchController.addListener(_onSearchChanged);
     NearbyStoresPage.searchRequests.addListener(_answerSearchRequest);
-    _answerSearchRequest();
+    // First build: the post-frame _fetchStores below already fetches with a voice query in place.
+    _answerSearchRequest(fetch: false);
     // The header's delivery location (#196); none chosen = nothing to fetch, the gate asks for one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _fetchStores();
@@ -64,10 +69,19 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     ));
   }
 
-  void _answerSearchRequest() {
+  void _answerSearchRequest({bool fetch = true}) {
     final request = NearbyStoresPage.searchRequests.value;
     if (request <= NearbyStoresPage._answeredRequest) return;
     NearbyStoresPage._answeredRequest = request;
+    final voiceQuery = NearbyStoresPage.pendingQuery?.trim() ?? '';
+    NearbyStoresPage.pendingQuery = null;
+    if (voiceQuery.isNotEmpty) {
+      // Home voice search: the words in the box and searched now; no keyboard over the results.
+      _currentSearchQuery = voiceQuery;
+      _searchController.text = voiceQuery;
+      if (fetch) _performSearch(voiceQuery);
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocus.requestFocus();
     });

@@ -19,7 +19,8 @@ import 'package:aasyou/widgets/ds/ds.dart';
 
 /// Home "Followed Shops" (owner's home design, 15 Dec 2026): a 2-column grid of shop cards - banner, name,
 /// distance, Open / Closed chip and the follow heart - for the shops the customer follows ("View all" opens
-/// every followed shop). Someone who follows no shop sees the nearby shops in the same cards under
+/// every followed shop), topped up with nearby open shops to [kHomeShopsMax] cards (client, 15 Dec: 4 cards
+/// were too few). Someone who follows no shop sees the nearby shops in the same cards under
 /// "Nearby Shops" ("View all" opens the Stores tab), so the section is never a dead end.
 ///
 /// Data: the nearby shops the home page already loads ([NearByStoreBloc], `GET delivery-zone/stores`,
@@ -39,7 +40,6 @@ class HomeShopsSection extends StatelessWidget {
           builder: (context, state) {
             if (state is! NearByStoreLoaded) return const SizedBox.shrink();
             final controller = StoreFollowController.instance;
-            final columns = context.isTablet ? HomeTwoColumnGrid.columnsFor(context) : 2;
             final pick = homeShopsPick(
               state.stores.stores,
               isFollowed: (s) {
@@ -47,7 +47,6 @@ class HomeShopsSection extends StatelessWidget {
                 if (id == null) return false;
                 return controller.stateOf(id)?.isFollowed ?? (s.isFollowed ?? false);
               },
-              max: columns * 2,
             );
             if (pick.stores.isEmpty) return const SizedBox.shrink();
             return HomeShopsGrid(stores: pick.stores, followed: pick.followed);
@@ -99,7 +98,8 @@ class HomeShopsGrid extends StatelessWidget {
 }
 
 /// One shop: the 2:1 banner (every shop banner is uploaded 2:1, any other frame cuts its name off), the name
-/// in capitals on one line, distance with a pin, a green "Open" / red "Closed" chip and the follow heart.
+/// in capitals on up to two lines, distance with a pin, a green "Open" / red "Closed" chip and the follow
+/// heart. On a narrow card (360dp phone) the chip moves under the distance rather than being cut ("Cl...").
 class HomeShopCard extends StatelessWidget {
   const HomeShopCard({super.key, required this.store});
 
@@ -175,7 +175,7 @@ class HomeShopCard extends StatelessWidget {
                           children: [
                             Text(
                               name,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13.5,
@@ -186,22 +186,38 @@ class HomeShopCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Row(
+                            // A Wrap, not a Row: when distance + chip do not fit side by side the chip takes
+                            // its own line, whole. (No LayoutBuilder here: the phone grid sizes rows with
+                            // IntrinsicHeight.)
+                            Wrap(
+                              spacing: DsSpace.xs + 2,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                if (distanceText != null) ...[
-                                  Icon(Icons.location_on_outlined, size: 14, color: ds.textMuted),
-                                  const SizedBox(width: 2),
-                                  Flexible(
-                                    child: Text(
-                                      distanceText,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: DsText.caption(ds).copyWith(fontWeight: FontWeight.w500),
-                                    ),
+                                if (distanceText != null)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.location_on_outlined, size: 14, color: ds.textMuted),
+                                      const SizedBox(width: 2),
+                                      Flexible(
+                                        child: Text(
+                                          distanceText,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: DsText.caption(ds).copyWith(fontWeight: FontWeight.w500),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: DsSpace.xs + 2),
-                                ],
-                                if (isOpen != null) Flexible(child: HomeOpenChip(open: isOpen)),
+                                if (isOpen != null)
+                                  // Only on a card narrower than the chip itself (huge text size) is it
+                                  // scaled down - never cut.
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: HomeOpenChip(open: isOpen),
+                                  ),
                               ],
                             ),
                           ],
@@ -228,7 +244,7 @@ class HomeShopCard extends StatelessWidget {
   }
 }
 
-/// Green "Open" / red "Closed" chip.
+/// Green "Open" / red "Closed" chip, always whole (never "Cl...").
 class HomeOpenChip extends StatelessWidget {
   const HomeOpenChip({super.key, required this.open});
 
@@ -248,7 +264,7 @@ class HomeOpenChip extends StatelessWidget {
       child: Text(
         open ? (l10n?.dsOpenNow ?? 'Open') : (l10n?.storeClosed ?? 'Closed'),
         maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        softWrap: false,
         style: DsText.pill(fg).copyWith(fontSize: 11.5),
       ),
     );

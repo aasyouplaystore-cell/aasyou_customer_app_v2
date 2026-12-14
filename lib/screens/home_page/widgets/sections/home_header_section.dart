@@ -13,6 +13,7 @@ import '../../../near_by_stores/view/nearyby_stores_page.dart';
 import '../../../notification_page/bloc/notification_bloc.dart';
 import 'home_section_frame.dart';
 import 'home_top_address_section.dart';
+import '../voice_search_sheet.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
@@ -208,20 +209,32 @@ class HomeSquareButton extends StatelessWidget {
 }
 
 /// Opens the home search: the shop search (Stores tab with its search box focused). Home searches shops,
-/// not products (client 2026-11-19); products are searched inside a shop.
-void openHomeSearch(BuildContext context) {
+/// not products (client 2026-11-19); products are searched inside a shop. With [query] (voice search) the
+/// box is filled with it and searched instead of focused.
+void openHomeSearch(BuildContext context, {String? query}) {
+  NearbyStoresPage.pendingQuery = query;
   NearbyStoresPage.searchRequests.value++;
   GoRouter.of(context).push(AppRoutes.nearbyStores);
 }
 
+/// The home search bar's mic: listens ([showVoiceSearchSheet]) and opens the shop search with what was said.
+Future<void> startHomeVoiceSearch(BuildContext context) async {
+  final words = await showVoiceSearchSheet(context);
+  if (words == null || words.trim().isEmpty || !context.mounted) return;
+  openHomeSearch(context, query: words);
+}
+
 /// Home search bar (owner's home design, 15 Dec 2026): a rounded white pill, a violet magnifier,
-/// "Search markets, stores, products..." and a mic at the right end. The whole bar opens the search; the mic
-/// opens the same search (the shop search has no voice input yet).
+/// "Search markets, stores, products..." and a mic at the right end. The bar opens the search; the mic searches
+/// by voice (owner, 15 Dec 2026) and opens the same search with what was said.
 class HomeSearchBar extends StatelessWidget {
-  const HomeSearchBar({super.key, this.onTap});
+  const HomeSearchBar({super.key, this.onTap, this.onMicTap});
 
   /// Defaults to [openHomeSearch].
   final VoidCallback? onTap;
+
+  /// Defaults to [startHomeVoiceSearch].
+  final VoidCallback? onMicTap;
 
   static const double height = 54;
 
@@ -276,7 +289,7 @@ class HomeSearchBar extends StatelessWidget {
             Container(width: 1, height: 26, color: ds.divider),
             IconButton(
               tooltip: l10n?.homeVoiceSearch ?? 'Voice search',
-              onPressed: open,
+              onPressed: onMicTap ?? () => startHomeVoiceSearch(context),
               icon: Icon(TablerIcons.microphone, color: iconColor, size: 24),
             ),
             const SizedBox(width: DsSpace.xs),

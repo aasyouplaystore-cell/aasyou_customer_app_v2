@@ -3,19 +3,29 @@
 import '../../../services/store_referral/store_referral_link.dart';
 
 /// A shop a QR code or a typed code points at: its [slug] (opens the store page) or, for codes that carry
-/// only the store's number (`st123`, `123`), its [storeId].
+/// only the store's number (the shop code `AY123`, `st123`, `123`), its [storeId].
 class ShopCode {
   const ShopCode._({this.slug, this.storeId});
 
   /// Store slug (`sharma-kirana-store`), lower case; null for id-only codes.
   final String? slug;
 
-  /// Store id, for id-only codes (`st123`, `123`) and as extra info on a store QR's `?ref=st123`.
+  /// Store id, for id-only codes (`AY123`, `st123`, `123`) and as extra info on a store QR's `?ref=st123`.
   final int? storeId;
 
-  /// True when only the store's number is known. No customer endpoint resolves a store by id
-  /// (`GET stores/{slug}` takes the slug only), so these cannot be opened yet.
+  /// True when only the store's number is known: resolved to the store with `GET stores/by-code/AY{id}`.
   bool get isIdOnly => slug == null && storeId != null;
+
+  /// The shop's short code (client ask 15 Dec 2026): "AY" + the store id, e.g. `AY1023`. Null without an id.
+  String? get shopCode => storeId == null ? null : shopCodeFor(storeId!);
+
+  static const String shopCodePrefix = 'AY';
+
+  /// `AY{id}`: the canonical code sent to `GET stores/by-code/{code}`.
+  static String shopCodeFor(int storeId) => '$shopCodePrefix$storeId';
+
+  /// A typed shop code: `AY1023`, `ay 1023`, `AY-1023`, `ay_1023` (also `st-1023`); no leading zero, <= 10 digits.
+  static final RegExp _shopCodePattern = RegExp(r'^(?:ay|st)[\s_-]*([1-9][0-9]{0,9})$', caseSensitive: false);
 
   /// Store slugs are Laravel `Str::slug` output: letters, digits, hyphens (`_` tolerated).
   static final RegExp _slugPattern = RegExp(r'^[a-z0-9][a-z0-9_-]{0,199}$');
@@ -31,7 +41,8 @@ class ShopCode {
   ///   * a shop's QR / share link: `https://aasyou.com/stores/{slug}/?ref=st{id}`, `/store/{slug}`,
   ///     `?store_slug={slug}` on an aasyou.com link, `aasyou://stores?slug={slug}`;
   ///   * a plain slug (`sharma-kirana-store`; a typed "Sharma Kirana Store" becomes that slug);
-  ///   * the store's number: `st123` (the QR referral code) or `123` (id only, see [isIdOnly]).
+  ///   * the store's number: the shop code `AY123` (any case; a space, `-` or `_` after `AY` is fine),
+  ///     `st123` (the QR referral code) or `123` (id only, see [isIdOnly]).
   static ShopCode? parse(String? raw) {
     if (raw == null) return null;
     final text = raw.trim();
@@ -43,6 +54,11 @@ class ShopCode {
 
     final ref = StoreRef.tryParse(text);
     if (ref != null) return ShopCode._(storeId: ref.storeId);
+    final shopCode = _shopCodePattern.firstMatch(text);
+    if (shopCode != null) {
+      final id = int.tryParse(shopCode.group(1)!);
+      return id != null && id > 0 ? ShopCode._(storeId: id) : null;
+    }
     if (RegExp(r'^[0-9]+$').hasMatch(text)) {
       // Up to 10 digits: a store number. Longer: a product barcode (EAN / UPC), not a shop.
       final id = text.length <= 10 ? int.tryParse(text) : null;

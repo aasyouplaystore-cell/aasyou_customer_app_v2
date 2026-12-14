@@ -22,16 +22,23 @@ class ShopLookup {
   final ShopLookupFailure? failure;
 }
 
-/// Read-only lookups for Scan & Go: the existing `GET stores/{slug}` (the store page's own endpoint) with
-/// the header location when one is chosen. No new backend endpoint.
+/// Read-only lookups for Scan & Go: the store page's own `GET stores/{slug}` and, for a shop code that
+/// carries only the store's number (`AY1023`), `GET stores/by-code/AY{id}` (same body), both with the
+/// header location when one is chosen.
 class ScanAndGoRepo {
   const ScanAndGoRepo();
 
-  Future<ShopLookup> lookup(String slug) async {
+  Future<ShopLookup> lookup(String slug) => _fetch('${ApiRoutes.storeDetailApi}${Uri.encodeComponent(slug)}');
+
+  /// The store with this id, by its shop code `AY{id}`.
+  Future<ShopLookup> lookupById(int storeId) =>
+      _fetch('${ApiRoutes.storeByCodeApi}${Uri.encodeComponent(ShopCode.shopCodeFor(storeId))}');
+
+  Future<ShopLookup> _fetch(String url) async {
     try {
       final location = HeaderLocation.current();
       final response = await AppHelpers.apiBaseHelper.getAPICall(
-        '${ApiRoutes.storeDetailApi}${Uri.encodeComponent(slug)}',
+        url,
         location == null ? <String, dynamic>{} : Map<String, dynamic>.from(HeaderLocation.queryOf(location)),
       );
       final body = response?.data;
