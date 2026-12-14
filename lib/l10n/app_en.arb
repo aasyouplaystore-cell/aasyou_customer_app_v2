@@ -2421,5 +2421,44 @@
   "storeDaySat": "Saturday",
   "storeDaySun": "Sunday",
   "chooseYourLocation": "Choose your location",
-  "chooseYourLocationDescription": "Pick your delivery location to see the markets, shops and products near you."
+  "chooseYourLocationDescription": "Pick your delivery location to see the markets, shops and products near you.",
+  "homeFollowedShopsSubtitle": "Your saved & followed shops",
+  "homeNearbyShops": "Nearby Shops",
+  "homeNearbyShopsSubtitle": "Shops near your location",
+  "homeVoiceSearch": "Voice search",
+  "navScanAndGo": "Scan & Go",
+  "scanGoSubtitle": "Scan QR, Visit Shop, Shop & Save Time",
+  "scanGoCaption": "Scan a shop QR code to instantly view the store, products and offers",
+  "scanGoOr": "OR",
+  "scanGoEnterCode": "Enter Shop Code",
+  "scanGoEnterCodeSub": "Use shop code to visit store",
+  "scanGoNearby": "Find Nearby Shops",
+  "scanGoNearbySub": "Explore shops around you",
+  "scanGoHistory": "Scan History",
+  "scanGoHistorySub": "View your recent scans",
+  "scanGoPromoTitle": "Scan • Shop • Save",
+  "scanGoPromoSub": "A faster & smarter way to shop locally",
+  "scanGoTorch": "Torch",
+  "scanGoGallery": "Scan from a photo",
+  "scanGoCameraDenied": "Allow camera access to scan shop QR codes",
+  "scanGoAllowCamera": "Allow camera",
+  "scanGoCameraUnavailable": "Camera is not available. Enter the shop code instead.",
+  "scanGoUnknownCode": "This is not an AasYou shop QR code.",
+  "scanGoIdOnlyCode": "This code has only the shop number. Scan the shop's QR or type its shop code.",
+  "scanGoShopNotFound": "Shop not found. Check the code and try again.",
+  "scanGoNoCodeInPhoto": "No QR code found in this photo.",
+  "scanGoCodeHint": "Shop code, e.g. sharma-kirana-store",
+  "scanGoOpenShop": "Open shop",
+  "scanGoFinding": "Finding the shop…",
+  "scanGoHistoryEmpty": "No scans yet",
+  "scanGoHistoryEmptySub": "Shops you scan or open with a code show up here.",
+  "scanGoClearHistory": "Clear history",
+  "scanGoScannedOn": "Scanned {date}",
+  "@scanGoScannedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

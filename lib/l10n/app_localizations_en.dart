@@ -4538,4 +4538,107 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chooseYourLocationDescription =>
       'Pick your delivery location to see the markets, shops and products near you.';
+
+  @override
+  String get homeFollowedShopsSubtitle => 'Your saved & followed shops';
+
+  @override
+  String get homeNearbyShops => 'Nearby Shops';
+
+  @override
+  String get homeNearbyShopsSubtitle => 'Shops near your location';
+
+  @override
+  String get homeVoiceSearch => 'Voice search';
+
+  @override
+  String get navScanAndGo => 'Scan & Go';
+
+  @override
+  String get scanGoSubtitle => 'Scan QR, Visit Shop, Shop & Save Time';
+
+  @override
+  String get scanGoCaption =>
+      'Scan a shop QR code to instantly view the store, products and offers';
+
+  @override
+  String get scanGoOr => 'OR';
+
+  @override
+  String get scanGoEnterCode => 'Enter Shop Code';
+
+  @override
+  String get scanGoEnterCodeSub => 'Use shop code to visit store';
+
+  @override
+  String get scanGoNearby => 'Find Nearby Shops';
+
+  @override
+  String get scanGoNearbySub => 'Explore shops around you';
+
+  @override
+  String get scanGoHistory => 'Scan History';
+
+  @override
+  String get scanGoHistorySub => 'View your recent scans';
+
+  @override
+  String get scanGoPromoTitle => 'Scan • Shop • Save';
+
+  @override
+  String get scanGoPromoSub => 'A faster & smarter way to shop locally';
+
+  @override
+  String get scanGoTorch => 'Torch';
+
+  @override
+  String get scanGoGallery => 'Scan from a photo';
+
+  @override
+  String get scanGoCameraDenied => 'Allow camera access to scan shop QR codes';
+
+  @override
+  String get scanGoAllowCamera => 'Allow camera';
+
+  @override
+  String get scanGoCameraUnavailable =>
+      'Camera is not available. Enter the shop code instead.';
+
+  @override
+  String get scanGoUnknownCode => 'This is not an AasYou shop QR code.';
+
+  @override
+  String get scanGoIdOnlyCode =>
+      'This code has only the shop number. Scan the shop\'s QR or type its shop code.';
+
+  @override
+  String get scanGoShopNotFound =>
+      'Shop not found. Check the code and try again.';
+
+  @override
+  String get scanGoNoCodeInPhoto => 'No QR code found in this photo.';
+
+  @override
+  String get scanGoCodeHint => 'Shop code, e.g. sharma-kirana-store';
+
+  @override
+  String get scanGoOpenShop => 'Open shop';
+
+  @override
+  String get scanGoFinding => 'Finding the shop…';
+
+  @override
+  String get scanGoHistoryEmpty => 'No scans yet';
+
+  @override
+  String get scanGoHistoryEmptySub =>
+      'Shops you scan or open with a code show up here.';
+
+  @override
+  String get scanGoClearHistory => 'Clear history';
+
+  @override
+  String scanGoScannedOn(String date) {
+    return 'Scanned $date';
+  }
 }

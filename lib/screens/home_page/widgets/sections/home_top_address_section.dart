@@ -22,10 +22,14 @@ class HomeTopAddressSection extends StatelessWidget {
   final Color? textColor;
   final ValueChanged<String?> onLocationChanged;
 
+  /// One line - pin, the bold "City, State" and a ▾ - under the logo (owner's home design, 15 Dec 2026).
+  final bool compact;
+
   const HomeTopAddressSection({
     super.key,
     required this.textColor,
     required this.onLocationChanged,
+    this.compact = false,
   });
 
   @override
@@ -61,6 +65,7 @@ class HomeTopAddressSection extends StatelessWidget {
             return HomeDeliveryHeader(
               label: HomeDeliveryLabel.resolve(storedLocation as UserLocation?, saved),
               foreground: defaultInk ? null : textColor,
+              compact: compact,
               onTap: () => showHomeLocationBottomSheet(
                 context,
                 verticalPadding: 50,
@@ -82,10 +87,14 @@ class HomeDeliveryHeader extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.foreground,
+    this.compact = false,
   });
 
   final HomeDeliveryLabel label;
   final VoidCallback onTap;
+
+  /// Single line (pin, bold main line, ▾) instead of the two-line look; see [HomeTopAddressSection.compact].
+  final bool compact;
 
   /// Admin header text colour; null = the design tokens.
   final Color? foreground;
@@ -132,7 +141,7 @@ class HomeDeliveryHeader extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: DsSize.tapTarget),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: DsSpace.xs),
-            child: Row(
+            child: compact ? _compactLine(ds, lines.main, strong) : Row(
               children: [
                 Icon(Icons.location_on_rounded, color: foreground ?? ds.brandText, size: 28),
                 const SizedBox(width: DsSpace.sm - 2),
@@ -171,6 +180,29 @@ class HomeDeliveryHeader extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+extension on HomeDeliveryHeader {
+  /// The [compact] look: pin, the bold main line, ▾.
+  Widget _compactLine(DsPalette ds, String main, Color strong) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.location_on_rounded, color: foreground ?? ds.brandAccent, size: 24),
+        const SizedBox(width: DsSpace.xs + 2),
+        Flexible(
+          child: Text(
+            main,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: strong, height: 1.2),
+          ),
+        ),
+        const SizedBox(width: DsSpace.xs),
+        Icon(Icons.keyboard_arrow_down_rounded, color: strong, size: 24),
+      ],
     );
   }
 }

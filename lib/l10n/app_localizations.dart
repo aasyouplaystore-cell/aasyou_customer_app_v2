@@ -8048,6 +8048,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick your delivery location to see the markets, shops and products near you.'**
   String get chooseYourLocationDescription;
+
+  /// No description provided for @homeFollowedShopsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved & followed shops'**
+  String get homeFollowedShopsSubtitle;
+
+  /// No description provided for @homeNearbyShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Shops'**
+  String get homeNearbyShops;
+
+  /// No description provided for @homeNearbyShopsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops near your location'**
+  String get homeNearbyShopsSubtitle;
+
+  /// No description provided for @homeVoiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get homeVoiceSearch;
+
+  /// No description provided for @navScanAndGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & Go'**
+  String get navScanAndGo;
+
+  /// No description provided for @scanGoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR, Visit Shop, Shop & Save Time'**
+  String get scanGoSubtitle;
+
+  /// No description provided for @scanGoCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a shop QR code to instantly view the store, products and offers'**
+  String get scanGoCaption;
+
+  /// No description provided for @scanGoOr.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get scanGoOr;
+
+  /// No description provided for @scanGoEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Shop Code'**
+  String get scanGoEnterCode;
+
+  /// No description provided for @scanGoEnterCodeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use shop code to visit store'**
+  String get scanGoEnterCodeSub;
+
+  /// No description provided for @scanGoNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Nearby Shops'**
+  String get scanGoNearby;
+
+  /// No description provided for @scanGoNearbySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore shops around you'**
+  String get scanGoNearbySub;
+
+  /// No description provided for @scanGoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan History'**
+  String get scanGoHistory;
+
+  /// No description provided for @scanGoHistorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'View your recent scans'**
+  String get scanGoHistorySub;
+
+  /// No description provided for @scanGoPromoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan • Shop • Save'**
+  String get scanGoPromoTitle;
+
+  /// No description provided for @scanGoPromoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A faster & smarter way to shop locally'**
+  String get scanGoPromoSub;
+
+  /// No description provided for @scanGoTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Torch'**
+  String get scanGoTorch;
+
+  /// No description provided for @scanGoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan from a photo'**
+  String get scanGoGallery;
+
+  /// No description provided for @scanGoCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access to scan shop QR codes'**
+  String get scanGoCameraDenied;
+
+  /// No description provided for @scanGoAllowCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get scanGoAllowCamera;
+
+  /// No description provided for @scanGoCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is not available. Enter the shop code instead.'**
+  String get scanGoCameraUnavailable;
+
+  /// No description provided for @scanGoUnknownCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an AasYou shop QR code.'**
+  String get scanGoUnknownCode;
+
+  /// No description provided for @scanGoIdOnlyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has only the shop number. Scan the shop\'s QR or type its shop code.'**
+  String get scanGoIdOnlyCode;
+
+  /// No description provided for @scanGoShopNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop not found. Check the code and try again.'**
+  String get scanGoShopNotFound;
+
+  /// No description provided for @scanGoNoCodeInPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code found in this photo.'**
+  String get scanGoNoCodeInPhoto;
+
+  /// No description provided for @scanGoCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop code, e.g. sharma-kirana-store'**
+  String get scanGoCodeHint;
+
+  /// No description provided for @scanGoOpenShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shop'**
+  String get scanGoOpenShop;
+
+  /// No description provided for @scanGoFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the shop…'**
+  String get scanGoFinding;
+
+  /// No description provided for @scanGoHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scans yet'**
+  String get scanGoHistoryEmpty;
+
+  /// No description provided for @scanGoHistoryEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops you scan or open with a code show up here.'**
+  String get scanGoHistoryEmptySub;
+
+  /// No description provided for @scanGoClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get scanGoClearHistory;
+
+  /// No description provided for @scanGoScannedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {date}'**
+  String scanGoScannedOn(String date);
 }
 
 class _AppLocalizationsDelegate

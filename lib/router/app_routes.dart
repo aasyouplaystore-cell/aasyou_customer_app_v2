@@ -74,6 +74,8 @@ import '../screens/wishlist_page/view/wishlist_page.dart';
 import '../screens/wishlist_page/view/wishlist_product_listing_page.dart';
 import '../screens/wishlist_page/view/shared_wishlist_page.dart';
 import '../screens/parcel_track/parcel_track_page.dart';
+import '../screens/scan_and_go/view/scan_and_go_page.dart';
+import '../screens/scan_and_go/view/scan_history_page.dart';
 import '../utils/widgets/page_animation.dart';
 
 Page platformPage(Widget child, {BuildContext? context, GoRouterState? state}) {
@@ -160,6 +162,9 @@ class AppRoutes {
   static const String parcelTrack = '/parcel-track';
   // #140: first-launch language picker (English / हिंदी / Hinglish).
   static const String chooseLanguage = '/choose-language';
+  // Bottom bar's centre "Scan & Go" tab (owner's designs, 15 Dec 2026): shell branch 5, and its history.
+  static const String scanAndGo = '/scan-and-go';
+  static const String scanHistory = '/scan-history';
 }
 
 class MyAppRoute {
@@ -413,7 +418,21 @@ class MyAppRoute {
                       state: state
                   ),
                 ),
-              ])
+              ]),
+
+              // Branch 5: the bottom bar's centre "Scan & Go" (owner's designs, 15 Dec 2026). Appended last
+              // so branches 0-4 keep their numbers.
+              StatefulShellBranch(routes: [
+                GoRoute(
+                  name: 'scan-and-go',
+                  path: AppRoutes.scanAndGo,
+                  pageBuilder: (context, state) => platformPage(
+                    const ScanAndGoPage(),
+                    context: context,
+                    state: state,
+                  ),
+                ),
+              ]),
             ]),
 
         GoRoute(
@@ -1017,6 +1036,15 @@ class MyAppRoute {
               state: state,
             );
           },
+        ),
+        GoRoute(
+          name: 'scan-history',
+          path: AppRoutes.scanHistory,
+          pageBuilder: (context, state) => platformPage(
+            const ScanHistoryPage(),
+            context: context,
+            state: state,
+          ),
         ),
 
       ]);

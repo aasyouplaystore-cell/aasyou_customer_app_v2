@@ -14,7 +14,9 @@ import 'package:aasyou/config/theme.dart';
 import 'package:remixicon/remixicon.dart';
 import '../../../bloc/user_cart_bloc/user_cart_bloc.dart';
 import '../../../bloc/user_cart_bloc/user_cart_state.dart';
+import '../../../router/app_routes.dart';
 import '../../../services/location/location_service.dart';
+import '../../scan_and_go/view/scan_and_go_page.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/cart_service.dart';
 import '../../../utils/widgets/custom_toast.dart';
@@ -24,11 +26,18 @@ import 'package:aasyou/widgets/ds/ds.dart';
 /// Orders is a 5th shell branch (index 4): in single-vendor mode it is the nav's 3rd item ("My Orders"); in
 /// multi-vendor mode the Account page opens it, so Account (item 3) stays highlighted. Returning 4 there
 /// failed BottomNavigationBar's currentIndex range assert.
+///
+/// Scan & Go is shell branch [kScanAndGoBranch] (5): no tab item is highlighted (-1); the bar's centre
+/// circle shows it is open instead.
 @visibleForTesting
 int dashboardNavIndex(int shellIndex, {required bool singleVendor}) {
   if (shellIndex == 4) return singleVendor ? 2 : 3;
+  if (shellIndex == kScanAndGoBranch) return -1;
   return shellIndex;
 }
+
+/// Shell branch of the Scan & Go tab (lib/router/app_routes.dart; appended after My Orders).
+const int kScanAndGoBranch = 5;
 
 class Dashboard extends StatefulWidget {
   final int index;
@@ -123,6 +132,12 @@ class _DashboardState extends State<Dashboard>
     context.read<CartBloc>().add(LoadCart());
   }
 
+  void _goScanAndGo() {
+    _bottomNavController.forward();
+    widget.navigationShell.goBranch(kScanAndGoBranch);
+    setState(() => _currentIndex = -1);
+  }
+
   /// Reacts to any vertical scroll anywhere inside the shell body and.
   bool _handleScrollNotification(UserScrollNotification notification) {
     // Ignore horizontal scrolls (carousels, TabBarViews, etc).
@@ -200,6 +215,7 @@ class _DashboardState extends State<Dashboard>
           currentIndex: _currentIndex,
           singleVendor: AppHelpers.systemVendorTypeIsSingle,
           onDestinationSelected: _goBranch,
+          onScanAndGo: _goScanAndGo,
           bottomNavAnimation: _bottomNavController,
           onUserScroll: _handleScrollNotification,
           body: widget.navigationShell,
@@ -216,9 +232,11 @@ class _DashboardState extends State<Dashboard>
 }
 
 /// The Dashboard's scaffold around the shell body (separate so tests can pump it without the app's
-/// plugins). Phones and portrait tablets (compact / medium): today's bottom nav, hidden on scroll down.
-/// Landscape tablets (DsBreakpoint.expanded): the same 4 destinations - labels, icons and selected index
-/// - in a NavigationRail on the left, with no hide-on-scroll (the rail never covers content).
+/// plugins). Phones and portrait tablets (compact / medium): the bottom bar of the owner's home design
+/// (15 Dec 2026) - Home, Markets, a raised orange "Scan & Go" circle in the centre, Stores, Account - hidden
+/// on scroll down. Landscape tablets (DsBreakpoint.expanded): the same 4 destinations - labels, icons and
+/// selected index - in a NavigationRail on the left with the Scan & Go circle above them, and no
+/// hide-on-scroll (the rail never covers content).
 class DashboardNavScaffold extends StatelessWidget {
   const DashboardNavScaffold({
     super.key,
@@ -226,15 +244,19 @@ class DashboardNavScaffold extends StatelessWidget {
     required this.singleVendor,
     required this.onDestinationSelected,
     required this.body,
+    this.onScanAndGo,
     this.bottomNavAnimation = kAlwaysCompleteAnimation,
     this.onUserScroll,
   });
 
-  /// Selected item (0..3), from [dashboardNavIndex].
+  /// Selected item (0..3), or -1 while Scan & Go is open; from [dashboardNavIndex].
   final int currentIndex;
   final bool singleVendor;
   final ValueChanged<int> onDestinationSelected;
   final Widget body;
+
+  /// The centre "Scan & Go" button; defaults to going to [AppRoutes.scanAndGo] (the Scan & Go tab).
+  final VoidCallback? onScanAndGo;
 
   /// 1 = bottom nav shown, 0 = hidden (scrolled away). Not used by the rail.
   final Animation<double> bottomNavAnimation;
@@ -245,72 +267,49 @@ class DashboardNavScaffold extends StatelessWidget {
     return context.isExpanded ? _rail(context) : _bottomNav(context);
   }
 
+  VoidCallback _scan(BuildContext context) => onScanAndGo ?? () => GoRouter.of(context).go(AppRoutes.scanAndGo);
+
   Widget _bottomNav(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final ds = context.ds;
+    final media = MediaQuery.of(context);
+    final safeBottom = media.padding.bottom;
+    final keyboard = media.viewInsets.bottom;
+    // The bar's solid part (the raised circle sticks out above it, over the page).
+    final solid = DashboardBottomNav.barHeight + safeBottom;
     return Scaffold(
-      // Listen to scroll notifications from any descendant page and hide / show the bottom nav.
-      body: NotificationListener<UserScrollNotification>(
-        onNotification: onUserScroll,
-        child: body,
+      backgroundColor: ds.bg,
+      // The page runs under the bar so the raised Scan & Go circle sits over the page, not over a blank
+      // band; the page itself stops at the bar's solid top (padding below), so nothing hides under the bar.
+      extendBody: true,
+      body: Builder(
+        builder: (inner) => AnimatedBuilder(
+          animation: bottomNavAnimation,
+          builder: (context, child) => Padding(
+            padding: EdgeInsets.only(
+              bottom: ((solid - keyboard).clamp(0.0, solid)) * bottomNavAnimation.value,
+            ),
+            child: child,
+          ),
+          child: MediaQuery.removePadding(
+            context: inner,
+            removeBottom: true,
+            // Listen to scroll notifications from any descendant page and hide / show the bottom nav.
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: onUserScroll,
+              child: body,
+            ),
+          ),
+        ),
       ),
       // SizeTransition both slides the nav down and shrinks its slot.
       bottomNavigationBar: SizeTransition(
         sizeFactor: bottomNavAnimation,
         axisAlignment: -1,
-        child: Container(
-          height: AppHelpers.bottomNavBarHeight,
-          decoration: BoxDecoration(
-            color: ds.surface,
-            border: Border(
-              top: BorderSide(
-                color: ds.divider,
-                width: 1.0,
-              ),
-            ),
-          ),
-          // Customer redesign: white bar, brand active item with a soft pill behind its icon.
-          child: BottomNavigationBar(
-              type: BottomNavigationBarType.fixed,
-              currentIndex: currentIndex,
-              backgroundColor: ds.surface,
-              elevation: 0,
-              selectedItemColor: isDarkMode(context) ? ds.brandText : ds.brand,
-              unselectedItemColor: isDarkMode(context)
-                  ? AppTheme.darkNavUnselected // customer-app-15
-                  : ds.textMuted,
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
-              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-              onTap: onDestinationSelected,
-              items: [
-                BottomNavigationBarItem(
-                  icon: _navIcon(context, RemixIcons.home_smile_line),
-                  activeIcon: _navIcon(context, RemixIcons.home_smile_fill, active: true),
-                  label: l10n?.home ?? 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: _navIcon(context, RemixIcons.community_line),
-                  activeIcon: _navIcon(context, RemixIcons.community_fill, active: true),
-                  label: l10n?.cmnMarkets ?? 'Markets',
-                ),
-                if (singleVendor)
-                  BottomNavigationBarItem(
-                    icon: _navIcon(context, HeroiconsOutline.shoppingCart),
-                    activeIcon: _navIcon(context, HeroiconsSolid.shoppingCart, active: true),
-                    label: l10n?.myOrders ?? 'My Orders',
-                  )
-                else
-                  BottomNavigationBarItem(
-                    icon: _navIcon(context, HeroiconsOutline.buildingStorefront),
-                    activeIcon: _navIcon(context, HeroiconsSolid.buildingStorefront, active: true),
-                    label: l10n?.stores ?? 'Stores',
-                  ),
-                BottomNavigationBarItem(
-                  icon: _navIcon(context, HeroiconsOutline.userCircle),
-                  activeIcon: _navIcon(context, HeroiconsSolid.userCircle, active: true),
-                  label: l10n?.account ?? 'Account',
-                ),
-              ]),
+        child: DashboardBottomNav(
+          currentIndex: currentIndex,
+          singleVendor: singleVendor,
+          onDestinationSelected: onDestinationSelected,
+          onScanAndGo: _scan(context),
         ),
       ),
     );
@@ -336,33 +335,47 @@ class DashboardNavScaffold extends StatelessWidget {
             color: ds.surface,
             child: SafeArea(
               right: false,
-              child: NavigationRail(
-                key: const ValueKey('dashboard-rail'),
-                minWidth: DsSize.railWidth,
-                backgroundColor: ds.surface,
-                selectedIndex: currentIndex,
-                onDestinationSelected: onDestinationSelected,
-                labelType: NavigationRailLabelType.all,
-                groupAlignment: -0.85,
-                useIndicator: true,
-                indicatorColor: ds.brandSoft,
-                selectedIconTheme: IconThemeData(color: selected, size: 24),
-                unselectedIconTheme: IconThemeData(color: unselected, size: 24),
-                selectedLabelTextStyle: TextStyle(
-                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 12, color: selected),
-                unselectedLabelTextStyle: TextStyle(
-                    fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w500, fontSize: 12, color: unselected),
-                destinations: [
-                  dest(RemixIcons.home_smile_line, RemixIcons.home_smile_fill, l10n?.home ?? 'Home'),
-                  dest(RemixIcons.community_line, RemixIcons.community_fill, l10n?.cmnMarkets ?? 'Markets'),
-                  if (singleVendor)
-                    dest(HeroiconsOutline.shoppingCart, HeroiconsSolid.shoppingCart, l10n?.myOrders ?? 'My Orders')
-                  else
-                    dest(HeroiconsOutline.buildingStorefront, HeroiconsSolid.buildingStorefront,
-                        l10n?.stores ?? 'Stores'),
-                  dest(HeroiconsOutline.userCircle, HeroiconsSolid.userCircle, l10n?.account ?? 'Account'),
-                ],
-              ),
+              // The Scan & Go button plus four labelled destinations need about [_kRailMinHeight]; on a
+              // shorter rail (keyboard up on a landscape tablet) the rail scrolls instead of overflowing.
+              child: LayoutBuilder(builder: (context, box) {
+                final short = box.maxHeight < _kRailMinHeight;
+                final rail = NavigationRail(
+                  key: const ValueKey('dashboard-rail'),
+                  minWidth: DsSize.railWidth,
+                  backgroundColor: ds.surface,
+                  selectedIndex: currentIndex < 0 ? null : currentIndex,
+                  onDestinationSelected: onDestinationSelected,
+                  labelType: NavigationRailLabelType.all,
+                  groupAlignment: -0.85,
+                  leading: Padding(
+                    padding: const EdgeInsets.only(top: DsSpace.sm, bottom: DsSpace.md),
+                    child: _RailScanButton(onTap: _scan(context), selected: currentIndex < 0),
+                  ),
+                  useIndicator: true,
+                  indicatorColor: ds.brandSoft,
+                  selectedIconTheme: IconThemeData(color: selected, size: 24),
+                  unselectedIconTheme: IconThemeData(color: unselected, size: 24),
+                  selectedLabelTextStyle: TextStyle(
+                      fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700, fontSize: 12, color: selected),
+                  unselectedLabelTextStyle: TextStyle(
+                      fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w500, fontSize: 12, color: unselected),
+                  destinations: [
+                    dest(RemixIcons.home_smile_line, RemixIcons.home_smile_fill, l10n?.home ?? 'Home'),
+                    dest(RemixIcons.community_line, RemixIcons.community_fill, l10n?.cmnMarkets ?? 'Markets'),
+                    if (singleVendor)
+                      dest(HeroiconsOutline.shoppingCart, HeroiconsSolid.shoppingCart, l10n?.myOrders ?? 'My Orders')
+                    else
+                      dest(HeroiconsOutline.buildingStorefront, HeroiconsSolid.buildingStorefront,
+                          l10n?.stores ?? 'Stores'),
+                    dest(HeroiconsOutline.userCircle, HeroiconsSolid.userCircle, l10n?.account ?? 'Account'),
+                  ],
+                );
+                if (!short) return rail;
+                return SingleChildScrollView(
+                  key: const ValueKey('dashboard-rail-scroll'),
+                  child: SizedBox(height: _kRailMinHeight, child: rail),
+                );
+              }),
             ),
           ),
           VerticalDivider(width: 1, thickness: 1, color: ds.divider),
@@ -371,19 +384,243 @@ class DashboardNavScaffold extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// Nav icon; the active one sits on a soft brand pill (Paytm / vendor app bottom bar).
-  Widget _navIcon(BuildContext context, IconData icon, {bool active = false}) {
-    if (!active) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Icon(icon, size: 24),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      decoration: ShapeDecoration(color: context.ds.brandSoft, shape: const StadiumBorder()),
-      child: Icon(icon, size: 24),
+/// The phone / portrait-tablet bottom bar (owner's home design, 15 Dec 2026): a white bar with rounded top
+/// corners holding Home, Markets, Stores (single vendor: My Orders) and Account - the selected one on a
+/// light-orange pill - and a raised orange "Scan & Go" circle in the middle that rises [scanRise] above the
+/// bar. [currentIndex] / [onDestinationSelected] use the 4-item numbering (0..3) of [dashboardNavIndex];
+/// [currentIndex] -1 = the Scan & Go tab is open (no item highlighted, the circle gets a ring).
+class DashboardBottomNav extends StatelessWidget {
+  const DashboardBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.singleVendor,
+    required this.onDestinationSelected,
+    required this.onScanAndGo,
+  });
+
+  final int currentIndex;
+  final bool singleVendor;
+  final ValueChanged<int> onDestinationSelected;
+  final VoidCallback onScanAndGo;
+
+  /// Height of the white bar (without the system inset).
+  static const double barHeight = 68;
+
+  /// Diameter of the Scan & Go circle.
+  static const double scanSize = 68;
+
+  /// How far the circle rises above the bar.
+  static const double scanRise = 20;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final items = <({IconData icon, IconData activeIcon, String label})>[
+      (icon: RemixIcons.home_smile_line, activeIcon: RemixIcons.home_smile_fill, label: l10n?.home ?? 'Home'),
+      (icon: RemixIcons.community_line, activeIcon: RemixIcons.community_fill, label: l10n?.cmnMarkets ?? 'Markets'),
+      if (singleVendor)
+        (
+          icon: HeroiconsOutline.shoppingCart,
+          activeIcon: HeroiconsSolid.shoppingCart,
+          label: l10n?.myOrders ?? 'My Orders'
+        )
+      else
+        (
+          icon: HeroiconsOutline.buildingStorefront,
+          activeIcon: HeroiconsSolid.buildingStorefront,
+          label: l10n?.stores ?? 'Stores'
+        ),
+      (icon: HeroiconsOutline.userCircle, activeIcon: HeroiconsSolid.userCircle, label: l10n?.account ?? 'Account'),
+    ];
+    Widget item(int index) => Expanded(
+          child: _NavItem(
+            icon: items[index].icon,
+            activeIcon: items[index].activeIcon,
+            label: items[index].label,
+            selected: currentIndex == index,
+            onTap: () => onDestinationSelected(index),
+          ),
+        );
+    // Big system text must not break the bar.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
+      child: SizedBox(
+        height: scanRise + barHeight + safeBottom,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              top: scanRise,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: ds.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                  border: ds.isDark ? Border(top: BorderSide(color: ds.divider)) : null,
+                  boxShadow: ds.isDark
+                      ? null
+                      : const [BoxShadow(color: Color(0x1A312E81), blurRadius: 18, offset: Offset(0, -4))],
+                ),
+                padding: EdgeInsets.only(bottom: safeBottom),
+                child: Row(
+                  children: [
+                    item(0),
+                    item(1),
+                    // The circle's slot.
+                    const SizedBox(width: scanSize + DsSpace.md),
+                    item(2),
+                    item(3),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Semantics(
+                  button: true,
+                  selected: currentIndex < 0,
+                  label: l10n?.navScanAndGo ?? 'Scan & Go',
+                  excludeSemantics: true,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: const ValueKey('nav-scan-and-go'),
+                      customBorder: const CircleBorder(),
+                      onTap: onScanAndGo,
+                      child: ScanAndGoBadge(size: scanSize, selected: currentIndex < 0),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One bottom-bar tab: icon over label; the selected one on a light-orange pill in the brand colour.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final dark = isDarkMode(context);
+    final color = selected ? (dark ? ds.brandText : ds.brand) : (dark ? AppTheme.darkNavUnselected : ds.text);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: ShapeDecoration(
+              color: selected ? ds.brandSoft : Colors.transparent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(selected ? activeIcon : icon, size: 24, color: color),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: color,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Scan & Go circle at the top of the landscape-tablet rail, with its label under it.
+/// Rail height that fits the Scan & Go button above four labelled destinations (they end at ~372dp
+/// with the test font; the rest is slack for larger system text).
+const double _kRailMinHeight = 440;
+
+class _RailScanButton extends StatelessWidget {
+  const _RailScanButton({required this.onTap, this.selected = false});
+
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.ds;
+    final label = l10n?.navScanAndGo ?? 'Scan & Go';
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        key: const ValueKey('rail-scan-and-go'),
+        onTap: onTap,
+        borderRadius: DsRadius.cardAll,
+        child: Padding(
+          padding: const EdgeInsets.all(DsSpace.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScanAndGoBadge(size: 52, showLabel: false, selected: selected),
+              const SizedBox(height: 4),
+              // Never wider than the rail.
+              SizedBox(
+                width: DsSize.railWidth - 2 * DsSpace.sm,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: ds.brandText),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

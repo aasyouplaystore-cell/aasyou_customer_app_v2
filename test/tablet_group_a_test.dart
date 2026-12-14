@@ -5,7 +5,7 @@ import 'package:aasyou/config/helper.dart';
 import 'package:aasyou/config/theme.dart';
 import 'package:aasyou/l10n/app_localizations.dart';
 import 'package:aasyou/screens/delivery_zone_list/view/delivery_zone_detail_page.dart';
-import 'package:aasyou/screens/home_page/widgets/sections/home_market_categories_section.dart';
+import 'package:aasyou/screens/home_page/widgets/sections/home_market_strip_section.dart';
 import 'package:aasyou/screens/home_page/widgets/sections/home_section_frame.dart';
 import 'package:aasyou/screens/home_page/widgets/tablet_rows.dart';
 import 'package:aasyou/screens/near_by_stores/view/nearyby_stores_page.dart';
@@ -222,25 +222,21 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('home: market categories 6 across (landscape), 3 x 2 (portrait), 2 x 2 (phone)', (tester) async {
-      Future<int> tilesInFirstRow() async {
-        final tiles = find.byType(HomeMarketTile);
-        final top = tester.getTopLeft(tiles.first).dy;
-        return tester.widgetList(tiles).indexed.where((e) => tester.getTopLeft(tiles.at(e.$1)).dy == top).length;
+    // Home of 15 Dec 2026: market categories are one horizontal strip (four cards across a phone, wider-capped
+    // cards and more of them on tablets), every card on the same row.
+    testWidgets('home: market categories in one strip, four across a phone, capped card width on tablets',
+        (tester) async {
+      for (final size in [_land, _port, _phone]) {
+        await open(tester, ShotScreen.home, size);
+        final cards = find.byType(HomeMarketStripCard);
+        expect(cards, findsWidgets, reason: '$size');
+        final tops = {for (var i = 0; i < cards.evaluate().length; i++) tester.getTopLeft(cards.at(i)).dy};
+        expect(tops, hasLength(1), reason: '$size: one row');
+        final width = tester.getSize(cards.first).width;
+        expect(width, lessThanOrEqualTo(150), reason: '$size');
+        if (size == _phone) expect(width, closeTo(homeMarketCardWidth(_phone.width), 0.5));
+        await close(tester);
       }
-
-      await open(tester, ShotScreen.home, _land);
-      expect(await tilesInFirstRow(), 6);
-      await close(tester);
-
-      await open(tester, ShotScreen.home, _port);
-      expect(await tilesInFirstRow(), 3);
-      expect(find.byType(HomeMarketTile), findsNWidgets(6));
-      await close(tester);
-
-      await open(tester, ShotScreen.home, _phone);
-      expect(find.byType(HomeMarketTile), findsNWidgets(4));
-      await close(tester);
     });
 
     for (final screen in [

@@ -2,7 +2,7 @@ name: aasyou
 description: "AasYou"
 publish_to: 'none'
 
-version: 2.0.56+72
+version: 2.0.57+73
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -84,6 +84,8 @@ dependencies:
   firebase_crashlytics: ^5.2.4
   play_install_referrer: ^0.5.0
   bloc_concurrency: ^0.3.1
+  # Scan & Go (15 Dec 2026): shop QR scanner, same version as the seller app.
+  mobile_scanner: ^6.0.11
 
 
 dev_dependencies:

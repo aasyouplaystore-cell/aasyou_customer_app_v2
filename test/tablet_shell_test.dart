@@ -94,7 +94,9 @@ void main() {
     testWidgets('landscape tablet: NavigationRail, no bottom nav', (tester) async {
       await _pumpApp(tester, _landTablet, _shell(currentIndex: 0, singleVendor: false));
       expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(DashboardBottomNav), findsNothing);
+      // Scan & Go sits above the rail's four destinations.
+      expect(find.byKey(const ValueKey('rail-scan-and-go')), findsOneWidget);
       // minWidth is DsSize.railWidth; the test font's square glyphs make long labels a bit wider.
       final railWidth = tester.getSize(find.byType(NavigationRail)).width;
       expect(railWidth, greaterThanOrEqualTo(DsSize.railWidth));
@@ -102,12 +104,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // Keyboard up on a short landscape tablet: the rail scrolls instead of overflowing.
+    for (final (keyboard, scrolls) in [(0.0, false), (440.0, true), (540.0, true)]) {
+      testWidgets('rail with a ${keyboard.toInt()}px keyboard: scrolls $scrolls, no overflow', (tester) async {
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        addTearDown(tester.view.resetViewInsets);
+        await _pumpApp(tester, _landTablet, _shell(currentIndex: 0, singleVendor: false));
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('dashboard-rail-scroll')), scrolls ? findsOneWidget : findsNothing);
+        expect(find.byKey(const ValueKey('rail-scan-and-go')), findsOneWidget);
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.labelType, NavigationRailLabelType.all);
+        expect(rail.destinations, hasLength(4));
+      });
+    }
+
     for (final size in [_portTablet, _phone, _phoneLandscape]) {
       testWidgets('$size: bottom nav, no rail', (tester) async {
         await _pumpApp(tester, size, _shell(currentIndex: 1, singleVendor: false));
-        expect(find.byType(BottomNavigationBar), findsOneWidget);
+        expect(find.byType(DashboardBottomNav), findsOneWidget);
         expect(find.byType(NavigationRail), findsNothing);
-        expect(tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).currentIndex, 1);
+        expect(tester.widget<DashboardBottomNav>(find.byType(DashboardBottomNav)).currentIndex, 1);
         expect(tester.takeException(), isNull);
       });
     }

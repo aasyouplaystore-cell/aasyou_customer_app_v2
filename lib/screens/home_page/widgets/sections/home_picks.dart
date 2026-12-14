@@ -45,3 +45,53 @@ List<StoreData> homeFeaturedStores(List<StoreData> stores, {int max = 8}) {
   int rank(StoreData s) => (s.isRecommended == true ? 2 : 0) + (s.status?.isOpen == true ? 1 : 0);
   return _stableByScoreDesc(stores.where((s) => (s.slug ?? '').isNotEmpty), rank).take(max).toList();
 }
+
+/// Home "Followed Shops" (owner's home design, 15 Dec 2026): the shops the customer follows, in the server's
+/// order; when they follow none, the nearby shops in the same cards ([homeFeaturedStores] order) under a
+/// "Nearby Shops" heading. [isFollowed] reads the live follow state (taps this session win over the
+/// server's snapshot). Shops without a slug cannot be opened and are left out. At most [max].
+({bool followed, List<StoreData> stores}) homeShopsPick(
+  List<StoreData> stores, {
+  required bool Function(StoreData store) isFollowed,
+  int max = 4,
+}) {
+  final openable = stores.where((s) => (s.slug ?? '').isNotEmpty).toList();
+  final followed = openable.where(isFollowed).take(max).toList();
+  if (followed.isNotEmpty) return (followed: true, stores: followed);
+  return (followed: false, stores: homeFeaturedStores(openable, max: max));
+}
+
+/// What one home list (nearby shops, market categories) has said so far.
+enum HomeListStatus {
+  /// Not fetched for this build (single-vendor apps have no nearby shops).
+  unused,
+  loading,
+  failed,
+  empty,
+  some,
+}
+
+/// What the home page shows under the search bar.
+enum HomeAvailability {
+  /// The banner and sections (each hides itself while empty).
+  served,
+
+  /// Still waiting for the lists that say whether anything serves this place.
+  loading,
+
+  /// "We're not here yet": the zone-scoped lists answered and none has anything here.
+  notServed,
+}
+
+/// The zone check of the 15 Dec 2026 home. The old home asked `featured-sections` (the only endpoint that
+/// failed outside a delivery zone); that call is gone, so the two zone-scoped lists the home still loads
+/// decide: anything in either = served; nothing yet but one still loading = loading; one answered empty and
+/// none has anything = not served (the same rule as the Stores and Markets tabs). Failures alone (network)
+/// never claim "not here": the page stays up and pull-to-refresh tries again.
+HomeAvailability homeAvailability({required HomeListStatus stores, required HomeListStatus markets}) {
+  final both = [stores, markets];
+  if (both.contains(HomeListStatus.some)) return HomeAvailability.served;
+  if (both.contains(HomeListStatus.loading)) return HomeAvailability.loading;
+  if (both.contains(HomeListStatus.empty)) return HomeAvailability.notServed;
+  return HomeAvailability.served;
+}

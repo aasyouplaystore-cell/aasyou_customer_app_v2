@@ -4519,6 +4519,111 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chooseYourLocationDescription =>
       'अपने पास के मार्केट, दुकानें और प्रोडक्ट देखने के लिए डिलीवरी लोकेशन चुनें।';
+
+  @override
+  String get homeFollowedShopsSubtitle => 'आपकी सेव और फ़ॉलो की हुई दुकानें';
+
+  @override
+  String get homeNearbyShops => 'आस-पास की दुकानें';
+
+  @override
+  String get homeNearbyShopsSubtitle => 'आपकी लोकेशन के पास की दुकानें';
+
+  @override
+  String get homeVoiceSearch => 'बोलकर खोजें';
+
+  @override
+  String get navScanAndGo => 'स्कैन ऐंड गो';
+
+  @override
+  String get scanGoSubtitle =>
+      'QR स्कैन करें, दुकान देखें, खरीदारी करें और समय बचाएँ';
+
+  @override
+  String get scanGoCaption =>
+      'दुकान का QR कोड स्कैन करें और तुरंत दुकान, प्रोडक्ट और ऑफ़र देखें';
+
+  @override
+  String get scanGoOr => 'या';
+
+  @override
+  String get scanGoEnterCode => 'दुकान का कोड डालें';
+
+  @override
+  String get scanGoEnterCodeSub => 'कोड से दुकान खोलें';
+
+  @override
+  String get scanGoNearby => 'पास की दुकानें खोजें';
+
+  @override
+  String get scanGoNearbySub => 'आपके आस-पास की दुकानें देखें';
+
+  @override
+  String get scanGoHistory => 'स्कैन हिस्ट्री';
+
+  @override
+  String get scanGoHistorySub => 'हाल के स्कैन देखें';
+
+  @override
+  String get scanGoPromoTitle => 'स्कैन • शॉप • सेव';
+
+  @override
+  String get scanGoPromoSub => 'लोकल खरीदारी का तेज़ और स्मार्ट तरीका';
+
+  @override
+  String get scanGoTorch => 'टॉर्च';
+
+  @override
+  String get scanGoGallery => 'फ़ोटो से स्कैन करें';
+
+  @override
+  String get scanGoCameraDenied =>
+      'दुकान का QR स्कैन करने के लिए कैमरा की अनुमति दें';
+
+  @override
+  String get scanGoAllowCamera => 'कैमरा की अनुमति दें';
+
+  @override
+  String get scanGoCameraUnavailable =>
+      'कैमरा उपलब्ध नहीं है। दुकान का कोड डालें।';
+
+  @override
+  String get scanGoUnknownCode => 'यह AasYou की दुकान का QR कोड नहीं है।';
+
+  @override
+  String get scanGoIdOnlyCode =>
+      'इस कोड में सिर्फ़ दुकान का नंबर है। दुकान का QR स्कैन करें या उसका कोड डालें।';
+
+  @override
+  String get scanGoShopNotFound =>
+      'दुकान नहीं मिली। कोड जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get scanGoNoCodeInPhoto => 'इस फ़ोटो में कोई QR कोड नहीं मिला।';
+
+  @override
+  String get scanGoCodeHint => 'दुकान का कोड, जैसे sharma-kirana-store';
+
+  @override
+  String get scanGoOpenShop => 'दुकान खोलें';
+
+  @override
+  String get scanGoFinding => 'दुकान ढूँढ रहे हैं…';
+
+  @override
+  String get scanGoHistoryEmpty => 'अभी कोई स्कैन नहीं';
+
+  @override
+  String get scanGoHistoryEmptySub =>
+      'जो दुकानें आप स्कैन करेंगे या कोड से खोलेंगे, वे यहाँ दिखेंगी।';
+
+  @override
+  String get scanGoClearHistory => 'हिस्ट्री मिटाएँ';
+
+  @override
+  String scanGoScannedOn(String date) {
+    return '$date को स्कैन किया';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -9061,4 +9166,109 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get chooseYourLocationDescription =>
       'Apne paas ke market, dukaanein aur products dekhne ke liye delivery location chuno.';
+
+  @override
+  String get homeFollowedShopsSubtitle => 'Aapki saved aur followed dukaanein';
+
+  @override
+  String get homeNearbyShops => 'Aas-paas ki dukaanein';
+
+  @override
+  String get homeNearbyShopsSubtitle => 'Aapki location ke paas ki dukaanein';
+
+  @override
+  String get homeVoiceSearch => 'Bolkar search karo';
+
+  @override
+  String get navScanAndGo => 'Scan & Go';
+
+  @override
+  String get scanGoSubtitle =>
+      'QR scan karo, dukaan dekho, shopping karo aur time bachao';
+
+  @override
+  String get scanGoCaption =>
+      'Dukaan ka QR code scan karo aur turant dukaan, products aur offers dekho';
+
+  @override
+  String get scanGoOr => 'YA';
+
+  @override
+  String get scanGoEnterCode => 'Shop Code daalo';
+
+  @override
+  String get scanGoEnterCodeSub => 'Code se dukaan kholo';
+
+  @override
+  String get scanGoNearby => 'Paas ki dukaanein dhoondo';
+
+  @override
+  String get scanGoNearbySub => 'Aas-paas ki dukaanein dekho';
+
+  @override
+  String get scanGoHistory => 'Scan History';
+
+  @override
+  String get scanGoHistorySub => 'Haal ke scans dekho';
+
+  @override
+  String get scanGoPromoTitle => 'Scan • Shop • Save';
+
+  @override
+  String get scanGoPromoSub => 'Local shopping ka tez aur smart tareeka';
+
+  @override
+  String get scanGoTorch => 'Torch';
+
+  @override
+  String get scanGoGallery => 'Photo se scan karo';
+
+  @override
+  String get scanGoCameraDenied =>
+      'Shop QR scan karne ke liye camera ki permission do';
+
+  @override
+  String get scanGoAllowCamera => 'Camera allow karo';
+
+  @override
+  String get scanGoCameraUnavailable =>
+      'Camera available nahi hai. Shop code daal do.';
+
+  @override
+  String get scanGoUnknownCode => 'Ye AasYou dukaan ka QR code nahi hai.';
+
+  @override
+  String get scanGoIdOnlyCode =>
+      'Is code mein sirf dukaan ka number hai. Dukaan ka QR scan karo ya uska shop code daalo.';
+
+  @override
+  String get scanGoShopNotFound =>
+      'Dukaan nahi mili. Code check karke dobara try karo.';
+
+  @override
+  String get scanGoNoCodeInPhoto => 'Is photo mein koi QR code nahi mila.';
+
+  @override
+  String get scanGoCodeHint => 'Shop code, jaise sharma-kirana-store';
+
+  @override
+  String get scanGoOpenShop => 'Dukaan kholo';
+
+  @override
+  String get scanGoFinding => 'Dukaan dhoondh rahe hain…';
+
+  @override
+  String get scanGoHistoryEmpty => 'Abhi koi scan nahi';
+
+  @override
+  String get scanGoHistoryEmptySub =>
+      'Jo dukaanein aap scan karoge ya code se khologe, wo yahan dikhengi.';
+
+  @override
+  String get scanGoClearHistory => 'History clear karo';
+
+  @override
+  String scanGoScannedOn(String date) {
+    return '$date ko scan kiya';
+  }
 }

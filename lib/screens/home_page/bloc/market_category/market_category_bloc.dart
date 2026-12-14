@@ -68,7 +68,7 @@ class HomeMarketCategoriesBloc
             categoryData: categoryData,
             hasReachedMax: hasReachedMax,
           ));
-          await _loadSubMarkets(generation, emit);
+          if (event.loadSubMarkets) await _loadSubMarkets(generation, emit);
         } else {
           emit(HomeMarketCategoriesFailed(
             error: (response['message'] ?? 'Failed to load market categories')

@@ -13,7 +13,7 @@ import 'package:aasyou/screens/home_page/bloc/market_category/market_category_bl
 import 'package:aasyou/screens/home_page/bloc/market_category/market_category_event.dart';
 import 'package:aasyou/screens/home_page/bloc/market_category/market_category_state.dart';
 import 'package:aasyou/screens/home_page/repo/market_category_repo.dart';
-import 'package:aasyou/screens/home_page/widgets/sections/home_market_categories_section.dart';
+import 'package:aasyou/screens/home_page/widgets/sections/home_market_strip_section.dart';
 import 'package:aasyou/screens/market_category_list_page/bloc/all_market_categories_bloc/all_market_categories_bloc.dart';
 import 'package:aasyou/screens/market_category_list_page/bloc/all_market_categories_bloc/all_market_categories_event.dart';
 import 'package:aasyou/screens/market_category_list_page/bloc/all_market_categories_bloc/all_market_categories_state.dart';
@@ -373,9 +373,13 @@ void main() {
     testWidgets('Home: served shows the sections, fetched for the header location', (tester) async {
       await _open(tester, ShotScreen.home);
       _expectNoLocationState('home');
-      expect(find.byType(HomeMarketTile), findsWidgets);
+      expect(find.byType(HomeMarketStripCard), findsWidgets);
       _expectHeaderCoordinates('market-categories');
-      _expectHeaderCoordinates('featured-sections');
+      _expectHeaderCoordinates('delivery-zone/stores');
+      // Home of 15 Dec 2026: no feature-section products and no sub-markets any more.
+      expect(_requests('featured-sections'), isEmpty);
+      expect(ShotWorld.backend.requests.where((r) => r.apiPath.startsWith('market-categories/sub-categories')),
+          isEmpty);
       await _close(tester);
     });
 
