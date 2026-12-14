@@ -5,8 +5,6 @@ import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:aasyou/widgets/ds/ds_l10n.dart';
 import '../../../bloc/theme_bloc/theme_bloc.dart';
 import '../../../bloc/theme_bloc/theme_event.dart';
-import '../../../config/theme.dart';
-import '../../../utils/theme_switcher_provider.dart';
 
 class AppearanceBottomSheet {
   static void show(BuildContext context) {
@@ -24,11 +22,11 @@ class _AppearanceSheetContent extends StatelessWidget {
   final BuildContext parentContext;
 
   void _applyTheme(BuildContext context, ThemeMode mode) {
-    final brightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    // ThemeBloc drives MaterialApp.themeMode, which switches (and animates) the theme. The old extra
+    // ThemeSwitcherProvider.changeTheme call needs an animated_theme_switcher ThemeProvider above the app,
+    // which was never installed: it threw a null check on every pick and left this sheet open
+    // (Crashlytics ThemeModelInheritedNotifier.of).
     context.read<ThemeBloc>().add(ThemeChanged(mode));
-    ThemeSwitcherProvider.maybeOf(parentContext)
-        ?.changeTheme(AppTheme.resolveFromMode(mode, brightness));
     Navigator.of(context).pop();
   }
 

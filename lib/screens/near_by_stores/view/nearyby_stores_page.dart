@@ -131,7 +131,9 @@ class _NearbyStoresPageState extends State<NearbyStoresPage> {
     _debounceTimer?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
-    _bloc.close();
+    // _bloc is the app-wide NearByStoreBloc (global_bloc_providers.dart); its BlocProvider owns and closes it.
+    // Closing it here killed it for the next visit of this tab and for Home: "Cannot add new events after
+    // calling close" on the next search/fetch (Crashlytics 06aae1e9).
     super.dispose();
   }
 

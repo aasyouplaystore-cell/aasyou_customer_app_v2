@@ -88,19 +88,20 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
   }
 
   Future<void> _getCurrentLocation() async {
+    // The user can close the sheet while GPS / geocoding is still running (up to 25s): every step after an
+    // await checks [mounted] first - setState on a closed sheet is a null-check crash in release builds.
     setState(() {
       _isLoadingCurrentLocation = true;
     });
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!mounted) return;
       if (!serviceEnabled) {
         setState(() {
           _isLoadingCurrentLocation = false;
         });
-        if(mounted) {
-          _showErrorSnackBar(AppLocalizations.of(context)!.enableLocation);
-        }
+        _showErrorSnackBar(AppLocalizations.of(context)!.enableLocation);
         return;
       }
 
@@ -108,15 +109,14 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
+      if (!mounted) return;
 
       if (permission == LocationPermission.deniedForever ||
           permission == LocationPermission.denied) {
         setState(() {
           _isLoadingCurrentLocation = false;
         });
-        if(mounted) {
-          _showErrorSnackBar(AppLocalizations.of(context)!.permissionDenied);
-        }
+        _showErrorSnackBar(AppLocalizations.of(context)!.permissionDenied);
         return;
       }
 
@@ -157,10 +157,12 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
         _currentLocationAddress = AppLocales.current.currentLocation;
       }
 
+      if (!mounted) return;
       setState(() {
         _isLoadingCurrentLocation = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoadingCurrentLocation = false;
       });
@@ -301,6 +303,9 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
         ),
       );
 
+      // The sheet may have been closed while the request ran.
+      if (!mounted) return;
+
       if (response.statusCode == 200) {
         final data = response.data as Map<String, dynamic>;
 
@@ -330,10 +335,11 @@ class _LocationBottomSheetState extends State<LocationBottomSheet>
         _showErrorSnackBar(AppLocales.current.shopFailedToFetchLocationDetails(response.statusCode ?? 0));
       }
     } catch (e) {
+      log('Place details error: $e');
+      if (!mounted) return;
       setState(() {
         _isSearching = false;
       });
-      log('Place details error: $e');
       _showErrorSnackBar(AppLocales.current.shopErrorFetchingDetails('$e'));
     }
   }

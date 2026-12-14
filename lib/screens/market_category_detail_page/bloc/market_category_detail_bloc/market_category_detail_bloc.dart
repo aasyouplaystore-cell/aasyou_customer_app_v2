@@ -52,10 +52,7 @@ class MarketCategoryDetailBloc
         ],
       ];
       for (final url in urls) {
-        if (url != null && url.isNotEmpty) {
-          // ignore: discarded_futures
-          customCacheManager.downloadFile(url);
-        }
+        prefetchImage(url);
       }
 
       if (parsed.success == true) {

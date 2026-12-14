@@ -60,7 +60,7 @@ class _DashboardState extends State<Dashboard>
       value: 1.0, // start visible
     );
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/launcher_icon');
     DarwinInitializationSettings initializationSettingsDarwin =
         const DarwinInitializationSettings(
       requestAlertPermission: true,

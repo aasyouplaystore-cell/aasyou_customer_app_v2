@@ -147,7 +147,8 @@ class _HomePageState extends State<HomePage>
         _applyHomeGeneralSettingsToAppBar();
       }
       if (!_isImageEmpty && backgroundImagePath.isNotEmpty) {
-        precacheImage(NetworkImage(backgroundImagePath), context);
+        // Warm-up only: a failed download must not reach FlutterError.onError (recorded as fatal).
+        precacheImage(NetworkImage(backgroundImagePath), context, onError: (_, __) {});
       }
     });
   }
@@ -680,7 +681,8 @@ class _HomePageState extends State<HomePage>
                     for (final category in state.categoryData) {
                       final banner = category.banner ?? '';
                       if (banner.startsWith('http')) {
-                        precacheImage(NetworkImage(banner), context);
+                        // Warm-up only: a failed download is not a crash.
+                        precacheImage(NetworkImage(banner), context, onError: (_, __) {});
                       }
                     }
                   });

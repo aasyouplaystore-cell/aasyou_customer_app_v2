@@ -154,11 +154,14 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
     if (deliveryBoyId == null) return const SizedBox.shrink();
 
     Future<void> openFeedbackSheet() async {
+      // Resolved once, here: the sheet builder re-runs on every sheet rebuild (keyboard, insets), and by then
+      // this card's context can already be unmounted (the order reloads) - a read there is a null-check crash.
+      final feedbackBloc = context.read<DeliveryBoyFeedbackBloc>();
       final result = await (dsSheetAsDialog(context)
           ? showDsDialogSheet<bool>(
         context,
         builder: (_) => BlocProvider.value(
-          value: context.read<DeliveryBoyFeedbackBloc>(),
+          value: feedbackBloc,
           child: DeliveryBoyFeedbackSheet(
             orderSlug: widget.orderSlug,
             orderId: widget.orderId,
@@ -175,7 +178,7 @@ class _RateYourExpPageState extends State<RateYourExpPage> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => BlocProvider.value(
-          value: context.read<DeliveryBoyFeedbackBloc>(),
+          value: feedbackBloc,
           child: DeliveryBoyFeedbackSheet(
             orderSlug: widget.orderSlug,
             orderId: widget.orderId,
@@ -377,11 +380,15 @@ class StoreCartSection extends StatelessWidget {
         return;
       }
 
+      // Resolved once, here: the sheet builder re-runs on every sheet rebuild (keyboard, insets), and by then
+      // this section's context can already be unmounted (the order reloads) - a read there is a null-check
+      // crash (Crashlytics 602ee296).
+      final feedbackBloc = context.read<SellerFeedbackBloc>();
       final result = await (dsSheetAsDialog(context)
           ? showDsDialogSheet<bool>(
         context,
         builder: (_) => BlocProvider.value(
-          value: context.read<SellerFeedbackBloc>(),
+          value: feedbackBloc,
           child: SellerFeedbackSheet(
             orderSlug: orderSlug,
             storeName: storeName,
@@ -399,7 +406,7 @@ class StoreCartSection extends StatelessWidget {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => BlocProvider.value(
-          value: context.read<SellerFeedbackBloc>(),
+          value: feedbackBloc,
           child: SellerFeedbackSheet(
             orderSlug: orderSlug,
             storeName: storeName,

@@ -180,10 +180,8 @@ class HomeMarketCategoriesBloc
         c.image,
       ];
       for (final url in urls) {
-        if (url != null && url.isNotEmpty) {
-          // Fire-and-forget – mirrors CategoryBloc behavior.
-          customCacheManager.downloadFile(url);
-        }
+        // Fire-and-forget, failures dropped – mirrors CategoryBloc behavior.
+        prefetchImage(url);
       }
     }
   }

@@ -38,9 +38,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState>{
           category.image,
         ];
         for (var url in urls) {
-          if (url?.isNotEmpty == true) {
-            customCacheManager.downloadFile(url!);
-          }
+          prefetchImage(url);
         }
       }
 
