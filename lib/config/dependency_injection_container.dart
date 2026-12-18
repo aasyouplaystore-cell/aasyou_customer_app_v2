@@ -78,6 +78,7 @@ import '../services/ad_tracking/ad_tracking_service.dart';
 import '../services/ad_tracking/api_ad_tracking_service.dart';
 import '../services/referral_attribution_service.dart';
 import '../services/store_referral/store_install_referrer.dart';
+import '../services/store_referral/store_referral_events.dart';
 import '../services/store_referral/store_referral_service.dart';
 import '../services/user_cart/user_cart_local.dart';
 import '../services/user_cart/user_cart_remote.dart';
@@ -97,6 +98,7 @@ void setupLocator() {
   // Store QR referral (G3): pending ref + Play install referrer.
   getIt.registerLazySingleton(() => StoreReferralService());
   getIt.registerLazySingleton(() => StoreInstallReferrer());
+  getIt.registerLazySingleton(() => StoreReferralEvents());
 
   // ── Core Blocs ──
   getIt.registerLazySingleton(() => UserDataBloc());

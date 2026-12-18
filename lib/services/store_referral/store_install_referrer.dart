@@ -17,6 +17,11 @@ typedef InstallReferrerReader = Future<String?> Function();
 /// Android only (iOS has no install referrer: no-op). Never throws and never
 /// waits longer than [timeout]: the Play service can hang, and the app start
 /// must not.
+///
+/// #266: a read that fails or times out (the Play service is often busy on
+/// the very first launch right after the install) is tried again on the next
+/// launches, [maxReadAttempts] reads in all, instead of being given up after
+/// one try. A read that answers (with or without a referrer) is final.
 class StoreInstallReferrer {
   StoreInstallReferrer({
     StoreReferralPrefs? prefs,
@@ -29,15 +34,24 @@ class StoreInstallReferrer {
   final InstallReferrerReader _reader;
   final Duration timeout;
 
-  /// The store referral this install came from, the first time it is asked
+  /// Reads tried per install, across launches, before giving up.
+  static const int maxReadAttempts = StoreInstallReferrerLimits.maxReadAttempts;
+
+  /// The store referral this install came from, the first time it is read
   /// on this install; null afterwards and for every other install.
   Future<StoreReferrerTarget?> readOnce() async {
     try {
       if (await _prefs.isInstallReferrerChecked()) return null;
-      // Marked before reading: a plugin that crashes or hangs must not be
-      // retried on every launch.
-      await _prefs.markInstallReferrerChecked();
+      final attempts = await _prefs.installReferrerAttempts();
+      if (attempts >= maxReadAttempts) {
+        await _prefs.markInstallReferrerChecked();
+        return null;
+      }
+      // Counted before reading: a plugin that crashes or hangs is retried on
+      // a later launch, never more than maxReadAttempts times in all.
+      await _prefs.setInstallReferrerAttempts(attempts + 1);
       final raw = await _reader().timeout(timeout);
+      await _prefs.markInstallReferrerChecked();
       return StoreReferralLink.parseInstallReferrer(raw);
     } catch (_) {
       return null;

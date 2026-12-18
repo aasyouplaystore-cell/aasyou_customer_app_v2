@@ -7,6 +7,7 @@ import 'package:aasyou/model/user_data_model/user_data_model.dart';
 import 'package:aasyou/screens/store_follow/bloc/store_follow_bloc.dart';
 import 'package:aasyou/screens/store_follow/repo/store_follow_repo.dart';
 import 'package:aasyou/services/store_referral/store_install_referrer.dart';
+import 'package:aasyou/services/store_referral/store_referral_events.dart';
 import 'package:aasyou/services/store_referral/store_referral_link.dart';
 import 'package:aasyou/services/store_referral/store_referral_prefs.dart';
 import 'package:aasyou/services/store_referral/store_referral_repository.dart';
@@ -39,6 +40,15 @@ class _MemoryPrefs implements StoreReferralPrefs {
   @override
   Future<void> markInstallReferrerChecked() async =>
       installReferrerChecked = true;
+
+  int installReferrerReadAttempts = 0;
+
+  @override
+  Future<int> installReferrerAttempts() async => installReferrerReadAttempts;
+
+  @override
+  Future<void> setInstallReferrerAttempts(int value) async =>
+      installReferrerReadAttempts = value;
 }
 
 class _Harness {
@@ -438,14 +448,61 @@ void main() {
       expect(await throwing.readOnce(), isNull);
 
       final prefs = _MemoryPrefs();
+      var reads = 0;
       final hanging = StoreInstallReferrer(
         prefs: prefs,
-        reader: () => Completer<String?>().future,
+        reader: () {
+          reads++;
+          return Completer<String?>().future;
+        },
         timeout: const Duration(milliseconds: 20),
       );
-      expect(await hanging.readOnce(), isNull);
+      // #266: one read per launch, given up after maxReadAttempts launches.
+      for (var launch = 0; launch < 5; launch++) {
+        expect(await hanging.readOnce(), isNull);
+      }
+      expect(reads, StoreInstallReferrer.maxReadAttempts);
       expect(prefs.installReferrerChecked, isTrue,
           reason: 'a hanging service is not asked again on every launch');
+    });
+
+    test('#266: a busy Play service on the first launch is read again later',
+        () async {
+      final prefs = _MemoryPrefs();
+      var reads = 0;
+      final reader = StoreInstallReferrer(
+        prefs: prefs,
+        reader: () async {
+          reads++;
+          if (reads == 1) throw Exception('SERVICE_UNAVAILABLE');
+          return 'aasyou_ref=st6&store=brd-super-mart-1';
+        },
+      );
+      expect(await reader.readOnce(), isNull); // first launch: service busy
+      expect(prefs.installReferrerChecked, isFalse);
+
+      final second = await reader.readOnce(); // next launch
+      expect(second!.ref.code, 'st6');
+      expect(second.storeSlug, 'brd-super-mart-1');
+      expect(prefs.installReferrerChecked, isTrue);
+      expect(await reader.readOnce(), isNull);
+      expect(reads, 2);
+    });
+
+    test('an answer without a store referrer is final', () async {
+      final prefs = _MemoryPrefs();
+      var reads = 0;
+      final reader = StoreInstallReferrer(
+        prefs: prefs,
+        reader: () async {
+          reads++;
+          return null;
+        },
+      );
+      expect(await reader.readOnce(), isNull);
+      expect(await reader.readOnce(), isNull);
+      expect(reads, 1);
+      expect(prefs.installReferrerChecked, isTrue);
     });
 
     test('organic installs give nothing', () async {
@@ -454,6 +511,30 @@ void main() {
         reader: () async => 'utm_source=google-play&utm_medium=organic',
       );
       expect(await reader.readOnce(), isNull);
+    });
+  });
+
+  group('StoreReferralEvents (#266 shop QR funnel)', () {
+    test('sends each step once per store per app session', () async {
+      final sent = <String>[];
+      final events = StoreReferralEvents(
+        send: (code, event) async => sent.add('$event:$code'),
+      );
+      final st6 = StoreRef.tryParse('st6')!;
+      await events.report(st6, StoreReferralEvents.appInstall);
+      await events.report(st6, StoreReferralEvents.appOpen);
+      await events.report(st6, StoreReferralEvents.appOpen);
+      await events.report(StoreRef.tryParse('ST9')!, StoreReferralEvents.appOpen);
+      await events.report(st6, 'web_open'); // not an app step
+      expect(sent, ['app_install:st6', 'app_open:st6', 'app_open:st9']);
+    });
+
+    test('a failure or a hang never reaches the caller', () async {
+      final failing = StoreReferralEvents(
+        send: (code, event) async => throw Exception('offline'),
+      );
+      await failing.report(
+          StoreRef.tryParse('st6')!, StoreReferralEvents.appInstall);
     });
   });
 
@@ -488,6 +569,10 @@ void main() {
 
       await prefs.markInstallReferrerChecked();
       expect(await prefs.isInstallReferrerChecked(), isTrue);
+
+      expect(await prefs.installReferrerAttempts(), 0);
+      await prefs.setInstallReferrerAttempts(2);
+      expect(await prefs.installReferrerAttempts(), 2);
     });
 
     test('a value it did not write reads as nothing', () async {

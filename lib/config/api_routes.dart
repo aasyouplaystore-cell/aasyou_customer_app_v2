@@ -162,4 +162,9 @@ class ApiRoutes {
   // plus a follow of that store (sanctum, customer only).
   static String storeReferralApi =
       '${AppConstant.baseUrl}user/store-referral';
+
+  // #266 shop QR funnel: POST {"ref": "st123", "event": "app_open" |
+  // "app_install"} (public, stats only).
+  static String storeReferralEventApi =
+      '${AppConstant.baseUrl}store-referral/event';
 }

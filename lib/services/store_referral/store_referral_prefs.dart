@@ -54,6 +54,10 @@ abstract class StoreReferralPrefs {
   /// True once the Play install referrer has been read on this install.
   Future<bool> isInstallReferrerChecked();
   Future<void> markInstallReferrerChecked();
+
+  /// Install referrer reads tried so far that did not answer (#266).
+  Future<int> installReferrerAttempts();
+  Future<void> setInstallReferrerAttempts(int value);
 }
 
 /// Backed by the `AppPrefsBox` Hive box the app already uses for simple
@@ -66,6 +70,8 @@ class HiveStoreReferralPrefs implements StoreReferralPrefs {
   static const String _pendingKey = 'pendingStoreReferral';
   static const String _installReferrerCheckedKey =
       'storeInstallReferrerChecked';
+  static const String _installReferrerAttemptsKey =
+      'storeInstallReferrerAttempts';
 
   Future<Box> _box() => Hive.openBox(boxName);
 
@@ -110,4 +116,29 @@ class HiveStoreReferralPrefs implements StoreReferralPrefs {
       await (await _box()).put(_installReferrerCheckedKey, true);
     } catch (_) {}
   }
+
+  @override
+  Future<int> installReferrerAttempts() async {
+    try {
+      final value = (await _box()).get(_installReferrerAttemptsKey);
+      return value is int && value >= 0 ? value : 0;
+    } catch (_) {
+      // Unknown: treat as used up so a broken box never re-reads forever.
+      return StoreInstallReferrerLimits.maxReadAttempts;
+    }
+  }
+
+  @override
+  Future<void> setInstallReferrerAttempts(int value) async {
+    try {
+      await (await _box()).put(_installReferrerAttemptsKey, value);
+    } catch (_) {}
+  }
+}
+
+/// Shared with StoreInstallReferrer without importing the plugin here.
+class StoreInstallReferrerLimits {
+  StoreInstallReferrerLimits._();
+
+  static const int maxReadAttempts = 3;
 }

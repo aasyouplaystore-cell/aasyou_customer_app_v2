@@ -10,6 +10,7 @@ import 'package:aasyou/screens/parcel_track/parcel_tracking.dart';
 import 'package:aasyou/screens/wishlist_page/model/wishlist_share_model.dart';
 import 'package:aasyou/services/referral_attribution_service.dart';
 import 'package:aasyou/services/store_referral/store_install_referrer.dart';
+import 'package:aasyou/services/store_referral/store_referral_events.dart';
 import 'package:aasyou/services/store_referral/store_referral_link.dart';
 import 'package:aasyou/services/store_referral/store_referral_service.dart';
 import 'config/global.dart';
@@ -120,7 +121,10 @@ class AppLinksDeepLink {
       isStoreLink = linkStoreSlug != null && linkStoreSlug.isNotEmpty;
       if (isStoreLink) {
         final StoreRef? storeRef = StoreReferralLink.refFromStoreLink(uri);
-        if (storeRef != null) unawaited(_captureStoreRef(storeRef));
+        if (storeRef != null) {
+          unawaited(_captureStoreRef(storeRef));
+          unawaited(_reportStoreRefEvent(storeRef, StoreReferralEvents.appOpen));
+        }
       }
     } catch (_) {
       // A link we cannot read still goes through the routing below.
@@ -343,6 +347,13 @@ class AppLinksDeepLink {
     }
   }
 
+  /// Counts a shop QR funnel step for the shop's stats (#266). Best effort.
+  Future<void> _reportStoreRefEvent(StoreRef ref, String event) async {
+    try {
+      await GetIt.instance<StoreReferralEvents>().report(ref, event);
+    } catch (_) {}
+  }
+
   /// Reads the Play install referrer once per install. A store QR referral
   /// in it is kept like a link's `ref`; with [allowNavigation] that store's
   /// page opens on top of Home. Never throws, never blocks start-up.
@@ -352,6 +363,8 @@ class AppLinksDeepLink {
     try {
       final target = await GetIt.instance<StoreInstallReferrer>().readOnce();
       if (target == null) return;
+      unawaited(
+          _reportStoreRefEvent(target.ref, StoreReferralEvents.appInstall));
       await _captureStoreRef(target.ref);
 
       final String? slug = target.storeSlug;
