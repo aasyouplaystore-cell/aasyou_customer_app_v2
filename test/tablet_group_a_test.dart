@@ -222,9 +222,9 @@ void main() {
       await close(tester);
     });
 
-    // Home of 15 Dec 2026: market categories are one horizontal strip (four cards across a phone, wider-capped
-    // cards and more of them on tablets), every card on the same row.
-    testWidgets('home: market categories in one strip, four across a phone, capped card width on tablets',
+    // Home of 15 Dec 2026: market categories are one horizontal strip (about two cards across a phone since the
+    // 23 Dec mockup, wider-capped cards and more of them on tablets), every card on the same row.
+    testWidgets('home: market categories in one strip, two across a phone, capped card width on tablets',
         (tester) async {
       for (final size in [_land, _port, _phone]) {
         await open(tester, ShotScreen.home, size);
@@ -233,7 +233,7 @@ void main() {
         final tops = {for (var i = 0; i < cards.evaluate().length; i++) tester.getTopLeft(cards.at(i)).dy};
         expect(tops, hasLength(1), reason: '$size: one row');
         final width = tester.getSize(cards.first).width;
-        expect(width, lessThanOrEqualTo(150), reason: '$size');
+        expect(width, lessThanOrEqualTo(220), reason: '$size');
         if (size == _phone) expect(width, closeTo(homeMarketCardWidth(_phone.width), 0.5));
         await close(tester);
       }

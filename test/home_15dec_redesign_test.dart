@@ -135,11 +135,61 @@ void main() {
   });
 
   group('market strip picks', () {
-    test('four cards across a phone, clamped on tiny phones and tablets', () {
+    // Owner's mockup (23 Dec 2026): about two cards across a phone, a sliver of the third peeking in.
+    test('two cards across a phone (third peeking), clamped on tiny phones and tablets', () {
       final phone = homeMarketCardWidth(412);
-      expect(phone * 4 + 3 * 10 + 32, closeTo(412, 0.01));
-      expect(homeMarketCardWidth(320), 84);
-      expect(homeMarketCardWidth(1200), 150);
+      expect(phone * 2.15 + 12 + 32, closeTo(412, 0.01));
+      expect(phone * 2 + 12 + 16, lessThan(412), reason: 'two whole cards fit');
+      expect(homeMarketCardWidth(320), greaterThanOrEqualTo(128));
+      expect(homeMarketCardWidth(300), 128);
+      expect(homeMarketCardWidth(1200), 220);
+    });
+
+    test('card height: a little under square, 140-180dp', () {
+      expect(homeMarketCardHeight(homeMarketCardWidth(412)), closeTo(homeMarketCardWidth(412) * 0.92, 0.01));
+      expect(homeMarketCardHeight(128), 140);
+      expect(homeMarketCardHeight(220), 180);
+    });
+
+    test('hex colours: #RGB, #RRGGBB, #AARRGGBB; junk is null', () {
+      expect(homeParseHexColor('#FDE6D8'), const Color(0xFFFDE6D8));
+      expect(homeParseHexColor('fde6d8'), const Color(0xFFFDE6D8));
+      expect(homeParseHexColor('#abc'), const Color(0xFFAABBCC));
+      expect(homeParseHexColor('#80FDE6D8'), const Color(0x80FDE6D8));
+      for (final bad in [null, '', '#', '#12345', 'red', '#GGGGGG', 'rgb(1,2,3)']) {
+        expect(homeParseHexColor(bad), isNull, reason: '$bad');
+      }
+    });
+
+    MarketCategoryData colored({String? type, String? bg, String? font}) => MarketCategoryData.fromJson({
+          'id': 1,
+          'title': 'Big Market',
+          'slug': 'big-market',
+          'background_type': type,
+          'background_color': bg ?? '',
+          'font_color': font ?? '',
+        });
+
+    test('card colours: admin solid colour, else the pastel palette by position', () {
+      expect(homeMarketCardColors(colored(type: 'color', bg: '#E3F5E1'), 0).background, const Color(0xFFE3F5E1));
+      // No type / image type: the hidden colour picker's value is ignored.
+      expect(homeMarketCardColors(colored(bg: '#000000'), 0).background, kHomeMarketCardPalette[0]);
+      expect(homeMarketCardColors(colored(type: 'image', bg: '#000000'), 1).background, kHomeMarketCardPalette[1]);
+      expect(homeMarketCardColors(colored(type: 'color', bg: 'oops'), 2).background, kHomeMarketCardPalette[2]);
+      expect(homeMarketCardColors(colored(), kHomeMarketCardPalette.length + 3).background, kHomeMarketCardPalette[3]);
+      expect(kHomeMarketCardPalette.first, const Color(0xFFFDE6D8), reason: 'peach first, as in the mockup');
+      expect(kHomeMarketCardPalette[1], const Color(0xFFE3F5E1), reason: 'then mint');
+    });
+
+    test('name colour: admin font colour, else near-black; never unreadable on the card', () {
+      expect(homeMarketCardColors(colored(), 0).ink, kHomeMarketCardInk);
+      expect(homeMarketCardColors(colored(font: '#7A2E0E'), 0).ink, const Color(0xFF7A2E0E));
+      // A white font kept from the old dark-photo design would vanish on a pastel: near-black instead.
+      expect(homeMarketCardColors(colored(font: '#FFFFFF'), 0).ink, kHomeMarketCardInk);
+      // An admin's dark card with no font colour: white reads, near-black would not.
+      expect(homeMarketCardColors(colored(type: 'color', bg: '#1B1B1B'), 0).ink, Colors.white);
+      expect(
+          homeMarketCardColors(colored(type: 'color', bg: '#1B1B1B', font: '#FFD54F'), 0).ink, const Color(0xFFFFD54F));
     });
 
     test('icons follow the market name', () {
@@ -231,7 +281,7 @@ void main() {
         final markets = kShotMarkets.where((m) => m.parentId == null).map(_market).toList();
         await pumpKit(tester, b,
             child: Row(children: [
-              for (var i = 0; i < 3; i++)
+              for (var i = 0; i < 2; i++)
                 SizedBox(
                   width: homeMarketCardWidth(412),
                   height: 150,
@@ -241,6 +291,64 @@ void main() {
         await tester.tap(find.text(markets[1].title!));
         expect(opened, [markets[1].slug]);
         expect(tester.takeException(), isNull);
+      });
+
+      // Owner's mockup (23 Dec 2026): name + thin arrow at the top start, the picture's corner at the
+      // bottom end, the card in the market's colour; safe on a 320dp phone and with long / Hindi names.
+      testWidgets('market strip card: name and arrow top-left on the card colour, 2 lines at most', (tester) async {
+        final markets = [
+          MarketCategoryData.fromJson({
+            'id': 1,
+            'title': 'Pashu Aahar',
+            'slug': 'pashu-aahar',
+            'image': '',
+            'background_type': 'color',
+            'background_color': '#E3F5E1',
+            'font_color': '',
+          }),
+          MarketCategoryData.fromJson({
+            'id': 2,
+            'title': 'पशु आहार और चारा बाज़ार बहुत लंबा नाम',
+            'slug': 'hindi',
+            'image': '',
+            'background_type': null,
+            'background_color': '#000000',
+            'font_color': '#000000',
+          }),
+        ];
+        for (final screen in [320.0, 412.0, 800.0]) {
+          final w = homeMarketCardWidth(screen), h = homeMarketCardHeight(w);
+          await pumpKit(tester, b,
+              size: Size(screen, 915),
+              child: Row(children: [
+                for (var i = 0; i < markets.length; i++)
+                  SizedBox(
+                    width: w,
+                    height: h,
+                    child: HomeMarketStripCard(market: markets[i], index: i, onTap: () {}),
+                  ),
+              ]));
+          expect(tester.takeException(), isNull, reason: '$screen');
+          final card = tester.getRect(find.byType(HomeMarketStripCard).first);
+          final name = tester.getRect(find.text('Pashu Aahar'));
+          expect(name.left - card.left, lessThan(20), reason: 'name at the start');
+          expect(name.top - card.top, lessThan(20), reason: 'name at the top');
+          expect(name.width, lessThanOrEqualTo(card.width * 0.64 + 0.5), reason: 'picture keeps the end side');
+          final arrow = tester.getRect(find.byIcon(TablerIcons.arrow_right).first);
+          expect(arrow.top, greaterThanOrEqualTo(name.bottom), reason: 'arrow under the name');
+          final colour = tester
+              .widgetList<Container>(
+                  find.descendant(of: find.byType(HomeMarketStripCard).first, matching: find.byType(Container)))
+              .map((c) => c.decoration)
+              .whereType<BoxDecoration>()
+              .first
+              .color;
+          expect(colour, const Color(0xFFE3F5E1), reason: 'admin solid colour');
+          final hindi = tester.widget<Text>(find.text(markets[1].title!));
+          expect(hindi.maxLines, 2);
+          expect(hindi.overflow, TextOverflow.ellipsis);
+          expect(hindi.style?.color, const Color(0xFF000000), reason: 'admin font colour kept');
+        }
       });
 
       testWidgets('search bar: placeholder opens the search, the mic the voice search', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -8,6 +9,7 @@ import '../../../../router/app_routes.dart';
 import '../../bloc/market_category/market_category_bloc.dart';
 import '../../bloc/market_category/market_category_state.dart';
 import '../../model/market_category_model.dart';
+import '../../../../utils/widgets/cache_manager.dart';
 import 'home_header_section.dart';
 import 'home_market_categories_section.dart';
 import 'home_picks.dart';
@@ -15,9 +17,10 @@ import 'home_section_frame.dart';
 
 import 'package:aasyou/widgets/ds/ds.dart';
 
-/// Home "Market Categories" (owner's home design, 15 Dec 2026): a horizontal strip of cards - the market's
-/// photo on top, then an icon and the name on a pastel band (a different pastel per card) - with
-/// "Browse markets near you" and a "View all →" pill to the full Markets list.
+/// Home "Market Categories" (owner's mockup, 23 Dec 2026): a horizontal strip of pastel cards, about two
+/// across a phone - the bold two-line name and a thin → on the left, the market's cut-out picture on the
+/// right, sitting on the card colour - with "Browse markets near you" and a "View all →" pill to the full
+/// Markets list.
 ///
 /// Data: [HomeMarketCategoriesBloc] (`GET market-categories`, zone-filtered, top-level categories only).
 /// Hidden when the list is empty or fails; a skeleton while loading.
@@ -45,15 +48,20 @@ class HomeMarketStripSection extends StatelessWidget {
                 ),
                 LayoutBuilder(builder: (context, constraints) {
                   final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
+                  final cardWidth = homeMarketCardWidth(width);
+                  final cardHeight = homeMarketCardHeight(cardWidth);
                   return HomeRail(
-                    itemWidth: homeMarketCardWidth(width),
+                    itemWidth: cardWidth,
                     gap: _gap,
                     children: [
                       for (var i = 0; i < roots.length; i++)
-                        HomeMarketStripCard(
-                          market: roots[i],
-                          index: i,
-                          onTap: () => openHomeMarket(context, roots[i]),
+                        SizedBox(
+                          height: cardHeight,
+                          child: HomeMarketStripCard(
+                            market: roots[i],
+                            index: i,
+                            onTap: () => openHomeMarket(context, roots[i]),
+                          ),
                         ),
                     ],
                   );
@@ -71,13 +79,60 @@ class HomeMarketStripSection extends StatelessWidget {
   }
 }
 
-const double _gap = 10;
+const double _gap = 12;
 
-/// Card width for a strip [width] dp wide: four cards across a phone (as in the design), never narrower than
-/// 84dp (small phones scroll) nor wider than 150dp (tablets show more cards).
+/// Card width for a strip [width] dp wide: two cards across a phone with a sliver of the third peeking in
+/// (so the strip reads as scrollable), never narrower than 128dp (320dp phones) nor wider than 220dp
+/// (tablets show more cards).
 double homeMarketCardWidth(double width) {
-  final four = (width - 2 * kHomeGutter - 3 * _gap) / 4;
-  return four.clamp(84.0, 150.0).toDouble();
+  final two = (width - 2 * kHomeGutter - _gap) / 2.15;
+  return two.clamp(128.0, 220.0).toDouble();
+}
+
+/// Card height for a card [cardWidth] dp wide: a little less than square, 140-180dp.
+double homeMarketCardHeight(double cardWidth) => (cardWidth * 0.92).clamp(140.0, 180.0).toDouble();
+
+/// Fallback card colours, by card position, when the admin set no solid colour (owner's mockup: peach,
+/// mint, light blue, lavender, light yellow, light pink).
+const List<Color> kHomeMarketCardPalette = [
+  Color(0xFFFDE6D8), // peach
+  Color(0xFFE3F5E1), // mint
+  Color(0xFFE1EEFB), // light blue
+  Color(0xFFECE6FB), // lavender
+  Color(0xFFFFF4D1), // light yellow
+  Color(0xFFFDE4EC), // light pink
+];
+
+/// Name colour when the admin set none.
+const Color kHomeMarketCardInk = Color(0xFF1F1F1F);
+
+/// Parses `#RGB`, `#RRGGBB` or `#AARRGGBB` (the `#` optional); null for anything else.
+Color? homeParseHexColor(String? hex) {
+  final raw = (hex ?? '').trim().replaceFirst('#', '');
+  if (!RegExp(r'^([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$').hasMatch(raw)) return null;
+  final full = raw.length == 3 ? raw.split('').map((c) => '$c$c').join() : raw;
+  return Color(int.parse(full.length == 6 ? 'FF$full' : full, radix: 16));
+}
+
+/// A market card's colour and name colour: the admin's `background_color` when the market's background type
+/// is a solid colour (the admin form also sends its hidden colour picker's `#000000` for other types, so the
+/// type decides), else the palette by [index]; the admin's `font_color` else near-black. A name colour that
+/// would be unreadable on the card (contrast under 3:1, e.g. a white font kept from an old dark design) gives
+/// way to near-black or white, whichever reads better.
+({Color background, Color ink}) homeMarketCardColors(MarketCategoryData market, int index) {
+  final type = (market.backgroundType ?? '').trim().toLowerCase();
+  final adminBackground = type == 'color' ? homeParseHexColor(market.backgroundColor) : null;
+  final background =
+      (adminBackground ?? kHomeMarketCardPalette[index.abs() % kHomeMarketCardPalette.length]).withAlpha(0xFF);
+  final wanted = homeParseHexColor(market.fontColor)?.withAlpha(0xFF) ?? kHomeMarketCardInk;
+  if (_contrast(wanted, background) >= 3) return (background: background, ink: wanted);
+  final dark = _contrast(kHomeMarketCardInk, background), light = _contrast(Colors.white, background);
+  return (background: background, ink: dark >= light ? kHomeMarketCardInk : Colors.white);
+}
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
 }
 
 /// Pastel band + its ink, light and dark, per card position (the design: peach, mint, pink, cream...).
@@ -118,7 +173,10 @@ IconData homeMarketIcon(String? title) {
   return TablerIcons.building_store;
 }
 
-/// One market in the strip: photo (3:2) on top, then the icon and the two-line name on the card's pastel.
+/// One market in the strip (owner's mockup, 23 Dec 2026): a rounded card in the market's colour (admin's
+/// solid colour, else a pastel by position) with the bold two-line name and a thin → at the top start, and
+/// the market's square picture - a transparent cut-out - anchored to the bottom end corner, about 58% of the
+/// card wide, with no box behind it. No picture → a faint icon for the market in that corner.
 class HomeMarketStripCard extends StatelessWidget {
   const HomeMarketStripCard({
     super.key,
@@ -133,10 +191,10 @@ class HomeMarketStripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ds = context.ds;
-    final pastel = homeMarketPastel(ds, index);
+    final colors = homeMarketCardColors(market, index);
     final title = market.title ?? '';
-    final picture = market.image ?? market.banner ?? '';
+    final picture = (market.image ?? '').trim();
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       container: true,
       button: true,
@@ -145,52 +203,116 @@ class HomeMarketStripCard extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
-          color: pastel.band,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: DsShadow.card(ds),
-          border: ds.isDark ? Border.all(color: ds.divider, width: 0.5) : null,
+          color: colors.background,
+          borderRadius: DsRadius.cardAll,
         ),
         clipBehavior: Clip.antiAlias,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AspectRatio(
-                  aspectRatio: 1.25,
-                  child: HomeMarketPicture(path: picture, title: title),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(6, DsSpace.sm, 4, DsSpace.sm + 2),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+            child: LayoutBuilder(builder: (context, constraints) {
+              final w = constraints.maxWidth.isFinite ? constraints.maxWidth : 160.0;
+              final h = constraints.maxHeight.isFinite ? constraints.maxHeight : homeMarketCardHeight(w);
+              final fallback = _MarketCardIcon(title: title, color: colors.ink, size: h * 0.42);
+              return Stack(
+                children: [
+                  PositionedDirectional(
+                    end: 0,
+                    bottom: 0,
+                    width: w * 0.58,
+                    height: h * 0.68,
+                    child: picture.isEmpty || isServerPlaceholderImage(picture)
+                        ? fallback
+                        : _MarketCutout(
+                            path: picture,
+                            alignment: isRtl ? Alignment.bottomLeft : Alignment.bottomRight,
+                            fallback: fallback),
+                  ),
+                  PositionedDirectional(
+                    start: DsSpace.md + 2,
+                    top: DsSpace.md + 2,
+                    width: w * 0.64,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(homeMarketIcon(title), size: 18, color: pastel.ink),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: ds.textStrong,
-                              height: 1.2,
-                            ),
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: w < 150 ? 15 : 16.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.ink,
+                            height: 1.25,
                           ),
                         ),
+                        const SizedBox(height: DsSpace.xs + 2),
+                        Icon(isRtl ? TablerIcons.arrow_left : TablerIcons.arrow_right, size: 20, color: colors.ink),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            }),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The market's picture shown whole, anchored to [alignment] inside its corner box.
+class _MarketCutout extends StatelessWidget {
+  const _MarketCutout({required this.path, required this.alignment, required this.fallback});
+
+  final String path;
+  final Alignment alignment;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    // Like CustomImageContainer: anything that is not a URL is a bundled asset.
+    if (!(path.startsWith('http://') || path.startsWith('https://'))) {
+      return Image.asset(
+        path,
+        fit: BoxFit.contain,
+        alignment: alignment,
+        cacheWidth: 400,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      );
+    }
+    return CachedNetworkImage(
+      imageUrl: path,
+      cacheManager: customCacheManager,
+      fit: BoxFit.contain,
+      alignment: alignment,
+      memCacheWidth: 400,
+      filterQuality: FilterQuality.medium,
+      fadeInDuration: const Duration(milliseconds: 120),
+      fadeOutDuration: Duration.zero,
+      placeholder: (context, url) => const SizedBox.shrink(),
+      errorWidget: (context, url, error) => fallback,
+    );
+  }
+}
+
+/// Decorative stand-in for a market with no picture: its icon, faint, in the picture's corner.
+class _MarketCardIcon extends StatelessWidget {
+  const _MarketCardIcon({required this.title, required this.color, required this.size});
+
+  final String title;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.bottomEnd,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: DsSpace.md, bottom: DsSpace.md),
+        child: Icon(homeMarketIcon(title), size: size, color: color.withValues(alpha: 0.22)),
       ),
     );
   }
@@ -222,7 +344,7 @@ class _StripSkeleton extends StatelessWidget {
                 children: [
                   for (var i = 0; i < count; i++) ...[
                     if (i > 0) const SizedBox(width: _gap),
-                    DsSkeleton(width: w, height: w / 1.25 + 52, borderRadius: BorderRadius.circular(18)),
+                    DsSkeleton(width: w, height: homeMarketCardHeight(w), borderRadius: DsRadius.cardAll),
                   ],
                 ],
               ),
