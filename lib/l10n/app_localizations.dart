@@ -3375,6 +3375,12 @@ abstract class AppLocalizations {
   /// **'No reviews available'**
   String get noReviewsAvailable;
 
+  /// No description provided for @noRatingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get noRatingsYet;
+
   /// No description provided for @searchForStore.
   ///
   /// In en, this message translates to:

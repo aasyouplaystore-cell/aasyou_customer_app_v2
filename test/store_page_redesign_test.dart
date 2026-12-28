@@ -8,14 +8,19 @@ import 'package:aasyou/screens/near_by_stores/model/near_by_store_model.dart';
 import 'package:aasyou/screens/near_by_stores/utils/store_page_info.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/store_category_tabs.dart';
 import 'package:aasyou/screens/near_by_stores/widgets/store_header_parts.dart';
+import 'package:aasyou/screens/product_detail_page/model/product_detail_model.dart' show ProductData;
 import 'package:aasyou/screens/product_listing_page/model/product_listing_type.dart';
+import 'package:aasyou/utils/widgets/custom_product_card.dart';
+import 'package:aasyou/widgets/ds/ds.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'shots/fixtures.dart';
 import 'shots/fixtures_catalog.dart';
 import 'shots/fixtures_store3.dart';
 import 'shots/shot_app.dart';
 import 'support/shot_harness.dart';
+import 'support/shot_http.dart';
 import 'widgets/ds/ds_test_support.dart';
 
 void main() {
@@ -306,6 +311,56 @@ void main() {
     });
   });
 
+  group('unrated products on a narrow shop page (#287)', () {
+    for (final (locale, label) in const [
+      (Locale('en'), 'No ratings yet'),
+      (Locale('hi'), 'अभी कोई रेटिंग नहीं'),
+      (Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'), 'Abhi koi rating nahi'),
+    ]) {
+      testWidgets('a row with no reviews reserves the line in $locale', (tester) async {
+        final products = [ProductData(), ProductData()];
+        const width = 144.0; // Two columns on a 320dp phone.
+        await pumpKit(
+          tester,
+          Brightness.dark,
+          size: const Size(320, 740),
+          child: Builder(
+            builder: (context) => Localizations.override(
+              context: context,
+              locale: locale,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+                child: Builder(builder: (context) {
+                  final height = productGridInfoExtent(context, products, variant: ProductCardVariant.storeGrid);
+                  expect(height, DsProductCard.infoExtent(context, rating: true));
+                  expect(productGridInfoExtent(context, products), DsProductCard.infoExtent(context));
+                  return Center(
+                    child: SizedBox(
+                      width: width,
+                      height: width * 0.8 + height,
+                      child: const DsProductCard(
+                        image: SizedBox.expand(),
+                        title: 'Tata Salt Iodised 1 kg',
+                        price: DsPriceBlock(price: '₹28'),
+                        action: SizedBox(height: 48),
+                        showUnrated: true,
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+        expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+        expect(tester.getSize(find.byType(DsUnrated)).width, lessThanOrEqualTo(width - 16));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   group('the real store page', () {
     setUpAll(ShotWorld.setUp);
     tearDownAll(ShotWorld.tearDown);
@@ -330,6 +385,39 @@ void main() {
 
     Finder tab(String label) => find.descendant(of: find.byType(StoreCategoryTabs), matching: find.text(label));
 
+    testWidgets('shop and product ratings stay independent when only one item has a review (#287)', (tester) async {
+      var active = true;
+      addTearDown(() => active = false);
+      ShotResponse? reply(Object data) =>
+          active ? ShotResponse.json({'success': true, 'message': 'OK', 'data': data}) : null;
+      ShotWorld.backend.on('GET', 'stores/${kSharmaKirana.slug}', (_) => reply({
+            ...storeJson(kSharmaKirana),
+            'avg_store_rating': '0.00',
+            'total_store_feedback': 0,
+            'avg_products_rating': '5.00',
+          }));
+      ShotWorld.backend.on('GET', 'delivery-zone/products', (_) => reply({
+            'current_page': 1,
+            'last_page': 1,
+            'per_page': 30,
+            'total': 2,
+            'data': [
+              {...productJson(kAtta), 'ratings': '0', 'rating_count': 0},
+              {...productJson(kSalt), 'ratings': '5.0', 'rating_count': 1},
+            ],
+          }));
+      await openStore(tester, ShotScreen.store);
+      final cards = find.byType(DsProductCard);
+      expect(cards, findsNWidgets(2));
+      expect(find.text('No ratings yet'), findsNWidgets(2)); // Shop + first product.
+      expect(find.descendant(of: cards.first, matching: find.text('No ratings yet')), findsOneWidget);
+      expect(find.text('0.0'), findsNothing);
+      expect(find.text('5.0'), findsOneWidget);
+      expect(find.descendant(of: cards.last, matching: find.text('5.0')), findsOneWidget);
+      expect(find.descendant(of: cards.last, matching: find.text('(1)')), findsOneWidget);
+      await close(tester);
+    });
+
     testWidgets('header: tabs of the shop categories, WhatsApp for its mobile, closing time from its hours',
         (tester) async {
       await openStore(tester, ShotScreen.store);
@@ -341,6 +429,8 @@ void main() {
       expect(find.text('WhatsApp'), findsOneWidget);
       expect(find.textContaining('Closes at 10:00 PM'), findsOneWidget);
       expect(find.byTooltip('Verified shop'), findsOneWidget);
+      expect(find.text('(87)'), findsOneWidget);
+      expect(find.text('No ratings yet'), findsNothing);
       await close(tester);
     });
 

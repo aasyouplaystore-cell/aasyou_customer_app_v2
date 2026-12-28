@@ -822,7 +822,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
                               total: totalStoreFeedback,
                             )
                         : null,
-                  ),
+                  )
+                else
+                  const DsUnrated(),
                 // Not a button, so no 48dp row: it left an empty band under "Open Now" (#165).
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 28),
@@ -1005,7 +1007,7 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
         context.isTablet ? DsLayout.gridColumnsFor(width, 200, spacing: gap, min: 3, max: 4) : 2;
     final double cellWidth = (width - gap * (columns - 1)) / columns;
     // Rows, not a fixed-extent grid: each row is as tall as its own cards need (edge-to-edge picture 4:5 of the
-    // card width + that row's text block), so a row without ETA / rating has no empty band under the price.
+    // card width + that row's text block). Even an unrated product has a rating line on a shop page.
     final int itemCount = hasReachedMax ? productData.length : productData.length + columns;
     final int rowCount = (itemCount / columns).ceil();
     return SliverPadding(
@@ -1016,7 +1018,9 @@ class _NearbyStoreDetailsState extends State<_NearbyStoreDetailsView> {
             final start = row * columns;
             final end = (start + columns).clamp(0, itemCount);
             final rowProducts = productData.sublist(start.clamp(0, productData.length), end.clamp(0, productData.length));
-            final info = rowProducts.isEmpty ? DsProductCard.infoReserve : productGridInfoExtent(context, rowProducts);
+            final info = rowProducts.isEmpty
+                ? DsProductCard.infoReserve
+                : productGridInfoExtent(context, rowProducts, variant: ProductCardVariant.storeGrid);
             return Padding(
               padding: EdgeInsets.only(bottom: row == rowCount - 1 ? 0 : gap),
               child: SizedBox(

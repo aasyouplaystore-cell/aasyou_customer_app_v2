@@ -329,6 +329,28 @@ class DsCartStepper extends StatelessWidget {
   }
 }
 
+/// Shop pages distinguish an unrated shop or product from a zero-star score.
+class DsUnrated extends StatelessWidget {
+  const DsUnrated({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_outline_rounded, size: 15, color: ds.textMuted),
+          const SizedBox(width: 3),
+          Text(context.l10n.noRatingsYet, style: DsText.caption(ds)),
+        ],
+      ),
+    );
+  }
+}
+
 /// Rating: amber star + "4.6" (+ "(1,284)") inline, or a green "4.6 ★" pill for stores (Swiggy style).
 class DsRating extends StatelessWidget {
   const DsRating({super.key, required this.rating, this.count, this.pill = false});

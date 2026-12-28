@@ -37,6 +37,7 @@ class DsProductCard extends StatelessWidget {
     this.eta,
     this.rating,
     this.ratingCount,
+    this.showUnrated = false,
     this.action,
     this.topEnd,
     this.badge,
@@ -58,6 +59,9 @@ class DsProductCard extends StatelessWidget {
   final String? eta;
   final double? rating;
   final String? ratingCount;
+
+  /// Show a localized label in the rating line when this item has no reviews.
+  final bool showUnrated;
 
   /// Usually a [DsCartStepper]; drawn on the picture's bottom-right corner (48dp box, 36dp pill).
   final Widget? action;
@@ -105,6 +109,7 @@ class DsProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final l10n = context.l10n;
+    final hasRating = rating != null && rating! > 0;
     const pad = DsSpace.sm;
     // The picture runs to the card's edges (owner's reference, 3 Dec 2026); only its top corners are rounded.
     const pictureRadius = BorderRadius.vertical(top: Radius.circular(DsRadius.card));
@@ -156,9 +161,9 @@ class DsProductCard extends StatelessWidget {
               style: DsText.caption(ds).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
-          if (rating != null && rating! > 0) ...[
+          if (hasRating || showUnrated) ...[
             const SizedBox(height: DsSpace.xs),
-            DsRating(rating: rating!, count: ratingCount)
+            if (hasRating) DsRating(rating: rating!, count: ratingCount) else const DsUnrated(),
           ],
         ];
 
@@ -228,7 +233,7 @@ class DsProductCard extends StatelessWidget {
           final ownInfo = infoExtent(
             context,
             etaLine: eta != null || badge != null,
-            rating: rating != null && rating! > 0,
+            rating: hasRating || showUnrated,
             extraLines: (unit?.isNotEmpty == true ? 1 : 0) +
                 (storeName?.isNotEmpty == true ? 1 : 0) +
                 (mrpWraps ? 1 : 0),

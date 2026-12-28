@@ -1779,6 +1779,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReviewsAvailable => 'No reviews available';
 
   @override
+  String get noRatingsYet => 'No ratings yet';
+
+  @override
   String get searchForStore => 'Search shop name or type (mobile, kirana...)';
 
   @override

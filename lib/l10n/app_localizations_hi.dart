@@ -1771,6 +1771,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noReviewsAvailable => 'अभी कोई रिव्यू नहीं है';
 
   @override
+  String get noRatingsYet => 'अभी कोई रेटिंग नहीं';
+
+  @override
   String get searchForStore => 'दुकान का नाम या टाइप खोजें (मोबाइल, किराना...)';
 
   @override
@@ -6416,6 +6419,9 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get noReviewsAvailable => 'Abhi koi review nahi hai';
+
+  @override
+  String get noRatingsYet => 'Abhi koi rating nahi';
 
   @override
   String get searchForStore =>

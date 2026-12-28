@@ -171,6 +171,7 @@ class CustomProductCard extends StatelessWidget {
       eta: isValidDeliveryTime(estimatedDeliveryTime) ? l10n.cmnMinutesValue(estimatedDeliveryTime) : null,
       rating: ratings > 0 && ratingCount > 0 ? ratings : null,
       ratingCount: '$ratingCount',
+      showUnrated: variant == ProductCardVariant.storeGrid,
       badge: _badgeRow(context, isDim),
       outOfStock: isDim,
       fadePicture: totalStocks <= 0,
@@ -585,13 +586,17 @@ Color? _hexToColor(String? hex) {
 
 /// Text-block height for a grid of [products] drawn with [CustomProductCard]: only reserves the ETA / badge
 /// line and the rating line when at least one product on screen shows them.
-double productGridInfoExtent(BuildContext context, Iterable<ProductData> products) {
+double productGridInfoExtent(
+  BuildContext context,
+  Iterable<ProductData> products, {
+  ProductCardVariant variant = ProductCardVariant.vertical,
+}) {
   final etaLine = products.any((p) =>
       isValidDeliveryTime(p.estimatedDeliveryTime) ||
       p.isSponsored ||
       p.indicator == 'veg' ||
       p.indicator == 'non_veg' ||
       (p.badge?.label?.isNotEmpty ?? false));
-  final rating = products.any((p) => p.ratings > 0 && p.ratingCount > 0);
+  final rating = variant == ProductCardVariant.storeGrid || products.any((p) => p.ratings > 0 && p.ratingCount > 0);
   return DsProductCard.infoExtent(context, etaLine: etaLine, rating: rating);
 }
